@@ -1167,7 +1167,7 @@ Instrument: Capstone linear decode of the EN image, passes N24, N25 and N27; cou
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-126 | The join walk R0065 stores nothing at Player +0x5e..+0x61 in its own body; its 3 direct calls of R0861 lie in the drop block; the placements it calls (R1145) draw (SESS-091). | High / Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+| SESSION-126 | The join walk R0065 stores nothing at Player +0x5e..+0x61 in its own body; its 3 direct calls of R0861 lie in the drop block; the placements it calls (R1145) draw (SESS-091). | High / Medium | ● active (amended) | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### SESSION-126
 
@@ -1192,11 +1192,10 @@ Listings: committed EXP-0683 `evidence/n18/listings/w01-R0065.txt` (`R0065..L203
 joiner takes: the server constructor argument of a hosted multiplayer session is `MISSION-DROP-002`'s reading, and a
 store to `+0x60` through a computed address or by another routine is outside this read.
 
-**Unknown.** Settle with the original: host a two-player map, join, and record the joiner's start cell against the
-`.alm` drop list and the drop word `+0x60` of its Player before and after the join.
-
 **Amends.** None. **Extends.** `PARTY-056` (the tail after `L20389`), `HERO-255`. **Builds on.** `SESS-091`,
 `MISSION-DROP-011`, `MISSION-DROP-002`.
+
+**Amended.** EXP-0810. The drop word is 0 before and after the join: the constructor stores 0 (`L06639`), the walk only reads it, and only command 0x32 (`L06640`) writes another value. With `server+0xc` = 1 and the word 0 the walk draws a random entry of the map's drop list `server+0x6c`. Each of the 38 shipped maps has one entry. The joiner stands on that cell (radius 0); if it is taken, the ring search `R1145` finds the next. High.
 
 ## Message 0x96 at mission entry (EXP-0715)
 
@@ -1331,7 +1330,7 @@ system, SAVE, and read the name byte.
 |---|---|---|---|---|
 | SESS-235 | A mission end keeps the ROM1 Player with `+0x28` = 0 and a name other than `Self`, so its privilege byte +0x68 and the trace flags stay (Medium); Safe mode dies with the AI session; a LOAD gives privilege 0 and the saved trace flags. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
 | SESS-236 | ROM1 Alt+I (`R0399`) sends ten lines: last and average times in ms of the AI driver, script, activation and order ticks, and actor counts; averages are sums over the pass count +0xa4c. A LOAD keeps the count but not the sums. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
-| SESS-237 | ROM1's campaign counter +0x128 runs over the whole campaign: only the new-game reset clears it. On a LOAD each hostile entry corpse adds 1, then the saved value is stored over the count (message order and delivery Medium). | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
+| SESS-237 | ROM1's campaign counter +0x128 runs over the whole campaign: only the new-game reset clears it. On a LOAD each hostile entry corpse adds 1, then the saved value is stored over the count (message order and delivery Medium). | High / Medium | ✔ promoted (amended) | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SESS-238 | A cost byte of 0 at ROM1's two mover divides raises a divide error that no frame read resumes: the idle routine's catch-all restores the display and rethrows, and the entry filter does not list the code; the program ends (Medium). | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
 | SESS-239 | ROM1's effect walk ticks a payload held by two nodes twice; when it ends, only the first node holding it is freed and the payload is deleted, so the walk later calls through a dangling pointer. No code path read makes such a pair (Medium). | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
 
@@ -1436,9 +1435,9 @@ closing message: `FAME-028` reads `R0611` as the last send of the step; its type
 `L23207`, where the pump is skipped otherwise (the start clears it at `L06689`), and delivery by the local transport inside the start, which `FAME-028` leaves
 Unknown. Medium for the scope in play.
 
-**Unknown.** Run: note the counter in a save with three hostile corpses at stage 2 to 4, LOAD it, SAVE at once, and compare.
-
 **Amends.** `FAME-022`: its Unknowns on rebuild order, initial corpses and scope. `FAME-028`: a loaded corpse adds a count, but the saved value replaces it. `SAV-602`: the producer it did not find is `L03707`.
+
+**Amended.** EXP-0810. The change is 0. The corpses add in the drain that ends at message 0x64; the store `L08414` comes after it. Later messages find a stage of 2 or more on both sides and add nothing.
 
 ### SESS-238
 
@@ -1914,8 +1913,8 @@ base would not show in the searches.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESS-307 | EN run: mission 10 won, Continue pressed, SAVE, then LOAD of that save: the server sends the success message again (`L23779` a second time) and the Mission Completed panel is on screen within 3 s of the LOAD. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
-| SESS-308 | EN run: from the win of mission 10 to the start of mission 20 the pack strip, the spell book, the open tip box and the selection of the hero all stay as they were. The permanent list `campaign+0x5f8` goes from 0 to 9 entries. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SESS-307 | EN run: mission 10 won, Continue pressed, SAVE, then LOAD of that save: the server sends the success message again (`L23779` a second time) and the Mission Completed panel is on screen within 3 s of the LOAD. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| SESS-308 | EN run: from the win of mission 10 to the start of mission 20 the pack strip, the spell book, the open tip box and the selection of the hero all stay as they were. The permanent list `campaign+0x5f8` goes from 0 to 9 entries. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SESS-309 | EN runs: a mission tip left open stays over the mission menu, the End Quest panel, a SAVE and a LOAD of one process, also over another mission. A new process shows none: the client keeps the box, the save does not hold it. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 
 ### SESS-307
@@ -1931,13 +1930,12 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3. The hero was made safe
 
 **Confidence.** High for this order. Medium for other missions and for a dead hero.
 
-**Unknown.** A second Continue after the LOAD.
-
 **Amends.** `MENU-388`.
 
 **Amended.** `EXP-0768`, EN run (`readings-d.tsv`, Q16): a save of a won mission 10 showed the panel after the LOAD again. Continue there was followed by
 Mission Failed, within 4 s in one try and by the look at 45 s in the other; the cause was not read. A mission 10 won by the typed command, continued for 13 s
 and saved, showed no panel after its LOAD. So a win typed as a command did not reproduce it; this is not the trigger win of the card.
+EXP-0810. The failure is trigger 11 of `10.alm`: check 18 on unit 21, the woman, adds 1 to `session+0xb3b4` when her `+0x54` is 0x10, and the reporter tests that counter (`L27940`) before the win. In the save of the run she lies at health -9, so one more point of decay kills her: within 4 s at most (`HERO-DECAY-069`). The reload plays no part: the counter, the death and the test are the same without it, and latch 1 does not stop the failure arm. High for the chain, Medium for the run.
 
 ### SESS-308
 
@@ -1949,7 +1947,7 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, no shop, inn or school
 
 **Confidence.** Medium: one passage.
 
-**Unknown.** The same through a town.
+**Amended.** EXP-0810. Through a town, by reading. The pack strip stays as it was. The spell book is closed when the player enters the shop or the inn (`MISSION-182`), else it stays. The selection becomes one hero: the primary hero at the end of the map, or the hero last shown in a room (`UNIT-685`). The tip box stays until the next mission's opening dialog closes; then, with tips on, it is replaced by a new one with that mission's text (message 0x45b, `L03630`). High for the routines, Medium in play.
 
 ### SESS-309
 
@@ -2528,7 +2526,7 @@ Windows `q10-*` of `evidence/windows.tsv`. Page "Create or Join Game", table `L2
 | SESSION-374 | ROM1 connection list: own TCP/IP comes first, then the DirectPlay kinds. Serial has fixed rows COM1 to COM4, modem the DirectPlay modems, own TCP/IP the adapters printed by ipconfig, else one row "Default adapter" 0.0.0.0. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 | SESSION-375 | ROM1 own TCP/IP listens on port 16415, with a second port 16671: 8000 and 8001 are stored without byte swap. No page changes a port. A joining player may type a host name. His player name goes in the join record. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 | SESSION-376 | ROM1: the 39 network warnings are dropped unseen. The failure texts found are page boxes at a failed setup, search, connect, join or start: main.txt rows 152, 154, 193 to 202, box 124 (MENU-556), and patch.txt rows (Medium: the table). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
-| SESSION-377 | ROM1 own TCP/IP: the host closes a lost client at its next pump, writes his character file if it keeps files, and removes his Player (Medium: the login flag). The others play on. What a client sees when the host is gone is Unknown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SESSION-377 | ROM1 own TCP/IP: the host saves and removes a lost client (Medium: the login flag). A client whose host process ends leaves for a menu page with no text after about 1 second (Medium: read, not seen). | High / Medium | ● active (branch candidate, amended) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SESSION-378 | ROM1: a network record is never refused for its size. The sender cuts it over packets of up to 2024 data bytes. The receiver starts to read only when the end of a whole step, record 0x64, is in the packets that wait. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 
 ### SESSION-373
@@ -2617,9 +2615,11 @@ Windows `q6-*` of `evidence/windows.tsv`.
 
 **Confidence.** High for the noticing, the drain and the other clients. Medium for the removal in every case: who sets `+0x3d` for the player was read by older claims only.
 
-**Unknown.** The client's side. No text and no user of its count was found in the routines read. Run: two EN originals on one LAN, own TCP/IP, any network map, both heroes on the map; end the host's process; read the client's screen for two minutes.
+**Unknown.** How long a client stays when the host's machine vanishes without closing the socket: that is the TCP time-out of the client's Windows. Run: two EN originals on one LAN; pull the host's cable and time the client.
 
 **Extends.** `SESS-248`, `HERO-214`, `UNIT-765`.
+
+**Amended.** EXP-0810. The client's side. Each pass of `R0640` asks `L06708` whether the connection record is alive. With no packet for more than 1000 ms (`[L27941]`) it sends the clock record 0x64 (`R0611`). On a closed socket the send fails (`L25467`, `R2263`) and `L23222` clears the record. The next pass sends 0x446 to the root and posts 0x45c: the map is torn down (`R1301`, `R1302`), the driver is shut (`R1303`) and a page opens by the kind `[L06743]`: 0x454 for 0, 0x455 for 1, else 0x452. With a non-empty `frame+0x3b4` the program closes instead. No message is shown. The client writes his `.chr` (`L17926`, `R2314`) only when the host's snapshot arrives, so progress after the last one is lost. High for the routines, Medium in play.
 
 ### SESSION-378
 
@@ -2929,7 +2929,7 @@ Windows `q12-*` of `evidence/windows.tsv` (plan r12).
 | SESSION-405 | ROM1: a host that ends a game hands the bytes waiting for each client and the end message to the send routine before the close. Own TCP/IP gives them to Windows first; a DirectPlay packet still held, maybe one of them, is dropped (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
 | SESSION-406 | ROM1: the record with a fixed block of 158 bytes, one word and three rows of 26 words, is a leftover. Nothing makes one, sends one or reads one (Medium), and no routine read puts a text into it. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
 | SESSION-407 | ROM1: the server takes a join only from a line with a login, but every line that is not own TCP/IP gets that mark when it opens. The shop commands 0x32 to 0x36 name only a unit; it must be the sender's own and stand at a Shop. | High / Medium | ● active (amended, branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
-| SESSION-408 | ROM1: before its first own step the program fills memory, asks for the current folder and checks it on the disk, and starts COM. After its last it frees memory and closes network and COM. No file or registry entry is written (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| SESSION-408 | ROM1: before its first own step the program fills memory, asks for the current folder and checks it on the disk, and starts COM. After its last it frees memory and closes network and COM. No file or registry entry is written (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0786](../experiments/EXP-0786-unread-d/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### SESSION-405
 
@@ -3011,11 +3011,12 @@ Table `evidence/census/start.tsv` (135 entries of the start table at `L25476`); 
 
 **Confidence.** High for the entries and the direct calls. Medium for "no file": calls through class tables and inside the library were not followed.
 
-**Unknown.** Whether a clean-up touches an object already freed. The end after Quit with an access violation in `MENU-ROUTE-166` lies outside the image and stays open. Run: EN original without a debugger, Quit, read the exit code of the process.
+**Unknown.** The exit code of the process after Quit without a debugger: the fault of `MENU-ROUTE-166` lies outside the image. Run: EN original without a debugger, Quit, read the exit code of the process.
 
 **Extends.** `MENU-ROUTE-166`, `RES-DIR-037`.
 
 **Amended.** `SESSION-465` reads the ends of the network objects one by one: they close in the order of use and no end was found that touches freed memory (Medium). The exit code after Quit stays open.
+EXP-0810. The way from Quit to the end of the window is read (`R1322`, `R0805`): no question, no fault found.
 
 ## Unread routines at L02478 to L15278, second part (EXP-0789)
 
@@ -3118,7 +3119,7 @@ High for these static paths. The two submitted addresses are executable callback
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-425 | ROM1 network game: shots, blows, steps, damage, effect marks, areas, sacks and buildings are sent to every player, wherever they happen. No sender tests what a player sees; hiding is left to his own machine (Medium: callers unread). | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+| SESSION-425 | ROM1 network game: shots, blows, steps, damage, effect marks, areas, sacks and buildings are sent to every player, wherever they happen. No sender tests what a player sees; hiding is left to his own machine (Medium: callers unread). | High / Medium | ● active (branch candidate, amended) | [EXP-0790](../experiments/EXP-0790-unread-h/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SESSION-426 | ROM1 has no test for a copy of itself: a second start runs like the first. The start does not test that the main window was made; no message of its own was found (Medium). Without a display it reports an error and aborts. | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
 
 ### SESSION-425
@@ -3137,9 +3138,9 @@ Windows `q4-*`; table `evidence/census/records.tsv` (19 ready-made records, thei
 
 **Confidence.** High for the routines and the table. Medium for the headline's "wherever": a routine that asks for sight before it calls a sender was not searched for. That `+0x3f` marks a connected player is Medium (`ANIM-631`).
 
-**Unknown.** Whether a player hears the sound of a blow he cannot see. Run: EN original, two machines, one hero of each side far apart; let one fight out of the other's sight and listen on the other machine.
-
 **Extends.** `ANIM-631`, `SAV-1848`, `SESSION-385`, `ANIM-125`.
+
+**Amended.** EXP-0810. He hears it. The swing (`L02693`, `L02694`) and the cry of the victim (`L02698`, `L02760`, `L02761`) ask for their sound with no test of sight or of the hidden word `+0x78`. Volume and side come from the distance to the centre of the view (`R0574`). With the camera on the fight the sound is full, with it far away the sound is faint or silent. High for the routines, Medium in play.
 
 ### SESSION-426
 
@@ -3162,7 +3163,7 @@ Windows `q11-*`; censuses `q11-find`, `q11-openevent`; the 471 imports listed by
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-435 | ROM1 network map page: each change of the host's choice goes to all players, and a joined player's mark follows (as seen: Medium); his click does not choose. A name missing from his list leaves the old mark. | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+| SESSION-435 | ROM1 net map page: the host's choice goes to all and marks their row (as seen: Medium); a missing name leaves the old mark. At the start a client that cannot open the map is refused (High); no sender of a map file was found (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | SESSION-436 | ROM1 network map page: a new filling of the player list keeps every second old row. Players arriving one by one, one filling each: 3 give 4 rows, 4 give 6, and the colours shift (as seen: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | SESSION-437 | ROM1: the figure picture read back from the temporary folder equals the painted one in colours and pointer areas. The reader checks neither owner nor size; the unit number in the name is the only tie. | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
 
@@ -3177,11 +3178,13 @@ Windows and tables `q4-*` of `evidence/windows.tsv` (plan r4).
 - **Mark.** The row painter `L15894` draws the picture `server.bmp` at the left of the row that equals `+0xec`. The cells of a row are the four parts of its text between `#` signs.
 - No equal name: the old row stays marked and no word is shown.
 
-**Confidence.** High for the routines and the modes. Medium for the picture on the screen: nothing was run.
+**Confidence.** High for the routines, the modes and the refusal. Medium for the picture on the screen, nothing was run, and for the absence of a sender.
 
-**Unknown.** What a player without the map meets at the start of the mission; this page does not ask.
+**Unknown.** What the player sees after the refusal; nothing was run.
 
 **Extends.** `ALM-MAPLIST-310`, `SESSION-392`.
+
+**Amended.** EXP-0808 Q16. At the start record 6 brings the map's name (`L21131`). The client opens it at `L14403`; when that fails it stores 0x1004 and goes back (`SESSION-122`). No arm of the client's table, records 0x03 to 0xbe, takes a map file: only 0xbe writes a file, the character. No request for a file is in the server's table (`L00564`).
 
 ### SESSION-436
 
@@ -3473,7 +3476,7 @@ Windows `q11-*`; sweep `evidence/census/reach.tsv`; tables `q11-table`, `q11-app
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-450 | ROM1: the 21 ready-made network records are built before the program starts, their head zeroed. Six get a kind there (0x91, 0x76, 0x6b, 0x86, 0x87, 0x82); the others hold kind 0 until a sender sets one. One is used by nobody. | High / Medium | ● active (branch candidate, amended) | [EXP-0795](../experiments/EXP-0795-unread-m/), [EXP-0806](../experiments/EXP-0806-families-b/) |
-| SESSION-451 | ROM1 net game: a joining human not named `Self` gets the lowest free number from 16 to 31. With none free he gets a counter's number and a warning is logged; two could then share a sight bit (reach Medium). 9999 marks only a refused line. | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| SESSION-451 | ROM1 net game: a joining human not named `Self` gets the lowest free number from 16 to 31, else a counter's. A playing host takes none of the 16 TCP places (High); 17 humans, two with one sight bit, are Medium and never seen. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### SESSION-450
 
@@ -3546,11 +3549,13 @@ Windows `q13-*` of `evidence/windows.tsv`; census `q13-callers`; texts `q13-self
 - **Line.** `L25643` stores the number in the line's object at `+0x08`: the player's number at a join (`R0910`), and 9999 at a refusal (`L22316`). There a temporary player with that number receives the text and record 0x0b, so that only this line gets
   them; then the line is closed and the temporary player ended. He is never on the list.
 
-**Confidence.** High for the rule, the warnings and 9999. Medium for the 17th human: the host opens 16 connections (`ANIM-607`), and whether his own player comes on top of them was not read.
+**Confidence.** High for the rule, the warnings, 9999 and the TCP places. Medium for a seventeenth human: no test in the server's admission `R0910` counts players, but no such game was seen.
 
-**Unknown.** Whether 17 humans can be in one session. Run: `rom.exe`, a playing host with 16 clients on a network map; read the message line at the last join.
+**Unknown.** How many can enter by DirectPlay: the driver counts the host's own player (`L27942`), and that count is not in the program.
 
 **Amends.** `SAV-664`: the search from 16 is for a name that differs from `Self`, not for one the test finds. **Extends.** `ALM-410`, `ANIM-607`, `HERO-CHARGEN-084`.
+
+**Amended.** EXP-0808 Q15. The playing host talks to his own server through a pair of local ends (`SESSION-472`). The TCP accept `L13593` takes a new line while its own array of 16 has a free place. The admission `R0910` refuses for the name, the demo mark, a second player of one name, one character used twice or too few discs, never for a number of players. DirectPlay gets the limit when it opens the session, before the host makes his own player, so he probably takes one place there (Medium).
 
 ## Unread routines of the client, seventh part (EXP-0796)
 
@@ -3630,7 +3635,7 @@ The order of the size was settled by `VIDEO-108`; this read agrees with it.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-465 | ROM1 at its end closes the network in the order of use: ready-made records, connection, client packet store, server packet store. A later end reads the ended connection's state word, set to 0; no use of freed memory was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+| SESSION-465 | ROM1 at its end closes the network in the order of use: ready-made records, connection, client packet store, server packet store. A later end reads the ended connection's state word, set to 0; no use of freed memory was found (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0798](../experiments/EXP-0798-unread-p/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SESSION-466 | ROM1 own TCP/IP: the host sends on its window's thread over a socket that waits, so a client that stops taking data should stall the host's game (Medium: not run). No packet queue or send time limit; a failed send drops the line. | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
 | SESSION-467 | ROM1: a game after a return to the main menu gets a new server object, lists of units, players, structures, sacks and effects, and spells. Of the server's things only the emptied list holder and `Data.bin` tables are seen to stay (Medium). | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
 
@@ -3652,6 +3657,8 @@ Windows `q1-*` of `evidence/windows.tsv`; tables `q1-table`, `q1-slots`; census 
 **Unknown.** Nothing the question asks. The exit code after Quit stays with `SESSION-408`.
 
 **Amends.** `SESSION-408`. **Extends.** `SESSION-405`, `SESSION-420`, `SESSION-450`.
+
+**Amended.** EXP-0810. No fault was found by reading the routines from Quit to the end of the window (`R1322`, `R0805`); Medium (`EXP-0810`).
 
 ### SESSION-466
 
@@ -4167,10 +4174,10 @@ Six ROM1 number table deletion slots call different end routines, then free the 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-490 | ROM1: of six tables made at the start, titles, item names, help and picture paths never change. The objectives text and the two unit lists of the global map change, but nothing of a former game was found to be shown (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
-| SESSION-491 | ROM1 Available games: the players of every found game are asked for once, at the end of a search, and kept. Another chosen game shows its kept list; who joins or leaves later appears only after a new search. | High | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+| SESSION-491 | ROM1 Available games: the players of every found game are asked for once, at the end of a search, and kept. Another chosen game shows its kept list; who joins or leaves later appears only after a new search. | High / Medium | ● active (branch candidate, amended) | [EXP-0803](../experiments/EXP-0803-unread-u/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SESSION-492 | ROM1 screenshot: a written picture, or a failed writing, leaves no memory; a file that cannot be opened loses three bytes per pixel. If the memory is refused, the copy writes to address 0 and no file is made (as seen: Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
 | SESSION-493 | ROM1 console, last line: "monsters" counts living units, heroes too; corpses and sacks stand apart. "cpu" is ms of 16 world steps / 10, a per cent at 16 steps a second. Painted every 16 steps while the window has the focus (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
-| SESSION-494 | ROM1 diplomacy: the rows are made anew from the present players at each opening and are never emptied at the end of a game. They are not shown before the next making, so a second network game shows only its own players (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+| SESSION-494 | ROM1 diplomacy makes its rows anew at each opening. When the host is lost the client deletes every player; when the host ends a map the humans stay, being still in the session (High). A new session shows only its own players (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### SESSION-490
 
@@ -4208,9 +4215,9 @@ Windows and tables `q7-*` of `evidence/windows.tsv` (plans r4, r7).
 
 **Confidence.** High: the two routines were read whole and their callers counted.
 
-**Unknown.** What the player sees after Join on a game that has ended. Run: two EN originals on one network; one ends its game while it stands chosen in the other's list; press Join.
-
 **Extends.** `MENU-556`, `SESSION-475` (the same sorted games and the same lists).
+
+**Amended.** EXP-0810. Join on a game that has ended: `L02815` fails to open it and `R0912` shows a box with "Unknown Error." (EN, `text/main.txt` line 154; RU the same sentence). After its Ok `R1323` closes the connection record and posts 0x41d, whose arm for a client opens the page Select Connection (0x452). The list of games is not shown again until the player goes through that page. High for the route after the refusal, Medium that the network library refuses.
 
 ### SESSION-492
 
@@ -4271,11 +4278,13 @@ Windows and tables `q11-*` of `evidence/windows.tsv` (plans r5, r8).
   and in one case of the arm at `L26443`.
 - **Relations.** They lie in the player's own record and go with it; a new game brings its own.
 
-**Confidence.** High for the list, its callers and the two ways of `R1301`. Medium that every way out of a network game passes `R1283`: the ways after a lost connection were not all followed.
+**Confidence.** High for the list, its callers, the two ways of `R1301` and the arms named. Medium that no other way out of a session keeps old players: indirect calls were not searched.
 
-**Unknown.** The list after a lost connection. Run: two EN originals; the host ends its program in play; the client starts a second game and opens Diplomacy.
+**Unknown.** Nothing the question asks.
 
 **Extends.** `MENU-586`, `MENU-680` (the list widget of the window; it agrees), `AI-1611`, `MISSION-LOAD-060`.
+
+**Amended.** EXP-0808 Q17. The arm `L26442`, which passes 0 and keeps the humans, answers message 0x45d. The client posts it for record 0xb8 (`L27943`), which the server sends to all at the end of its map (`L27944`). The line stays open and the client goes to the page of maps, so the players kept are those of the same session. A lost host is found by the poll `R0640` and by records 0x0b, 0x97 and 0xaf; all post 0x45c. Its arm deletes every player (`L27945` passes 1), closes the line (`R1303`) and shows the list of games.
 
 ## Connection page cleanup
 

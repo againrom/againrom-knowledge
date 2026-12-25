@@ -76,6 +76,7 @@ The method at vtable offset `+0x44`, `R1402`, repeats guards 0 to 2 every tick a
 - Clip: 19 cells. The maximum shipped scanRange is 12, so the clip never binds on shipped data.
 
 **Sight.** A mission body's `drawable+0x102` holds its server actor's `actor+0xa4` word as of the last state message with bit `0x2000`; the sender sets that bit for an owner's client, or for any client when the actor's `vt+0x30` is nonzero and its `+0xe` word lies in 0x21..0x3f. A new body of class code 0x40 or above first takes its prototype's `+0xa4` word, whose value was not read; a structure gets its Buildings `scanRange` times 256. The pair `L10563`/`L10564` fills the character-screen frame, not a mission body. For a hero, `R0280` writes `ftol(((mind+reaction)/25 + 4) * 256)`, in units of 1/256 cell. For a non-hero, the streamer's slot 11 targets `actor+0xa5`, the high byte, in whole cells (`Data.bin` Units title 11 `scanRange`, Humans title 9 `ScanRange`). — TERR-FOG-081 (superseded), TERR-FOG-274, TERR-FOG-275, TERR-FOG-276
+After LOAD the resync with mask -1 brings the sight before the first step. (TERR-FOG-275)
 
 **Light and Darkness.** Light's apply lowers a reached plain Unit's `actor+0xa4` by whole cells and Darkness's a reached Humanoid's or Human's, each with bit `0x2000`, so the next state message lowers that body's `+0x102` and its stamped area; the remove restores it. — MAGIC-443
 
@@ -177,17 +178,20 @@ on counted presentation call `32-(c&31)`, provided no other writer changes c
 and the global gate is zero. Zero means the 32nd call from construction,
 not an established 32nd call after cold LOAD. Retained process phase is
 Medium; cold-LOAD end phase is Unknown. — TERR-FOG-234
+The clear counter counts pacer steps since the start of the program; a cold LOAD clears and restamps first on the 32nd step. (TERR-FOG-234)
 
 Unit presentation calls slot `+0x44`, whose movement and sight guards can
 reach the stamp between clears. Repeated-position units can fail that route.
 An enabled periodic clear has a separate restamp route through slot `+0x48`.
 Neither route establishes the first post-LOAD stamp without eligible units
 and message ordering. — TERR-FOG-235
+After LOAD an own unit at rest is stamped on the first step; one saved between two cells at the next cell centre or periodic restamp. (TERR-FOG-235)
 
 The acquired paint path rebuilds the vertex grid at `+0xa0` and copies it to
 `+0xa4` from the tile high pair. The stamp's `+0x17cc` LOS accumulator and
 drawable `+0x78/+0x7c` gates are distinct stores. Their last values at LOAD
 completion and the first rendered picture remain Unknown. — TERR-FOG-236
+The first picture after LOAD shows explored cells at half light and none in sight; the first step adds the sight. (TERR-FOG-236)
 
 The two acquired executables are byte-identical. The bounded raw `.text`
 decode and selected `.rdata` pointer scan leave computed pointers, bulk
@@ -230,6 +234,7 @@ do not write. The SAVE the owner took at once held the added cells (no tick
 or call count is known), read with Medium confidence as a party stamp. The SAV holds no bit 14, so the cold-LOAD
 clear phase and the stamping route are not observable from SAV files.
 — TERR-FOG-268
+The cells added by a SAVE right after a cold LOAD come from the first step's stamp of the units at rest. (TERR-FOG-268)
 
 A body of class code 0x40 or above first takes its prototype's `+0xa4`
 word, whose value was not read; a state message with bit `0x2000` then sets
@@ -270,6 +275,7 @@ SAVE during a step inside one cell and a SAVE after loading it gained no cell.
 The stamp set is exact for all three resaves. The stamping route, the
 presentation-call count and whether drawables keep their last stamped pair
 across a LOAD are Unknown. — TERR-FOG-280, TERR-FOG-268
+The last stamped pair does not survive a LOAD, and the first step stamps the units at rest. (TERR-FOG-280)
 
 ## Player cast hover predicate
 

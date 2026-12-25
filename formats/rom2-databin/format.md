@@ -529,3 +529,24 @@ Six of eleven direct EN calls to L2.03708 build `graphics/inventory/<name>.16a`.
 The EN item lookup reads the ID map built from BIN and TXT (R2-ENGINE-2060). Neither mapped client contains a literal itemname.pat in ASCII or UTF-16LE. Constructed paths remain Unknown. (R2-ASSET-423)
 
 Every type-8 item ID matches itemname.bin. There are zero misses among 139 EN and 327 RU occurrences. (R2-ASSET-254, R2-ASSET-419)
+
+## Static cases and limits
+
+
+- EN cannot start a campaign if the loose file is selected and ends inside Humans, assuming the same file on retry. (Medium, R2-ASSET-590).
+
+## Client observations
+
+EN shows Lady Moro if the host creates Hero_Unarmed.f1 with that spelling and sends the name field. (Medium, R2-ENGINE-6323)
+
+EN shows no separate Shapes class label in the inspected information panel and ordinary item card paths for classes 0 through 6. (Medium, R2-ASSET-421)
+
+
+## Static findings and limits
+
+EN, High for unchecked address base + 32 times the spell byte. No bounds fallback at that getter. Fault versus displayed text is Unknown for an unspecified number and heap contents. A readable adjacent row and an invalid value pointer are different outcomes. See R2-ASSET-578.
+
+EN, High for parsing. With both binary sources absent, missing trailing cells stay zero. Shapes lines shorter than 12 or starting with a tab are skipped. Blade in place of blade in weapon column 6 gives 0. Accepted Shapes row eight writes past seven rows. Completion after that write is Unknown because adjacent memory matters. See R2-ASSET-626, R2-ASSET-554, R2-ASSET-495.
+
+
+- Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).

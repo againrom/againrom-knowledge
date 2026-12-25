@@ -1089,3 +1089,42 @@ EN inn dialogue uses indirect text calls. Stage admission does not resolve wheth
 - Second game: no server record replaces the key that the client gave a structure from the map (EN; a unit record with a structure's number: Medium) (R2-ENGINE-857, High / Medium).
 - Second game: a talk takes the first unit with the speaker's number in the client's table; an Inn's NPCs are deleted when the Inn is left (R2-ENGINE-7145, R2-ENGINE-1230, R2-ENGINE-1231, R2-ENGINE-1232, High / Medium).
 - Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
+
+## Static cases and limits
+
+
+- EN mission 50 can add 52 if unit 44 reaches positive health at a scan before departure. The initial zero does not unlock it. (Medium, R2-ASSET-192, R2-SESSION-305).
+
+- EN mission 30 attempts the hero and identity 22 from (12,14), plus hire 2 if selected and available. Final cells depend on draws and occupancy. (Medium, R2-SESSION-255).
+
+- EN and RU map 40 leaves identity 23 with player 3 before departure on the installed trigger path. (Medium, R2-SESSION-301).
+
+- EN campaign allows 60 before 50. Ordinary first town 3 arrival after 50 stores stage 60, 70 or 80 depending on prior departures. (Medium, R2-SESSION-293).
+
+- EN cold LOAD shows the fourth Druid category for both 770 values. Ordinary 1 leaves it empty and 2 admits stock if the matching grid was saved and filled. (Medium, R2-SESSION-154).
+
+- EN town LOAD restores saved groups and hire flags separately. Stage 30 Kaarg offers 22, 2108 and 2110 plus eligible hires on inn entry. Mission creation uses selected available hires. (Medium, R2-SESSION-368, R2-SESSION-158, R2-SESSION-191, R2-SESSION-196).
+
+
+## ROM2 conditions in play
+
+- The EN and RU scripts can set 772 in mission 20 and 780 in 50 to 1. In 110 the last executed write to 779 sets 0 or 1. A path without a write retains its input. (R2-ENGINE-424, Medium).
+- EN reason 4 follows the normal defeat route to the load page and usually the menu. A waiting event can restore the lost map. Neither continuation transfers that party to town. (R2-ENGINE-746, Medium).
+- EN a fresh 10230 build with mana 70 predicts class 0x24, Fire 25, Astral 10, other schools 0, Uncommon None Shoes and None Dress. The first town save depends on intervening changes. (R2-ENGINE-745, Medium).
+- EN and RU Hire toggles an independent flag for kind 1. Seven shipped keys and twenty selection slots do not prove a simultaneous party cap. Other kinds produce rejection text. (R2-ENGINE-971, Medium).
+- EN controlled identity 22 joins on Inn entry before TALK and is distinct from hire 2. A town file before entry need not contain him. (R2-ENGINE-637, Medium).
+
+
+## Static findings and limits
+
+EN game0010, Medium assuming successful catalogue rebuild and ordinary victory. LOAD gives 754=3, 772=0, current and sole available mission 20. Departure removes 20 and clears current. Town 2 is added, mission 21 only if 772 has become nonzero. Entering town 2 clears 754 and leaves 772 unchanged. See R2-SESSION-890.
+
+EN, Medium for the whole transition. At each health from -10 through 0 the update preserves hire availability. A selected eligible hire becomes 2 on ordinary departure and town LOAD keeps it, but the mission actor is detached. An already zero bank entry stays zero. See R2-SESSION-195, R2-SESSION-367.
+
+EN, Medium for file lookup and the installed error handler. With no unit for speaker 23 the fallback requests fmage body -57. A failed open reports a fatal load error with the file name and takes the abort path. Exact dialog visibility depends on the handler. L2.04016 and L2.04020 are read now: signal 0x16, then exit 3 on the returning path. This replaces the Medium on the exit code for that path only. The slot +0x94 handler, the visible box and the absent key opening as 0 stay Medium. See R2-ENGINE-729.
+
+EN, High for the cut in R2-ENGINE-5257, Medium for the live human bindings in talk 70. Copy (36,140) to (108,232), 72 by 92, at (8,7) of the 88 by 108 box. See R2-ENGINE-730.
+
+EN, Medium for other screens assuming continued rendering. No immediate in-mission removal on the traced path. The hero can remain through a blocked send or retry until removal with 0x97 after the clock passes the mark. Winsock adds 300 clock steps. DirectPlay TCP/IP stops a client over 65536 queued bytes; equality alone passes. Delay depends on link and scheduling. See R2-ENGINE-5992.
+
+- Second game: at a mission's start EN moves a flier the map placed for the player to the drop and RU leaves him; walkers stay; no installed campaign map places such a flier (R2-ENGINE-530, High).

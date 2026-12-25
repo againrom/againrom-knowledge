@@ -221,6 +221,9 @@ The hurt hook reads a voice bank's `die` file for `k = 3` and its `hard` file fo
 silent within 1500 ms of the drawable's voice timestamp `+0x190`, which `k = 3` neither tests nor
 sets (`ANIM-094`, `ANIM-095`).
 
+A `0x73` blow plays no frame of a body. A state sync at stage 1, from bleeding or from a heal that leaves the body down, shows
+D−2, D−2, D−1, D−1 for one tick each, D being `DyingPhases`. Two in one tick give one such replay; a later one starts it anew (`ANIM-765`).
+
 The named death, bleed and session-entry routes stand. A projector call is not
 necessarily an ordinary state-sync send: mask 0 and mask `0x80` alone do not
 emit one; effective-mask admission is ANIM-129. The finite remaining caller
@@ -254,7 +257,7 @@ Same clock, different mechanism, no second driver. The routine that ticks every 
 increments `CMapView+0xa70`, and a placed object's frame is a pure function of that counter and its
 cell — `Index + T[(animCtr + col·(row+1)) mod class+0x3c]`, recomputed at every draw, with no
 per-instance state at all (`TERR-SPR-042`, `REG-OBJ-046`). The animated arm's gate is the four-corner `0xc000` test that 0 of
-880 704 cells of a shipped **map file** satisfy (`TERR-TILE-044`) — but those two bits are
+880 704 cells of a shipped **map file** satisfy (`TERR-TILE-044`) — but those two bits are. The track ends with the shorter list; only a time of 0 gives no step, a negative one is read as a huge number.
 **runtime** state: `vt+0x48` ORs `0xc0` into the tile word's high byte at exactly those four corners
 around every drawable, and the 32-tick sweep `R0374` clears bit 14 map-wide (`ANIM-TICK-011`).
 Those two bits are the **fog of war**, and the gate holds on exactly the cells the local player can
@@ -356,3 +359,7 @@ at any stage. — ANIM-330, AI-768
 ## Readings of routines without a claim (first game)
 
 - First game, network: the server answers 0x08 and 0x09 with a text (0x09 also asks it to end) and 0x1c with a move order, but nothing was found that sends them. Eight more kinds are known to the reader alone. No kind is made without a reader (all Medium) (SESSION-445, High / Medium).
+
+## ROM1 program paths
+
+For equipment during death, see the [related rule](state-projector.md#rom1-program-paths) (ANIM-131).

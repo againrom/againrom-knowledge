@@ -114,6 +114,7 @@ for this former within-chapter Unknown. Every win arm unlocks before it routes,
 except the last-mission arm, which unlocks nothing. After mission 10
 `AutoGetMission` leads straight to mission 20, so the first inn that can offer
 its nine types is the one after mission 20. — TAVERN-106
+Side mission 41 adds type 10: chapter 40 then offers 14, 6 and 10, chapter 50 offers 14, 6, 10 and 13. (TAVERN-UNLOCK-043)
 
 Mission 20 is a useful boundary case. Its record names type 1, but type 1 is not enabled until
 side mission 111, so the mission-20 shelf is empty. The next main mission, 30, names type 14;
@@ -285,6 +286,7 @@ stage 0, and the stock units of type 10 and type 8 pass every term, so these cel
 draw `Unit10` and `Unit8`. That no other Human non-hero unit matches earlier
 is Medium; a party hero cannot match.
 — TAVERN-101
+After a town LOAD too, NPC10_1 gives picture and statistics of npc90 and NPC08_2 those of npc59. (TAVERN-101)
 
 A mercenary not yet hired uses the same `Unit<id>` sheet as a hired one. In the cell the hired flag only adds text 257. The
 middle button and a double click on a talk cell open the talk through one routine. — TAVERN-113
@@ -480,9 +482,8 @@ and SAVE requested before the exit/commit remain Unknown.
 
 The named local hire bodies compare money with squad price and check unlock
 membership. No explicit party-headcount comparison occurs in those bodies or
-the read spawn loop; unread constructors, insertion, publication and indirect
-routes leave a global party-size ceiling Unknown. No size-specific disabled
-button state is established. — TAVERN-LIMIT-040
+the read spawn loop, nor on the page before them or in the list appends (High).
+No ceiling on the party's size was found (Medium: indirect routes). — TAVERN-LIMIT-040
 
 A price above the purse does not disable or dim the Hire button: paint and press compare no price. The release does, and plays the refusal
 sound. — SHOP-322
@@ -506,6 +507,7 @@ does not settle the remaining native behavior or voice. — TAVERN-ROOTS-045
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+Of two copies of a new book one remains, one second apart or in quick succession; only two releases inside one pacer step use up both. (ITEM-353)
 
 A hired or map-placed person of a class below 0x1a is drawn with the class of its type word, not from its equipment. The spawn body tests only a
 nonzero count per element, neither shelf, unlock list nor a head limit; those bound the offer in the inn view, and the hire also
@@ -539,3 +541,12 @@ changes no gold. — TAVERN-150 (High / Medium)
 The figure panel installs its own table before preparing its two picture buffers (TAVERN-196).
 
 The inn formats the working count over the full count and prints the price separately as a signed decimal (MERC-POOL-011).
+
+## ROM1 program paths
+
+The page's hire button reads one flag per squad type: set, it dismisses; clear, it tests the purse
+and hires. Neither the page nor the hire routine nor the appends compare a head count (High). Each
+squad on offer can be hired once a visit while the money lasts; no other test was found (Medium).
+(TAVERN-LIMIT-040)
+
+For the refund on rebuild, see the [related rule](../sav/groups.md#rom1-program-paths) (PARTY-043).

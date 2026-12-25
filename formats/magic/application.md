@@ -21,7 +21,7 @@ A null source skips the source callback, negative source HP clears the source,
 and zero/positive HP admit virtual+64. A duration-only timer does not make that
 periodic call. Later death credit reads target+40 and can name a different actor;
 an intervening source+48 callback precedes the source+60 award. Native lifetime,
-later repairs and first-consumer chronology remain Unknown. — SAV-909, SAV-910
+later repairs and first-consumer chronology remain Unknown. — SAV-909, SAV-910. A dead source stays a valid object and gets no credit from Poison (MAGIC-1100).
 
 ## PointEffect target identity and caster non-persistence
 
@@ -46,7 +46,7 @@ including the one `Serialize`'s LOAD performs, and is not part of any
 null caster immediately after LOAD, independent of whether its own target
 lookup hits or misses. — SAV-1011
 
-In an EN run two AreaEffects reloaded while running read a null caster `+0x3c` on every tick after LOAD and kept damaging their target (Medium: one run). — MAGIC-730, SAV-1011
+In an EN run two AreaEffects reloaded while running read a null caster `+0x3c` on every tick after LOAD and kept damaging their target (Medium: one run). — MAGIC-730, SAV-1011. The spell pays nothing after LOAD; the kill award follows the credit saved in the victim (MAGIC-1099).
 
 The archive's own create/factory dispatch for that LOAD-path construction is
 now traced rather than assumed: `CArchive::ReadObject` resolves the class
@@ -378,7 +378,7 @@ Spell::Apply(caster, target, x, y)                                  R0003
 
 **Control Spirit.** The by-name constructor takes the first Units row whose name equals `Ghost` exactly (case-sensitive, ordinals from `0x1a`, skipping `0x1c`..`0x3e`); the Humans table is not consulted, and the row is identical on EN and RU (`MAGIC-249`). The corpse is found by cell equality against the target cell, not by the target pointer, and is consumed before the new actor is placed at radius 0; a placement failure deletes the new actor and leaves the corpse consumed (`MAGIC-251`). The mission difficulty is not applied in the arm or in the constructor chain (`MAGIC-250`, Medium). The item entry refuses only spell id 14, so an item or scroll cast of id 25 reaches this arm (`MAGIC-251`); no authored weapon or item carries id 25, and a shop Scroll or Book can (`MAGIC-252`, Medium). `MAGIC-SING-019` (c) is narrowed by these claims. The search walks the list at `[[L00285]+0x14]+0xc` + 4 from the node at `+4` (the head word, Medium) along the next links and stops at the first actor with stage `+0x13c` = 2 whose Position word `+2` equals the target cell's (`sete`, exact); with no match the cast function returns through its common exit, with no store and no refund. At radius 0 the placement fails when the corpse's own cell is blocked for the new actor's mask or occupied, for example by a living actor standing there (Medium; `MAGIC-539`'s Medium clause). The Ghost row's cells for slots 0..37 are streamed into the new actor, a `-1` cell skipping its store, and the arm then replaces seven of them from the corpse (`UNIT-191`); the corpse's health maximum is halved toward zero with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; `MAGIC-570`), so a maximum of 0 or 1 leaves the Ghost at health 0 in those instructions (Medium for the later life at health 0).
 
-In `R0037`, health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count, and at the count's end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. Whether a raised Ghost starts with `+0x13c` = 0 and on which tick the routine first runs are unread (`UNIT-224`, Medium). The attack and cast paths keep their victim as an object pointer, not an id; no read body re-resolves or clears it, and the id-release routine is unread; whether the corpse list's container word can be 0 during a cast is Unknown (`MAGIC-657`).
+In `R0037`, health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count, and at the count's end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. Whether a raised Ghost starts with `+0x13c` = 0 and on which tick the routine first runs are unread (`UNIT-224`, Medium). The attack and cast paths keep their victim as an object pointer, not an id; no read body re-resolves or clears it, and the id-release routine is unread; whether the corpse list's container word can be 0 during a cast is Unknown (`MAGIC-657`). For a Ghost born at health 0 the arm lasts 13 ticks and ends at stage 5.
 
 **Which spell is aimed at what.** `Spell Target` (title 5, `getParam(row, 4)` at `R0621`)
 routes the *cast*: 1 carries the target unit, anything else carries the point. `Distribution
@@ -438,7 +438,7 @@ one more per 20, 7 from power 100 (the clamped forms stop at 100; the helper `R0
 item power from −20 to −39 gives 1, from −40 to −59 gives 0, and below −59 the byte
 wraps to 255 and below (`MAGIC-486`). This call is the
 selector's one rel32 caller (census of rel32 transfers in `.text` and aligned dwords; immediates and computed calls not searched;
-`MAGIC-474`). Its edge gap measures each candidate from the candidate's nearest footprint cell (`AI-813` has the per-axis arithmetic; `MAGIC-736` adds the nearest-cell form).
+`MAGIC-474`). Its edge gap measures each candidate from the candidate's nearest footprint cell (`AI-813` has the per-axis arithmetic; `MAGIC-736` adds the nearest-cell form). Entry 101 replaces the return address and no ray is applied (AI-871).
 
 The selector first alarms the primary and applies the directional hostility flip. It asks
 `R0110` for the caster group's shared candidate lists: sight is cleared once and stamped by
@@ -489,7 +489,7 @@ Distribution column is 1, so the application binds the entry's pointer and does 
 (`MAGIC-450`; static reading of the listings, Medium: `R0619`'s callees are unread and `MAGIC-241` grades the
 admission path Medium). High for the instructions and table rows; Medium for completeness: three instruments agree
 and a call through a computed address is not covered, 62 Units rows carry no value and are read as size 1, and the
-receivers of `vt+0x1c` are the 20 vtables of `AI-557` only.
+receivers of `vt+0x1c` are the 20 vtables of `AI-557` only. For a creature of side 2 at rest the record is its anchor cell with fine 255 on both axes, and a SAVE in the flight holds it. The structure casters of the EN Horror.alm take this path when a hostile unit enters their range.
 
 A weapon-borne release (`R0002`) passes the victim as target and 0, 0 as the point bytes; the bytes build the point only for a null victim (cell 0, 0, fine 0x80). For a non-null victim and a Distribution other than 1 the area effect is centred on the copy of the victim's Position record, and its direction byte `+0x4a` is the eight-way direction from the caster's cell to that point, with the caster's own cell giving 7. The caster's cell is not a landing operand (`MAGIC-571`, High; Medium for the victim's size adjustment and for the victim being non-null).
 
@@ -588,9 +588,9 @@ draw. Heal 6 requests B+1..B+S for positive S, then caps against missing
 HP. None of these is the generic harmful row-pair path. — MAGIC-302
 
 Heal applies only to a target with signed health above −10 and a nonzero health regeneration period
-`+0x98`; Catapult and Ballista ship a zero period, so the gate skips them unless `+0x98` is written later
-(writers of `+0x98` not censused, Medium). A full-health target gets 0, and a body
-at −9..0 is healed and revived by the health helper. — MAGIC-485
+`+0x98`; of the installed units only Catapult and Ballista hold 0, and the gate skips them. No store by a
+fixed offset in `L17286`..`L27909` changes the word after the constructor, the Units row and LOAD.
+A full-health target gets 0, and a body at −9..0 is healed and revived by the health helper. — MAGIC-485
 
 In one EN run four Heal casts whose target read 380 at the apply (one cast after a poke to 380 in a hold; in another a poke to 360 did not hold and the apply hold read 380) all ran the apply and the experience call with spell id 6; the mana charge per cast was not bounded by the reads (`MAGIC-727`, High / Medium; with `MAGIC-722` and `MAGIC-485`).
 
@@ -820,7 +820,7 @@ A hero mage's book Heal at a hostile unit has paid its mana at admission and, un
 
 ## Weapon spell on a Building and the kill byte
 
-A mage with a castSpell weapon that attacks a Building converts action 3 to a cast with no mana charged. The wrapper `R0002` returns without a cast for spell id 14, which the admission `R0268` applies over the collector list (what that list holds for a Building target is unread), and otherwise calls `R0003(attacker, victim, 0, 0)`. A direct-damage payload that reaches a Building takes the Building rule of `R0653`. The four Building constructors install vtable `R0492`; slots `+0x2c` and `+0x34` of it are read as false and true (UNIT-STRUCTREACH-063), and three further Building-lineage vtables hold the same slot targets (MAGIC-528, High / Medium). Fire Arrow (id 1) and Lightning (id 13) reach the Building rule through the PointEffect, and the rule changes the state words when its result is positive (MAGIC-531, Medium); whether the PointEffect tail stores at the Building's `+0x40` and `+0x48` is unread (MAGIC-517). Prismatic Spray (id 14) loads a pointer at `[primary+0x158]` and stores through it (MAGIC-529, Medium), and the Stone Curse (id 20) child builds before any target test and its slot `+0x3c` writes at `+0x144` and `+0x150` of its argument (MAGIC-530, Medium); a Building from the allocation at `L19151` is 0x6c bytes, so those offsets lie past it, and the runtime consequences remain Unknown. The queued Stone Curse child receives the Building itself on the second PointEffect branch (Medium).
+A mage with a castSpell weapon that attacks a Building converts action 3 to a cast with no mana charged. The wrapper `R0002` returns without a cast for spell id 14, which the admission `R0268` applies over the collector list (what that list holds for a Building target is unread), and otherwise calls `R0003(attacker, victim, 0, 0)`. A direct-damage payload that reaches a Building takes the Building rule of `R0653`. The four Building constructors install vtable `R0492`; slots `+0x2c` and `+0x34` of it are read as false and true (UNIT-STRUCTREACH-063), and three further Building-lineage vtables hold the same slot targets (MAGIC-528, High / Medium). Fire Arrow (id 1) and Lightning (id 13) reach the Building rule through the PointEffect, and the rule changes the state words when its result is positive (MAGIC-531, Medium); whether the PointEffect tail stores at the Building's `+0x40` and `+0x48` is unread (MAGIC-517). Prismatic Spray (id 14) loads a pointer at `[primary+0x158]` and stores through it (MAGIC-529, Medium), and the Stone Curse (id 20) child builds before any target test and its slot `+0x3c` writes at `+0x144` and `+0x150` of its argument (MAGIC-530, Medium); a Building from the allocation at `L19151` is 0x6c bytes, so those offsets lie past it, and the runtime consequences remain Unknown. The queued Stone Curse child receives the Building itself on the second PointEffect branch (Medium). The cast takes no mana; whether it goes on depends on a word past the end of the Building.
 
 At a Building the PointEffect tick's `vt+0x34` arm calls the DirectDamage child and then stores only the effect's own byte `+0x40`; the child applies the Building rule max(B+r-5, 0) with the payload's B and S. Over the cells of the Humans table with the mage bit (EN = RU) 11 of the 22 Fire Arrow cells and 1 of 14 Lightning cells can take 0 (the Generator table holds 4 more Fire Arrow cells, 2 with minimum 0) (Medium, `MAGIC-617`).
 
@@ -851,6 +851,7 @@ The dead-list word `[[L00285]+0x14]+0xc` that Control Spirit and the phase-12 pa
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+Of two copies of a new book one remains, one second apart or in quick succession; only two releases inside one pacer step use up both. (ITEM-353)
 
 By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effect slots `+0x3c`, `+0x40` and `+0x48` and stored nowhere: a
 charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
@@ -861,7 +862,7 @@ amended by it).
 
 - The owner pointer `+0x44` of an effect on another unit is not cleared when its caster dies; the caster's object stays on the
   dead list. The cast stores 0 when the caster's `+0x3c` is 0. Deleting a hired unit clears no such pointer in the bodies
-  read (Medium) (SAV-1787, MAGIC-454).
+  read (Medium) (SAV-1787, MAGIC-454). The mission end ends every effect on the party, so a dismissed mage leaves none in force (MAGIC-1100).
 
 In one EN run Protection from Fire on a plain creature left its Fire resistance word at 0 before a save and after a
 load; only the modifier word `+0x104` took the 50; damage was not measured (MAGIC-839).
@@ -880,7 +881,7 @@ The teardown, the retire pass and the walkers of the World effect list do not cl
 counted). The tick applies the payload if the body still has an owner, skips it if not, and ends the effect in
 both cases (MAGIC-901, High / Medium). Ordinary retirement between effect passes moves the target to the dead list (Medium for survival).
 
-A Ghost of maximum 0 ends the program when a mage with Heal is near: the heal search divides by the maximum. — MAGIC-570, MAGIC-916
+A Ghost of maximum 0 ends the program when a mage with Heal is near: the heal search divides by the maximum. — MAGIC-570, MAGIC-916. A Ghost of health 0 is at stage 1 at once and at stage 5 when its wind-down count ends. With no healer near it enters stage 1, then 5; a blow can reach it, and an enemy chooses it only when he has no other victim in reach.
 
 ## Bounds of a protection and the end of one of two effects (first game)
 
@@ -899,3 +900,7 @@ the part the bound hid. A second timed effect with the same id replaces the firs
 
 - First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130). Body armour above slot 1 bypasses the pack action checks. Continued selection at stage 1 is unverified.
 - First game: a bare SpellEffect would do nothing and never end by itself; a bare Token has no end byte, and the pass reads past its object (what then happens is Unknown). Play makes neither (Medium); only the makers by class name do, which a LOAD uses. (MAGIC-992, High / Medium)
+
+First game: a cloud or point spell loaded from a save pays its caster nothing for its hits. If it kills, the award goes only to a character (type 0x21..0x3f) that the victim's saved kill credit names; with no credit it goes to nobody. (MAGIC-1099, High)
+
+First game: a spell in force outlives its caster. Poison then credits nobody, an area spell of direct damage still pays the dead caster per hit, and no kill award goes to a dead caster. (MAGIC-1100, High / Medium)

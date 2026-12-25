@@ -83,7 +83,7 @@ application merely refreshed a Poison whose source `+0x44` remains the first
 producer. Later Poison HP application still consults that retained source
 (`MAGIC-AREASOURCE-161`). Eventual training and kill attribution retain the
 gates and limits of `MAGIC-ITEMTRAIN-116`, `MAGIC-ITEMKILL-117` (amended and partially retracted in the ledger) and
-`MAGIC-ATTRGATE-118`.
+`MAGIC-ATTRGATE-118`. Awards: MAGIC-1099, MAGIC-1100.
 
 `MAGIC-CLOUDEND-163` qualifies `MAGIC-AREAEND-041` (amended and partially retracted in the ledger): identity-gated cell removal
 recounts and recomputes layers. If the cell record becomes empty, the complete

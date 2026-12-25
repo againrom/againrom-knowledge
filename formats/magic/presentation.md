@@ -178,6 +178,7 @@ The fallback is unscaled and does not add SelectionX1/Y1. Both raw
 A is `P28/P2c + 128*(TileSize-1)`, not necessarily raw caster `+08/+0c`.
 The complete origin window reads no animation frame or equipment pointer;
 the action clock determines when it runs. — MAGIC-261
+No picture shows a flying spell on its release point: it has moved one step before the first paint. (MAGIC-261)
 
 For the normal actor-target branch, the producer initializes projectile aim
 `+88/+8c/+90` from the target's cached centre `+58/+5c` and height `+10`.
@@ -187,6 +188,7 @@ raw source x/y. A simulation actor target can still become a client point
 projectile through the spell route; the simulation preparation point is
 separate from this cached client aim. First draw and cache-refresh ordering
 remain Unknown. — AI-675
+The first picture of a Fire Arrow is 25 to 30 pixels from the release point, that of a Fire Ball 48 to 58, at 4 and 8 cells and more. (AI-675)
 
 In `R0551`, human state 8 uses the idle weapon/shield name selection.
 The selector's branches and name-to-ID stores are High. Its class-store path
@@ -233,6 +235,7 @@ Odd facing values share the preceding even pair. Teleport uses `(-48,-57)`
 for all human classes. Integer values and direction labels are High;
 the eight-fine-units-per-map-pixel interpretation retains Medium confidence.
 — MAGIC-263
+The first painted point is the release point plus one flight step. (MAGIC-263)
 
 Within the twelve shipped Units rows with positive spell slots,
 Goblin_Sling.4 (79), Orc_Bow.4 (65) and Bat_Sonic.4 (70) have arrays.
@@ -252,6 +255,7 @@ Visible SAVE records current `Prj<ID>/x` and `/y`, without a separate
 immutable launch-point leaf. Simulation transport has a separate caster
 Position. Native SAVE/LOAD continuation remains unobserved.
 — MAGIC-266, MAGIC-267
+The first picture after LOAD shows neither path nor light of a bolt in flight; the first step draws a new random path. (MAGIC-267)
 
 **The flight length is an engine table, not data.** 51 index bytes over pictures 10..60 through an
 8-entry jump table. Seven ids are non-zero:

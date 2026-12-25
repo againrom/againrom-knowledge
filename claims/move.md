@@ -2601,7 +2601,7 @@ loaded from `[X+0x154]`, or is ECX at the entry of a routine whose rel32 callers
 |---|---|---|---|---|
 | MOVE-240 | R0050 stores mover +0x72 from R1345 and +0x82..+0x85 from four Position getters; R0057 stores +0x86..+0x89 from Position bytes +0, +1, +4, +5; the n1 census holds no typed load of +0x82..+0x89. | High / Medium | ✔ promoted (amended) | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
 | MOVE-241 | R0054 stores mover +0x06 from the word at [actor+0x17c]+8, +0x70 from Position +2 and +0x9c = 0; R0043 stores +0x94 from a local cell word and +0x96 from Position +2 before it increments +0x09. | High | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
-| MOVE-242 | Code at L19530..L19531 (census: same stores at L19532, L19533, L19534, not windowed) keeps a 16-entry mover table: count +0x0b, kind +0x0c+k, words +0x2c+2k, +0x4c+2k, a byte +0x1c+k from [esp+0x38]; entry unknown. | High / Unknown | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| MOVE-242 | Code at L27921..L27922, holding L19530, keeps a 16-entry mover table. No relative call or jump and no stored address in the image aims into it: no use of it by the program was found. | High | ✔ promoted (amended) | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | MOVE-243 | The n1 census finds no operand on a mover-typed base starting at or covering mover bytes +0x03, +0x0c..+0x2b, +0x2e..+0x4b, +0x4e..+0x6b, +0x79..+0x7b, +0x8e, +0x8f, +0x9e, +0x9f, +0xa5, +0xb2, +0xb3. | Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
 
 ### MOVE-240
@@ -2643,7 +2643,7 @@ at `+0x94`.
 ### MOVE-242
 
 Listing `w23-L19530-multi.txt`; the routine at the nearest rel32 call target below, `L19538`, returns at
-`L19539` (`w22-L19538.txt`), so the code belongs to a routine entered otherwise.
+`L19539` (`w22-L19538.txt`), so the code belongs to another routine.
 
 - `L19540`: byte `[mover + k + 0xc]` := 2, `L19541`: word `[mover + 2k + 0x2c]` := `bx`, then word
   `[mover + 2k + 0x4c]`; before them `cmp byte ptr [esp+0x10], 0x10` with `jae L19542` (`L19543..L19544`) bounds
@@ -2654,11 +2654,11 @@ Listing `w23-L19530-multi.txt`; the routine at the nearest rel32 call target bel
   `L19533` and `L19534` (word stores), not windowed.
 - No ROM1 claim names an address in `L19551..L19552`.
 
-**Confidence.** High for the stores and the bound. Unknown for the routine's entry, callers and the table's readers.
-
-**Unknown.** Entry and callers; readers of `+0x0b..+0x6b`.
+**Confidence.** High for the stores and the bound, and for the census. Unknown: the table's readers, and an entry by an address computed from outside the range.
 
 **Amends.** None. **Extends.** `SAV-TURNLOAD-822` (bytes of its raw block).
+
+**Amended.** EXP-0809. The routine starts at `L27921` and returns at `L27923` with 0x18 bytes of arguments. No relative call, relative jump, conditional jump or stored dword of the whole image aims into `L27921..L27922`. The same holds for its neighbours `L19551`, `L27924` and `L27925`. No entry was found; an address computed from another base is not covered by the census.
 
 ### MOVE-243
 
@@ -2684,7 +2684,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-230 | Picker B reads a moving victim's live fine centre (cell and sub-cell bytes plus (n-1)*128); the slope is spilled to single precision and both truncations chop; the image requests 53-bit and 64-bit precision. | High / Medium / Unknown | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| MOVE-230 | Picker B reads a moving victim's live fine centre (cell and sub-cell bytes plus (n-1)*128); the slope is spilled to single precision and both truncations chop; the image requests 53-bit and 64-bit precision. | High / Medium / Unknown | ● active (amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### MOVE-230
 
@@ -2701,6 +2701,8 @@ Committed listing `EXP-0494` `disasm-pickerB-R0435.txt` (`R0435`..`L19356`). No 
 **Unknown.** Settle with the original: in a running session break at `R0435` during a pursuit of a moving victim and record the x87 control word, both actors' Position bytes and footprint, the single at `[esp+0x20]` and the intercept returned at `L19378`.
 
 **Amends.** `MOVE-098`: its Unknown on the control word is bounded by the image census; the word stays Unknown. **Extends.** `MOVE-098`, `MOVE-087`, `MOVE-097`, `FAME-027`, `AI-373`.
+
+**Amended.** EXP-0809. The effect of the precision on the first cell is bounded in `MISSION-107`: none between 53 and 64 bits, one cell in rare cases at 24 bits.
 
 ## Zero-stride diagonal transit under the walk arm (EXP-0691)
 
@@ -3447,7 +3449,7 @@ Windows `evidence/nav/p1/q5-r0451-R0451.txt`, `evidence/nav/p5/q5-r0451-tail-L22
 |---|---|---|---|---|
 | MOVE-404 | ROM1 fires an entry trap in `R0458`, for movement domains 1 and 2, from the footprint occupy `R0050`: crossings, placement, relocation and teleporter arrival reach it whatever the order; frequency in play is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 | MOVE-405 | ROM1 keeps a static route keyed by goal cell `mover+0x74` in the walk and by victim `mover+0x7c` in the pursuit, compared only when centred outside the stop distance; a crossing frees only the near list; the walk never sets `mover+0x7c`. | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
-| MOVE-406 | ROM1 stepper `R0054` stores the next cell in `mover+6` and claims its footprint (0x40 domains 1 and 2, 0x80 domain 3) before the turn, testing no rival; a reset at a cell centre clears the turn and the bit outside the current footprint. | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MOVE-406 | ROM1 stepper `R0054` stores the next cell in `mover+6` and claims its footprint (0x40 domains 1 and 2, 0x80 domain 3) before the turn, testing no rival; a reset at a cell centre clears the turn and the bit outside the current footprint. | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### MOVE-404
 
@@ -3542,12 +3544,11 @@ Windows `evidence/nav/r1-rom1/q11-R0054.txt`, `q6-R0007.txt`, `q6-R0045.txt`, `e
 **Confidence.** High for the order of stores, the bits and the cancellation, read as instructions. Medium for the rival
 case, a composition with `AI-882` and `MOVE-395`, and for domain values per class.
 
-**Unknown.** Run: order a 2 by 2 unit and a walker into one cell from opposite sides with a turn first; log
-`mover+0x06`, `+0x80`, `+0xa6` and the plane byte of the cell per sub-tick, with a stop order given mid-turn.
-
 **Extends.** `AI-888`, `MOVE-395`.
 
 **Amended.** `MOVE-438` observes the claim during the turn; two claims on one cell did not occur.
+
+EXP-0809. The rival case is read to the end in `MOVE-618`: both units enter.
 
 ## Labels of an earlier near search (EXP-0749)
 
@@ -3581,10 +3582,10 @@ leads there.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-434 | EN run, mission 10: in 3 903 sub-ticks the entry trap site `L06049` was hit 3 times, each by the hero walking (pending 1) onto trap cells (21,63) or (22,64), from `L02043`; `L06050` had 0 hits. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
-| MOVE-435 | EN run: a Guard member walking back to its post got a new static list and `mover+0x76` while `mover+0x7c` still named the lost victim; when it met him again one pass cleared `+0x7c` and the next set it with a new list. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| MOVE-435 | EN run: a Guard member walking back to its post got a new static list and `mover+0x76` while `mover+0x7c` still named the lost victim; when it met him again one pass cleared `+0x7c` and the next set it with a new list. | High / Medium | ✔ promoted (amended) | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | MOVE-436 | EN runs, mission 10: each authored Sack's cell slot `+0x10` held its live address, ids 0x37 to 0x3a; gold dropped in play got id 0x3b; a save holds the old addresses and LOAD keeps the ids and stores new addresses. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
 | MOVE-437 | No two placed units of one map name one start cell in the 28 maps of the EN `scenario.res` (2 333 type-6 records); in EN runs of missions 10, 60 and 151 no two units had one Position at sub-ticks 5 to 7. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
-| MOVE-438 | EN run, creatures moved by pokes: in the first 600 logged footprint hits of `R0178` for size-2 units (475 with tested cell 0) `R0402` returned 0 and the search `R0055` was called; 462 size-2 crossings gave no overlap. | High / Medium / Unknown | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| MOVE-438 | EN run, creatures moved by pokes: in the first 600 logged footprint hits of `R0178` for size-2 units (475 with tested cell 0) `R0402` returned 0 and the search `R0055` was called; 462 size-2 crossings gave no overlap. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### MOVE-434
 
@@ -3618,9 +3619,9 @@ Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 5, map 1
 **Confidence.** High for the values of this run. Medium as a rule: one unit, one return, and the walk's list was empty
 at the second meeting; with entries left the case `MOVE-405` describes was not seen.
 
-**Unknown.** A second meeting before the walk's list is used up.
-
 **Extends.** `MOVE-405`, `AI-POST-097`.
+
+**Amended.** EXP-0809. A second meeting before the walk's list is used up follows from `R0043`: the cached victim is the same, so the home list stays. The guard enters the next cell of the near list, or, when that is empty, the first step of a near search that still aims along the home list. The home list goes only when `mover+0x09` exceeds N/3 + 1; a last pursuit count `+0x8a` of 5 or less then gives one node at the post, and above 5 a full search to the victim.
 
 ### MOVE-436
 
@@ -3678,10 +3679,11 @@ the gate at the head of `R0016`. Clusters were sent to swapped, mirrored and com
 **Confidence.** High for the logged values. Unit movement came from pokes, partly outside the plan. Medium that the own
 footprint is what hits: the hit cell of the square was not logged. Unknown for a foreign unit on the far corner alone: it did not occur.
 
-**Unknown.** A route whose next footprint has only its far corner taken by another unit; two units claiming one cell; a
-stop order during the turn.
+**Unknown.** A run with a foreign unit on the far corner alone and with a stop order during the turn.
 
 **Extends.** `MOVE-395`, `MOVE-406`, `MOVE-WAIT-008`.
+
+**Amended.** EXP-0809. Two units that claim one cell are read in `MOVE-618`. For the far corner: `R0178` tests every cell of the next footprint against the mask, so a foreign unit there counts like any other.
 
 ## One pass of the actor walk: units linked, units unlinked, the party's place (EXP-0775)
 
@@ -3959,3 +3961,24 @@ Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
 **Unknown.** At which moment after death the unit object ends; that was not asked here.
 
 **Amends.** `MOVE-137`: its Unknown on the inner callees is answered. **Extends.** `SAV-WLIST-040`.
+
+## Questions that waited for a run (first game)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-618 | First game: two ground units can claim one cell, and both enter it. The one that needs no turn enters first. The later one steps in without a test, gets no cell slot there, and the two stand on the same cell. | High | ✔ promoted | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+
+### MOVE-618
+
+- Who claims. `R0054` claims the next cell of its near list without a test (`MOVE-406`). The plane test of `R0178` runs only when the near list is empty or `mover+0x78` is above DynamicRefreshRate (`map+0x585c0`, 32 in code and in the installed file, `MOVE-PARAM-006`). Two units whose lists were built before either claimed the cell therefore both claim it.
+- Who is first. The step begins in the pass in which `mover+0x00` equals `mover+0x01` (`L06896`). A unit that faces the cell starts in the pass of its claim; a turning one starts when its turn is done.
+- The later unit. Each pass of a turn raises `mover+0x78` by 1. While it is 32 or less the unit takes the same node again and steps with no look at the plane. Above 32 a new near search runs and avoids the cell.
+- The crossing. `R0047` frees the old cells, writes the new Position, then calls `R0050`. The footprint test there calls two empty routines when it fails. `R0458` returns 0 for a cell whose ground slot is taken, and `R0050` stops at that cell. The Position is not taken back.
+- State of an overlap. The later unit holds no slot in the shared cell, nor in the cells of its square that come after it in the walk (row by row from its anchor).
+- Leaving. `R0057` clears the slot of a cell without comparing the unit in it. The later unit, when it leaves, clears the slot of the first; the first, when it leaves then, stops its release at the empty cell.
+
+**Confidence.** High: the claim, the test, the step, the crossing, the occupy and the release are read whole. No run has shown the case; 462 crossings of `MOVE-438` did not contain it.
+
+**Unknown.** How often play leads there.
+
+**Amends.** `MOVE-406`, `MOVE-438`, `UNIT-452`.

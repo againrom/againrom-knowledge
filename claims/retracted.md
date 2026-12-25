@@ -1,5 +1,11 @@
 # Overturn history
 
+## EXP-0810: questions that waited for a run
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-1990` (the waiting scroll only; the stores, the carried words and the deletion stand) | Verbatim: "a scroll still waiting goes back to the pack (`R0014`)" | High | [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), SAV-1990 | `R0014` returns the item only when `+0x64` holds a Spell of the scroll's id. With another old Spell the scroll is lost; with 0 the read at `L21185` stops the program. | **REFUTED** — partially retracted |
+
 ## EXP-0796: a unit on the border of a map
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
@@ -1997,3 +2003,10 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `SHOP-DUP-028` (the clause on random draws only; the compare, the stack rule, the callers of `R1743` and the merge of potions and returned pieces stand) | Verbatim: "Randomly drawn stock is never deduplicated", "Random draws from `R1711` use plain `CObArray::Add`" and "Randomly drawn equals remain separate" | High | [EXP-0802](../experiments/EXP-0802-unread-t/EXP-0802.md), SHOP-468 | `R1711` hands each drawn piece to `L13166` (`L26171`). That routine walks the drawn list, asks `R0928` for an equal entry when the piece stacks, adds the count to it and deletes the piece (`L26172..L26173`). Only a piece that does not stack is appended beside an equal one. | **REFUTED** — partially retracted |
+
+## EXP-0811: the second writer of slot 90, and the units a map gives the player
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-658` (the reach of the second runtime writer of slot 90 only; the literal stores and their addresses stand) | Verbatim: "that belongs to the function at `R1616` (no separate prologue), with exactly one direct `E8` caller, `L08551`" and "Slot 90's two runtime writers are thus reached by two structurally different mechanisms" | High | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) | `R1616` returns at `L27927` and `L27928`. `L08550` is a routine of its own; no call, jump or stored address in the image leads to it. So of these two runtime increments of slot 90 only that of script action 1 (`L08546`) runs. | **REFUTED** — partially retracted |
+| `MISSION-START-001` (the count by colour id and the effect of the walk on map units only; the walk's list, the hero's cell, the radius and the `"Humans"` lookup stand) | Verbatim: "roster slot 1 owns 19 of 2333 type-6 records", "The owner key is the type-5 `+0x00` id of `ALM-GRP-041`" and "On those five maps the drop cell overwrites the map-authored positions of the player's own units." | High | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md), `ALM-OWN-039`, MISSION-389 | The owner word is the slot number. The player owns 9 records on 4 maps. The walk asks who stands in the unit's cell (`L24806`) and passes over a ground unit that the map has placed, so its place stays. | **REFUTED** — partially retracted |

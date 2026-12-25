@@ -251,7 +251,8 @@ make no direct sound request. — TOWN-434
 The cutscene list uses message `0x43b`. Routine `R0820` selects it when
 bit 4 of its `+0xe4` is clear and posts at `L14390`. The action is a button
 release over main menu region 2, mask byte `0xa0`, "Cutscenes", when it is the first
-region the held button touched (MENU-364). List OK plays the selected row and reposts
+region the held button touched (MENU-364). With Shift or Ctrl held the region under the pointer at the
+release counts instead (MENU-729). List OK plays the selected row and reposts
 `0x43b`. Message `0x436` selects another arm. VIDEO-075's old message
 clause is partially retracted. — VIDEO-094, VIDEO-075 (amended)
 
@@ -264,12 +265,14 @@ raise branch. Five decoded direct callers include one conditional `0x41d`
 mission-transition route with `-1`; the start-up call passes row 0 (MENU-364).
 Indirect callers and the action labels of `0x425` and `0x41d` remain Unknown. VIDEO-075's successful-playback clause is partially
 retracted. — VIDEO-095, VIDEO-075 (amended)
+A raised film bound outlives the program only on Windows 95 and 98 (Medium: rule of the system). (VIDEO-095)
 
 The 21 music tracks come from nine literal request lists. The mission owner's
 12-entry list is shared by every mission; among those owners and the markup
 selector no per-mission list exists. The direct-reference startup absence is
 bounded; computed transfer of stored Random Order remains Unknown.
 — VIDEO-076 (amended), VIDEO-093
+On Windows of the NT line the random-track choice does not outlive the program (Medium: rule of the system). (VIDEO-093)
 
 SoundRandom loads into config and is imported into the checkbox at build.
 Fresh config defaults to zero, separately from the player's ordinary-mode
@@ -283,6 +286,8 @@ Complete startup transfer and indirect save timing remain Unknown.
 Shadows, Dynamic lighting, Object animations and Smoothing are 0 or 1,
 default 1, and persist with nine other option values and five sound values.
 Command-line switches clear graphics flags before registry load replaces them.
+The save opens the key for reading, and Windows of the NT line refuses the write
+(Medium).
 — VIDEO-077
 
 ## Unknowns
@@ -339,8 +344,10 @@ its key with read access, so its effect is Unknown (VIDEO-093).
 - First game: of 24 catch blocks in the routines L09260..L25614, 19 belong to the second display class, unused (Medium). In the live code outside the start there is one, in the frame step, and it hands the error on (VIDEO-170, High / Medium).
 - First game: the lists of side missions, documents, markers and window pictures have no largest number of entries. They grow by an eighth, 4 to 1024 places at a time. If memory is refused an error is thrown and the old entries stay (Medium: the handler at run time); that it ends the game is Medium (SESSION-440, High / Medium).
 - First game: after Alt+Tab the show step sets the mode again and restores the primary surface; the other pictures stay in system memory. The second display class has no part in it (Medium) (VIDEO-190, High / Medium).
+  The first picture after Alt+Tab back is whole: one paint message copies the kept back picture. (VIDEO-190)
 
 - First game: a sound buffer that the system takes away is never restored. The music service tests no answer of a lock or of the play position (fault or silence: Medium) (VIDEO-205, High / Medium).
+  The sound object is made once at the start: buffers that the system takes away stay silent until the program ends or their records are made anew. (VIDEO-205)
 
 The sample deletion flag controls release of the outer object after duplicate cleanup (VIDEO-SFX-086).
 

@@ -186,3 +186,10 @@ The point builder keeps low words and the setter low bytes. This does not
 establish a clamp or refusal against actual map width/height. Projected-grid
 producers, viewport/input and server boundaries remain Unknown.
 — TERR-CLICK-263
+
+## ROM1 program paths
+
+An accepted walk is clamped to 8 through size minus 9 after any formation addition (MOVE-216,
+TERR-SIGHT-116). A cell cast keeps the clicked cell: its test L13144 compares spell parameter 4
+with 2 and ignores the coordinates (High). Which clicks at the edge of the map are accepted is
+Unknown. (TERR-CLICK-263)

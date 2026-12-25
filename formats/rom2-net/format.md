@@ -174,7 +174,7 @@ EN `allods2.exe`, static reads.
 - Second game: the 159-byte record with three arrays of 26 words has no constructor call, so it is neither sent nor read (Medium: direct references) (R2-ENGINE-6123, High / Medium).
 - Second game: after an arena round (reason 3) the RU client closes its connection as the window opens; after OK the mission ends and the connect window opens, where the player must press OK; no routine read joins the next map by itself (Medium) (R2-ENGINE-6141, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761, R2-ENGINE-5766).
 - Second game: a player who leaves by the menu and one who loses his link get the same mark, Player +0xa50; no leave record was found (Medium). The hero is gone 14 to 29 ticks after the server sees the end of the link (Medium); over Winsock the mark is the clock + 300, about 4800 ticks more (EN) (R2-ENGINE-6142, High / Medium, amending R2-ENGINE-5992, R2-ENGINE-3083, R2-ENGINE-5613).
-- Second game: in teamplay (RU a2server) side 0 starts at the map's first start cell and side 1 at the second, with no test of the count; with one cell side 1 takes the word behind the list (Medium: heap), and a zero coordinate gives random ones from 30 to 99 (R2-ENGINE-6143, High / Medium, amending R2-ENGINE-5863, R2-ENGINE-5902).
+- Second game: in teamplay (RU a2server) side 0 starts at the map's first start cell and side 1 at the second, with no test of the count; with one cell side 1 takes the word behind the list (Medium: heap), and a zero coordinate gives random ones from 30 through 100 inclusive (R2-ENGINE-6143, High / Medium, amending R2-ENGINE-5863, R2-ENGINE-5902).
 - Second game: the RU client draws score record 0xc2 in a panel at (10,20) that key W toggles in a score game from the server list; in the arena F2 or control 5 of the game menu opens the full list (R2-ENGINE-6259; the older clause on a button of the panel is retracted) (R2-ENGINE-6144, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761).
 - Second game: notices 0x100 to 0x107 of the runes are rows 0xc2 to 0xc9 of patch.txt; units of the map players `Red` and `Blue` count kills for the sides; who takes a sack with a rune gets the rest of the sack (RU) (R2-ENGINE-6145, High / Medium, amending R2-ENGINE-5615, R2-ENGINE-5863, R2-ENGINE-5760).
 - Second game: any unit that a player orders to pick up takes a rune, not only a hero, and loses its timed effects. The return is scored at the cell of that player's hero, whichever unit took it, and the refusals go by the player number. When any unit of that player dies, the rune falls into the sack on that unit's cell (RU a2server) (R2-ENGINE-6260, High / Medium, amending R2-ENGINE-5863 and R2-ENGINE-6145).
@@ -263,3 +263,55 @@ EN `allods2.exe`, static reads.
 - ROM2 EN the unread test used within L2.22001 requires signed +0xa0 strictly greater than +0xa4. Equality fails. (R2-ENGINE-6122)
 
 - ROM2 EN the turn step uses the unsigned speed at +0xa in the block addressed by unit +0x1c0. A remaining turn equal to the speed finishes in that step. (R2-ENGINE-6384)
+
+## State across actions and saves
+
+- EN (High) The local host bypasses TCP acceptance via local queues. MaxPlayers 2 allows two remote sockets before separate admission checks. (R2-ENGINE-5993)
+- RU (High) a2server uses the second word without a count test. Either coordinate zero triggers two inclusive draws from 30 through 100. Actual cell Unknown without that word and RNG state. (R2-ENGINE-6143)
+- RU (High) a2server maps only admission value 1 to side 1. Both arrival sides are Unknown without the external hat records. (R2-ENGINE-5902)
+- EN (Medium) An offer is outside the saved pack. On a persistent server an older file can restore it only if still current. A successful write during absence excludes it (R2-ENGINE-7103, R2-ENGINE-5285). (R2-ENGINE-4105, R2-ENGINE-5077)
+
+## Static cases and limits
+
+
+- RU dedicated server requests the next map automatically after both lists drain. EN server-only returns to menu on the traced message path (R2-ENGINE-5766). (Medium, R2-ENGINE-5766, R2-ENGINE-4581, R2-ENGINE-5616).
+
+- EN CROSS2: after Space the original hero returns and the raised unit stays, given a separate raised object and a valid return request. (Medium, R2-ENGINE-5771).
+
+- EN and RU should fail to enter a common named map in either host order given normal message 06 delivery and different length fields (R2-SESSION-1075). (Medium, R2-SESSION-1075, R2-SESSION-981).
+
+- EN default DirectPlay TCP/IP gives up above 16000 ms packet age or above 65536 waiting bytes. A positive stamp between ticks takes 15..30 further ticks to remove the player if the clock advances. (Medium / Unknown, R2-SESSION-979, R2-SESSION-925, R2-SESSION-940).
+
+## Client observations
+
+EN modem field 3 fits 29 narrow digits typed into an empty line. (High, R2-ENGINE-6792)
+
+EN retains the new connection row in memory. A restart restores the prior registry value if read-only access is enforced. (Medium, R2-ENGINE-6348)
+
+EN TCP/IP uses latency as the shortest wait before the same unacknowledged record is sent again. A first send is not held back by it. (High / Unknown, R2-ENGINE-6555)
+
+EN hands DirectPlay an empty host address string when the TCP/IP field is empty. Which adapter answers is Unknown; DirectPlay was not read. (High / Unknown, R2-ENGINE-5996)
+
+EN sets no time limit of its own on a report: the tick waits on a synchronous URL open for each configured address. WinINet's own timeouts were not read. (High / Unknown, R2-ENGINE-5998)
+
+EN a program that has sent no 0x9c misses the clothes of the first one it receives. A later change of an already known non-hero is not sent by 0x9c. A player's hero (class 0x21 to 0x3f) gets 0x76 at each change instead; whether his clothes show at first sight was not traced. (High / Medium, R2-SESSION-1076, R2-SESSION-1036, R2-SESSION-1018)
+
+
+## ROM2 conditions in play
+
+- RU reason 3 cannot use the old connection, even if another sender later reconnects. Automatic reconnection remains unproved. (R2-ENGINE-6141, High).
+- In EN a detached eligible corpse can supply Control Spirit after the owner leaves, provided the old body update and new placement succeed. The new owner comes from the caster. (R2-ENGINE-5905, Medium).
+- RU server Human return with positive +13c restores five bases, clamps each to 0 through 100 and adds its modifier. Modes 1 and 2 give base 70, mode 3 uses retained XP, mode 0 uses reduced XP. (R2-ENGINE-1909, Medium).
+- EN a denied temporary open with mismatched sum reaches the failed seek path and prevents ordinary admission. A sum collision skips the transfer. (R2-ENGINE-5995, Medium).
+- EN host OK with no maps dereferences address FFFFFFFC under the empty-list assumptions. No normal menu return follows that access on a standard mapping. (R2-ENGINE-6672, Medium).
+
+
+## Static findings and limits
+
+EN DirectPlay TCP/IP, Medium for queue survival. With default limits a surviving unacknowledged packet already 20 seconds old fails the 16 second limit on retry. An empty queue has no such obstacle. First-attempt success is Unknown without packet and provider state. See R2-SESSION-980.
+
+EN, Medium. Join has no stable host guarantee across refresh. Before publication the old array can already be freed, afterwards the same row can denote another session. Whether the intervening pages finish inside that interval depends on input and enumeration timing. See R2-SESSION-1014.
+
+At 1024 by 768, Medium for displayed text. Of 300 repeated a letters the input accepts 285 and the EN record transfers 30 letters without a terminator. For i it is 300 and 45, for W 159 and 159. RU carries 285, 300 and 159 respectively. The two screens have no unique count without the text, routing and previous buffer contents. See R2-ENGINE-6121.
+
+EN, Medium for other screens assuming continued rendering. No immediate in-mission removal on the traced path. The hero can remain through a blocked send or retry until removal with 0x97 after the clock passes the mark. Winsock adds 300 clock steps. DirectPlay TCP/IP stops a client over 65536 queued bytes; equality alone passes. Delay depends on link and scheduling. See R2-ENGINE-5992, R2-SESSION-925.

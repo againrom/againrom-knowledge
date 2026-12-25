@@ -30,7 +30,7 @@ gates, while presentation consumes separate drawable state.
 
 A `-1` cell skips its slot's store and the stream still advances; slots 0..37 are streamed, the builder reads slots 37 and 48..53 beyond them, and a unit built from the `Ghost` row therefore gets no item array and no spell and leaves every offset no slot writes to the constructor and to the builder tail (`R0840`, virtual slot `+0x54`, `R0471`, `R0181`), which are unread (Medium). — UNIT-191
 
-In `R0037`, health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count, and at the count's end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. Whether a raised Ghost starts with `+0x13c` = 0 and on which tick the routine first runs are unread (`UNIT-224`, Medium). A unit's blow that misses or deals 0 still records the attacker in the victim's `+0x40` and writes no `+0x44` in the strike and resolver range (`UNIT-225`).
+In `R0037`, health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count, and at the count's end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. Whether a raised Ghost starts with `+0x13c` = 0 and on which tick the routine first runs are unread (`UNIT-224`, Medium). A unit's blow that misses or deals 0 still records the attacker in the victim's `+0x40` and writes no `+0x44` in the strike and resolver range (`UNIT-225`). For a Ghost born at health 0 the arm lasts 13 ticks and ends at stage 5.
 
 ## Reference map
 
@@ -47,7 +47,7 @@ EN run: `#summon hero` with `F_Kadagan` and with `M141_MageTooth` makes persons 
 health. — UNIT-747 (Medium)
 
 EN run: the five skill words at `+0xaa` of two placed persons of mission 41 held 70 five times (unit 38) and 50 five times (unit 40) at the first tick and 9 s
-later; word 0 was 0x14. — UNIT-749 (Medium)
+later; word 0 was 0x14. — UNIT-749 (Medium). A lone Shooting value of 3 is stored the same way (UNIT-787).
 
 EN run: a unit a script took off the map leaves nothing in its cell: no figure, no map dot, no pointer change, no id under the pointer. An attack order there
 goes out as a move and the hero walks onto the cell. — UNIT-750 (Medium)
@@ -77,3 +77,9 @@ goes out as a move and the hero walks onto the cell. — UNIT-750 (Medium)
 Six array destructors walk buffers with strides of 2, 4, 16 or 36 bytes. Only the last stride calls a cleanup for each record (UNIT-931). Word append returns the old count. A separate dword buffer replacement can retain a count without allocating storage (UNIT-933).
 
 Two lookups shift an unsigned word right by four before taking the remainder by bucket count. Both compare the full word. One copies the matched value and one returns the node and reports the bucket even on a miss (UNIT-932).
+
+## ROM1 program paths
+
+Mission end and server shutdown call the same map destructor L27961. It clears the scratch list of
+the cast search, the cell records (TERR-423) and four containers that were found unused (SAV-2013),
+before the wrapper frees the map. A call on member +0x585cc returns immediately. (UNIT-953)

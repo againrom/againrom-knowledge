@@ -946,7 +946,7 @@ Negative result scoped to the routines `EXP-0186` §1-§9 read; no whole-registr
 | TOWN-121 | Travel completes before the destination opens, and it is skippable after it starts. | High / Unknown | ● active | [EXP-0188](../experiments/EXP-0188-pathmap/) |
 | TOWN-122 | Each offered mission is a three-part scroll card with state-selected normal/pressed art, a title, wrapped map briefing, and an optional payment line. | High | ● active | [EXP-0188](../experiments/EXP-0188-pathmap/) |
 | TOWN-123 | The map-rectangle gate's campaign list is the same persisted 0x14-byte marker cache world-map paint draws, not the sub-mission offer array. | High | ● active | [EXP-0188](../experiments/EXP-0188-pathmap/) |
-| TOWN-124 | World-map route customization is partly data-class and partly engine-class, and its save boundary separates campaign selection art from transient route presentation. | High / Unknown | ● active | [EXP-0188](../experiments/EXP-0188-pathmap/) |
+| TOWN-124 | World-map roads and nodes are data in a frame the engine fixes at 640x480. A SAVE keeps the mission and markers, not the travel. While the world map is open the save key and dialog are refused (High); no other way was found (Medium). | High / Medium | ● active (amended) | [EXP-0188](../experiments/EXP-0188-pathmap/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### TOWN-116
 
@@ -1004,9 +1004,13 @@ The campaign object is addressed at `record+0x548`; `R1325` writes marker cache 
 
 ### TOWN-124
 
-Corridor/node topology and marker coordinates are shipped bytes: changing index-1/index-2 pixels changes `PathMap.bmp`, and every destination MapPoint must coincide with an index-2 node. Node count is discovered from data (81 shipped), not a fixed maximum. Bitmap extent and coordinate basis are engine-class: `R1531` scans literal `0x280 × 0x1e0` and `R1532` indexes rows with literal width `0x280`, so a different map extent needs code changes as well as new files. The campaign marker cache and selected-mission scalar are serialized, loaded, and marker art is rehydrated (`TOWN-123`); the expanded route, destination, progress, and animation counters are world-map-view fields, and no serializer for those view fields was identified. Whether the game exposes saving during travel, and whether such a route would resume or rebuild, remains Unknown
+Corridor/node topology and marker coordinates are shipped bytes: changing index-1/index-2 pixels changes `PathMap.bmp`, and every destination MapPoint must coincide with an index-2 node. Node count is discovered from data (81 shipped), not a fixed maximum. Bitmap extent and coordinate basis are engine-class: `R1531` scans literal `0x280 × 0x1e0` and `R1532` indexes rows with literal width `0x280`, so a different map extent needs code changes as well as new files. The campaign marker cache and selected-mission scalar are serialized, loaded, and marker art is rehydrated (`TOWN-123`); the expanded route, destination, progress, and animation counters are world-map-view fields, and no serializer for those view fields was identified. With the world map open the save key and the save dialog are refused (`MISSION-240`). No other way to save during travel was found (Medium). A save holds no route progress, so none is restored
 
-**Confidence.** High for the data/engine split and campaign marker persistence (literal loops, data census, and save/load consumers) / Unknown for user-visible mid-travel save/load, which was not dynamically reachable or observed
+**Confidence.** High for the data/engine split, the campaign marker persistence (literal loops, data census, and save/load consumers) and the refusal of the save key and dialog. Medium that no other way to save during travel exists.
+
+**Unknown.** Nothing the question asks.
+
+**Amended.** EXP-0808 Q8. What the player sees: while the world map is open he cannot save, so no save can stop a journey half way. The map sets bit 4 of frame `+0x3dc` (`L11944`); the arm of the save key needs that word 0 or 1 (`L25012`), and the save dialog `R1245` has that arm as its only caller (`L08780`). The restart save `L03821` answers message 0x442, posted at the start of a mission (`L03825`).
 
 ## School skill messages and view message tables
 
@@ -1342,7 +1346,7 @@ Town's own tip-popup call is read directly, not by structural analogy: filename 
 | TOWN-183 | `R1905` is `TOWN-094`'s already-published school upper-right-widget paint routine (id `0x3fd`, constructed by `R1940`, rect `(464,0,640,238)`), and its full body — read for the first time in this experiment… | High | ● active (amended, partially retracted) | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/), **[EXP-0205](../experiments/EXP-0205-town-page-composition/)** |
 | TOWN-184 | `R1261`'s six operands are, in order: `operand1 = control/dialog-item id` (stored at `object+4`, not a window class or vtable selector), `operand2 = xLeft`, `operand3 = yTop`, `operand4 = xRight`, `operand5 = yBottom`… | High | ● active (amended, partially retracted) | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/), [EXP-0202](../experiments/EXP-0202-chargen-page-geometry/) |
 | TOWN-185 | `R1974` (called from `R1261` immediately after the rect is set) constructs three child controls on the popup, ids `0xd`/`0xe`/`0xf`, each through a different constructor function; control `0xf` is the "show tips" checkbox… | High | ● active (amended) | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/), **[EXP-0198](../experiments/EXP-0198-tip-popup-presentation/)** |
-| TOWN-186 | the global at `L03631` has two direct writers, both read in full, and it persists across process runs in the Windows Registry under the value name "TipsMode"… | High | ● active (amended) | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/), [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md); TOWN-480 |
+| TOWN-186 | the global at `L03631` has two direct writers, both read in full, and it persists across process runs in the Windows Registry under the value name "TipsMode"… | High | ● active (amended) | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/), [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md); TOWN-480 |
 | TOWN-187 | The character generator's two own tip-popup call sites are read directly: a class-conditional (not gender-conditional) first popup at the lower-left of the screen… | High | ● active | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/) |
 | TOWN-188 | the global at `L03631` is referenced by one fixed absolute address from every tip call site read across this repository, in at least six structurally unrelated screens… | High / Medium | ● active (partially retracted) | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/) |
 | TOWN-206 | Both caption ids `TOWN-185` left unread name plain lines of `text/main.txt`, and both are now read on both preserved roots: id `0x7f` is "Close"/"Закрыть", id `0x80` is "Show tips next time"/"Показывать далее". | High / Medium | ● active | [EXP-0198](../experiments/EXP-0198-tip-popup-presentation/) |
@@ -1417,6 +1421,7 @@ The registry key handle (`hKey`) is a parameter to both routines, passed by addr
 **Confidence.** High (both writers, both registry calls, and both routines' own single caller read at instruction level; both value-persistence imports and the key-opening call read directly, the key path read from the literal string operand, not inferred from the value name)
 
 **Amended.** TOWN-480 corrects the message-forwarding clause from the complete popup slot: `L07701`..`L07702` returns 0 for `0x100`, `0x445` and `0x446`; `L07703`..`L07704` forwards every other id to `R0716`. The flag-write and registry-persistence clauses stand. The former wording is retained as CORRECTED in `retracted.md`. By `MENU-318`: the save opens its key with KEY_READ (0x20019); that the value reaches the registry is Unknown.
+EXP-0810. The save opens the key for reading (`MENU-318`); Windows of the NT line refuses the write (Medium).
 
 ### TOWN-187
 
@@ -4868,7 +4873,7 @@ mission with script-cast actors; no hit in a whole mission supports the negative
 |---|---|---|---|---|
 | TOWN-702 | ROM1 school: the teacher's skill byte is read before the paid step reaches the client copy (Medium). Only the constructor and a save load were found to set the 30 speech latches to 1; a new game in the same process does not (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | TOWN-703 | ROM1 school: a picker step to the other class sets a marker; paint uses it once, over 200 ms after the step, with the column at rest, to turn the column. The yard gets one repaint message per idle call; idle rate Unknown. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
-| TOWN-704 | ROM1: a shop or school offer is shown once: the entry tail shows the head of the chapter's list and removes it, whatever the answer. Later entries show the next element; only a chapter load or a save load refills the list (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| TOWN-704 | ROM1: a shop or school offer is shown once: entry shows the head of the list and removes it, whatever the answer; only a chapter or save load refills it (Medium). A mission already accepted does not come up there again (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### TOWN-702
 
@@ -4950,9 +4955,11 @@ Windows `evidence/nav/r2-rom1/q1-win-L23504.txt`, `r2-rom1/q9-win-L22847.txt`, `
 
 **Confidence.** High for both tails and the loader. Medium for "only": other writers of the two arrays were not swept.
 
-**Unknown.** Whether the text names a mission the player already took by another route.
+**Unknown.** Lists that a changed save could hold; no other writer of the two arrays was searched for.
 
 **Extends.** `DIALOGUE-048`, `SAV-CAMPAIGN-081`.
+
+**Amended.** EXP-0808 Q9. The 15 installed chapters in both languages have no offer shared by inn, shop and school within a chapter. The only automatic offer is 20 of chapter 10. If a list did hold an accepted mission at its head, its text would be shown once more, because the test for a known mission comes after the text (`R1325`).
 
 ## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
 
@@ -5056,7 +5063,7 @@ Census `r2-rom1/q8-block.txt` (14 rows); windows `q8-gate.txt` (`R1487`), `q8-pr
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-774 | ROM1 figure: a move with the left button held lifts a worn item unless the lift refuses; no distance test. Released on the panel it is worn again or, if refused, packed; over the pack it goes to the pointed cell, over the map to the ground. | High / Medium | ✔ promoted (amended) | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| TOWN-774 | ROM1 figure: a move with the left button held lifts a worn item unless the lift refuses; no distance test. Released on the panel it is worn again or, if refused, packed; over the pack it goes to the pointed cell, over the map to the ground. | High / Medium | ✔ promoted (amended) | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### TOWN-774
 
@@ -5098,13 +5105,12 @@ In the shop the lift is the same routine; `R0339` admits mode bit 2.
 **Confidence.** High for the lift, the two panel arms, and the receivers in a mission. Medium for the shop rows of the strip, the table and the shelf: they join
 these windows with `SHOP-212`, with no run.
 
-**Unknown.** Whether the empty slot after a release over panel 5 or 6 is filled again by a later message. Run: EN original, mission 10; drag the worn helmet
-onto the minimap, release, and read the hero's `+0x15c` slots at once and after the next equipment message.
-
 **Extends.** `TOWN-349`, `TOWN-350`, `TOWN-348`, `SHOP-101`, `SHOP-200`.
 
 **Amended.** `EXP-0768`, EN runs (`readings-c.tsv`, Q6): the lift needs a move point on the picture of the item. Ten drags over a mage whose points missed the
 staff lifted nothing. With the point on it the move handler `R2026` called `R0339` with slot 0 and the staff came off.
+
+EXP-0809. The slot after a release on panel 5 or 6: empty on the client, and the item object belongs to no list (`R0340` only clears the hold). The server was sent nothing, so its worn slot still holds the helmet. Message 0x76 with list 1 rebuilds all twelve client slots from the server's (loop at `L27953`), and message 0x9c does the same for other players. The server sends list 1 after every command 0x22 that takes from or puts on the body (`L17164`, `L17165`: mask bit 0x80, `R0669`). The helmet is then back in its slot. If that command puts on another helmet, the server moves the old one into the pack.
 
 ## Inn lists, the generator's sheet and the world-map gate
 
@@ -5346,7 +5352,7 @@ Windows `q9-*` of `evidence/windows.tsv`. `evidence/window-calls.tsv`: every ref
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-827 | ROM1: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium). | High / Medium | ✔ promoted (branch candidate, amended, partially retracted) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| TOWN-827 | ROM1: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium). | High / Medium | ✔ promoted (branch candidate, amended, partially retracted) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### TOWN-827
 
@@ -5363,11 +5369,10 @@ Windows `q11-*` of `evidence/windows.tsv`.
 
 **Confidence.** High for the writers, the opening and the closing. Medium that no other route changes the selection while the page is open: a click on the map under the page was not followed.
 
-**Unknown.** The page when the marked hero is dead and another hero of the Player enters. Run: a hosted map with a Shop, two heroes, the first dead; step on the Shop with the second.
-
 **Amends.** `SHOP-213`. **Extends.** `SHOP-202`, `SHOP-PICKER-043`, `DLG-ROLE-084`.
 
 **Amended.** `SHOP-376` refutes the clause "the list element before the first" of the case left open: the index is kept as a word and read back as 65535, with no test. `retracted.md` holds the entry.
+EXP-0810. The page with the marked hero dead never comes up properly. The list holds the living heroes of the Player; the pack strip takes element 0, the entering hero's pack. Before the first paint `R0705` reads the word at list base + 262140 for the figure and calls slot `+0x14` through it (`L23337`). Play stops there unless that foreign word is the address of an object (Medium).
 
 ## Sounds at the leave of a screen (EXP-0783)
 

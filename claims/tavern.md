@@ -971,10 +971,10 @@ would settle these, but no original program ran in this experiment.
 |---|---|---|---|---|
 | TAVERN-ORDER-038 | Stock IDs come from the lowest free bit; cells follow bucket order, including ID-to-bucket wrap. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-STAY-039 | Read hire and talk handlers retain cell order; activation rebuilds lists and clears heard missions. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
-| TAVERN-LIMIT-040 | Named hire bodies test price and unlock state; a global party-size ceiling remains unproved. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
+| TAVERN-LIMIT-040 | ROM1 inn: neither the page, the purse test `R1441`, the hire routine `R1142` nor the list appends compare a head count (High). Each squad on offer can be hired once a visit while the money lasts; no other test was found (Medium). | High / Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | TAVERN-ACCEPT-041 | Exit removes the heard offer pair; before exit the same pair can be selected again. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-BIO-042 | A rejected first bio page uses the constructed-panel rule; absent-resource display remains Unknown. | Medium / Unknown | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
-| TAVERN-UNLOCK-043 | The read side-completion route can expose a new mercenary in the same main chapter. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
+| TAVERN-UNLOCK-043 | The read side-completion route can expose a new mercenary in the same main chapter. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | TAVERN-PEOPLE-044 | All 24 campaign sections give 22 tavern pairs per root: 12 npc IDs, 19 offers and 3 zero offers. | High / Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-ROOTS-045 | EN and RU have one executable and equal scenario.reg; localized archives differ. | High | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 
@@ -1008,11 +1008,13 @@ R1556 subtracts already-hired squad prices from available money. R1441 compares 
 
 The complete spawn body R1142 through return L17485 creates one Group per nonzero requested type and loops over every requested head. No explicit party-headcount comparison occurs in these named bodies. No call-site census or transitive constructor/list-insertion proof was made.
 
-**Confidence.** Medium for the bounded negative over these named bodies and the read spawn loop. Whether a global party limit exists remains Unknown: constructors, list insertion, publication and indirect routes are unread boundaries. Unlimited party size does not follow from this finite local read.
+**Confidence.** High for the bodies named. Medium that no other test exists: constructors, publication and indirect routes were not all read.
 
-**Unknown.** Limits in those callees and any size-specific disabled page state. Evidence: closure money-preview and presence hire-dismiss-talk, hire-flags and hire-spawn listings.
+**Unknown.** Nothing the question asks.
 
-**Amended.** By `SHOP-322`: a price above the purse gives no disabled or dim Hire button; the test runs on release.
+**Amended.** EXP-0808 Q3. The page's hire button (`R0703`, `R1437`) reads the flag of the squad's type at campaign `+0x5d0`: set, it dismisses (`R1440`); clear, it hires. The hire tests the purse (`L27946`) and then the unlock and the flag (`R1442`). `R1654` turns the flags into the head counts sent to the server. The paid append paths through `R0032` and `R0152` reach `R0292` and `R0412`, whose tests concern attachment and storage.
+
+`SHOP-322` also shows that a price above the purse gives no disabled or dim Hire button; the test runs on release.
 
 ### TAVERN-ACCEPT-041
 
@@ -1044,9 +1046,10 @@ The committed two-root campaign table gives these conditional cases: type10 afte
 
 **Confidence.** Medium: the caller, side callback, completion and activation are read. The main-selector equality semantics reuse SAV-1329; dispatch/publication and native journey remain transitive boundaries.
 
-**Unknown.** Other routing/AutoGetMission branches and native entry timing. Evidence: presence mission-end, side/main-unlock, completion and flag listings, order activation and campaign-mercenaries.tsv.
+**Unknown.** Native entry timing.
 
 **Amended.** `TAVERN-106` answers the routing Unknown: the unlock comes before the routing on every win arm except the last-mission arm. Native entry timing stays open.
+EXP-0810. Squads on offer around side mission 41, from the saved lists and pools: chapter 40 offers types 14 and 6 before and 14, 6 and 10 after; chapter 50 offers 14, 6 and 13 before and 14, 6, 10 and 13 after. Before: High. After: Medium, no original save.
 
 ### TAVERN-PEOPLE-044
 
@@ -1214,7 +1217,7 @@ statistics block and the picture with a Ballista on offer.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TAVERN-101 | ROM1: the inn builds stock units of types 1..15 before its talk list. Client stage byte `+0x15a` is 0 and `+0x15b` is the type, so `NPC10_1` answers npc90 and `NPC08_2` npc59, unless another Human non-hero unit matches earlier (Medium). | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TAVERN-101 | ROM1: the inn builds stock units of types 1..15 before its talk list. Client stage byte `+0x15a` is 0 and `+0x15b` is the type, so `NPC10_1` answers npc90 and `NPC08_2` npc59, unless another Human non-hero unit matches earlier (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | TAVERN-102 | ROM1 inn: the centre child's painter `R1902` has no direct caller; the child walk of the parent's paint calls it as slot `+0x2c`. The inn repaints on `0x402` only while `campaign+0x3dc` is 4, so an open panel stops that route. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TAVERN-103 | ROM1 inn: the centre picture's clocks, mode, direction and random delay at `L11536..L23368` have 40 references, all in the painter `R1902`; neither enter nor leave resets them, so they last from visit to visit. | High / Medium | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TAVERN-104 | ROM1 inn: the callees of the party pickers and the centre child's input slots that were read write the selection, the hire flag and totals, the heard list and the button caption; none stores to the picture series or their clocks. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
@@ -1247,12 +1250,10 @@ unit is the one that answers: the walk returns the first match, and the units in
 listed. A party hero is not a rival: its drawable never carries bit `0x10` (`DLG-SPEAKER-041`, `UNIT-PICT-035`). A hired
 unit of the same type draws the same sheet.
 
-**Unknown.** The run: EN, load a town save of chapter 40 with side mission 41 not heard, enter the inn, select the talk
-cell that opens npc90 and read the unit pointer that `R0741` returns, its `+0x15a`, `+0x15b` and `+0x18c`. The same at
-chapter 70 for npc59.
-
 **Amends.** `TAVERN-TALKPIC-016` (its Medium on npc90 and npc59). **Extends.** `TAVERN-066`, `MERC-LEVEL-005`,
 `DLG-SPEAKER-041`, `UNIT-PICT-035`.
+
+**Amended.** EXP-0810. After a town LOAD the result is the same. The client then holds the Player's own heroes (`UNIT-415`), none with bit 0x10. The inn removes all units with a stock type and builds the stock anew before the talk list, so the first match is `NPC10_1` for npc90 in chapter 40 and `NPC08_2` for npc59 in chapter 70; portrait and statistics are theirs. High for the routines, Medium in play.
 
 ### TAVERN-102
 

@@ -1198,7 +1198,7 @@ not followed into `Data.bin`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-HUMEQ-030 | The ten item names on a `Humans` row are equipment cells whose position picks the C++ class; the container receives only what equipping refuses or displaces. | High / Medium | ● active | [EXP-0131](../experiments/EXP-0131-human-spawn-equipment/) |
+| ITEM-HUMEQ-030 | The ten item names on a `Humans` row are equipment cells whose position picks the C++ class; the container receives only what equipping refuses or displaces. | High / Medium | ● active (amended) | [EXP-0131](../experiments/EXP-0131-human-spawn-equipment/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | ITEM-ARMSLOT-031 | The armour field a piece takes is the `Slot` column of its own `Armors` row, not the actor or the cell; it reaches `actor+0x19c`/`+0x1a0`, which take-off cannot. | High / Medium | ● active | [EXP-0131](../experiments/EXP-0131-human-spawn-equipment/) |
 
 ### ITEM-HUMEQ-030
@@ -1246,6 +1246,8 @@ has none of `docs/INSTRUMENT.md` rule 7's blind spots), and the vptr install
 precedes the call that uses it. Medium for the corpus figures, which are
 agreement over two roots and rest on a name parse reproduced from four helpers
 whose `CString` primitives are identified by use rather than by symbol.
+
+**Amended.** `ITEM-546`: the carried item is empty. The maker by name stops before the filling routine; type word, row and flag stay 0.
 
 ### ITEM-ARMSLOT-031
 
@@ -3492,7 +3494,7 @@ a constraint that all serialized Weapons must carry three zeros.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ITEM-169 | Script opcode 13 reaches only the holder's pack `+0x7c`; a class-14 item has no worn-slot place to escape it, because its own Equip consumes it, so the pack and the cast slot `+0x68` are a holder's only class-14 containers. | High / Medium | ● active | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/) |
-| ITEM-170 | Within a depth-6 direct-call closure of the mission-end culls' arm, nothing searches an item by code and only a kept actor's cast-slot item is tested by class; the arm's continuation and town entry were not searched. | Medium / Unknown | ● active | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/) |
+| ITEM-170 | In a depth-6 direct-call closure of the culls' arm nothing searches an item by code; only a kept actor's cast-slot item is tested by class. No known caller of a pack remover lies on the arm's rest or town entry (Medium). | Medium | ● active (amended) | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### ITEM-169
 
@@ -3509,9 +3511,11 @@ a constraint that all serialized Weapons must carry three zeros.
 - Among the bodies read whole on that path (`R1380`, `R0014`), the only item test by class is `L13774`, class 14 in the cast slot.
 - A holder destroyed by the client cull (`PARTY-CULL-004`) or the server cull (`PARTY-ENDCULL-026`) is destroyed through `vt+0x04(1)`; a carried item does not move to another actor on that path. A kept player character keeps its pack.
 
-**Confidence.** **Medium** for the negative inside the closure as run. It follows direct calls only; virtual destructors, the 511 indirect sites and the 84 targets at the depth cut are outside it, and a by-code search inlined in a routine would not appear as a call. **Unknown** whether the `L08133` continuation, the `0x428` handler or town entry remove, convert or keep a carried class-14 item.
+**Confidence.** **Medium** for the negative inside the closure as run. It follows direct calls only; virtual destructors, the 511 indirect sites and the 84 targets at the depth cut are outside it, and a by-code search inlined in a routine would not appear as a call. **Unknown** (narrowed, see Amended: removal through the three routines is excluded; conversion and a direct list edit are not) whether the `L08133` continuation, the `0x428` handler or town entry remove, convert or keep a carried class-14 item.
 
 **Unknown.** What the actor destructors do with a pack's contents. Whether an item on the ground survives into town.
+
+**Amended.** EXP-0809. The rest of the way is closed from the other side: the routines that take an item out of a pack (`R0095`, `R1522`, `R2068`) are called only by the script opcode, player commands, the shop, a dismissal and pack merges, so neither the arm's continuation nor town entry can take a carried class-14 item through them.
 
 ## Open questions
 
@@ -4747,7 +4751,7 @@ Listings `evidence/nav/p2/q10-base-use-R0931.txt`, `q10-unit-give-R0976.txt`, `q
 | ITEM-247 | Six of the seven calls of the session `0x22` builder push the held item's origin code as source; the seventh sits in a wrapper with no caller in these scans. The code is -1, 1, 2, 4 or shelf + 5 on the paths read, never 3. | High / Medium | ● active (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
 | ITEM-248 | A pickup by order `0x21` sets the hero's insertion index to `cmd+0x0e` and leaves it set; each unit merges into the first equal stackable stack, else goes before the element at that index, else to the tail; no body on the path refuses. | High / Medium | ✔ promoted (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
 | ITEM-249 | One pickup moves every item of the sack, one unit at a time from its head; a stack arrives whole, non-merging items end in reverse sack order when the index is below the count at the start, and the sack is destroyed. | High / Medium | ✔ promoted (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
-| ITEM-250 | A refused order `0x21` starts no walk and sends nothing to the client; its text goes to the frame as message `0x471`, shown only when the frame's phase field is 3, so with phase 2 as the campaign (Medium) no line appears there. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
+| ITEM-250 | Order `0x21` with no sack at the cell sets no action and sends nothing; its text shows in phase 3 only, not in a campaign (Medium). A walk or fight under way goes on (Medium). If a blocked route is told to the player is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### ITEM-246
 
@@ -4957,8 +4961,8 @@ unscrolled and a non-empty pack, and read the pack order.
   refused pickup too; `VIDEO-070` puts it behind a 3000 ms stamp shared with
   every voice, so it can be refused.
 - The prologue that rebuilds the group for every order (`AI-CMD-033`) runs
-  before the arm; its effect on an activity already running when the pickup
-  is refused is Unknown, so a hero already walking or fighting may stop.
+  before the arm; it moves the unit to a new group and touches no action.
+  A walk or fight under way goes on (Medium, `AI-1018`, `AI-1223`).
 - With the sack gone and no candidate in reach, the pickup ends without a
   transfer and without text; with a candidate the actor attacks (`AI-645`).
   The tick arm's no-sack branch (`L16207` `JE L17217`, then `L02936`; `w14`)
@@ -4966,19 +4970,11 @@ unscrolled and a non-empty pack, and read the pack order.
   text. No capacity refusal was found on the path (`ITEM-248`). When
   `[L00004]` is 0 the arm does nothing.
 
-**Confidence.** High for the refusal arm, the frame arm and its table entry,
-and the reply's place in the builder. Medium for the phase names, taken from
-`SESS-PHASE-002` and `MENU-112`, and for "no line in the campaign". Unknown
-for the running activity and the unreachable cell.
+**Confidence.** High for the refusal arm, the frame arm and its table entry, and the reply's place in the builder. Medium for the phase names, taken from `SESS-PHASE-002` and `MENU-112`, for "no line in the campaign", and for the walk or fight that goes on (`AI-1018`, `AI-1223`). Unknown for the unreachable cell.
 
-**Unknown.** What the player sees when the sack's cell is unreachable: the
-walk's failure path was not read. What the order prologue's regrouping
-(`AI-CMD-033`) does to an activity already running when the pickup is refused.
-Settle with an original run: in a campaign mission, click with the `pickup`
-cursor on a sack whose cell is walled in, and on a cell that loses its sack
-while the hero walks, and record movement, message line and sound. For the
-regrouping, click `pickup` on an empty cell while the hero walks and while it
-fights, and record whether the activity continues.
+**Unknown.** Whether a route that fails after an accepted order is told to the player: the route routines `R0037` and `R0178` were not read for it.
+
+**Amended.** EXP-0808 Q6. A miss exits before the pick-up setter, so the current action stays. A hit clears actor `+0x54` and sets `+0x50` to 2 before any search for a way. The new group of the order is made before the test (`AI-1223`) and touches no action (`AI-1018`).
 
 ## Pack drag and map stock by unit id (EXP-0667)
 
@@ -5761,7 +5757,7 @@ same SHA-256.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-353 | The client lets a unit read a book only when it is the local player's, has mage bit `0x18c & 2` and lacks the id in `+0x1c` (gate `R0240`, one route); the read is command `0x22`, `R0935` deletes the book, a known id teaches nothing. | High / Medium | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+| ITEM-353 | The client lets a unit read a book only when it is the local player's, has mage bit `0x18c & 2` and lacks the id in `+0x1c` (gate `R0240`, one route); the read is command `0x22`, `R0935` deletes the book, a known id teaches nothing. | High / Medium | ● active (amended) | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### ITEM-353
 
@@ -5795,11 +5791,10 @@ repeated-read outcome: it rests on `UNIT-231` (Medium) for the mask writer set, 
 being the spell id, and on a Book item being an object of vtable `L04580`, which the stamp census places in five
 constructors without reading which one a `MagicItems` Book row uses.
 
-**Unknown.** Settle with the original: give a mage two copies of a book whose spell it lacks, drag the first onto the
-figure, then the second at once and again after one second; record the pack and the book strip.
-
 **Amends.** None. **Extends.** `SHOP-101`, `ITEM-WEAR-058` (the gate's `+0x1c` is the received known-spell mask),
 `MAGIC-BOOK-002`, `ITEM-WEAR-057` (the gate list of `R0240`). Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+**Amended.** EXP-0810. The read is done in the server's next request drain; the teach arm sets the mask bit (`L27901`) and `L03270` sends the unit record in the same drain. The client has the new mask after at most one pacer step (62 ms at the default speed). So one book remains after two reads one second apart, and also after two in quick succession: the second is refused and goes back. Only two releases before the same step use up both books and teach the spell once. High for the chain, Medium for play.
 
 ## Charges-only potions, repeated charges-only stat spells and a fighter's mana potion (EXP-0712)
 
@@ -6416,3 +6411,24 @@ The ROM1 list with table L27062 appends a dword at node +8, updates both ends wh
 | `L27065` | L26165 calls L27066 then 401940. Wrapper calls 401960 on bit 0. | pointer L27067 |
 | `L27068` | Get node via L25338 with old tail and null successor. Set payload. Link from old tail or set head +4, then set tail +8. Return node. | call L27069 |
 | `L27066` | Walk +4 via node links. 518040 only advances locally over payload. Zero +4,+8,+c,+10, pass +14 to R1355 then clear it. | call L27070 |
+
+## An armour name that no row holds (EXP-0811)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-546 | ROM1: a Humans cell that names no row of Armors or Shields gives an empty item. The maker stops before it reads a number; the item is refused when worn and lies in the pack with type word 0. The installed tables have one: row 143, cell 5. | High / Medium | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+
+### ITEM-546
+
+- The search `R0666` compares the names from the last row down to row 1 and returns 0 for no match. Row 0 is not compared.
+- The armour maker by name `R0974` tests that index (`L27902`). For 0 it reports `Invalid armor '...' created - discarded` and returns. The filling routine `R0890` is not
+  called, so nothing is read from row 0. The shield maker `R0973` has the same test (`L27903`), the weapon maker `R0665` one at `L27904`.
+- The object keeps the values of the base constructor `R0884`: type word `+0x40` 0, row `+0x3c` 0, count `+0x42` 1, `+0x50` 0.
+- The spawn hands it to be worn (`R0656`). `R0848` refuses it because `+0x50` is 0 (`Illegal armor`), and it goes to the pack `actor+0x7c`.
+- The writer `R0883` sends it as type 0 and skips the part that would read the missing row.
+- **Installed case.** Row 143 `F_KnightLeader1`, cell 5 `Leather Gauntless`, is the only such cell in the RU and in the EN `Data.bin`. No unit of an installed map uses the row
+  (`serverID` 1045), and the program does not name it.
+
+**Confidence.** High for the makers, the refusal and the tables. Medium that the client shows no such item in the pack: `ITEM-NAMEMISS-039` drops a type without a name.
+
+**Amends.** `ITEM-HUMEQ-030`. **Extends.** `DAT-141`, `ITEM-NAMEMISS-039`.

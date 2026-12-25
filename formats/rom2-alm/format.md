@@ -448,8 +448,8 @@ outcome is Medium).
 
 **Type 8 (sack).** Head: item count (+0x00), owner id (+0x04), x (+0x08), y (+0x0c), +0x10; then per item a u32
 id, a u16 word and a u32 binding. +0x04 is a unit id, which the game resolves through the unit table, or 0 for
-a ground sack (25 per root, x low byte 128), which the game places at x>>8, y>>8 with +0x10. Whether a ground sack in the 8-cell border band is kept, moved
-or refused is Unknown: its position is built with no comparison and the placing call is unread
+a ground sack (25 per root, x low byte 128), which the game places at x>>8, y>>8 with +0x10. The packed cell key can find an existing sack. New registration
+rejects bit 0 on plane two, set along both eight-cell edges of each axis at initialization
 (R2-ENGINE-2097, EN). A unit-owned sack
 uses none of x, y and +0x10 in the game. The item id's high word is 0; its low word splits into A (bits
 8-11), B (12-15), C (5-7) and D (0-4), and an id the builder cannot build is skipped. A = 1 builds a weapon, A = 2 a
@@ -1056,13 +1056,13 @@ Type-4 `+0x0e` is resolved at load into the building's `+0x14`. The built object
 uses its word `+4` as the row of the relation matrix. A call of `L2.01703` whose computed value is not below its target's word `+0x42` removes the objects whose
 location word `+2` equals the target's (the cell word only). That the target is the building class is Medium. In the RU
 image the resolver has two direct callers: the blow HP application and Blizzard's damage object, so a building struck by a
-blow or by Blizzard's object with a value not below its `+0x42` stops its casters; a script kill and the other spells'
-hits are not shown to remove them (other paths not shown). — R2-ENGINE-1010, R2-ENGINE-1563
+blow or by Blizzard's object with a value not below its `+0x42` stops its casters; a script kill (action 26) leaves them and lethal Fire Ball removes them (RU, Medium; R2-ENGINE-4043); the
+other spells' hits are not shown to remove them (other paths not shown). — R2-ENGINE-1010, R2-ENGINE-1563
 
 In EN the resolver `L2.07738` has two direct call sites (`L2.17277`, `L2.17278`; byte scan of `E8`/`E9` and dwords),
 so, as far as the direct-call scan sees, only those routes and the drain `L2.01867` (two sites) stop the casters
-(Medium for "only"); whether a script kill or a Fire Ball stops the casters, and the hits per turn,
-are Unknown. — R2-ENGINE-4043
+(Medium for "only"); a script kill (action 26) leaves the records and lethal Fire Ball removes them (RU,
+Medium); the hits per turn are Unknown. — R2-ENGINE-4043
 
 The objects are in the document's caster list and are saved and loaded with it; LOAD calls the list reader, whose bodies are unread (Medium that it rebuilds the list from the file).
 — R2-ENGINE-1011
@@ -1854,7 +1854,7 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 - Second game: unit word +0xa0 is the largest mana +0x9c while the unit has no owner, else +0x9c x Player +0xa5c (95) / 100, rounded down; a new hero's word is full until his first recompute after he has an owner, as at a change of gear (R2-ENGINE-6146, High / Medium, amending R2-ENGINE-5853).
 - Second game: at a mission start the actor list holds the map's units in file order, then the party in the order of its player's unit list: the order of joining, or after a LOAD the order by group and member. After LOAD the order is by player, then by group, then by member; that the party's player is the first is Medium (R2-ENGINE-6234, High / Medium, amending R2-ENGINE-2176).
 - Second game: cell event 23: a flier tries once at each arrival at the cell's centre and stores no word. A ground unit tries at the centre and once more from command +0xb0; the word is then 0, moved or not. A SAVE between entry and centre keeps the word and LOAD brings it back (R2-ENGINE-6291, High / Medium, amending R2-ENGINE-3834).
-- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
+- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. In EN, the victory and next placement paths leave it set. Roster lookup accepts the bit after redeployment (Medium given successful placement) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
 - Second game: after a tile, height or object record the map loader reads the next header where the last read stopped; no seek uses the record's size. A short tile or object record fills its missing cells with the next bytes of the file, a long one gives its rest as the next header. A short height record leaves the missing cells to the memory behind its block. Cells past the end of the file keep what the allocation held (R2-ENGINE-6298, High / Medium, amending R2-ENGINE-1338).
 
 - Second game (EN = RU) map objects: only units and buildings have the first step, only units and three effect classes the second. Items, sacks and plain effects have none; all but units answer size 1 and kind 0; four slots only tell the class (R2-ENGINE-6383, High / Medium, amending R2-ENGINE-2919).
@@ -1877,7 +1877,7 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 
 - Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).
 - Second game: in the 142 installed maps no two units, buildings, checks or actions share a number and no group has two owners, so "the last wins" decides nothing. Unit numbers over 10,000 aside, one is missing: a check in map 42 (R2-ASSET-681, High).
-- Second game (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 trigger conditions, in campaign maps only. 48 ask for nearness and stay false with nobody there; three ask for distance and come true (maps 21, 63, 85; in play: Medium) (R2-ASSET-682, High / Medium).
+- Second game (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 campaign trigger conditions. 48 ask for nearness and are false with nobody there; three ask for distance and are then true (maps 21, 63, 85; in play: Medium) (R2-ASSET-682, High / Medium).
 - Second game: of two buildings that overlap the second holds only its cells before the first common one; the end of the second frees cells of the first too (in play: Medium) (R2-ENGINE-7141, R2-ENGINE-2287, High / Medium).
 - Second game: notice 0x92 with code 1 adds a text line and plays no sound or voice (EN) (R2-ENGINE-2316, High).
 - Second game: over a signpost the pointer is the `town` picture with exactly one hero chosen, `select` with nothing, with several units or with another unit (EN) (R2-ENGINE-606, High).
@@ -1894,3 +1894,37 @@ EN editor loads the type-0 group mask into map +0x94. The argument-zero pre-save
 EN type-6 bit index 4 (0x10) also suppresses equal non-default health overrides after construction. The mask 4 feeding actor +0x198 comes from file +0x10. Mask 4 of file +0x0c remains unresolved. (R2-ASSET-314)
 
 Every type-8 item ID matches itemname.bin. There are zero misses among 139 EN and 327 RU occurrences. (R2-ASSET-254, R2-ASSET-419)
+
+## State across actions and saves
+
+- RU (Medium) On map 72 action 26 leaves two cast opportunities per active record in 32 ticks. Lethal Fire Ball and blow remove matching records, leaving zero. Starts require targets. (R2-ENGINE-1563, R2-ENGINE-4043)
+
+## Static cases and limits
+
+
+- EN isolated charged Magic Well 3 works from the west and misses from the east if the hero stops at the near edge. (Medium, R2-ENGINE-4316).
+
+- EN final type-4 section one ordinary building short appends the previous building twice on a successful map build. Duplicate rendering is unproved. (Medium, R2-ASSET-591).
+
+
+## ROM2 conditions in play
+
+- EN after refusal at 1024 entries the archive follows the replacement empty source bag. LOAD restores no source items through that pointer. (R2-ENGINE-2344, Medium).
+- EN types 1 to 3 can pass the reader, but default 16 by 16 leaves no interior for normal play. The final client screen remains unresolved. (R2-ENGINE-2292, Medium).
+- EN mission 63 normally processes local admission before the first script phase. A grouped hero at (38,131) gives distance 4, so the greater-than-30 condition fails. (R2-ASSET-682, Medium).
+
+
+## Static findings and limits
+
+EN, Medium for standard slider replies and alphabetical combo order. The untouched 80 by 80 map predicts 6400 copies of tile 17, height 64 and object 0. Copying the last tile over the first eight rows and masking leave that tile unchanged. See R2-ASSET-469.
+
+EN, Medium for the whole load. Changing file +0a or +20 alone predicts the same level, size and palette on these two construction paths. The expanded +20 health access does not read file +20. Aliases outside those bodies remain open. See R2-ASSET-313.
+
+EN, Medium outside the traced step. A pad alone with no event and no pending command destination gives no teleport on arrival. The building centre supplies neither event 23 nor the target. An old pending ground move or a separate script can still move a unit. See R2-ASSET-387.
+
+EN, Medium for other screens assuming continued rendering. No immediate in-mission removal on the traced path. The hero can remain through a blocked send or retry until removal with 0x97 after the clock passes the mark. Winsock adds 300 clock steps. DirectPlay TCP/IP stops a client over 65536 queued bytes; equality alone passes. Delay depends on link and scheduling. See R2-ENGINE-5992.
+
+
+- Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
+- Second game: a group's order is written into the command block of a dying member too, but his order word is set back to 0 at each step and is saved as 0 (R2-ENGINE-1696, High).
+- Second game: a worn armour takes its place from the row's Slot at run time, whatever kind its code holds (R2-ASSET-319, High).

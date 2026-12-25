@@ -51,6 +51,7 @@ inference (Medium), as no screenshot was matched to record positions. With a non
 take the target drawable's centre. The unit-shot creator builds no record
 without a found target. The rule is High for the measured spell and Medium for
 other spells. — MAGIC-424, SAV-1365
+The original shows the stray shot of that file too: it flies 25 pixels a step toward the upper left corner and leaves the view. (SAV-1365)
 
 The ordinary physical application rereads the simulation target actor+0x5c
 at countdown expiry and tests its current footprint-aware reach. Its live
@@ -78,7 +79,7 @@ suffix at L14298; MAGIC-289's default-entry and transport-flight clauses
 are partially retracted. — MAGIC-293
 
 An area spell's AreaEffect receives the application's Position record, which for a target of size 2 or
-more is the position moved by (size-1)*128 - 1 fine units per axis. — MAGIC-449, MAGIC-450
+more is the position moved by (size-1)*128 - 1 fine units per axis. — MAGIC-449, MAGIC-450. For a creature of side 2 at rest the record is its anchor cell with fine 255 on both axes, and a SAVE in the flight holds it.
 
 DirectDamage's base/spread/school are fixed before the transport wait. The
 child application calls the victim resolver with those fields, consumes RNG
@@ -171,7 +172,7 @@ caller, Prismatic Spray (census of rel32 transfers in `.text` and aligned dwords
 or `0x8c` sends `count+1` words: caster identity or packed source cell first, then every selected
 victim id in list order. The matching client arm clears the source's embedded word array, appends
 those ids, writes its count and primary, and only then reaches the spawner copy above. The previously
-proposed `L05035` `SetSize` site belongs to a different list operation.
+proposed `L05035` `SetSize` site belongs to a different list operation. Entry 101 replaces the return address and no ray is applied (AI-871).
 
 **These two projectiles do not move.** The driver computes a per-axis step before its switch, but
 only the default arm applies it. Pictures 34 and 36 take an arm that writes the sheet frame and
@@ -263,6 +264,7 @@ Fire Arrow and `dist/384` for Fire Ball flight; a direct message uses its
 supplied counter. Each successful driver call decrements the counter.
 Exact visible frame ordering remains Unknown.
 — MAGIC-272 (partially retracted for the direct sequence), MAGIC-281, MAGIC-DELIVER-035, MAGIC-274
+After LOAD the light of a bolt is absent until the first step, then random anew. (MAGIC-274)
 
 Dynamic lighting gates point deposits. Object animations gates their
 rectangle invalidation. Neither flag is read by the direct Lightning or
@@ -310,6 +312,7 @@ Each SUB wraps to 32 bits before FILD. FILD dword to FSTP qword is exact.
 These are displayed fields; MAGIC-261/MAGIC-265's raw construction points
 require the intervening geometry/cache steps. The figure starts at the
 projectile end. — MAGIC-275
+No picture shows a flying spell on its release point: it has moved one step before the first paint. (MAGIC-261)
 
 For finite signed-i32 endpoint differences and masked precision exceptions,
 length uses this ordered scaled hypot. R64 rounds to a 64-bit x87

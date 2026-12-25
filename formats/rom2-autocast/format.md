@@ -562,3 +562,11 @@ Blizzard is eligible for offensive book choice at mana 100 or above (R2-ENGINE-1
 
 - Second game: the level cycle on key U needs Ctrl held: the flag `L2.01559` (RU `L2.01558`) is the state of key 0x11 (R2-ENGINE-359, partially retracted in its storage clause only; R2-ENGINE-400; High).
 - Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
+
+## Static cases and limits
+
+
+- EN and RU town LOAD retains the saved mask on the paths read. Return keeps the current mask. Mission setup sends the application byte, which wins on delivery (EN R2-ENGINE-5280). (Medium, R2-SESSION-163, R2-SESSION-596, R2-SESSION-600, R2-SESSION-164, R2-SESSION-150, R2-SESSION-152, R2-SESSION-153).
+
+- Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
+- Second game: the automatic heal tests neither the regeneration nor the kind of a wounded friend; one with a regeneration word of 0 is chosen again and again and gets nothing (R2-ENGINE-6235, High).

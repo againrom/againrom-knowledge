@@ -119,6 +119,8 @@ first receipt of an existing corpse can satisfy this condition; repeat 2-to-3
 cannot. Only a new game clears the counter, so it runs over the whole campaign. On
 LOAD the client handles the entry messages first and the campaign reader then
 stores the saved value over what the corpses added (order and delivery Medium). — FAME-022, SAV-602, SESS-237
+LOAD followed by SAVE at once leaves the counter unchanged. (FAME-022)
+LOAD followed by SAVE at once leaves the counter unchanged, whatever corpses lie on the map. (SESS-237)
 
 `+110` = 0 in a mission-10 document leaves the party on the world map after
 the quest; with 20, the value every original mission-10 save carries, the
@@ -331,6 +333,8 @@ direct call on the town-return path reaches the campaign reset, and the next mai
 record reads its own `EnableMercenary` before the town save. After a side mission
 the main record's collection is unchanged. Indirect calls were not followed
 (Medium). — SAV-1471, SAV-1859
+Before side mission 41 the list is 14, 6, 13, 4, 7, 3, 2, 9, 12; after it type 10 stands at the tail (after state: Medium). (SAV-1471)
+After side mission 41 its record and its unlock are gone and the main record's own list stays empty (Medium: composed, no save after 41). (SAV-1859)
 
 ## Tavern eligibility and selection
 
@@ -458,3 +462,10 @@ padding. — SAV-CAMPPROG-071, SAV-599, SAV-600, SAV-602
 - First game: a new campaign begun in the same run of the program keeps the documents of the one before; sub-missions, offers and map markers are emptied. A LOAD replaces the documents with those of the file. The page the player then sees was not run (MISSION-261, High / Medium).
 
 The inn formats the working count over the full count and prints the price separately as a signed decimal (MERC-POOL-011).
+
+## ROM1 program paths
+
+Join clears view +0x3f54 at L03723. Town LOAD asks for the actors and drains the answers before
+the restore. The drawable store at L03713 requires +0x9c4 equal to one. The game writes no town
+save with grant 22 pending: saving is refused while the world map is open (MISSION-240) and the town
+entry consumes the list (Medium). Why the cache was 0 at the fault is Unknown. (SAV-1347)

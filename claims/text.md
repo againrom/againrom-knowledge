@@ -1595,7 +1595,7 @@ loops and files; no save or command format implication was examined
 | TEXT-COLL-025 | A typed name *can* reach a colliding byte at runtime: of 192 reachable glyph records, 48 collide, and 16 of those three ways. | High / Unknown | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
 | TEXT-073 | Both traced openings of the pre-create screen load the name field from `main+0x430` after replacing `Unnamed` or `npcnames.txt` entries 20..23 with entry 20, so a new campaign without `-name` opens at EN `Danath`, RU `Данас`. | High / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-074 | A left-button press on hero slot 0, 1, 2 or 3 writes `npcnames.txt` entry 20, 21, 23 or 22 into the name field only when the slot differs from the last pressed one and the text is `Unnamed` or one of entries 20..23. | High / Medium / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
-| TEXT-075 | The name field only appends: a converted byte at or above `0x20` goes to the end while the text is under 10 bytes, key 8 removes the last byte, and nothing selects or replaces, so the first accepted keystroke extends the seeded name. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
+| TEXT-075 | The name field only appends: a byte from `0x20` up goes to the end while the text is under 10 bytes, key 8 removes the last. Nothing selects or replaces, so the first key typed extends the offered name, with no click before (Medium). | High / Medium / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | TEXT-076 | The caret is `\|` (`0x7c`) appended to the drawn copy of the name, in the name's font and colour; it flips at the first paint more than 500 ms after the last flip, character message under the cap or construction, with no focus test. | High / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-077 | The prompt `main.txt[125]` and the name are left-aligned font4 draws at origin + (224,305) and + (224,321); full-level inks are RGB(65,47,20) and RGB(101,39,61) on the normal ramp, (57,41,17) and (89,34,54) on the low-memory `/18` ramp. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 
@@ -1802,12 +1802,9 @@ cap limits typing only: the setter and the `-name` seed (`TEXT-073`) are not cap
 **Confidence.** **High** for the class identity, the construction census and the edit model: every
 class slot is read end to end and every reference census names its instrument with 0 orphan.
 
-**Unknown.** Whether a keystroke reaches the field before the field is pressed. By `TOWN-211` and
-`TOWN-139`, a keyboard message goes to the owner's focused child `+0x38` and, unconsumed, to every
-child's `vt+0x48`, which for this class ends in the slots above; this experiment did not re-read
-that walk, what sets the owner's `+0x38` at opening, or how the frame delivers keyboard messages to
-the pre-create. No `disp:` sweep of `+0x60` ran, so a write through a field pointer outside the
-class is not excluded.
+**Unknown.** Whether another child of the page takes the key first: the buttons and pictures that `R0597` adds were not read one by one.
+
+**Amended.** EXP-0808 Q19. The frame forwards characters to the root and the page uses the ordinary router. The page `R0597` never sets a focus, so the router asks the children in turn (`R0642`), the name field first among them (Medium, `MENU-086`). With tips on, the tip window is added after the field (`L22654`).
 
 ### TEXT-076
 
@@ -2580,7 +2577,7 @@ indirect calls, computed jumps, bulk copies and other tables remain open.
 | TEXT-129 | The complete retained Scroll arm appends damage, range, duration and one special caption in that order, with distinct zero tests and literal formatting; it has no mana or caption-217 call. | High | ✔ promoted (branch candidate) | [EXP-0578](../experiments/EXP-0578-scroll-descriptions/) |
 | TEXT-130 | Scroll damage uses the filled byte minimum B and spread S from TEXT-096 and emits main[118] as B-(B+S) only when S is nonzero; exact native floating boundary outputs remain unproved. | High / Medium | ✔ promoted (branch candidate) | [EXP-0578](../experiments/EXP-0578-scroll-descriptions/) |
 | TEXT-131 | For class-14 Scrolls, main[123] displays the nonzero filled range byte: the row's low-byte base plus floor(bytePower/30), or floor(bytePower/3) for spell 26, with byte wrapping. | High | ✔ promoted (branch candidate) | [EXP-0578](../experiments/EXP-0578-scroll-descriptions/) |
-| TEXT-132 | Scroll duration formats the nonzero filled word times 0.0625 with %5.1f; spell 20 first replaces D by floor(D/7)+10 when global L06743 equals 4, whose ordinary-context reach remains Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0578](../experiments/EXP-0578-scroll-descriptions/) |
+| TEXT-132 | Scroll duration prints the filled word times 0.0625 with %5.1f; spell 20 first takes floor(D/7)+10 when `L06743` is 4, own TCP/IP. Leaving the session keeps the 4 (High), so a later campaign in the same run shows that value (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0578](../experiments/EXP-0578-scroll-descriptions/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | TEXT-133 | The Scroll arm calls six TEXT-081 helpers in order 182,185,187,183,186,184; each nonzero result replaces one shared caption, so the last wins, and helper 217 is absent from this arm. | High | ✔ promoted (branch candidate) | [EXP-0578](../experiments/EXP-0578-scroll-descriptions/) |
 | TEXT-134 | The 27-by-100 ordinary Scroll matrix yields 5400 localized static predictions; two arithmetic models disagree on 76 spell/power pairs, so neither a native numeric oracle nor a stock distribution is established. | High / Medium | ✔ promoted (branch candidate) | [EXP-0578](../experiments/EXP-0578-scroll-descriptions/) |
 
@@ -2636,9 +2633,11 @@ After fill, the formatter tests global dword L06743 == 4 and spell id == 20. On 
 
 The completed existing-project reference query returns five READ references in four owners and no orphan references for this address. It supplies no writer, initializer, semantic name or ordinary-single-player link. The immediate-text view returned zero with a zero-padding blind spot and is not an absence proof. Partial-overlap, computed-pointer and bulk-copy routes remain outside that bounded search.
 
-**Confidence.** High for encoded formulas, the scalar, the local global/id predicate, integer transform and literal precision/width. Medium for exact floating and one-decimal predicted outputs. Unknown for which ordinary contexts admit global value 4.
+**Confidence.** High for encoded formulas, the scalar, the local global/id predicate, integer transform, literal precision/width and the writers of the global. Medium for exact floating and one-decimal predicted outputs and for the campaign after a network game, which is composed and not seen.
 
-**Unknown.** A source-independent native initializer/context witness or fixed-power id-20 card can discriminate the two visible-duration variants. For id 20/power 99 the two word predictions are 1844 and 273. No unconditional context default is inferred.
+**Unknown.** Nothing the question asks.
+
+**Amended.** EXP-0808 Q23. What the player sees: after own TCP/IP was chosen, a campaign started in the same run of the program shows Stone Curse with the short duration (Medium). At power 99 the two values of the word are 1844 and 273. Start-up join and host by TCP pass 4 to the setter `L24985`, the connection page the kind chosen. The global has four stores: `L27947` and `L27948` with the argument, `L27949` and `L27950` with 5. The one with 5 at the end of an object runs from the setter and the destructor `L27951`; the end of a session (`R1668`) does not write the global.
 
 ### TEXT-133
 
@@ -3142,7 +3141,7 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, New Game, the opening 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-194 | ROM1 posts the skill-gain line only for the player's primary hero, with no level or name. Bit 1 of `+0x18c` of the first registered drawable picks the text set; that this is the hero is Medium after LOAD, Unknown in a new game. | High / Medium / Unknown | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| TEXT-194 | ROM1 posts the skill-gain line only for the player's primary hero, with no level or name. Bit 1 of `+0x18c` of the first registered drawable picks the text set; that drawable is the hero, after LOAD and in a new game (Medium in play). | High / Medium | ● active (amended) | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | TEXT-195 | ROM1 centres a class name on column 72 of the unit card with no fit test, wrap or shortening, so a wider name would run past both sides (clip: Medium). No `unitname.txt` line does: the widest is 88 px (RU) and 79 px (EN). | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 
 ### TEXT-194
@@ -3163,10 +3162,9 @@ the pushes before the other calls `evidence/nav/r4-rom1/q5-push-*.txt`.
 **Confidence.** High for the sender's guard, the text choice and the missing format. Medium after
 LOAD, Unknown in a new game, that `view+0x3f54` is the primary hero (`FAME-026`, `FAME-034`).
 
-**Unknown.** The word after a new game (`FAME-034`). Run: a fighter hero with a mage companion, SAVE and
-LOAD, then a skill gain of the hero; read `view+0x3f54` and the posted line.
-
 **Extends.** `MISSION-MSGPOST-058`, `FAME-026`.
+
+**Amended.** EXP-0810. The first drawable of a new game is the participant's own primary hero. The create arm `R0823` calls `R0059` with (hero, Player, -1) at `L03848`; the recipient argument is the Player who joins. The client loop `R0821` waits until `view+0x3f54` is not 0 (`L27899`) before it sends entry. The store `L03713` runs only when the map holds one drawable. After a clear (`R1301`) entry sends the hero first again (`R0131`, `L03114`). The class bit read at `L27952` is his: a fighter gets the fighter words, a mage the mage words.
 
 ### TEXT-195
 
@@ -3323,7 +3321,7 @@ Windows `evidence/nav/r1-rom1/q1-*.txt`, `r2-rom1/q1-tableload2.txt`, `r3-rom1/q
 |---|---|---|---|---|
 | TEXT-326 | ROM1 hover hints of items, spells and commands share one box and one colour, (160,120,50) at full strength down to (10,8,3), with a shadow of (8,8,8) one pixel right and down. The corner picture `Ball.bmp` is drawn with black transparent. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | TEXT-327 | ROM1 world-map town card: "Plagat"/"Плагат" (`sites.txt[0]`) is the card's title, and "Return to town"/"Вернуться в город" (global slot 261) is its row. They are two texts drawn apart, not one string. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| TEXT-328 | ROM1 world-map scrolls: cards stand from x 4 in steps of 166; the town card is last, at x 520..640, over the fourth. A card unrolls whole under the pointer. No limit and no second row: a fifth card starts at x 668, off a 640 screen. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| TEXT-328 | ROM1 world map: one row of scrolls from x 4 in steps of 166, no limit in the code, the town card last, over the fourth. Shipped offers announce at most three missions at once (High for ordinary play; reaching three is Medium). | High / Medium | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### TEXT-326
 
@@ -3365,11 +3363,13 @@ Windows `evidence/nav/r1-rom1/q4-*.txt`. Picture sizes `evidence/census/pictures
   animation in the count.
 - The cards are the announced missions (`R1416`, `R1408`: entries with `+0x18` nonzero).
 
-**Confidence.** High: builder, hover and painter read to their ends.
+**Confidence.** High for the original layout: the builder, hover and painter were read to their ends. High for the bound by the shipped offers on chapters played in order. Medium for the visit with three.
 
-**Unknown.** Whether the shipped campaign ever announces four missions at once; the data were not joined here.
+**Unknown.** A changed save or map; no visit with three was run.
 
 **Extends.** `TOWN-607`, `TOWN-122`, `TOWN-118`.
+
+**Amended.** EXP-0808 Q24. Each ordinary chapter adds at most one side offer. Age two removes an unfinished child. With the main mission that bounds announced entries at three. Medium for reaching three by carrying 31 into chapter 40 and accepting 40 and 41.
 
 ## The scroll title record (EXP-0767)
 
@@ -3570,7 +3570,7 @@ Windows `q6-*` of `evidence/windows.tsv`; censuses `q6-callers`, `q6-locale`, `q
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-411 | ROM1 hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together. | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+| TEXT-411 | ROM1 hover box: its under-picture buffer is 640 by 117, room for 8 lines, and no test guards it. No item of the shipped tables, maps or shops has more, name included (Medium: sources). From 9 lines the copy would write before the buffer. | High / Medium | ● active (amended, branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | TEXT-412 | ROM1: a font picture missing at the start shows the box "FATAL ERROR: can't load" and ends the program; a missing width table (.dat) ends it without the game's box (Medium). A damaged one is used unchecked. The base font never draws. | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
 
 ### TEXT-411
@@ -3585,13 +3585,15 @@ Windows and tables `q7-*` of `evidence/windows.tsv` (plan r7); lines of the ship
 - **Width.** A box wider than 640 pixels would run into the neighbouring rows of the buffer. That needs a screen wider than 640.
 - **Frame.** A side of up to 1,600 pixels fits. No screen of the game is wider, so the frame has no such limit in play.
 - **Both.** The poll `R0370` makes no box while the frame stands. When both fields were set, the box is drawn and the frame is skipped (`L01447`).
-- **Can it happen?** No row of the shipped text tables has more than 6 lines. An item's box has its name and one line per property (`ITEM-154`), with no limit in the formatter. Eight properties on one item are needed.
+- **Can it happen?** No row of the shipped text tables has more than 6 lines. An item's box has its name and one line per property (`ITEM-154`), with no limit in the formatter. Eight property lines on one item are needed; the most found is 7, which fills the buffer exactly.
 
-**Confidence.** High for the sizes, the copy without a test and the order of the two. Medium for what follows a box of 9 lines: the write goes into other blocks of the heap, which may end the program at once, later or not at all.
+**Confidence.** High for the sizes, the copy without a test, the order of the two pictures and the counts of lines in the sources named. Medium that these are all the sources of items, that a made weapon has no elemental base pair (`ITEM-157`), and for what follows a box of 9 lines: the write goes into other blocks of the heap, which may end the program at once, later or not at all.
 
-**Unknown.** Whether an item with 8 lines of properties exists in the game. Run: EN original, single player, an item with eight effects on a map; hold the pointer over it for a second, then move away and play on.
+**Unknown.** An item made only by a changed map or save.
 
 **Amends.** `AI-CURSOR-223`: its Unknown on the two fields. **Extends.** `TEXT-HOVERPAINT-053`, `ITEM-154`.
+
+**Amended.** EXP-0808 Q13. The most property lines below the name are 7: a shop weapon with 3 base lines, the heading and 3 effects, or 3 base lines, the heading, the spell and its 2 lines; and one weapon of map `110.alm`. The starting equipment has at most 6. Counts are in `evidence/itemlines.tsv`. The shop puts at most three effects on a thing, or one spell alone (`R1031`), and gives a fighter's weapon only spell 20 or 11.
 
 ### TEXT-412
 

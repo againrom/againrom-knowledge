@@ -58,6 +58,7 @@ dynamic body path. The normal cast consumer and eight-direction deltas
 are defined in [magic presentation](../magic/presentation.md#cast-origin-and-human-equipment).
 The registry's empty-array case uses an unscaled Selection fallback.
 — MAGIC-263
+The first painted point is the release point plus one flight step. (MAGIC-263)
 
 Of 118 stored Units rows, 56 have parameters and twelve have a positive
 spell slot. Only Goblin_Sling.4 (79), Orc_Bow.4 (65) and Bat_Sonic.4 (70)
@@ -129,7 +130,7 @@ Defaults when there is no `Parent`: **`-1`**, except `IdlePhases`, `Dying`, `Pal
 
 The three timelines at `+0x3c` / `+0x54` / `+0x6c` are **built, not stored**: the same
 run-length expansion `REG-OBJ-046` describes, run once per `<track>AnimTime`/`<track>AnimFrame`
-pair. Only the **move** arm of the renderer takes the animation phase modulo the length; the
+pair. Tracks of different length end with the shorter list; the steps are the sum of the paired times (`REG-UNITS-049`). Only the **move** arm of the renderer takes the animation phase modulo the length; the
 idle and attack arms index the array raw.
 
 **`Dying` is an `ID`, and it names the class whose sheet holds the corpse.** The dying and
@@ -202,7 +203,7 @@ The per-key values below use the `REG-FMT-031`/`REG-REC-032` framing and
   surfaced). Keys: `Index`, `Phases`, `DeadObject` (−1..67), `FireObject` (−2..−1),
   `IconID`, `AnimationTime/Frame`, `Width/Height` (32..128), `CenterX/Y`, `Parent`
   (`REG-OBJ-020`, `REG-OBJ-039`). The **in-memory class record** is `0x6c` bytes and
-  `REG-OBJ-046` reads it off the loader `R1395`:
+  `REG-OBJ-046` reads it off the loader `R1395`. The track ends with the shorter list; only a time of 0 gives no step, a negative one is read as a huge number.
 
   ```
   +0x04 ID        +0x08 section counter   +0x0c File      +0x10 Index
@@ -264,7 +265,7 @@ Other keys include `AnimMask`, `Phases`, `Flat`, `Indestructible`, `Usable`,
 `IconID` and `Picture` (`REG-STR-021`). Picture occupies 16 bytes at
 `class+0x54` and names `graphics\infowindow\<name>.bmp`, without a tier
 suffix (`UNIT-PICT-037`). The RU install lacks the `magic`, `ruins` and
-`sphinx` leaves referenced by structure classes (`REG-PICT-083`).
+`sphinx` leaves referenced by structure classes (`REG-PICT-083`). Animation lists of different length end with the shorter one, and are read only for Phases above 1.
 
   `LightRadius` (`class+0x94`) and `LightPulse` (`class+0x98`) default to 0. Both
 roots carry them on five classes: Tower 1 and Tower 2 (12, 13: radius 1, pulse 8),

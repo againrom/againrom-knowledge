@@ -110,7 +110,7 @@ Medium. — DAT-CSVCELL-028
   Mind scaling; the amount before the cap is the same for the first and the hundredth kill, and
   the cap reads the current level (`HERO-209`).
   Complete slot → actor-field map with widths and instruction addresses:
-  [`formats/unit`](../unit/format.md), `UNIT-STREAM-001`.
+  [`formats/unit`](../unit/format.md), `UNIT-STREAM-001`. Such a blow pays min(chop(chop(0.5*V*d/M + 1) * (Mind/30 + 0.25)), one level step), d being the whole damage.
 
 ## Consumers beyond placement
 
@@ -214,6 +214,7 @@ displayed as 1000/1000; that substitute belongs to the client projection.
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+Of two copies of a new book one remains, one second apart or in quick succession; only two releases inside one pacer step use up both. (ITEM-353)
 
 ## The CSV route in the original program
 
@@ -277,6 +278,6 @@ The table is DAT-CELLTEXT-033. Letter case counts except in `Spell Target`, `Del
 
 ## Readings of routines without a claim, part t (first game)
 
-- First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium).
+- First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers by code do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium). The makers of armour, shields and weapons by name refuse an unknown name before they read a number (ITEM-546).
 
 Six title wrappers supply separate text and list addresses to the same splitter (DAT-101).

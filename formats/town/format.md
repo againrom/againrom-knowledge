@@ -128,6 +128,8 @@ posts `45ah` on release inside. The list consumes left-up; the checkbox passes
 it below. Delivery of Close's command to the room depends on campaign child
 `10h`. The popup message slot returns 0 for `100h`, `445h` and `446h` and
 forwards the rest; this corrects TOWN-186's former forwarding clause.
+The tips word is saved through a key opened for reading, and Windows of the NT
+line refuses the write (Medium, `TOWN-186`).
 (`TOWN-185`, `TOWN-186`, `TOWN-207`, `TOWN-473`, `TOWN-480`)
 
 Ten painted figures overlap a region: tavern door and label (`80h`),
@@ -706,6 +708,7 @@ SAV holds it.
 It gates every tip construction and every tip step. It does not gate the
 `shop2` retext or the detailed-page skill cycle. Clearing it deletes no open
 popup. — MENU-135, MENU-136
+On Windows of the NT line the tips word does not survive the program: the key is opened for reading only (Medium: rule of the system). (MENU-135)
 
 Seven sites construct the one popup class, each with a literal rectangle.
 The panel keeps that size. Its list, Close and checkbox are laid out from the
@@ -852,6 +855,7 @@ with positive pool. Native journey remains open.
 — TAVERN-UNLOCK-043 The unlock comes before the routing, so `AutoGetMission`
 and the town return change only when the next inn opens. The last-mission arm
 makes no unlock. — TAVERN-106
+Side mission 41 adds type 10: chapter 40 then offers 14, 6 and 10, chapter 50 offers 14, 6, 10 and 13. (TAVERN-UNLOCK-043)
 
 The tavern left panel blits its stats bitmap at the panel origin and its picture
 bitmap 238 px below it at 640x480 (Medium by origin); the routine draws further
@@ -1018,3 +1022,17 @@ the focus (Medium). (TOWN-817, TOWN-207, MENU-124, High / Medium)
 ## Frame state checks
 
 The dispatch guard checks the entire frame dword at +0x3dc for one. The second callback returns one when bit 3 is clear (MENU-322).
+
+## ROM1 program paths
+
+While the world map is open the player cannot save: the save key and the save dialog are refused
+(High, MISSION-240). No other way to save during travel was found (Medium). A save holds no route
+progress, so none is restored. (TOWN-124)
+
+The 15 installed chapters in both languages have no offer shared across inn, shop and school within
+a chapter. The sole automatic offer is 20 from chapter 10. So a mission already accepted does not
+come up again in shop or school (Medium). (TOWN-704)
+
+Each ordinary chapter adds at most one side offer. Age two removes an unfinished child. With the
+main mission that bounds announced entries at three (High for ordinary play). Medium for reaching
+three by carrying 31 into chapter 40 and accepting 40 and 41. (TEXT-328)

@@ -300,6 +300,7 @@ party's heroes, and the tavern adds the stock units, so no placement remains in 
 town opened by LOAD was not read). The client's actor map was not enumerated in a run; actors that
 do pass exist in `scn:141.alm` and, on the EN root, in `Beast.ALM`, `Cross.ALM` and `Horror.alm`.
 — `DLG-SYNTH-042` (amended), `DLG-SPEAKER-041`
+After a town LOAD the client holds the player's heroes and the inn's stock only, so npc62 is built new there too. (UNIT-415)
 
 **Who speaks for `npc21` to `npc24` in the campaign.** Tags naming them occur in 173 EN and 175
 RU event files of the 28 mission directories of the scanned event path: pages per speaker `npc21` 183 / 187, `npc22` 46 / 47, `npc23` 28 / 27, `npc24`
@@ -722,3 +723,10 @@ digit 2 measures 9 and 4 measures 10), so "1,000" measures 36. — TEXT-180
 
 - First game: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium) (SESSION-369, High / Medium, amending DLG-ORDER-085).
 - First game, talk window: each turn first stops the old voice; Enter and Escape turn like the button; the turn after the last page stops the voice and closes. A close by another way would leave the voice playing (Medium: none was found) (TOWN-867, High / Medium).
+
+## ROM1 program paths
+
+A companion that found no place on the map is still appended and sent to the client whole (High).
+The client makes his figure after the owner, class and mask tests (SAV-1118). The world is sent at
+the entry, before the ticks that run a campaign's dialogues, on the same line and in order. So he is
+there before the first dialogue (Medium). (DLG-PARTY-087)

@@ -252,7 +252,7 @@ the origin (x, y), p = 0..4 for the straight headings (pulse 5 is empty) and p =
 
 A cell whose byte x or y is below 8 or above the map's size field minus 9 is skipped whole: no packet, no occupant
 call, no damage; the other cells are unchanged, and no cell is clamped or shifted (R2-ENGINE-1546, High for the RU
-body, Medium that the two fields are width and height and for EN, whose cone also differs at pulse 2, R2-ENGINE-797). The edge test of R2-ENGINE-1546 is the body of the RU cell clamp L2.01700, which sets byte x below 8 to 8 and above W-9 to W-9, y likewise with H, and returns 0 when it moved a coordinate, else 1 (R2-ENGINE-2093, RU, High for the body; EN clamp L2.02717, R2-ENGINE-2092, High for the body). The stage acts only on the returned 0; the clamped pair is stored into the position object and no cell of the cone is moved. Cross-reference to the placement of map objects: RU positioning L2.00313 ignores that return at both calls; a map unit in the 8-cell band is tested at the clamped cell and skipped with a log line when the test fails (R2-ENGINE-2095, RU, Medium for the outcome). EN positioning L2.00312 likewise ignores the clamp's return at both calls (R2-ENGINE-2094, EN, Medium for the outcome). On the EN type-4 Building path the tail builds the position with L2.07308 from element bytes +0 and +2 and passes it to the constructor L2.02575, and neither these bodies nor L2.02713 compare the cell with the band (R2-ENGINE-2096, EN, High for the bodies read, Medium that a structure stays at its cell). The EN ground sack stage passes its position to L2.09685 without a comparison; whether L2.09685 tests the cell is unread, so what happens to a sack in the band is Unknown (R2-ENGINE-2097, EN, High for the stage lines).
+body, Medium that the two fields are width and height and for EN, whose cone also differs at pulse 2, R2-ENGINE-797). The edge test of R2-ENGINE-1546 is the body of the RU cell clamp L2.01700, which sets byte x below 8 to 8 and above W-9 to W-9, y likewise with H, and returns 0 when it moved a coordinate, else 1 (R2-ENGINE-2093, RU, High for the body; EN clamp L2.02717, R2-ENGINE-2092, High for the body). The stage acts only on the returned 0; the clamped pair is stored into the position object and no cell of the cone is moved. Cross-reference to the placement of map objects: RU positioning L2.00313 ignores that return at both calls; a map unit in the 8-cell band is tested at the clamped cell and skipped with a log line when the test fails (R2-ENGINE-2095, RU, Medium for the outcome). EN positioning L2.00312 likewise ignores the clamp's return at both calls (R2-ENGINE-2094, EN, Medium for the outcome). On the EN type-4 Building path the tail builds the position with L2.07308 from element bytes +0 and +2 and passes it to the constructor L2.02575, and neither these bodies nor L2.02713 compare the cell with the band (R2-ENGINE-2096, EN, High for the bodies read, Medium that a structure stays at its cell). The EN ground sack stage passes its position to L2.09685 without a comparison; new registration rejects plane two bit 0 set on the initial border (R2-ENGINE-2097, EN, High).
 The origin (x, y) is the stage's origin byte pair; whether it is the target cell or the caster's cell plus an offset of
 R2-ENGINE-810 is not read here (Unknown), so the table does not give which map cells are hit. The direction tables of
 R2-ENGINE-810 are read again in the terrain constructor, where the unit step vector uses them (R2-ENGINE-1470); a unit step changes its cell on advance ceil(128/v) or floor(128/-v)+1 of the step, by its y vector component (x when it has none) (R2-ENGINE-1760).
@@ -495,7 +495,7 @@ RU Item and Effect constructors: the base and own fields they store, the Item co
 
 The 13 call forms of slot +0x9c per root are in R2-ENGINE-2439 (Medium).
 
-Automatic-casting byte, EN: the three direct send sites are listed in R2-SESSION-596; no direct site lies in the three town routines R2-SESSION-600 names (EN, Medium); the town value is Unknown. EN Player +0x10 and +0x14: 0, 0 from the constructor; the join `L2.00197` stores the message dwords +0xa and +0xe (R2-SESSION-599, Medium).
+Automatic-casting byte, EN: the three direct send sites are listed in R2-SESSION-596; no direct site lies in the three town routines R2-SESSION-600 names (EN, Medium); the town value is Unknown. EN Player +0x10 and +0x14: 0, 0 from the constructor; the join `L2.00197` stores the message dwords +0xa and +0xe (R2-SESSION-599, Medium). A mission LOAD of a SAV runs the mission start `R2.0026` (High / Medium, R2-SESSION-486, R2-SESSION-600).
 
 ## Save and restore of mission fields
 
@@ -592,7 +592,7 @@ In EN a Human placed from a map is built by a constructor chain whose base runs 
 - Elemental damage from items: one modifier slot (`+0xf9` min, `+0xfa` max, `+0xfb` kind) written by the Effect keys 44..48 at start and end (overwrite), the weapon equip of parameter 5 below 10 (overwrite), the weapon equip of parameter 5 equal to 11 or 12 (adds its base and spread and sets the kind) and the weapon removal (clears it or subtracts); the recompute zeroes the live bytes and adds the slot, so armour removal keeps the value and a weapon equip of parameter 5 below 10 replaces it (R2-ENGINE-2975).
 - Second scroll during a running scroll cast: it leaves the bag and becomes order 0xe; the first cast ends with its own spell and its release destroys the second scroll; the first scroll does not return while the first cast is held in state 0xd or 0xe with byte `+0x136` = 0 or has not started; otherwise the dispatcher head deletes the first spell and returns the first scroll to the bag before the second is taken (the meaning of states 0xd and 0xe is not read) (R2-ENGINE-2976).
 - Pickup with several heroes selected: the order reaches only the unit of the last listed id (when that id resolves to a unit; for a last id that is not found the setters get 0, and what they do with it is not read); a click gives order 2 to the clicked cell, key P gives order 0x1a, whose ring search failing gives order 0xc (R2-ENGINE-2977).
-- Repeated kills: a five-kind list at Unit `+0x1a8` cuts the kill pay to 10/(n + 10); no read SAV body or mission reset writes it (R2-ENGINE-2978).
+- Repeated kills: a five-kind list at Unit `+0x1a8` cuts the kill pay to 10/(n + 10); no read SAV body writes it and no read mission reset clears it, so a kept party unit keeps it (Composition, Medium) (R2-ENGINE-2978).
 - Death drop on a cell that refuses a sack: one cell only, no search; the sack and bag are destroyed and the gold is not added (R2-ENGINE-2979).
 
 ## Attack click on a structure and hand drop (additions)
@@ -732,7 +732,7 @@ The installed Units rows (180 in `world.res`, EN and RU files equal by hash) hol
 
 The EN spell table loads from the binary data through the element-array transfer `L2.03916` on the table object L2.00811, whose spell array is at +0xdc (L2.05912). Rows 1 to count - 1 are transferred, and each row's cells are a dword array moved as raw bytes with no value test, so a Mana Cost cell of -1 is kept on the binary route; the route taken for the installed data and the text parser are unread (Medium) (R2-ENGINE-3111; amends R2-ENGINE-3054).
 
-A book is an item of vtable L2.04818, whose slot +0x38 is item use; item use ends with slot +4(1), which tears the item down and, by the registry's reading of `L2.07016`, frees it, so in the bodies read a book whose spell the reader already knows is used up (Medium: other book sources, the client offer of a known book) (R2-ENGINE-3112; amends R2-ENGINE-3050).
+A book is an item of vtable L2.04818, whose slot +0x38 is item use; item use ends with slot +4(1), which tears the item down and, by the registry's reading of `L2.07016`, frees it, so direct use consumes even a known book if it reaches this slot (Medium: other book sources, the client offer of a known book) (R2-ENGINE-3112; amends R2-ENGINE-3050).
 
 RU skill words are used signed: the readers `L2.14276` and `L2.14277` store a base plus the signed modifier with no floor, and of the 51 indexed operands at +0xa8 + 2s, 28 loads sign-extend, 3 load 16 bits for a store back, and none zero-extends; what the 28 sign-extending users do after the load, and the constant-offset forms, are unread, so a floor at 0 after a load is not excluded (Medium) (R2-ENGINE-3113; amends R2-ENGINE-3053).
 
@@ -1212,7 +1212,7 @@ element 5 for +0x3c after LOAD (R2-ENGINE-4091, Medium).
   LOAD-rebuilt summon is uncounted holds only if LOAD uses the factory and no later store sets the key (Medium).
   — R2-ENGINE-4042, narrowing R2-ENGINE-1256
 - The EN resolver that removes a building's casters has two direct callers (byte scan of `E8`/`E9` and dwords), the structure strike and Blizzard's
-  damage object; script kills, Fire Ball and hits per turn stay Unknown. — R2-ENGINE-4043
+  damage object; a script kill (action 26) leaves the records and lethal Fire Ball removes them (RU, Medium); hits per turn stay Unknown. — R2-ENGINE-4043
 - The EN owner lookup returns the first owner whose name string equals the key through `L2.04058` (read as an
   exact strcmp, Medium), else 0. — R2-ENGINE-4044
 - The setter sets bit 8 on a unit it is called on (five direct call sites); the clearers read are the three
@@ -1507,9 +1507,9 @@ returns early for a non-mage only when that item is its worn weapon, so in the b
 whether a non-mage gets a scroll bit is Unknown (R2-ENGINE-4319). The item-cast order also takes a bag weapon whose
 first Effect is castSpell; at the release the kind getter gives (word +0x40 >> 8) & 0xf, not 0xe for a weapon, so the
 weapon is not destroyed, +0x68 is cleared and, in the bodies read, the weapon is not put back in the bag or the hands
-(R2-ENGINE-4318, amending R2-ENGINE-1261, R2-ENGINE-3047 and R2-ENGINE-3727). A one-spell book for a known spell teaches nothing and is
+(R2-ENGINE-4318, amending R2-ENGINE-1261, R2-ENGINE-3047 and R2-ENGINE-3727). Direct use of a one-spell book for a known spell teaches nothing. The book is
 torn down and passed to L2.07040 by L2.07016 (R2-ENGINE-4317, amending R2-ENGINE-3112, R2-ENGINE-1229, R2-ENGINE-1230,
-R2-ENGINE-3370 and R2-SESSION-563; Medium for L2.07040 as the heap release and for the client's offer of a known book).
+R2-ENGINE-3370 and R2-SESSION-563; Medium for L2.07040 as the heap release on the direct use path).
 
 Structure use (order 0xf) walks to range 1, 2 or 3 of the footprint's least corner plus (0, 0), (1, 1) or (2, 2) by
 byte +0x60. State 15 then uses the first building in list order whose least corner is within a larger axis difference
@@ -1999,7 +1999,7 @@ stores cover effect-mask byte 0x146 (R2-ENGINE-4736, High / Medium).
 
 Magic reads, set 4 (EN unless RU is named): a book's release `L2.07040` calls `L2.19581`, whose null test jumps to
 `L2.19583` (unread) and which hands a non-null block to the region routines (EN and RU equal; the no-region path
-unread), so a known book is torn down and released while the known spell stays single (use path: Medium)
+unread), so direct use releases even a known book (Medium). The body L2.01887 returns it before use (High; that it is the double click is Medium, R2-ENGINE-5672)
 (R2-ENGINE-4760, High / Medium; amends R2-ENGINE-4317); the effect 28/30 light block stores frame x 10 at four map
 entries per path point, the four corners of one cell and the writer's R 0 corners, and the unit light method `L2.19574`
 (slot binding Medium) is empty (R2-ENGINE-4761, High / Medium; amends R2-ENGINE-448); the strike reaches the weapon
@@ -2426,6 +2426,7 @@ The mission strip shows the pack of the one selected unit with the human bit (ty
 - ROM2 (EN = RU) scroll bar: arrows move the choice one row, the track a page, the thumb drags. A still held button repeats after more than 150 ms, then after more than 66 ms. A drag ends over a bar's width outside (R2-ENGINE-5962, High).
 - ROM2 (EN = RU) slider: the page gets every value of a drag (0x46e) and 0x474 at the release. Arrows and the Left and Right keys step by range/16, at least 1. The three sound volumes change at once, game speed only on Ok (R2-ENGINE-5963, High / Medium).
 - ROM2 text field (EN; RU also drops ~): a typed character or Delete removes the selected text first, Backspace takes only the character left of the caret. The caret turns over after more than 500 ms; press, motion or key restarts the time (R2-ENGINE-5964, High / Medium).
+- Second game: a drag in a text field that passes back over its start does not keep the start as the fixed end; it keeps the last pointer position before the pointer reached or passed the start (R2-ENGINE-5964, High).
 - ROM2 check box: Space toggles, arrows only move an undrawn mark. Radio group: Up and Down change the choice itself; both stop at the ends. A press counts anywhere in the row. EN reports no 0x46e for a radio arrow, RU does (R2-ENGINE-5965, High / Medium).
 - ROM2 (EN = RU) menu focus: moving the pointer over a list, field, box, radio group, slider or button gives it the focus; a scroll bar never takes it, a drop-down only by a press. Tab skips disabled controls, not hidden ones (R2-ENGINE-5966, High).
 - ROM2 (EN = RU) drop-downs: only the serial-link page has them, five. The button or Down opens; a release in the list or Enter takes a row; a press outside closes without taking and also presses what lies there (Medium: read, not run) (R2-ENGINE-5967, High / Medium).
@@ -2472,7 +2473,7 @@ ROM2: chat name completion folds A-Z and, in RU, code page 866 capitals but Yo; 
 - Second game: the name field of the multiplayer character list is in font4, x 216 to 422 of the page, 20 high. In EN no routine tests the length: first part, bar and name of 32 bytes or more write over the flags of the character file, of 36 over the class too, of 40 over a saved pointer (the end of the program: Medium); RU cuts the typed name to 11 characters (R2-ENGINE-6140, High / Medium, amending R2-ENGINE-5860, R2-ENGINE-3932).
 - Second game: after an arena round (reason 3) the RU client closes its connection as the window opens; after OK the mission ends and the connect window opens, where the player must press OK; no routine read joins the next map by itself (Medium) (R2-ENGINE-6141, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761, R2-ENGINE-5766).
 - Second game: a player who leaves by the menu and one who loses his link get the same mark, Player +0xa50; no leave record was found (Medium). The hero is gone 14 to 29 ticks after the server sees the end of the link (Medium); over Winsock the mark is the clock + 300, about 4800 ticks more (EN) (R2-ENGINE-6142, High / Medium, amending R2-ENGINE-5992, R2-ENGINE-3083, R2-ENGINE-5613).
-- Second game: in teamplay (RU a2server) side 0 starts at the map's first start cell and side 1 at the second, with no test of the count; with one cell side 1 takes the word behind the list (Medium: heap), and a zero coordinate gives random ones from 30 to 99 (R2-ENGINE-6143, High / Medium, amending R2-ENGINE-5863, R2-ENGINE-5902).
+- Second game: in teamplay (RU a2server) side 0 starts at the map's first start cell and side 1 at the second, with no test of the count; with one cell side 1 takes the word behind the list (Medium: heap), and a zero coordinate gives random ones from 30 through 100 inclusive (R2-ENGINE-6143, High / Medium, amending R2-ENGINE-5863, R2-ENGINE-5902).
 - Second game: the RU client draws score record 0xc2 in a panel at (10,20) that key W toggles in a score game from the server list; in the arena F2 or control 5 of the game menu opens the full list (R2-ENGINE-6259; the older clause on a button of the panel is retracted) (R2-ENGINE-6144, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761).
 - Second game: notices 0x100 to 0x107 of the runes are rows 0xc2 to 0xc9 of patch.txt; units of the map players `Red` and `Blue` count kills for the sides; who takes a sack with a rune gets the rest of the sack (RU) (R2-ENGINE-6145, High / Medium, amending R2-ENGINE-5615, R2-ENGINE-5863, R2-ENGINE-5760).
 - Second game: unit word +0xa0 is the largest mana +0x9c while the unit has no owner, else +0x9c x Player +0xa5c (95) / 100, rounded down; a new hero's word is full until his first recompute after he has an owner, as at a change of gear (R2-ENGINE-6146, High / Medium, amending R2-ENGINE-5853).
@@ -2552,11 +2553,11 @@ ROM2: chat name completion folds A-Z and, in RU, code page 866 capitals but Yo; 
 - Second game: none of the eight other stores at +0x204 is a unit's: they write the character-creation screen, the town-square pages and a network ring. No store found by the displacement scan returns a living unit's middle flag byte to 0 (block copies and computed addresses are outside the scan); a member handed over by a script keeps 1 into the next mission (Medium) (R2-ENGINE-6289, High / Medium, amending R2-ENGINE-3750 and R2-ENGINE-5223).
 - Second game: a unit that flees by Teleport on its way to an ordered cast gets order 0xc at the landing and forgets the cast. After a refused landing order 0xd or 0xe stays, but its spell word +0x30 is Teleport (the chain over two passes: Medium) (R2-ENGINE-6290, High / Medium, amending R2-ENGINE-1419).
 - Second game: cell event 23: a flier tries once at each arrival at the cell's centre and stores no word. A ground unit tries at the centre and once more from command +0xb0; the word is then 0, moved or not. A SAVE between entry and centre keeps the word and LOAD brings it back (R2-ENGINE-6291, High / Medium, amending R2-ENGINE-3834).
-- Second game: programme 4 with its goal cell held by a standing unit: the far search returns a route to the held cell, the near one a stand-in on the nearest reached ring. With a free, reachable neighbour of the goal the member stops beside it and plans idle at each pass (Medium); with none the stop was not followed (R2-ENGINE-6292, High / Medium, amending R2-ENGINE-5463 and R2-ENGINE-1986).
+- Second game: programme 4 with its goal cell held by a standing unit: the far search returns a route to the held cell, the near one a stand-in on the nearest reached ring. With a free, reachable neighbour of the goal the member stops beside it and plans idle at each pass (Medium); at ring 2 the EN unlatched branch prepares Move again (Medium) (R2-ENGINE-6292, High / Medium, amending R2-ENGINE-5463 and R2-ENGINE-1986).
 - Second game: no route reaches cell 0: the border ring is blocked. The first possible stand-in is cell (8, 8) (map up to 248 wide), and only for a member 20 or more cells away; nearer, the route is empty and the member re-picks where he stands (Medium) (R2-ENGINE-6293, High / Medium, amending R2-ENGINE-3006).
-- Second game: the stale word that the sort of a death list of books and potions compares was last in reach of the last enchant or weapon copy or, with neither, of the effect text of the last potion made (Medium: reach by a linear count over the text, abort branches left out; reach, not a store seen at that byte). Its value, and so the item, stays Unknown (R2-ENGINE-6294, High / Medium / Unknown, amending R2-ENGINE-5019).
+- Second game: the stale word that the sort of a death list of books and potions compares was last in reach of the last enchant or weapon copy or, with neither, of the effect text of the last potion made (Medium: reach by a linear count over the text, abort branches left out). In EN the potion parser can store a local address there. The final word and item remain Unknown (R2-ENGINE-6294, High / Medium / Unknown, amending R2-ENGINE-5019).
 - Second game: the script of mission 96 casts Stone Curse at units 20, 21 and 22, creatures at (21, 65), (22, 70) and (22, 73), not at a peasant (the last two with power 32768, which lays no curse in EN: R2-ENGINE-6447). The grey palette of a cursed unit hangs on client mark 44 and state byte +0x184 of at most 2, the same for a curse by script and one cast in play (map records in both roots; draw EN, the RU body differs in one field offset); that it is seen on the screen is Medium (R2-ENGINE-6295, High / Medium, amending R2-ENGINE-5940 [the curse of the peasants partially retracted] and R2-ENGINE-5310).
-- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
+- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. In EN, the victory and next placement paths leave it set. Roster lookup accepts the bit after redeployment (Medium given successful placement) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
 - Second game: the page of a Shop on a map asks for the player's own hero, whichever unit came; the server answers only when a Shop is at the hero's cell. The message of a second unit is dropped while the page is open. The page changes the selection (EN, R2-ENGINE-6442) (R2-ENGINE-6296 [the kept selection partially retracted], High / Medium).
 - Second game: after a tile, height or object record the map loader reads the next header where the last read stopped; no seek uses the record's size. A short tile or object record fills its missing cells with the next bytes of the file, a long one gives its rest as the next header. A short height record leaves the missing cells to the memory behind its block. Cells past the end of the file keep what the allocation held (R2-ENGINE-6298, High / Medium, amending R2-ENGINE-1338).
 - Second game: one original save of the entry of mission 10 (`game9999.sav`, set 1) holds 13 group records: programme 3 for the hero's, 18 for the others, goal +0 = mean cell +0x28, radius +0x2d = +0x38 = the spread or 20, +0x30 = 0, and +0x45 = 1 in 9 of them (R2-SESSION-916, High / Medium).
@@ -2570,7 +2571,7 @@ ROM2: chat name completion folds A-Z and, in RU, code page 866 capitals but Yo; 
 - Second game (EN; RU in part): one packet can close at most 29 batches, so its one-byte count of end marks cannot wrap; no limit on the waiting list was found (Medium). Bytes and marks are taken strictly in the order of the list (R2-SESSION-940, High / Medium).
 - Second game (EN; RU in the order) normal end: program-long objects end in reverse of making: network, connections, shop, quests, archives last. No end read sends over the network; a waiting leave can log a line (Medium). After an error none runs (R2-ENGINE-6379, High / Medium).
 - Second game (EN = RU) LOAD: at all 19 places read, the object behind a reference must be of the place's class or built on it, else archive error 6; a number past the list gives 5. An empty reference passes everywhere; a unit list then faults (R2-SESSION-941, High / Medium).
-- Second game (EN; RU in part) Inn quests: the ID joins Inn, player and kind, so no two open quests share it (EN). Kill and escort events skip the ID: if one player's quests of two Inns name one target, one death counts in both (on a map: Unknown) (R2-ENGINE-6380, High).
+- Second game (EN; RU in part) Inn quests: the ID joins Inn, player and kind, so no two open quests share it (EN). Kill and escort events skip the ID: if one player's quests of two Inns name one target, one death counts in both (EN CROSS2 Inns 60 and 180 can share candidate 196 given skill and draws, Medium) (R2-ENGINE-6380, High / Medium).
 - Second game (EN = RU) shop: customers share the stock, each has his own shelf lists and table; no turns. Goods on one's table are out of stock for all at once. A new kind sold is seen by others after re-entry. The shop's end destroys all tables (R2-ENGINE-6381, High / Medium). In EN, three deleting wrappers run the shop end before testing flag bit 0.
 - Second game (EN = RU) Inn on the map: the object made for it hears no event. It asks each quest for a check number and acts on 6 to 11 only; 0 and all others pass. Its base class does nothing for any of them (R2-ENGINE-6382, High).
 - Second game (EN = RU) map objects: only units and buildings have the first step, only units and three effect classes the second. Items, sacks and plain effects have none; all but units answer size 1 and kind 0; four slots only tell the class (R2-ENGINE-6383, High / Medium, amending R2-ENGINE-2919).
@@ -2698,7 +2699,7 @@ ROM2: chat name completion folds A-Z and, in RU, code page 866 capitals but Yo; 
 - Second game (EN = RU) `#create N name`: N is 1 if absent. A number of 0 or below stays in the name, so the line is refused. Gold is a 32-bit sum that can wrap. An item keeps the low 16 bits of N: 65536 is a stack of 0. "gold" works (R2-ENGINE-6760, High).
 - Second game EN: a person whom an Outpost brings back gets the pattern's values and things, but not the attack kind +0xb6. A weapon taken off at death leaves it 0: no weapon skill grows (Medium: nothing sets it again; such a person in play) (R2-ENGINE-6761, High / Medium).
 - Second game (EN; RU in part) quest kinds: only the client makes a quest from a kind number in the server's list. Kinds 0, 7 and above 13 become a plain quest that calls itself kind 0, checks no number and that the Inn never checks (R2-ENGINE-6762, High / Medium).
-- Second game EN Inn quests: slot +0x28 gives the kind, +0x30 the number the Inn checks. Neither was seen to refuse an offer equal to an open quest; one open quest per player and Inn keeps doubles away (Medium) (R2-ENGINE-6763, High / Medium).
+- Second game EN Inn quests: slot +0x28 gives the kind, +0x30 the number checked. Neither was seen to refuse an offer equal to an open quest; one open quest per player and Inn bars doubles within one Inn (Medium), not across two Inns (R2-ENGINE-6763, High / Medium).
 - Second game EN: no routine at L2.11305..L2.23045 asks a map object whether it is an item (+0x28) or uses a unit's slot +0x60, so no rule rests on them (Medium: calls of the form register plus offset, receivers placed by routine) (R2-ENGINE-6764, High / Medium).
 - Second game EN: LOAD makes a new server state before it compiles the script, so drop places (action 65538) are not added twice (Medium: a save holds none). A won mission empties the list. Its holder is the map loader (R2-ENGINE-6765, High / Medium).
 - Second game EN: an armour that a save puts in a person's weapon place is used as a weapon: a strike reads its spell 24 bytes past its end. At his death it can go into the sack and stay in his hand, and the body's end destroys it (Medium) (R2-ENGINE-6766, High / Medium).
@@ -2831,7 +2832,7 @@ ROM2: chat name completion folds A-Z and, in RU, code page 866 capitals but Yo; 
 - Second game (EN): the program's window keeps the label and the file name of the save last chosen, 256 bytes each, both empty at the start; no copy tests a length (a longer label in play: not reached, Medium) (R2-ENGINE-7012, High / Medium).
 - Second game (EN): the reader of the packed part of an `.a2c` file stops at the length of the part, not at the size the part states; more bytes run past the memory asked for, with fewer the rest is what the memory held (effects: Medium) (R2-SESSION-1107, High / Medium).
 - Second game: in the 142 installed maps no two units, buildings, checks or actions share a number and no group has two owners, so "the last wins" decides nothing. Unit numbers over 10,000 aside, one is missing: a check in map 42 (R2-ASSET-681, High).
-- Second game (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 trigger conditions, in campaign maps only. 48 ask for nearness and stay false with nobody there; three ask for distance and come true (maps 21, 63, 85; in play: Medium) (R2-ASSET-682, High / Medium).
+- Second game (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 campaign trigger conditions. 48 ask for nearness and are false with nobody there; three ask for distance and are then true (maps 21, 63, 85; in play: Medium) (R2-ASSET-682, High / Medium).
 - Second game EN: asking a table for a number it does not hold leaves no entry (connections, quests, Inns, offers, rewards, script names). A store under a used number replaces the value. No count is a limit; a client who leaves is taken out (R2-ENGINE-7030, High).
 - Second game EN: a LOAD does not enter a map's Inns in the quest table (High). In a fresh program that loads a hosted save, no bring, escort or unit quest could then be met at an Inn (Medium: that such a save loads was not followed; no run) (R2-ENGINE-7031, High / Medium).
 - Second game (EN = RU) shop page: ground, shelf, heroes' row, deal table, keeper, buttons, painted so. Arrows come after the goods and beside them. Only the buttons lie over another part: 16 columns of the keeper's (repaints of one part: Medium) (R2-ENGINE-7032, High / Medium).
@@ -2911,3 +2912,194 @@ EN Stone Curse book slot 21 (zero based) fails the double click flag. Aimed inpu
 - EN programme 5 with no candidate gives a centred arrival with command +0x50 clear order 12 at its cell before idle logic. (R2-ENGINE-4511, R2-ENGINE-4514)
 - RU inn block 1 pays requested count times parameter 0x25 (Units.XPvalue, Medium). (R2-ENGINE-3854, R2-ENGINE-3900)
 - EN map close does not establish a return to town 1 without travel. (R2-ENGINE-5738)
+
+## State across actions and saves
+
+- EN (Medium) Fire Arrow can apply to the retained fallen target with owner intact. No retargeting on this path. Freed storage leaves the result Unknown. (R2-ENGINE-6645)
+- EN (Medium) Spell 22 gives the raised member its own orders and zero caster key. Caster death alone leaves control with the surviving player. (R2-ENGINE-783)
+- EN (High) Expiry reverses one saved Darkness shift exactly modulo 65536 when the sight word and modifier receive no other change. (R2-ENGINE-1241)
+- EN (Medium) A save between ordinary Bless release and the next pass can hold a bare pending point. A valid restored point attempts attachment once before removal. (R2-ENGINE-6288)
+- EN (Medium) The old selection can cast on the first valid click only with cast mode active and the spell available on the new caster. (R2-ENGINE-6553)
+- EN (Medium) Neither freshly loaded summon contributes to the caster limit while both omitted keys remain zero on the sixteenth-tick passes. (R2-ENGINE-6881, R2-ENGINE-1256)
+- RU (Medium) On map 72 action 26 leaves two cast opportunities per active record in 32 ticks. Lethal Fire Ball and blow remove matching records, leaving zero. Starts require targets. (R2-ENGINE-1563, R2-ENGINE-4043)
+- EN (Medium) The six missing offsets in A3 and A5 through A9 fit one skipped cell (14,40) before registration. Only A3 fixes that cell from the row spans alone. (R2-ENGINE-3995)
+- EN (Medium) Game0026 has 63 Darkness cells. The cost read preserves both flag bytes and gives 1, 1, 2 for assumed bases 6, 7, 8 or 6, 7, 8 after refresh. (R2-ENGINE-5341)
+- EN (Medium) With sight 4 wrapped by Light 120 neither client stamp path reveals even the centre on level ground with no other observer. (R2-ENGINE-5485)
+
+See the save rules (R2-ENGINE-671, R2-ENGINE-4878, R2-ENGINE-4879, R2-ENGINE-2130).
+
+## Static cases and limits
+
+
+- EN Light at powers 10 and 100, cast five updates apart on a stationary ordinary unit: if the strong one was second, sight returns to base 14 updates after the strong cloud expires. If the weak one was second, sight is already normal when the strong cloud expires, assuming one step per update. (Medium, R2-ENGINE-5486).
+
+- EN reaches zero turn speed if Slow 75..89 applies to effective speed 6 without another modifier. The half-turn then divides by zero. (Medium, R2-ENGINE-5049).
+
+- EN Quest Meta2 adds one then spends one with no skill change. RU cooperative pickup keeps it. RU deathmatch and teamplay pickup immediately adds ten to five skills up to 100 and keeps no item, assuming the mode mapping. (Medium, R2-ENGINE-4565).
+
+- EN two accepted scroll reads during A's protected wind-up take two more items. A fires, then only the last new cell can fire on mana if valid. With just one further read that cell is B. (Medium, R2-ENGINE-2976, R2-ENGINE-3569, R2-ENGINE-3587).
+
+- EN matching enabled scroll can send a cell request with spell second. The server takes one item before rejecting it if effect order is preserved. (Medium, R2-ENGINE-4707).
+
+- RU one healthy summon stays through the next 32 ticks if the map continues and no other removal intervenes. (Medium, R2-ENGINE-1549).
+
+- EN Load with list focus: after selecting row two and pressing Page Up twice, Enter does nothing, assuming normal key routing. (Medium, R2-ENGINE-5960).
+
+- EN isolated charged Magic Well 3 works from the west and misses from the east if the hero stops at the near edge. (Medium, R2-ENGINE-4316).
+
+- RU dedicated server requests the next map automatically after both lists drain. EN server-only returns to menu on the traced message path (R2-ENGINE-5766). (Medium, R2-ENGINE-4581, R2-ENGINE-5616, R2-ENGINE-5766).
+
+- EN CROSS2: after Space the original hero returns and the raised unit stays, given a separate raised object and a valid return request. (Medium, R2-ENGINE-5771).
+
+- EN mission 60 orders a patrol. Guard diversion and early advance prevent an unconditional arrival or period prediction. (Medium, R2-ENGINE-4942).
+
+- EN an attack order on a target already gone is dropped and the prior order stays; the drop spends no scroll itself. The earlier cancellation returns a held scroll to the bag, except with `+0x64` null (the walking order keeps `+0x68`) or during a running cast (state 0xd or 0xe, `+0x136` = 0), where the release decides. (Medium, R2-ENGINE-3493, R2-ENGINE-5044).
+
+- EN host Save appears disabled by the control flag. Message 7 can write but network LOAD is unsupported. A surviving EN or RU delivery still fails at or past its original deadline. (Medium, R2-ENGINE-5193, R2-ENGINE-5405).
+
+- EN tower bytes 4 and 5 are allocation-dependent on the traced path. Their numeric values in a pair of saves require the heap contents. (Medium / Unknown, R2-ENGINE-4600).
+
+- EN standing tower with a saved empty caster list produces zero starts on the next two eligible turns on the traced load path. (Medium, R2-ENGINE-4201).
+
+- EN and RU town LOAD retains the saved mask on the paths read. Return keeps the current mask. Mission setup sends the application byte, which wins on delivery (EN R2-ENGINE-5280). (Medium, R2-SESSION-163, R2-SESSION-164, R2-SESSION-596, R2-SESSION-600).
+
+- EN LOAD restores Session +4. One eligible building caster with a surviving target starts once per 16 running ticks. First opportunity is 1 + ((6 minus saved phase) modulo 16). (Medium, R2-SESSION-665).
+
+- EN ordinary campaign entry places the party before either distance latch, assuming timely local join and successful placement near the drop. (Medium, R2-ASSET-682).
+
+- EN hosted server normally supplies zero and New Character copies it (R2-ENGINE-5231), assuming no computed write to the server global. (Medium, R2-SESSION-778).
+
+- EN own-file join after a crash can succeed after matching map-start cleanup. A readable surviving lock still blocks it. (Medium, R2-SESSION-776).
+
+- EN and RU should fail to enter a common named map in either host order given normal message 06 delivery and different length fields (R2-SESSION-1075). (Medium, R2-SESSION-1075, R2-SESSION-981).
+
+- EN guard saves its command post and prior stamp. A failed out-of-range pursuit can copy Session +0 to command +16. Return planning depends on saved phase and age. (Medium, R2-SESSION-343).
+
+- EN cannot start a campaign if the loose file is selected and ends inside Humans, assuming the same file on retry. (Medium, R2-ASSET-590).
+
+- RU map Inn contracts should not survive a fresh process. Even a written world lacks the accepted entry needed for payment on the paths read. (Medium, R2-SESSION-563).
+
+- EN a partial slot can appear if its signature survives. Another intact slot remains independently loadable if page construction succeeds. (Medium / Unknown, R2-SESSION-1091).
+
+- EN default DirectPlay TCP/IP gives up above 16000 ms packet age or above 65536 waiting bytes. A positive stamp between ticks takes 15..30 further ticks to remove the player if the clock advances. (Medium / Unknown, R2-SESSION-925, R2-SESSION-940, R2-SESSION-979).
+
+- EN final type-4 section one ordinary building short appends the previous building twice on a successful map build. Duplicate rendering is unproved. (Medium, R2-ASSET-591).
+
+## Client observations
+
+EN formats a lone damagefire=10-5 pair as 10-261 when the fire tag has a label. (High, R2-ENGINE-6000)
+
+## ROM2 client conditions
+
+- EN map 82 starts without the sight needed for the worn ring hint (Medium). (R2-ENGINE-6801)
+- EN shop reopening needs a fresh notice on an eligible screen (Medium). (R2-ENGINE-6296 partially retracted on selection only)
+- EN reason 1 reads before the text array. The body depends on heap contents. (R2-ENGINE-6264)
+- EN modem input fits 29 narrow digits by typing. (R2-ENGINE-6792)
+- EN cannot save the changed protocol through its read handle under normal access checks (Medium). (R2-ENGINE-6348)
+- EN TCP/IP latency is the shortest wait before the same unacknowledged record is sent again; a first send is not held back. (R2-ENGINE-6555)
+- EN hands DirectPlay an empty TCP/IP host address; which adapter answers is Unknown. (R2-ENGINE-5996)
+- EN multiple selection after LOAD shows a count absent an eligible hover (Medium). (R2-ENGINE-668)
+- EN frees the pointer on release by putting the saved system rectangle back. Focus loss depends on the system (Medium). (R2-ENGINE-6030)
+- EN row 13 fits at 640 by 480 if enough offers persist (Medium). (R2-ENGINE-7037)
+- EN requests a capture error box. Fullscreen visibility depends on focus and display (Medium). (R2-ENGINE-6915)
+- EN shop entry takes the pack offset from member zero before clamping. (R2-ENGINE-6850)
+- EN shop repaint skips all deal cells with the book open. (R2-ENGINE-6413)
+- EN uncaught startup errors can request a termination box. Fullscreen visibility is unknown (Medium). (R2-ENGINE-6002, R2-ENGINE-6378)
+- EN Hero_Unarmed.f1 shows Lady Moro given successful creation and name delivery (Medium). (R2-ENGINE-6323)
+- EN can retain the dead first group match for the Inn portrait (Medium). (R2-ENGINE-4120)
+- RU Talk skips a negative seat. EN reads before the array; a fault from that value was not seen (Medium). (R2-ENGINE-1386)
+- EN first LOAD paint adds pending scroll to saved X unless an intervening operation changes it (Medium). (R2-ENGINE-5732)
+- EN hosted play excludes the campaign failure page on message 431 hex. (R2-ENGINE-5937)
+- EN shop transfer, scroll, refusal and exit request effects. Playback depends on the device. (R2-ENGINE-6084, R2-ENGINE-6090)
+- EN draws a Stone Cursed Human at death stage up to 2 grey. An invisible one whose owner shares sight is drawn half mixed with what is behind it (Medium for displayed colour). (R2-ENGINE-5310, R2-ENGINE-5940 partially retracted on the peasant identification)
+- EN U subtracts one health per accepted command. Easy and hard starts share a 1500 ms gate. (R2-ENGINE-5832)
+- EN mission LOAD with a hero sends the saved kill grades. Hover timing depends on receipt. (R2-SESSION-486)
+- EN Druid keeper motion samples contain no sound data. (R2-ASSET-584)
+- EN a program that has sent no 0x9c reads the first one it receives 22 bytes short (mask ffb). Later appearance depends on packet order. (R2-SESSION-1076, R2-SESSION-1036, R2-SESSION-1018)
+- RU Start Mission advances before posting the save. Restart posts none on this path (Medium). (R2-SESSION-363)
+- EN Save and Load hints use six local calendar fields of the last write time. (R2-ENGINE-7011)
+
+
+## ROM2 conditions in play
+
+- In EN a detached eligible corpse can supply Control Spirit after the owner leaves, provided the old body update and new placement succeed. The new owner comes from the caster. (R2-ENGINE-5905, Medium).
+- EN a separate zero stack can be saved and extracted whole on a request for one. Potion use requires a selectable row and living user. A merge adds zero. (R2-ENGINE-6760, Medium).
+- EN the same two active kinds in either order multiply the refreshed byte by 16 modulo 256. The speed read shifts back once. Slot +0x20 can block passage. Casting order does not change the cost of an open cell. (R2-ENGINE-6528, Medium).
+- EN a non-mage with reach 6 and Drain Life on the weapon can apply it on damaging strikes at distances 2 through 6. The particular game1200 file is not an original write. (R2-ENGINE-907, Medium).
+
+
+## Static findings and limits
+
+EN unless specified. Each cited card states the assumptions for play.
+
+Mission 20 departure adds town 2. Mission 21 needs a nonzero bank 772. See R2-SESSION-890.
+
+Fresh hotkeys start empty. File reads replace them and the current preview supplies worn items. See R2-SESSION-670, R2-SESSION-672.
+
+The writer puts Selection before nonempty groups in digit order. Final order depends on insertion. See R2-SESSION-900.
+
+With no relink the restored empty Outpost lists yield no replacements even after 240 passes. See R2-SESSION-502, R2-SESSION-635.
+
+A retained packet aged 20 seconds exceeds the default TCP retry bound. Queue survival is uncertain. See R2-SESSION-980.
+
+Effect records lose stack count and stored price. Ordinary potion quantity survives. See R2-SESSION-671.
+
+A refresh can change the host represented by the same row before Join. See R2-SESSION-1014.
+
+The unchecked spell index addresses a 32-byte row. The result depends on adjacent memory. See R2-ASSET-578.
+
+A pad alone supplies no event or pending destination. See R2-ASSET-387.
+
+Missing trailing cells stay zero. Keyword case matters. The eighth accepted Shapes row exceeds the allocation. See R2-ASSET-626, R2-ASSET-554, R2-ASSET-495.
+
+An archive catch can leave partial state on the menu path into Join. See R2-SESSION-941.
+
+The modifier block is restored before held items. No second equip in transfer or key repair. See R2-SESSION-358.
+
+Action 26 alone sends no picture change. Delivered zero health chooses the final block subject to the first-pass exception. See R2-ENGINE-6582.
+
+First-launch defaults cannot establish the absent installer’s writes. See R2-ENGINE-6971.
+
+An ordinary menu round trip can preserve the draft if no chat close intervenes. See R2-ENGINE-6051, R2-ENGINE-6411.
+
+Three rows and the byte length limit both matter. RU uses a word length. See R2-ENGINE-6121.
+
+Radius four fits at every whole visible centre. A forced corner can wrap. See R2-ENGINE-7003.
+
+An attack already on the client can sound under fog. Fresh network state depends on sight. See R2-ENGINE-6024.
+
+More than 65536 queued bytes can end a TCP link. Hero removal waits for the clock mark. See R2-ENGINE-5992, R2-SESSION-925.
+
+Film startup continues after the format warning. Output pixels depend on the decoder. See R2-ENGINE-6117.
+
+Return flag 0x10 alone cannot refresh a known observer’s weapon. See R2-ENGINE-6643.
+
+Burning cells persist until tick 22. Remaining light depends on phase and transition ticks. See R2-ENGINE-6612.
+
+With no matching unit, speaker 23 requests body -57. A failed open takes the fatal error path. See R2-ENGINE-5010.
+
+Two mission 10 snapshots place ten of twenty tracked actors in different lists. No timed movement follows. See R2-SESSION-341.
+
+A cold constructor clears the kill count. If the hero persists after three qualifying kills the fourth award uses factor 10/12. See R2-SESSION-410.
+
+- Second game: with an open quest of the Inn its page has no offer: About quest opens nothing, sends nothing and makes no direct sound, the first plaque reads `Cancel quest` and the second is empty (EN) (R2-ENGINE-3930, R2-ENGINE-3931, High).
+- Second game: an offer of kind 8 has no text section in EN: About quest opens a page with `Nothing to say` and one button (R2-ENGINE-3856, High; Medium that the dialog buffer still holds `quest.txt`).
+- Second game: Alt with a click on a numbered unit chooses all units with its lowest number and does not move the view; with own units already chosen it orders a move (R2-ENGINE-6922, High).
+- Second game: a worn weapon or shield cannot be lifted or taken off by a double click while the last step drawn was a blow, a shot or a cast; armour can (R2-ENGINE-5671, High).
+- Second game: on the world map the last step sound starts 9 to 40 points before the end of the route; a route of fewer than 18 points has none (R2-ENGINE-5162, High).
+- Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
+- Second game: Guard and Stand Ground leave the old destination in the command block, and a SAVE writes it (R2-ENGINE-6148, High).
+- Second game: a group's order is written into the command block of a dying member too, but his order word is set back to 0 at each step and is saved as 0 (R2-ENGINE-1696, High).
+- Second game: a unit whose turn speed is empty in the table turns with 8 (R2-ENGINE-5049, High).
+- Second game: the line under a key letter is one pixel longer than the letter and one shorter than the step to the next (R2-ENGINE-6917, High).
+- Second game: a sloped ground cell stretches the 32 pattern rows over the height of each of its 32 columns and runs the light evenly from the top edge to the bottom edge (R2-ENGINE-7426, R2-ENGINE-996, R2-ENGINE-6416, High).
+- Second game: the automatic heal tests neither the regeneration nor the kind of a wounded friend; one with a regeneration word of 0 is chosen again and again and gets nothing (R2-ENGINE-6235, High).
+- Second game: the Defensive byte of a spell holds 0 or 1 and the four readers read test it against 0 (R2-ENGINE-1578, High).
+- Second game: a sack with 0x80000000 gold or more is drawn with the smallest picture (EN) (R2-ENGINE-5825, High).
+- Second game: on the order panel a held button in the margin puts the light out and leaves an armed order armed; over Guard, Stand Ground and Retreat each motion sends the order again (R2-ENGINE-1191, High).
+- Second game: a scroll clicked on free ground in sight casts at the cell for spells 2, 3, 6, 7, 9, 14, 15, 17, 22 and 23; with any other it casts nothing, orders no move and stays in the pack (R2-ENGINE-7424, R2-ENGINE-2809, High).
+- Second game: a left release over the map is a click while the box is at most a 64th of the screen's width on both axes, 10 pixels at 640 and 16 at 1024; a straight drag counts 2 pixels more; a larger box goes to the choice of units, not to the pointer’s arms (R2-ENGINE-7420, R2-ENGINE-606, R2-ENGINE-1190, High).
+- Second game: a script's structure number is compared as a dword with the signed word of the map; of equal numbers the last in the file is found (EN) (R2-ENGINE-7421, High).
+- Second game: on an attack move a mage of a human player with mana below 5 and a reach below 2 stands while his group lists an enemy and walks on when the list is empty (R2-ENGINE-7422, High).
+- Second game: a worn armour takes its place and its code from its table row; the kind in the code it was made from has no effect (R2-ENGINE-7423, High).
+- Second game: a fallen body plays its dying frames once; every later record of the unit replays the last two, for the owner at each point lost by bleeding and for all at a heal (EN) (R2-ENGINE-7425, R2-ENGINE-4914, High).

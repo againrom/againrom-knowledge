@@ -162,7 +162,7 @@ range test, the edge gap and the bearing read is `P + (n-1) * 128` per axis, 16 
 step bytes whatever `n` is. A resting mover has both sub-cell bytes `0x80`, so its centre is the geometric
 centre of its block. The range test returns 1 when the centre distance minus `((n1+n2) << 7) - 0x100` is at
 most `0x180`, else `(v + 0x40) >> 8`; the edge gap subtracts `(n1+n2) << 7`, clamps at 0 and returns
-`(v >> 8) + 1`; at rest that is max(1, Chebyshev distance between the nearest footprint cells), and the Prismatic Spray selector measures its candidates this way (`AI-813` has the per-axis arithmetic; `MAGIC-736` adds the nearest-cell form). The Units rows read with `n` above 1 are Catapult, Ballista, Ogre, Troll and Daemon (2) and Dragon (3); 62 Units rows have no value and are read as 1 (`MAGIC-451`, Medium). A spell cast at a target with `n` of 2 or more is placed at `P + (n-1) * 128 - 1` per axis (`MAGIC-449`). Picker B's north/south arm divides dx by dy with no zero test, so coincident centres (code 14, the north edge) divide 0 by 0, while the east/west arm replaces a zero divisor (`AI-1357`). Picker B reads a moving victim's live centre, sub-cell bytes included; its slope is stored as a single and its intercept and ring entries are chopped by `R0279`; the image requests precision 53-bit (persistent setter `L03714`, mask 0x30000; three runtime entries reload 0x27f) and, at four of the 20 call sites of the merge helper `L03753`, 64-bit precision (0x133f; the other 16 push a saved word, `FAME-027`); the native word stays Unknown (`MOVE-230`).
+`(v >> 8) + 1`; at rest that is max(1, Chebyshev distance between the nearest footprint cells), and the Prismatic Spray selector measures its candidates this way (`AI-813` has the per-axis arithmetic; `MAGIC-736` adds the nearest-cell form). The Units rows read with `n` above 1 are Catapult, Ballista, Ogre, Troll and Daemon (2) and Dragon (3); 62 Units rows have no value and are read as 1 (`MAGIC-451`, Medium). A spell cast at a target with `n` of 2 or more is placed at `P + (n-1) * 128 - 1` per axis (`MAGIC-449`). Picker B's north/south arm divides dx by dy with no zero test, so coincident centres (code 14, the north edge) divide 0 by 0, while the east/west arm replaces a zero divisor (`AI-1357`). Picker B reads a moving victim's live centre, sub-cell bytes included; its slope is stored as a single and its intercept and ring entries are chopped by `R0279`; the image requests precision 53-bit (persistent setter `L03714`, mask 0x30000; three runtime entries reload 0x27f) and, at four of the 20 call sites of the merge helper `L03753`, 64-bit precision (0x133f; the other 16 push a saved word, `FAME-027`); the native word stays Unknown (`MOVE-230`). For a creature of side 2 at rest the record is its anchor cell with fine 255 on both axes, and a SAVE in the flight holds it. The precision matters only at 24 bits, and then by one cell in rare cases (MISSION-107).
 
 ### What the cell-boundary calls do (`TERR-CELLREC-146`, `TERR-FOOTPRINT-147` (amended, partially retracted))
 
@@ -327,7 +327,7 @@ only registry these bodies change (Medium for others in unread callees). — UNI
 
 At the cell centre the step clears its stride counters, releases the claim of the old cell and empties the dynamic route list; the
 executor clears the order's progress. When the unit does not yet face the next cell, the step start only turns it: the next cell, the
-claim and the progress stay, and no stride counter is set. No callback slot is called in either case. — UNIT-452
+claim and the progress stay, and no stride counter is set. No callback slot is called in either case. — UNIT-452. The kept claim turns away only units that search their way after it (MOVE-618).
 
 A cost byte of 0 at the step's divide raises an error that no frame read resumes (Medium for the program's end). — SESS-238
 
@@ -549,7 +549,7 @@ callers remain Unknown. — MOVE-136
 A departed actor has no tick and no mover search; both resume after its return. A
 body healed above 0 before teardown gets the stand order and searches again. A
 torn-down body goes to the dead list and does not in a campaign (Medium); in a
-network game this is Unknown. — UNIT-581
+network game this is Unknown. — UNIT-581. A network hero comes back with action 0 and full health and mana, and his ticks resume.
 
 Inside `R0193`, `R0426` precedes normal-actor manager
 `R0427` (High). Inside `R0426`, the manager `+2c` list precedes
@@ -633,3 +633,5 @@ walks the same order, clears each slot without comparing the holder, and ends at
 A reservation alone does not reset layered cost. Two admitted steps reading one cell before refresh would compound the shift (Medium). (MOVE-354)
 
 After a release stops early, the examined actor and effect callbacks do not directly retry it. Later cleanup remains open. (MOVE-355)
+
+First game: two ground units whose routes were made before either claimed a cell can both claim it. The one that already faces it goes in first, and the other follows without a test, so both stand on one cell. (MOVE-618, High)

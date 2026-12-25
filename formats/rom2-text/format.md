@@ -680,3 +680,19 @@ The client reads `scenario\npc.reg` at one site, for four multiplayer face keys.
 - ROM2 EN three script lookups choose a bucket with the key shifted right four bits, then compare the entire key at node +8. (R2-ENGINE-6035)
 
 - ROM2 EN two growth routines use the same count and capacity rule for different element widths. They zero new slots in units of eight and four bytes respectively. (R2-ENGINE-6559)
+
+## State across actions and saves
+
+- EN (High) Enter with the initial focus after Delete confirms the request immediately. Filesystem success is Unknown. (R2-ENGINE-6912)
+- EN (Medium) LOAD passes the unterminated 256 bytes to a length scan. Later rows remain possible with a readable suffix. Display depends on memory. (R2-ENGINE-7012)
+- EN (High) Empty Slot with a fresh label and duplicate 0 among 0, 1, 2 selects game0001.sav without asking. Duplicates 1 and 2 give slots 2 and 3. (R2-ENGINE-6802)
+
+## Client observations
+
+EN blocks the worn ring hint with the starting relations of map 82. With access and six effects the hint needs nine lines. Later access and safe display remain unproved. (Medium, R2-ENGINE-6801)
+
+EN reason 1 selects the preceding heap dword even for unit 32. The body depends on allocation history. (High / Unknown, R2-ENGINE-6264)
+
+EN at 1024 by 768 uses (268,268) to (756,500) for the signpost page in either selection. Frame layout uses right 748 and bottom 492. (High / Medium, R2-ENGINE-608)
+
+- Second game: the line under a key letter is one pixel longer than the letter and one shorter than the step to the next (R2-ENGINE-6917, High).

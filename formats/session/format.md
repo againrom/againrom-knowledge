@@ -473,7 +473,7 @@ the command's own layout — it is the multiplayer wire.
 
 The map load appends the Players of the type-5 records before the client's record 0x04 is posted. The walk that sends 0x96 follows that record, so the client gets one message for each Player except the one that enters. A LOAD has the same order. That every entry reaches the loop of the walk is Medium. (SAV-1955, SESSION-149, High / Medium)
 
-On a hosted map a joined human gets a new Player with control 0 and a number from 0x10; the map's player 1 stays a separate Player. (ALM-410, High / Medium)
+On a hosted map a joined human gets a new Player with control 0 and a number from 0x10; the map's player 1 stays a separate Player. (ALM-410, High / Medium). With a playing host an owner-1 unit is the host's; on a server without a player it is the map player's.
 
 ## Program start, missing files and written pictures (first game)
 
@@ -518,12 +518,14 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 ## Network connection (first game)
 
 - Connection list as the driver builds it (which rows the page leaves out: MENU-558): own TCP/IP first, then the DirectPlay kinds. Serial has fixed rows COM1 to COM4, modem the DirectPlay modems, own TCP/IP the adapters printed by `ipconfig`, else one row "Default adapter" 0.0.0.0. (SESSION-374, High)
+  On Windows of the NT line the connection settings do not outlive the program. (MENU-558)
 - Own TCP/IP uses the ports 16415 and 16671 on the wire: 8000 and 8001 are stored without byte swap. No page changes them. A joining player may type a host name. (SESSION-375, High)
 - The player name goes in the join record, kind 0x02. (SESSION-375, High)
 - Limit: 2 connections on serial and modem, 16 otherwise (ANIM-607, High; Medium that the host is not counted). One too many over TCP is closed at once.
 - The 39 network warnings are built and dropped. The failure texts found are page boxes at a failed setup, search, connect, join or start: rows of `main.txt` (152, 154, 193 to 202), box 124
   "Game not started." after a search of kinds 0 and 1 that finds nothing (MENU-556), and rows of `patch.txt` (Medium). The list is of the routes read. (SESSION-376)
 - Loss of a client over own TCP/IP: the host closes him at its next pump, exports the character if it keeps files, and removes the Player (Medium). The others play on. The client's side at the loss of the host is Unknown. (SESSION-377)
+  When the host's process ends, a client leaves the map for a menu page after about 1 second without a text; progress since the host's last snapshot is lost (Medium: read, not seen). (SESSION-377)
 
 ## Network packets and records (first game)
 
@@ -532,9 +534,10 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 - Over DirectPlay without guaranteed delivery a packet is resent until confirmed. A peer whose oldest packet waits over 3 s, on a modem 10 s, is dropped. (ANIM-607, High)
 - No record carries its total length: the kind byte fixes it, 1 to 45 bytes, or names a record that counts its own list. An unknown kind is taken as one byte, and the next bytes are read as the next record. The table of kinds is in the
   claim. (ANIM-610, High)
-- Text record: one length byte. 255 characters arrive whole; of 256 + k characters the first k + 1 arrive without an end mark. The longest typed chat line is Unknown. (ANIM-609)
+- Text record: one length byte. 255 characters arrive whole; of 256 + k characters the first k + 1 arrive without an end mark. A typed line can reach 465 bytes at 640x480 with the narrowest sign. (ANIM-609)
 - Order record: 253 units at most; marked units past the first 253 in the selection table's walk get no order and no message appears (High for the 12 selection senders, at most one record per invocation).
   (AI-FANOUT-064, AI-1676)
+  The walk goes over 17 buckets by (id >> 4) mod 17, rising, the newest unit first in a bucket. (AI-1828)
 - Item list record: 7 bytes or more per item in a field of 16384 bytes, with no test of the length on either side. With a count word of 0 the reader takes no item bytes. That play reaches the end is Unknown. (ITEM-398)
 - State record of a unit: [state projector](../anim/state-projector.md). (UNIT-802)
 - First game: one record of each kind is made before the program starts and none is freed in play. Each entry of a player into a mission makes one more record of 1039 bytes and never frees it. (SESSION-420, High / Medium)
@@ -555,6 +558,8 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 - First game: the record with a fixed block of 158 bytes, one word and three rows of 26 words, has no routine that was found to make, send or read one, and no routine read puts a text into it (SESSION-406, High / Medium).
 - First game: the server answers a join only on a line with a login mark. Own TCP/IP lines get it from an accepted login, all others when they open. A join whose "CD" word is above 0 and differs from the server's is refused; so is one with a taken name and other numbers, unless server `+0xc` is 0. The shop commands 0x32 to 0x36 carry one word, the unit; it must be the sender's own and stand at a Shop (SESSION-407, High / Medium, amending SESSION-379).
 - First game: before its first own step the program fills memory, asks for the current folder and checks it on the disk, and starts COM; after its last step it frees memory, closes the network and stops COM. No file or registry entry was found to be written (Medium) (SESSION-408, High / Medium, amended by SESSION-465).
+  From Quit to the end of the window no question is asked and no fault was found. (SESSION-408)
+  No fault was found by reading the routines from Quit to the end of the window (Medium). (SESSION-465)
 - First game, network: the server answers 0x08 and 0x09 with a text (0x09 also asks it to end) and 0x1c with a move order, but nothing was found that sends them. Eight more kinds are known to the reader alone. No kind is made without a reader (all Medium) (SESSION-445, High / Medium).
 - First game, orders: the record of an order is not cleared, so 0x14, 0x17 to 0x1b, 0x1e and 0x1f carry bytes of an earlier order. In the server arms read (all but 0x1f) only fields the sender set are read; the server looks up a target for 0x19, 0x1b, 0x1e and 0x25 alone (SESSION-446, High / Medium, amending SESSION-385).
 - First game: the lists of connection kinds, modems and found games grow without a limit; a refused memory request is not tested. Without DirectPlay only the own TCP/IP kind is listed (SESSION-447, High / Medium).
@@ -580,6 +585,7 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 
 - First game: message 0x427 opens the page of picture logos, and no found instruction sends it (Medium). It would show Buka, Nival, Allods and Intro, then the main menu; no route read shows `Web.bmp` or the four splash pictures. The hall of fame is another page: message 0x429, bit 0x1000 of the state word (MENU-624, High / Medium, amending SESS-337; MISSION-181 is partially retracted).
 - First game, network: shots, blows, steps, damage, effect marks, areas, sacks and buildings go to every player, wherever they happen (Medium: the callers were not read). No sender tests sight; hiding is left to the player's own machine (SESSION-425, High / Medium).
+  A blow out of sight is heard: its volume depends on the distance to the centre of the view only. (SESSION-425)
 - First game: a second start on the same computer is not noticed and runs like the first. The start does not test whether the main window was made (SESSION-426, High / Medium).
 
 ## Unread routines of the client, sixth part (first game)
@@ -645,9 +651,10 @@ The record at L25633 sets table L27455. Its end helper, like the other listed en
 
 - First game: titles of music, item names, help text and picture paths are made once at the start and never change. The text of the objectives and the two unit lists of the global map change; nothing of a former game was found to be shown (Medium) (SESSION-490, High / Medium).
 - First game, list of games: the players of every found game are asked for once, at the end of the search, and kept. Another chosen game shows its kept list; who joins or leaves later appears only after a new search (SESSION-491, High).
+  Join on an ended game shows a box "Unknown Error." and then the page Select Connection. (SESSION-491)
 - First game screenshot: all memory of a picture is given back when its file could be opened. If it cannot be opened, three bytes per pixel stay lost until the end of the program. If the memory is refused, the copy writes to address 0 and no file is made (as seen: Medium) (SESSION-492, High / Medium).
 - First game, last line of the server console: "monsters" counts all living units on the map, heroes too; corpses and sacks have their own numbers, and a sack counts as one. "cpu" is the time spent in 16 world steps, in ms, divided by 10: a per cent only at 16 steps a second. It is painted once in 16 steps while the window has the focus (Medium) (SESSION-493, High / Medium).
-- First game, diplomacy window: the rows are made anew from the present players at each opening. The old rows stay in memory after a game and are not shown before the next making, so a second network game shows only its own players (Medium) (SESSION-494, High / Medium).
+- First game, diplomacy window: the rows are made anew from the present players at each opening. The old rows stay in memory after a game and are not shown before the next making, so a second network game shows only its own players (Medium). When the host is lost the client deletes every player; only when the host ends a map do the humans stay, being still in the session (SESSION-494, High / Medium).
 
 ## List traversal and object lifetime
 
@@ -656,3 +663,22 @@ The console iterator follows a connection link before scanning later buckets (SE
 The map page builds four controls. Two construct an object at +0x94, one stores an argument there (SESSION-502). Two four-byte resizers keep storage on a positive shrink and release it at zero (SESSION-504). Four connection pages share conditional deletion, one after an extra array cleanup (SESSION-501). The settings writer submits a protocol dword and a 20-byte serial record (MENU-558).
 
 Two static cleanup callbacks use the receivers from initialization (SESSION-415). A separate cleanup helper removes the list head after processing its nonnull second field (SESSION-503).
+
+## ROM1 program paths
+
+The playing host uses a pair of local ends (SESSION-472) and takes none of the 16 TCP places (High).
+The server's admission counts no players, so 17 humans can be in one TCP game (Medium, never seen).
+By DirectPlay the host's own player probably takes one place (Medium). (SESSION-451)
+
+At the start a client that cannot open the map is refused with 0x1004 (High, SESSION-122). No arm of
+the client's record table takes a map file and no request for one is in the server's table (Medium),
+so nobody gets the map from the host. (SESSION-435)
+
+When the host is lost the client deletes every player, closes the line and shows the list of games.
+When the host ends a map the client keeps the humans: the line stays open, they are still in the
+session, and the page of maps follows (High). (SESSION-494)
+
+The chat edit takes a byte while the row plus an underscore is narrower than the screen less 160
+pixels. It holds two stored rows and a current row; Enter joins them. In font 1 a full stop fills
+465 bytes at 640x480 and an `e` 174; at 1024x768 849 and 318. So a line can pass 255 bytes and lose
+its end (Medium: not run). A single tilde before a different byte costs no width. (ANIM-609)

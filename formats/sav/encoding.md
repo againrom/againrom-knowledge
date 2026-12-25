@@ -28,7 +28,7 @@ with no expansion allowance. — SAV-CODEC-022
 The packer writes runs of 1 to 127 words and literal blocks of 1 to 126 words, 127 at the very end. A literal block stops before two
 equal neighbours. Data without repeats needs 4 bytes more, and 1 for each literal block of up to 126 words, so it passes the buffer.
 That the unpacker gives all back rests on a model (Medium). For the last word the packer
-also reads the word behind the input, which only decides between a run of 1 and a literal of 1. — SAV-2033
+also reads the word behind the input, which only decides between a run of 1 and a literal of 1. — SAV-2033. An excess of up to 14 bytes is harmless; past that the next heap block is overwritten, and the outcome is up to Windows. Kept saves fill at most 60 percent of the buffer.
 
 ## Counts and strings
 

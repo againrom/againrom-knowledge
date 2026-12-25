@@ -206,7 +206,7 @@ corpse-stage retraction stand.
 | TRIG-OFFMAP-041 | Instant opcode 16 takes the referenced unit off the global on-map actor list and sets one bit; it changes no other unit state and emits two packets. | High / Medium | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
 | TRIG-RETURN-042 | Instant opcode 17 puts the unit back at the cell it was removed from, through a bounded placement search that can fail; on failure the unit stays off the map and only a log line is written. | High / Medium / Unknown | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
 | TRIG-MAPGROUP-043 | Instants 32 and 33 are instants 16 and 17 applied to every member of a group, and instant 18 removes the FIRST referenced unit and places the SECOND at that unit's cell. | High / Medium | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
-| TRIG-CASTACTOR-044 | The temporary casting actor of instants 21 and 24 is built by one routine with exactly two callers, and every shipped instant-21 node leaves the power at zero. | High | ● active (amended, partially retracted) | [EXP-0169](../experiments/EXP-0169-instant-arms/), [EXP-0187](../experiments/EXP-0187-general-skill/) |
+| TRIG-CASTACTOR-044 | The temporary casting actor of instants 21 and 24 is built by one routine with exactly two callers, and every shipped instant-21 node leaves the power at zero. | High | ● active (amended, partially retracted) | [EXP-0169](../experiments/EXP-0169-instant-arms/), [EXP-0187](../experiments/EXP-0187-general-skill/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | TRIG-CELLEFFECT-045 | Instant 29's cell lookup is a 16-bit-keyed hash over the map's dynamic cell records, and the arm writes server state only — it sends nothing. | High / Medium | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
 | TRIG-INSTCENSUS-046 | These instants bind no string, item or building parameter, none reaches the hero-ordinal band, and every trigger that names one fires at most once. | High / Medium | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
 | TRIG-GRPARM-047 | The three script group sub-commands the campaign still authors without a per-arm row, read end to end — and sub-command 10 refuses the order it was given whenever the target-preference matrix vetoes the pair. | High / Medium | ● active | [EXP-0170](../experiments/EXP-0170-last-arms/) |
@@ -409,6 +409,8 @@ This extends `TRIG-CAST-033` at field level and refutes none of it. Arm `L12470`
 **Amended.** Exclusivity clause retracted.
 
 **Amended.** The `EnumRefs callto:R1138` figure (4 hits, 3 owners, 0 orphan) is the enumeration of that instrument; the decoded rel32 scan of `AI-618` lists 6 sites into `R1138` and 4 into `R1137`, among them two sites into `R1138` and one into `R1137` in gap code outside any enumerated owner (`L06044`, `L06045`, `L06046`). The enumeration stands for the owners it saw.
+
+**Amended.** EXP-0811: the test of `p5` is on the whole dword. Only exactly 0 takes 99. Any other value is cut to its low signed word, stored, and held to 0..100 when the spell is cast: 65536 gives power 0, not the default; 101 to 32767 give 100; a low word of 0x8000 or more gives 0. Prismatic Spray reads the low byte without the limit. The loader stores the constant unchanged. Instant 24 has no such test and no default. All 35 instant-21 nodes of each installed map set hold 0.
 
 ### TRIG-CELLEFFECT-045
 
@@ -797,8 +799,8 @@ In 100.alm, T3 (index 3) runs actions 30 (message 8), 28 (unit 245 to player 1),
 |---|---|---|---|---|
 | TRIG-BINDORDER-101 | The binder numbers actions and conditions in the ALM file's order; an unbuilt action's id reads instant subscript 0, an unbuilt condition's id is stored as register 0, and a condition above opcode 0x10002 aliases the next register. | High / Medium | ● active | [EXP-0513](../experiments/EXP-0513-binder-list-order/) |
 | TRIG-SUBZERO-102 | On eight campaign maps, EN and RU alike, subscript 0 and register 0 do not change between rosters; with the primary alone 31 action slots and 33 pair ids name an unbuilt node, with five heroes 5 and 10, all in 151.alm. | High / Medium | ● active | [EXP-0513](../experiments/EXP-0513-binder-list-order/) |
-| TRIG-UNBUILTRUN-103 | With the primary alone, unbuilt slots re-run a message, take unit 70 off the map, reset a diplomacy pair or order a group; unbuilt pairs keep 60, 81, 90 and 120 triggers shut and open 151.alm's T5..T9 at once. | High / Medium | ● active | [EXP-0513](../experiments/EXP-0513-binder-list-order/) |
-| TRIG-M130WIN-104 | In 130.alm instant subscript 0 is the win instant; with the primary alone T2 sets variable 50 to 2 in the first pass and T9 runs subscript 0 in the second, so the win counter rises at the mission's start. | High / Medium | ● active | [EXP-0513](../experiments/EXP-0513-binder-list-order/) |
+| TRIG-UNBUILTRUN-103 | With the primary alone, unbuilt slots re-run a message, take unit 70 off the map, reset a diplomacy pair or order a group; unbuilt pairs keep 60, 81, 90 and 120 triggers shut and open 151.alm's T5..T9 at once. | High / Medium | ● active (amended) | [EXP-0513](../experiments/EXP-0513-binder-list-order/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| TRIG-M130WIN-104 | In 130.alm subscript 0 is the win instant; with the primary alone T2 sets variable 50 to 2 in the first pass. T9 wins in the second pass, which waits until the player closes the text panel; then victory needs no input. | High / Medium | ● active (amended) | [EXP-0513](../experiments/EXP-0513-binder-list-order/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### TRIG-BINDORDER-101
 
@@ -849,7 +851,9 @@ Under roster A (opcode meanings `TRIG-ACT-004`, `TRIG-COND-003`; comparison code
 
 **Confidence.** **High** that each listed slot and pair names an unbuilt node and so runs subscript 0 or reads register 0 (`TRIG-BINDORDER-101`). **Medium** for which instant that is and which condition holds that register, since the identities rest on file order at binding (`TRIG-SUBZERO-102`; open alternative: a writer of `map+0x40` or `map+0x5c` between load and binding that the direct-call scan cannot see). **Medium** for the run-time course: it assumes variables 50, 60 and 70 hold 0 when the pass first reads them (the register file's initial value was not read), and it rests on arm meanings that `TRIG-ACT-004` grades Medium for opcode 24.
 
-**Unknown.** Whether the five group-command-3 instants of 151.alm and the duplicated messages are visible to a player: no presentation routine of opcodes 2 and 6 was read for repeats; reading them or a native run settles it. Which roster a real campaign run brings to each map: no save or run of these maps was examined; a native run per map settles it. The register file's initial value: the new-mission and SAV-restore writers of `session+0xbd34` were not read; reading them settles it.
+**Unknown.** Which roster a real campaign run brings to each map: no save of these maps was examined.
+
+**Amended.** EXP-0810. What a player sees. A message arm shows its panel only while no panel is open (`L27920`, bit 3 of `frame+0x3dc`); the win arm `L16599` has no such test. 30.alm: message 4 is seen once, after the bees of T2; the second one from T6 is sent while message 16 is open and is dropped. 90.alm: message 1 is seen once, at the start (T1); T4 sends the win first, whose page opens, and the two messages of T4 and the one of T19 are dropped. 151.alm: T1 gives group 1 the Stand Ground of A2 in the first pass; the five repeats of T5 to T9 in the same pass give the same order again, so nothing more is visible. The register file starts at 0: `R1289` clears 100 words at `session+0xbd34` for each new session object. High for the arms and the map data, Medium in play.
 
 ### TRIG-M130WIN-104
 
@@ -859,11 +863,11 @@ Under roster A (opcode meanings `TRIG-ACT-004`, `TRIG-COND-003`; comparison code
 - Second pass: C47 reads 2. T9 (once, C47 == C41 (2)) runs slot 0, A39, which is subscript 0: A8, `session+0xb3ac` + 1 (`TRIG-END-009`). T4 also needs C28 == 0.
 - T8 (C47 == 4) runs A39 the same way but needs T3, which needs variable 50 == 1.
 
-With the primary alone, the win counter therefore rises about two full ticks after the script starts (`TRIG-EVAL-001`). With 10002 present, A39 is built and T9 hands that hero to player 8 instead.
+With the primary alone, the win counter therefore rises in the second pass, about two full ticks of game time after the script starts (`TRIG-EVAL-001`); the clock stands while the text panel of the first pass is open (see Amended). With 10002 present, A39 is built and T9 hands that hero to player 8 instead.
 
 **Confidence.** **High** that T8 and T9 run subscript 0 when they pass, because A39 is unbuilt with the primary alone (rule and decode). **Medium** that A8 is subscript 0: it rests on file order at binding (`TRIG-BINDORDER-101`; open alternative: a writer of `map+0x40` or `map+0x5c` between load and binding that the direct-call scan cannot see). **Medium** for the timing at the start: it assumes variable 50 holds 0 at the first pass and unit 110 is alive then.
 
-**Unknown.** The register file's content before the first pass on the new-mission and SAV-restore paths: the writers of `session+0xbd34` on those paths were not read; reading them, or a native run, settles it. Whether the reporter announces the win: its gates (`TRIG-END-009`) were not evaluated for this state; a native run of 130.alm with the primary alone settles it.
+**Amended.** EXP-0809. The register file: the session constructor clears it (`R1289`, 100 dwords at `+0xbd34`), the binder writes the authored values, and LOAD reads the saved ones (`R0270`). The report: the first pass also runs T0, whose message 1 opens a text panel. That panel has no timer (`DLG-LIFE-005`), and an open panel stops the campaign clock (`R0560`: mode 2 with bits 0x4008 of `campaign+0x3dc`). Message 3 of the same pass is dropped. So the second pass waits for the player. After he closes the panel it raises the counter, and the reporter `R0132` sends 0xb5 at the next step 15 of 16; the End Quest panel opens, since LastMission is 0 here.
 
 ## Editor trigger commands
 
@@ -1143,7 +1147,7 @@ remain unwitnessed; row resolution does not establish them.
 | TRIG-CHECKCOUNT-132 | Check 20 counts owner-matching payloads with a positive signed word. | High / Unknown | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
 | TRIG-CELLRESULT-133 | Check 22 reports a found object even when relocation is refused. | High / Medium | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
 | TRIG-ARMCENSUS-134 | The installed script census covers 38 EN and 34 RU maps. | High | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
-| TRIG-ACTIONWRITE-135 | Actions 1 and 31 update counters or a virtually selected payload. | High / Medium / Unknown | ● active (amended) | [EXP-0566](../experiments/EXP-0566-script-arms/) |
+| TRIG-ACTIONWRITE-135 | Actions 1 and 31 update counters or a virtually selected payload. | High / Medium / Unknown | ● active (amended) | [EXP-0566](../experiments/EXP-0566-script-arms/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | TRIG-GROUPBOUNDS-136 | Group dispatch retains byte parameters and an unchecked empty-17 path. | High / Medium | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
 
 ### TRIG-ARMCOVER-129
@@ -1206,7 +1210,7 @@ The EN catalogues have 22 condition and 44 action variants. In 1..22, condition 
 
 ### TRIG-ACTIONWRITE-135
 
-Action 1 in R0262 increments the dwords session +0xbcb0 and +0xbe9c and reads no compiled parameter. Its arm makes no call. The counters' game meaning is Unknown.
+Action 1 in R0262 increments the dwords session +0xbcb0 and +0xbe9c and reads no compiled parameter. Its arm makes no call. The first counter has no reader that runs; the second is a check result (see the amendment).
 
 Action 31 calls R0169. It walks the same global-root list as TRIG-CHECKCOUNT-132. Each non-null payload receives a virtual call through slot +0x38 at L15944. If its result is nonzero and dword[payload+0x80] equals the dword p0 at compiled +8, it stores the dword p1 at compiled +0x0c to payload +0x88. It continues after a match, does not clamp p1 and has no own packet call. The field width at L01769 is four bytes, not a word.
 
@@ -1215,6 +1219,8 @@ Action 31 calls R0169. It walks the same global-root list as TRIG-CHECKCOUNT-132
 **Unknown.** The call at L15944 and the list-producing/constructor population must establish the virtual targets and typed fields. Null root/list pointers and cyclic lists have no local handling. No statement that the virtual call sends nothing is made.
 
 **Amended.** By `UNIT-759`: the payloads of action 31 are the structures of `[L00285]+0x14`; the call is the Outpost question of `UNIT-376`, `+0x80` is the Group number and `+0x88` the countdown to its return (Medium that no other class answers 1).
+
+**Amended.** EXP-0811, action 1. `+0xbcb0` starts at 0 with the session (`L27954`), is not in the list the save writes (`R0270`) and is 0 after LOAD. Its only readers are ten sites of the fixed controller `L00518`, which no call, no jump and no stored address reaches (Medium for a computed entry). `+0xbe9c` is place 90 of the check results at `+0xbd34`. It is saved and is read only by a trigger that names check 90. The installed maps have 64 checks at most and no action-1 node (34 RU maps, 38 EN maps), so the action changes nothing there.
 
 ### TRIG-GROUPBOUNDS-136
 

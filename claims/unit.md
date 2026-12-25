@@ -1064,7 +1064,7 @@ stage 5.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-224 | In `R0037` health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count; at its end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. | High / Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| UNIT-224 | In `R0037` health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count; at its end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. | High / Medium | ● active (amended) | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | UNIT-225 | A unit's blow that misses or deals 0 still stores victim `+0x40` = attacker (attacker `+0x3c` its row, `+0x14` its Player); no store at `+0x44` lies in `L21534..L21535`. | High / Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
 
 ### UNIT-224
@@ -1099,12 +1099,11 @@ movement byte 2 and the raise values are older claims' (High / Medium), the rais
 `R0063` and `R0044` that run before the first tick are not re-read, and the count's length (the virtual `+0x6c`)
 is not read. Medium for attack: the victim's `vt+0x2c` test in `R0001` is not read.
 
-**Unknown.** Settle with the original: raise a Ghost from a corpse of maximum health 1; dump its actor block beside a
-freshly built Ghost and record `+0x94`, `+0x54`, `+0x6c`, `+0x13c` each tick, and order a unit to strike it.
-
 **Amends.** `MAGIC-570`: its zero-case sentence (the dying arm stores nothing) holds for movement byte 0 or 1 only; for
 byte 2 the arm stores health -1000 at the count's end. **Extends.** `MAGIC-570`, `HERO-ZERO-070`, `UNIT-191`,
 `HERO-196`.
+
+**Amended.** EXP-0809. The Ghost of a body with maximum 1 takes this arm: row slot 33 is 12, so the first tick stores 11, eleven ticks count it to 0 and the thirteenth stores health -1000. The teardown called there runs `R0867`, which sets stage 5 at once.
 
 ### UNIT-225
 
@@ -1726,7 +1725,7 @@ RU/EN identity in `evidence/derived/d1-counts.tsv`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-281 | A raised Ghost is built by `R0501` (vtable `L00001`), whose initialiser stores `+0x13c` = 0; the raise arm writes `+0x13c` = 5 only on the corpse; vt+0x6c returns, if `R0476` gives the element address, slot 33 (Ghost: 12). | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| UNIT-281 | A raised Ghost is built by `R0501` (vtable `L00001`), whose initialiser stores `+0x13c` = 0; the raise arm writes `+0x13c` = 5 only on the corpse; vt+0x6c returns, if `R0476` gives the element address, slot 33 (Ghost: 12). | High / Medium | ● active (amended) | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | UNIT-282 | The untraced caller `L19732` of `R0066` is the `#summon ` chat command of `R0430`: it passes mode 1 and count 1 when the rest of the line starts with `hero`, else mode 0 and the parsed count. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
 
 ### UNIT-281
@@ -1750,10 +1749,9 @@ both roots (owner directory, not committed).
 address of element 0x21: it forwards to `L09150`, which was not read. The row value 12 is read from the owner-directory
 output of `tools/controlspirit -values`, which is not committed; reproduce with the command in EXP-0716.md.
 
-**Unknown.** The tick on which the Ghost's own tick first runs. Settle with the original: raise a Ghost from a corpse of
-maximum health 1 and record `+0x13c`, `+0x6c` and `+0x94` each tick.
-
 **Amends.** None. **Extends.** `MAGIC-249`, `UNIT-191`.
+
+**Amended.** EXP-0809. The Ghost is appended to the live list by the raise arm, so the next actor walk ticks it. With health 0 that tick sets stage 1 (UNIT-224).
 
 ### UNIT-282
 
@@ -2046,7 +2044,7 @@ double-click rectangle; note which item is used. Double click a worn piece with 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-351 | ROM1 placed Human is derived again (`vt+0x50`) by load change `R0451`, weapon attach and removal, revive `R0672`, training `R0838`, effect tail `L06977`, walks over its Player's units; class 0x21..0x3f also by skill gain. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
-| UNIT-352 | ROM1 spawner stores each nonzero skill byte 1..5, with no test of the others, only in `+0xa8+2i`; the next Human derive, or for class 0x21..0x3f an experience call `R0810`, copies the base words `+0x116+2i` over all five. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+| UNIT-352 | ROM1 spawner stores each nonzero skill byte 1..5, with no test of the others, only in `+0xa8+2i`; the next Human derive, or for class 0x21..0x3f an experience call `R0810`, copies the base words `+0x116+2i` over all five. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### UNIT-351
 
@@ -2120,15 +2118,13 @@ comes first after the spawn. A Unit-class actor keeps them: its slot `+0x50`, `R
 stays outside the class range: `ANIM-106` grades "nothing rewrites the class during play" Medium. Medium that a given
 placed Human is derived before it is observed: no run or save was read.
 
-**Unknown.** Settle with the original: a map with two placed Humans of one row, one with only file byte `+0x3a`
-nonzero and one with all five; read `+0xaa..+0xb2` and `+0x118..+0x120` at the first sub-tick and after giving each a
-heavy item.
-
 **Amends.** `UNIT-321`: the clause that skills lie outside the derive is withdrawn.
 
 **Extends.** `UNIT-PLACESKILL-086`, `UNIT-PLACEFRONTIER-099`, `HERO-SKILL-009`, `HERO-SKILLUP-073`.
 
 **Amended.** `UNIT-787`: two original-authored files of mission 41 hold the spawner's store before any derive, 70 and 50 in all five live words over base words 20, 20, 0, 0, 0.
+
+EXP-0809. A creature keeps the authored byte: `UNIT-787`. A person loses it at his first derive, whatever other bytes the record holds.
 
 ## Actor construction facts for three divergence questions (EXP-0719)
 
@@ -2211,7 +2207,7 @@ equip it after the constructor returns, and the code after `L13963` is not read.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-415 | At the end of a won mission the client list keeps only the local player's own hero-band units above -10 HP; tavern entry adds the stock units. No actor in the chapter-140 tavern answers `npc62` on that route (Medium). | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| UNIT-415 | At the end of a won mission the client list keeps only the local player's own hero-band units above -10 HP; tavern entry adds the stock units. No actor in the chapter-140 tavern answers `npc62` on that route (Medium). | High / Medium | ● active (amended) | [EXP-0733](../experiments/EXP-0733-rom1-client-3/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | UNIT-416 | After a LOAD the first opcode 186 is sent at mission entry (first: Medium): its server arm sends the Diary at `L08063` with no comparison of counts. Later kill sends compare `count>>1` before and after one increment. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
 | UNIT-417 | Town entry, town exit and the next mission keep the single-player Player and never reset its Diary (Medium: no Diary writer census). A mission left without a win ends in the main menu or a LOAD; both free them. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
 
@@ -2238,11 +2234,10 @@ Windows `evidence/nav/r1-rom1/q5-win-*.txt`, `r2-rom1/q5-win-*.txt`, `r3-rom1/q5
 units and of the hero bits are `DLG-SPEAKER-041`'s, and a town opened by LOAD does not pass the cull; what its client list
 holds was not read.
 
-**Unknown.** The list after a LOAD in the town. Run: EN original, a town save of chapter 140, enter the tavern, list the
-map `[campaign+0xd0]+0x9b8` with `+0x18c`, `+0x24` and `+0x20` of each element, then open the dialogue of `npc62`.
-
 **Amends.** `DLG-SPEAKER-041` (its assumption that the client holds the placements of `scn:140.alm`).
 **Extends.** `DLG-SPEAKER-023`, `MERC-CMD-007`.
+
+**Amended.** EXP-0810. After a LOAD in the town the answer is the same: no unit answers `npc62` and the speaker is built new. The town LOAD (`L27955`, `L03782`) brings the Player's own actors. The two original-written town files (`89cfca4c14e2`, `b4e5ceb73018`) hold one Player and two actors, both of hero types 0x21 and 0x24, which never carry bit 0x10. Entering the inn first removes every unit with a stock type (`L27956`) and then adds the stock, whose mages have faces 2, 2 and 1. High for the routines, Medium for chapter 140: no save of it is at hand.
 
 ### UNIT-416
 
@@ -2674,8 +2669,8 @@ map 10, one AI mage with Heal at rest, breakpoint on `rand`, 32 turns.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-451 | After a ROM1 LOAD a party hero dead at stage 2 to 4 is drawn with the class derived from the body's slots (Medium): the drawable is built with class byte 0, and none of the four register stores left open writes 6 to it on LOAD. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
-| UNIT-452 | At a stride boundary ROM1 calls fixed routines only: the step frees the claim, clears the dynamic route list and stride counters and ends the order step; a step refused for facing keeps the next cell, the claim and the order step. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
+| UNIT-451 | After a ROM1 LOAD a party hero dead at stage 2 to 4 is drawn with the class derived from the body's slots (Medium): the drawable is built with class byte 0, and none of the four register stores left open writes 6 to it on LOAD. | High / Medium | ✔ promoted (amended) | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| UNIT-452 | At a stride boundary ROM1 calls fixed routines only: the step frees the claim, clears the dynamic route list and stride counters and ends the order step; a step refused for facing keeps the next cell, the claim and the order step. | High / Medium | ✔ promoted (amended) | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### UNIT-451
 
@@ -2701,9 +2696,9 @@ The four stores to a byte `+0x84` that `ANIM-209` left open:
 
 **Confidence.** High for the four stores and the overlap census. Medium for the result on screen: no original run was made.
 
-**Unknown.** Run: a party hero dead at stage 2 to 4 with a weapon in the body, SAVE, LOAD, and compare the drawn class.
-
 **Amends.** `ANIM-209`: the four untraced stores are traced. **Extends.** `HERO-191`.
+
+**Amended.** EXP-0810. The class and the picture are answered by `UNIT-794`: fighter class 1 with bones, mage class 23 with nothing drawn.
 
 ### UNIT-452
 
@@ -2729,10 +2724,9 @@ Offsets are in the mover `[actor+0x154]` unless named.
 
 **Confidence.** High for the bodies and their stores. Medium that nothing else runs: the callees' own calls were not all followed.
 
-**Unknown.** The effect of the kept claim on another unit while a mover turns. Run: two movers whose next cell is the same, one of them
-facing away; log the claim plane and both positions per sub-tick.
-
 **Amends.** None. **Extends.** `UNIT-374`.
+
+**Amended.** EXP-0809. The kept claim sets bit 0x40 of the cell. A unit that makes its near search later avoids the cell; one that already has the cell in its list does not look and enters it (`MOVE-618`).
 
 ## Cast reference, relocation cell, dead records and Building slots (EXP-0727)
 
@@ -3213,7 +3207,7 @@ pack. Pike worn and no potion confirm this claim; the template bow worn and the 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-499 | Two ROM1 group move setters read byte `+1f` of the record at `[Group+44]+30` with no null test: a null owner faults at address 0x30 after members were stopped. A trigger naming a `+08` two Players share changes the last in list order only. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
-| UNIT-500 | A hero loaded dead in stage 2 to 4 is drawn from the `Dying` row of its drawn class, at bone frame stage - 2 when that row has bone phases. The class comes from its weapon, shield and armour, not from the save (Medium: message order). | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| UNIT-500 | A hero loaded dead in stage 2 to 4 is drawn from the `Dying` row of its drawn class, at bone frame stage - 2 when that row has bone phases. The class comes from its weapon, shield and armour, not from the save (Medium: message order). | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### UNIT-499
 
@@ -3258,15 +3252,13 @@ Windows `evidence/nav/r1-rom1/q8-draw.txt`, `q8-draw-2.txt`, `q8-body.txt`, `q8-
 **Confidence.** High for the draw arms, the frame index and the derive. Medium for the message order after LOAD, taken from `HERO-191`, and for the picture, which was not
 run. Medium that `+0x74` is still 0 at the draw after LOAD.
 
-**Unknown.** Which classes have 0 bone phases and which hero sheets are shorter than the bone frames. Run: LOAD a save with a dead party hero in stage 3 who still wears armour, and
-record `+0x20`, `+0x84`, `+0x15a` and the screen.
-
 **Extends.** `HERO-191`, `HERO-APPEAR-041`.
 
 **Amended.** `UNIT-604` gives the fields for a hired man; the hero's case stays open, because the one hero's death tried
 ended the mission (Medium).
 
 **Amended.** `UNIT-794`: the armour picks the folder of the sheet, not the class; the death empties all slots, so a loaded fighter is class 1 and a loaded mage class 23, whose sheet is shorter than the bone frames.
+EXP-0810. Closed by `UNIT-794`. The two guards were read again: `L25045` and `L25046` draw nothing when the frame is not below the count of the own sheet, 144 for the mage against bone frames 192 to 215.
 
 ## Reacquire filter order and the selected flag (EXP-0735)
 
@@ -3363,8 +3355,8 @@ Each lookup takes the earlier Building of the list in its own range, whichever w
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-603 | EN run: the group key that selected a hired man emptied the hero's hand: the held axe went to the front cell of the hero pack, and the release over the hired man's figure did nothing. Other items and other ways to select were not tried. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
-| UNIT-604 | EN run: a hired clubman saved dead in stage 3 comes back from LOAD with class 10, the class he had alive, stage 3 and the same bones picture. Drawable `+0x84` is 6 before the SAVE and 0 after the LOAD. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| UNIT-603 | EN run: the group key that selected a hired man emptied the hero's hand: the held axe went to the front cell of the hero pack, and the release over the hired man's figure did nothing. Other items and other ways to select were not tried. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| UNIT-604 | EN run: a hired clubman saved dead in stage 3 comes back from LOAD with class 10, the class he had alive, stage 3 and the same bones picture. Drawable `+0x84` is 6 before the SAVE and 0 after the LOAD. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### UNIT-603
 
@@ -3382,6 +3374,8 @@ and three hired clubmen. Pictures and reads of map view `+0x138`. Items came fro
 **Confidence.** High for the pictures. Medium for other items and other ways to select.
 
 **Extends.** `UNIT-440`.
+
+**Amended.** EXP-0809. The return holds for every item: `L13346` and `R0242` test no kind (`PARTY-072`).
 
 ### UNIT-604
 
@@ -3405,9 +3399,11 @@ and three hired clubmen. Table `evidence/derived/corpse.tsv`; probe at the draw 
 
 **Confidence.** High for the fields of the two men. Medium that a hero's corpse behaves alike.
 
-**Unknown.** The drawn class of a dead hero after LOAD; a dead hero that is not the player's was not looked for.
+**Unknown.** A dead hero that is not the player's was not looked for.
 
 **Amends.** `UNIT-500`.
+
+**Amended.** EXP-0810. The drawn class of a dead hero after LOAD is in `UNIT-794`.
 
 ## Structure sight gate, zero load capacity and departed bodies (EXP-0752)
 
@@ -3415,7 +3411,7 @@ and three hired clubmen. Table `evidence/derived/corpse.tsv`; probe at the draw 
 |---|---|---|---|---|
 | UNIT-579 | A structure's sight gate `R1504` reads tile words at the four corners of every cell of its lowest `FullHeight` rows, bottom row included, column by column; the last column that is not black decides hidden, explored or seen. | High | ● active | [EXP-0752](../experiments/EXP-0752-rom1-saves-9/EXP-0752.md) |
 | UNIT-580 | A Unit with capacity word `+0x92` 0 keeps it through LOAD and SAVE; the first change of its load divides by it at `L19706`, before any store, with no test. A Human's derive step rewrites the word and cannot make 0. | High / Medium | ● active | [EXP-0752](../experiments/EXP-0752-rom1-saves-9/EXP-0752.md) |
-| UNIT-581 | A departed actor gets no mover search off the map; after its return the tick, and so the search, resumes. A body regains it when healed above 0 before teardown; at action 0x10 it does not in a campaign (Medium), in a network game Unknown. | High / Medium / Unknown | ● active | [EXP-0752](../experiments/EXP-0752-rom1-saves-9/EXP-0752.md) |
+| UNIT-581 | A departed actor gets no mover search off the map; after its return the tick resumes. A body healed above 0 before teardown regains it; one at action 0x10 does not in a campaign (Medium), a network hero does when placed again. | High / Medium | ● active (amended) | [EXP-0752](../experiments/EXP-0752-rom1-saves-9/EXP-0752.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### UNIT-579
 
@@ -3480,9 +3476,9 @@ rows `r2-rom1/q7-callers.txt`, `r3-rom1/q7-action.txt`.
 **Confidence.** High for the walker, the tick, the return entries and the heal route. Medium for "does not": the 0x54 stores in the routines after `L00339` were listed, not read, and a tick call
 through another pointer was not searched.
 
-**Unknown.** The action word of a hero placed again in a network game; `R0065` was not read here. Run: two-player local game in the original, kill one hero, let it come back, read `+0x54` and `+0x94`.
-
 **Extends.** `MOVE-136`, `SAV-1194`, `HERO-REVIVE-068`, `AI-1260`.
+
+**Amended.** EXP-0809. The hero placed again in a network game has action 0, order state 12, stage 0, strike phase 0, health `+0x96` and mana `+0x9c`. `R0823` calls `R0825`, which replaces mover and order and calls the revive `R0672`; its last call `R0044` clears action 0x10. Then `R0823` stores both maxima. `R0065` and `R1145` store neither field. His first tick finds health above 0 and calls the executor.
 
 ## EXP-0745: the serializer call of the equipment bit
 
@@ -3884,7 +3880,7 @@ alternatives of the question, dropping the order and walking away, were not seen
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-649 | ROM1: an attack on a structure keeps the Building's address in the same two words as a unit victim, with no kind mark; the strike asks the object's class. SAVE writes both words; LOAD maps both to the Building (Medium). | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+| UNIT-649 | ROM1: an attack on a structure keeps the Building's address in the same two words as a unit victim, with no kind mark; the strike asks the object's class. SAVE writes both words; LOAD maps both to the Building, and the swing goes on. | High | ✔ promoted (amended) | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | UNIT-650 | ROM1: with its countdown out and health -10 or less a body is torn down, then loses 1 health per 2 full ticks (Medium): stage 4 below -40, stage 5 below -600 with health -10001 and id 0. LOAD changes neither health nor stage. | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
 
 ### UNIT-649
@@ -3903,16 +3899,14 @@ Windows `evidence/nav/r1-rom1/q2-*.txt`; census `evidence/census/q5-ordc.txt`; s
 - LOAD. Every Token binds its saved key to its new address (`L08195`), a Building too. Buildings are read (`L16649`) before the two walks that
   map the actors' words (`L08763`, `L08757`). `R1108` maps the active word; a miss gives 0. `R0170` maps the queued word and
   order `+0x68` (`L24176..L19529`) at stage 0 only; a miss keeps the number. So both victim words of a living unit should name the same
-  structure after a LOAD with the world half (Medium); without it the active word becomes 0 (`L08277`).
+  structure after a LOAD with the world half (High by reading, see Amended; no run); without it the active word becomes 0 (`L08277`).
 - In the 31 original-authored files no victim word names one of their 601 structures.
 
-**Confidence.** High for the setter, the class test, the two damage arms, SAVE and the bind order. Medium for the end-to-end LOAD of a structure
-victim: no original file shows one.
-
-**Unknown.** The LOAD in the original. Run: EN original, order a unit to attack a structure, SAVE during the swing, LOAD, and read `+0x5c` and order
-`+0xc` against the structure's address and `Building+0x42` over the next strikes.
+**Confidence.** High for the setter, the class test, the damage arms, SAVE, the bind order and the LOAD path to the strike (read, EXP-0809; no run).
 
 **Extends.** `UNIT-625`, `UNIT-547`, `SAV-1867`.
+
+**Amended.** EXP-0809. Both words name the Building after the LOAD of a mission. The Buildings are read before the actors, each binds its saved key (`L08195`), and `R1482` maps `actor+0x5c` and calls `R0170` for the order of an actor in stage 0. Action 3, phase 5 and the counter `+0x6c` are saved raw and nothing in the LOAD resets them, so the counter goes on. At 0 the strike `R0001` takes the structure arm `R0563`: with an attacker of positive health who has a Player and reaches the Building, `Building+0x42` falls by max(0, base + R(spread) - 5). There is no roll to miss.
 
 ### UNIT-650
 
@@ -4011,7 +4005,7 @@ tavern's creation sites, not a run.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-685 | ROM1 entry of a new mission selects nobody. After a new game the hero is unselected at the first save; later he enters with the flag the last map's end gave him, unless something in between changed it (Medium). | High / Medium | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| UNIT-685 | ROM1 entry of a new mission selects nobody. After a new game the hero is unselected at the first save; later he enters with the flag the last map's end gave him, unless something in between changed it (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | UNIT-686 | ROM1 mission LOAD: the join name "Self" stands in frame `+0x430` only until the save is read; `R0099` overwrites it with the save's `Character`/`Name`, or "No name" when the key is missing. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
 
 ### UNIT-685
@@ -4042,10 +4036,11 @@ drawable `+0x7c`, set by class slot `+0x14` (`L13346`).
 later mission shows: the town pickers, a town LOAD and the hide slot `R1505` (`UNIT-440`) can change the flag, and no path was followed through them. The order of the save and the opening dialogue is
 the order of the messages: the save is posted by the start itself.
 
-**Unknown.** What emptied the selection before mission 30. Run: EN original, win mission 20, visit each town room in turn, start mission
-30, and read `view+0x140` after each step.
+**Unknown.** What emptied the selection before mission 30 in the one file (`d954bd394473`): no town room read does it. Run: EN original, win mission 20, visit each town room in turn, start mission 30, and read `view+0x140` after each step.
 
 **Extends.** `UNIT-440`, `SAV-1360`, `SAV-1822`, `SESS-308`, `FAME-026`.
+
+**Amended.** EXP-0810. No town room leaves the hero unselected. Shop (`L23335`), inn (`L27957`) and school (`L27958`) send 0x405, which clears all flags (`R0318`), and then set one hero: the first with bit 0x20, that is the player's primary hero. Their arrows do the same with the next hero. The way from the town to the mission (message 0x42f, `R0099`) deletes no drawable and clears no flag. The autosave is asked for at the end of that routine (0x442), before the first step, so the hide slot cannot have acted. The town file of mission 30 (`89cfca4c14e2`) holds one selected id. High for the rooms; the empty file is not explained.
 
 ### UNIT-686
 
@@ -4172,7 +4167,7 @@ player; watch the program at `L17665`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-721 | ROM1 `#kill <name>` with a name that no Player has does nothing and sends no notice, neither 6 nor 7. When it kills, notice 7 carries the killed Player's number, not that of the Player who typed it. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array: outside the block when the member count equals a block capacity (1, 5, 9, 13 and so on), else a never-cleared spare cell; used as a unit untested. Value Unknown. | High / Unknown | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array: outside the block when the member count equals a block capacity (1, 5, 9, 13 and so on), else a never-cleared spare cell; used as a unit untested. Value Unknown. | High / Unknown | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | UNIT-723 | ROM1 diplomacy bit 2 (value 4) mutes one player's chat: the client drops his text lines and their sound. No other reader of the bit alone was found; the server stores it and sends it back. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | UNIT-724 | ROM1 world-map route: the pixel list holds start node, corridor pixels and end node. The walk tries neighbours x-1, x, x+1, inside each y-1, y, y+1. Only a node pixel ends it; a side branch without a node leaves its pixels in the list. | High | ✔ promoted (amended, partially retracted) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 
@@ -4199,12 +4194,14 @@ Windows `evidence/nav/r2-rom1/q14-*.txt`. Chooser `R2089`, append `L24454`.
 
 **Confidence.** High for the allocation and the missing test. The value in the cell is Unknown: it is what the heap held.
 
-**Unknown.** Whether the read harms a run. Run: EN original, one selected hero, force the draw to 32767 at the call of `rand`, watch the returned pointer.
+**Unknown.** The word past the list. The heap of the process decides it: what an earlier owner of that paragraph left there. Run: EN original, one selected hero, force the draw to 32767 and read the word.
 
 **Extends.** `VIDEO-068`.
 
 **Amended.** By `UNIT-734`: a cell past a full block of up to 41 members lies in the spare bytes of the same 16-byte paragraph, not in another
 block. What it holds stays Unknown.
+
+EXP-0809. The command itself is safe in every case: the order record goes to the server before the speaker is chosen (`L21302`, `L12836`). Then a word of 0 gives no reply. Any other word is used as a unit with no test that it is one: its `+0x74` is read and, unless that is 1, its virtual slot `+0x6c` is called (`L27959..L27960`). A word that is no readable address ends the program; other leftovers can end it or pass without a reply (by reading; no run).
 
 ### UNIT-723
 
@@ -4239,7 +4236,7 @@ without a node. The end nodes, the neighbour order, the marks and the kept pixel
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-709 | ROM1: a hero lying fallen at the victory keeps halved defence `+0xbe` into town and SAVE unless an item, load step, training or effect derives him (Medium for no other derive). The next mission entry derives him (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| UNIT-709 | ROM1: a hero lying fallen at the victory keeps halved defence `+0xbe` into town and SAVE unless an item, load step, training or effect derives him (Medium for no other derive). The next mission entry derives him (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | UNIT-711 | ROM1: a mission start gives the map's structures their runtime ids in file order and inserts them in the client's object map in the same order. In one bucket the later file record is therefore visited first. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | UNIT-712 | ROM1: message 0x74 sets drawable `+0x18c` bit 0x80 for an actor taken off the map and clears it on return; the owner's client is cleared at once. Scripts do this by instants 16, 18, 32; entering a structure does it too. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 
@@ -4260,10 +4257,9 @@ Windows `evidence/nav/r12-rom1/q9-cull.txt`, `r17-rom1/q8-*.txt`, `r28-rom1/q8-*
 **Confidence.** High for the cull arm, the reset and the subcommand. Medium for the time of the third record against the first server tick of the mission, and for
 the absence of another derive in the town (a caller census of slot `+0x50`, `UNIT-351`).
 
-**Unknown.** A saved witness. Run: EN original, mission 20, let a companion fall to a health between -1 and -9, win the mission, save in the town and compare his
-`+0xbe` with the value of a save made before the fall.
-
 **Extends.** `AI-1000`, `UNIT-351`, `PARTY-ENDCULL-026`.
+
+**Amended.** EXP-0809. The town SAVE taken before any change of equipment or training holds the halved `+0xbe`. Two more ways that derive him are read. The second loop of the cull ends each effect he carries through its slot `+0x38`; an effect on a characteristic ends in a derive (`L06977`) before his stage is cleared. The settings panel, when its automatic-healing row is sent (`L21862`), makes the server derive every actor of the Player. The sender `R1192` has three callers: the key in a mission, that panel and the mission entry. Entry into the town is none of them.
 
 ### UNIT-711
 
@@ -4425,7 +4421,7 @@ computed here.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-733 | ROM1 world-map route: a walk always returns 0, so it follows one chain and never goes back to try another neighbour. A dead end keeps its pixels in the list and the next walk from the node appends to them. | High | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
-| UNIT-734 | ROM1 speaker chooser: the cell read at a draw of 32767 lies in the spare bytes of the list's own heap paragraph (lists up to 41); chooser and pool never write it. Its value, left by an earlier owner, is Unknown. | High / Unknown | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+| UNIT-734 | ROM1 speaker chooser: the cell read at a draw of 32767 lies in the spare bytes of the list's own heap paragraph (lists up to 41); chooser and pool never write it. Its value, left by an earlier owner, is Unknown. | High / Unknown | ✔ promoted (amended) | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### UNIT-733
 
@@ -4473,9 +4469,11 @@ Windows `evidence/nav/r3-rom1/q2-*.txt`, `evidence/nav/r4-rom1/q2-*.txt`, `evide
 
 **Confidence.** High for the place of the cell and for "not written". Unknown for the value: it depends on the allocations before the click.
 
-**Unknown.** The value in play. Run: EN original, mission 1, one selected hero; break at `L24486` at ten voice answers and read the dword at `[ebp-0x4c] + 4 * [ebp-0x48]`.
+**Unknown.** The leftover word. The history of the heap decides it. Run: EN original, mission 1, one selected hero; read the word behind the list at `L24486`.
 
 **Amends.** `UNIT-722` ("outside the block" is outside the requested size, not outside the paragraph). **Extends.** `VIDEO-068`, `SAV-HUMALLOC-504`.
+
+**Amended.** EXP-0809. What follows from each value is in `UNIT-722`.
 
 ## Numbers of carried persons on the campaign maps (EXP-0766)
 
@@ -4705,7 +4703,7 @@ followed by the register that holds the list.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-747 | EN run: `#summon hero` with `F_Kadagan` and with `M141_MageTooth` makes persons of drawn classes 0x22 and 0x24. SAVE and LOAD keep figure, class, place and health. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
-| UNIT-749 | EN run: the five skill words at `+0xaa` of two placed persons of mission 41 held 70 five times (unit 38) and 50 five times (unit 40) at the first tick and 9 s later; word 0 was 0x14. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| UNIT-749 | EN run: the five skill words at `+0xaa` of two placed persons of mission 41 held 70 five times (unit 38) and 50 five times (unit 40) at the first tick and 9 s later; word 0 was 0x14. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | UNIT-750 | EN run: a unit a script took off the map leaves nothing in its cell: no figure, no map dot, no pointer change, no id under the pointer. An attack order there goes out as a move and the hero walks onto the cell. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### UNIT-747
@@ -4728,7 +4726,7 @@ word and start cell.
 
 **Confidence.** Medium: two persons, one run.
 
-**Unknown.** A record with a lone 3, creature and person: mission 110 was not entered.
+**Amended.** EXP-0809. The lone 3 of mission 110: a creature keeps it, a person holds it until his first derive (`UNIT-787`).
 
 ### UNIT-750
 
@@ -4751,7 +4749,7 @@ start cell. Party from a save the original wrote after loading a save of another
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-786 | ROM1: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it. | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
-| UNIT-787 | ROM1: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| UNIT-787 | ROM1: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### UNIT-786
 
@@ -4813,15 +4811,15 @@ Windows `q6-*` of `evidence/windows.tsv`; `evidence/census/skills.tsv`; `evidenc
 
 **Confidence.** High for the writers with a displacement and for the witness. Medium that no block copy through a computed address writes the words.
 
-**Unknown.** An original file of a fresh mission 110. Run: EN original, start mission 110, SAVE at once, read `+0xb2` of units 7, 9, 16 and 47 to 54. The value 3 is expected.
-
 **Amends.** `UNIT-352`: its store has an original witness. **Extends.** `UNIT-392`, `SAV-1254`, `UNIT-749`.
+
+**Amended.** EXP-0809. The first SAVE of a fresh mission 110 holds 3 in `+0xb2` of units 7, 9, 16 and 47 to 54. All eleven are creatures (classes 64 to 79) in both installed maps, with Shooting byte 3 and no other skill byte. `L12755` stores it, their slot `+0x50` is `R0836`, which writes only `+0xa0`, and `R0810` leaves at once for those classes.
 
 ## The body of a hero after a LOAD (EXP-0779)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-794 | ROM1: a hero loaded dead in stage 2 to 4 takes his class from slots 0 and 1; armour only picks the sheet folder. The death took all three off, so a fighter shows bones and a mage's body is not drawn (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| UNIT-794 | ROM1: a hero loaded dead in stage 2 to 4 takes his class from slots 0 and 1; armour only picks the sheet folder. The death took all three off, so a fighter shows bones and a mage's body is not drawn (Medium). | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### UNIT-794
 
@@ -4846,9 +4844,9 @@ Windows `q6-*` of `evidence/windows.tsv`. `evidence/corpse.tsv`: the bone frames
 
 **Confidence.** High for the teardown, the derive, the bound and the table. Medium for the picture on the screen: no run was made.
 
-**Unknown.** The picture. Run: EN original, a party with a mage companion dead in stage 3, SAVE, LOAD, and look at his cell.
-
 **Amends.** `UNIT-500`. **Extends.** `HERO-191`, `HERO-190`, `UNIT-451`, `UNIT-604`, `HERO-APPEAR-046`.
+
+**Amended.** EXP-0810. The cell of a loaded dead mage shows no body: both picture guards (`L25045`, `L25046`) skip a frame that is not below the count of the sheet `+0x194`. High for the guards, Medium in play.
 
 ## A placed unit that no definition answers (EXP-0779)
 
@@ -5486,3 +5484,61 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** The fixed request, old-count store and conditional allocation separate clear, append and replacement. The 0x24 loop contains a second call.
 
 **Unknown.** Use with negative sizes and overflow.
+
+## ROM1 helper calls and world teardown
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-953 | ROM1: mission end and server shutdown end the map by one routine, `L27961`: its cell records and side lists, then the storage (High). The 13 other helpers listed here decide nothing in play by themselves (Medium). | High / Medium | ✔ promoted | [EXP-0808](../experiments/EXP-0808-gaps-town/) |
+
+### UNIT-953
+
+The table gives direct callers with sites, or stored addresses.
+VIDEO-103 names one call to L20540. UNIT-260 uses L22107 as a
+range endpoint. A dash means
+no direct call, jump or stored pointer found by the searches below.
+
+| Entry | Caller and site or pointer location | Operation |
+|---|---|---|
+| L27685 | L07745 at L27962 | Passes a holder and index to L27684 for a four-byte-slot text copy and returns the holder. |
+| L27963 | — | Constructs three members of a message-lines object, stores a rectangle and sets +0x5c to one. |
+| L20540 | R0509 at L27964 and L27965, R0620 at L27966 | Frees the old array, optionally allocates and clears count times four bytes, stores count. |
+| L13172 | — | Default chat container construction and child setup. |
+| L13173 | — | Two-argument chat container construction with the same child setup. |
+| L27967 | — | Returns base at +4 plus four times the index without loading the element. |
+| L13155 | pointer at L16171 | Returns the class descriptor address L10352 whose first pointer names CGameObject. |
+| L27968 | L26804 at L27969 | Unlinks a node, repairs endpoints or neighbours and passes the node to L23162. |
+| L27970 | pointer at L27971 | Runs list cleanup and releases the object if the low flag bit is set. |
+| L27972 | R0067 at L27973 and L27974 | Returns the argument plus eight. |
+| L13134 | L02449 at L27975 | Returns +0x104c. The packet pump branches on the value. |
+| L27976 | L25365 at L27977 and L27978 | Transfers four times count bytes. Stream +0x14 bit 0 clear selects write, set selects read. |
+| L22107 | — | Runs R0124 then clears +0x8b0, +0x8b4, +0xa48, +0xa49 and +0xa4c. |
+| L27961 | L26805 at L27979 | Ends the server map members in the order below. |
+
+The mission-end path R0826 at L27980 and shutdown R1540 at
+L27981 each pass the non-null map from L04624 to L26805 with flag
+one. Both clear the global afterwards. The wrapper runs L27961 first
+and frees the outer block only when the flag's low bit is set.
+
+1. Clear the scratch list of the search for a cast's cell at +0xa4538
+   through R0439 and the list at +0xa451c through L26547. The second
+   was found unused (SAV-2013).
+2. Call L18486 on +0x585cc. Its body returns immediately.
+3. Clear the cell records at +0x540b4 through L26544 (TERR-423).
+4. Drain the word list +0x54098, then the two tables from cell to dword
+   +0x5407c and +0x54060. All three were found unused (SAV-2013). For the
+   latter two the bucket array is freed first. All three release pooled
+   storage.
+5. Call the list destructor L18485 on +0x5400c.
+
+**Confidence.** High for the roles, order and explicit references. The
+7,609 listings out of 7,653 registry entries give eleven direct calls to
+the fourteen bodies and two to the wrapper. A separate .text scan for
+relative calls and short and near unconditional jumps agrees, with no
+jump hit. A dword search across raw PE sections gives the two pointers.
+Medium for no play decision in those bodies. The branches inspected
+choose storage, link, stream and cleanup operations.
+
+**Unknown.** Runtime use through calculated addresses, including dispatch
+through the two stored pointers. Missing listings and computed branches
+prevent a complete caller claim.

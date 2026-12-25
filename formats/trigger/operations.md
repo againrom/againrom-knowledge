@@ -195,6 +195,8 @@ These helpers are not script-exclusive (`TRIG-CASTACTOR-044`, exclusivity clause
 retracted). A map-authored type-9 cell record also reaches the unit-target helper
 through actor footprint attachment (`UNIT-M10CELL-054`, `UNIT-M10ENTRY-055`).
 The two direct constructor callers do not constrain their own upstream callers.
+Instant 21 takes power 99 only when the whole dword `p5` is 0. Otherwise the low signed word counts, held to
+0..100 at the cast, so 65536 gives power 0. Instant 24 has no default (`TRIG-CASTACTOR-044`).
 
 Instant 25 writes a persistent actor-entry trigger:
 
@@ -210,7 +212,7 @@ current cell is the target, selected through the spell table. A separate arrival
 `tail[0] == 26` and treats `tail[4:6]` as relocation x/y. The installed nodes write spell IDs 3 and 9, selecting actor-entry
 casting. Entry into either restored cell and completion of its effect remain
 Unknown at runtime. `TRIG-CELLTAIL-035` is amended: its sole-reader and shipped no-effect clauses are
-retracted. — TRIG-CELLTAIL-035, SAV-CELLLOAD-111
+retracted. — TRIG-CELLTAIL-035, SAV-CELLLOAD-111. After a LOAD of mission 10 each of the two trap cells casts one Lightning per entry, and the trap stays.
 
 Check 4's shipped selector 6 reads signed current health; check 21 reads signed current building
 health. Their field identities are supplied by `HERO-HEALTH-032`, `ALM-CLS-053` and

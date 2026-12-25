@@ -148,7 +148,7 @@ application resave claim follows.
 | REG-ROSTER-019 | The 34-unit `DescText` roster read from the `units.reg` pool stands; its name-to-sprite-path pairing is retracted and replaced by `REG-ROSTER-052`. | High | ● active (partially retracted) | [EXP-0006](../experiments/EXP-0006-registry-keys/), [EXP-0032](../experiments/EXP-0032-reg-text-and-kinds/), [EXP-0043](../experiments/EXP-0043-reg-restorations/) |
 | REG-OBJ-020 | `objects.reg`'s keys carry the RT-02 object frame and destroyed/burning references, and the key catalogue is unaffected by the EXP-0032 framing shift. | High | ● active (amended) | [EXP-0006](../experiments/EXP-0006-registry-keys/), [EXP-0033](../experiments/EXP-0033-reg-value-tables/) |
 | REG-OBJ-039 | `objects.reg` holds 82 objects, not 56: `[Global] ObjectCount = 82`, and `ID` equals the section index on 82/82. | High | ● active | [EXP-0033](../experiments/EXP-0033-reg-value-tables/) |
-| REG-STR-021 | `structures.reg` holds 66 structures, and its keys include the RT-05 structure fields. | High | ● active (amended) | [EXP-0006](../experiments/EXP-0006-registry-keys/), [EXP-0033](../experiments/EXP-0033-reg-value-tables/) |
+| REG-STR-021 | `structures.reg` holds 66 structures, and its keys include the RT-05 structure fields. | High | ● active (amended) | [EXP-0006](../experiments/EXP-0006-registry-keys/), [EXP-0033](../experiments/EXP-0033-reg-value-tables/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | REG-STR-040 | `structures.reg` holds 66 structures with `ID == section index + 1`; `FullHeight` is 1..6, `TileHeight` 1..6 and `TileWidth` 1..11. | High | ● active (partially retracted) | [EXP-0033](../experiments/EXP-0033-reg-value-tables/) |
 | REG-PROJ-022 | `projectiles.reg` holds 31 projectiles, with keys including `Phases`, `RotationPhases`, `Homing`, `Flip`, `Palette` and `Width/Height`. | High | ● active (amended) | [EXP-0006](../experiments/EXP-0006-registry-keys/), [EXP-0033](../experiments/EXP-0033-reg-value-tables/) |
 | REG-PROJ-041 | `projectiles.reg` holds 31 projectiles over a sparse `ID` domain `1..62`; `SFX` reads `1` wherever present, and `File` is a path string. | High / Medium | ● active | [EXP-0033](../experiments/EXP-0033-reg-value-tables/) |
@@ -301,6 +301,8 @@ The ranges are measurements on that framing, each with its presence denominator.
 
 **Amended.** EXP-0033 withdrew the ranges `FullHeight (0..20)` and the bundled
 `TileWidth/TileHeight (1..6)`; `REG-STR-040` gives the corrected ranges.
+
+EXP-0809. The reader `R1400` reads `AnimTime` and `AnimFrame` only for `Phases` above 1 and joins them by the same rule as `REG-UNITS-049`. There is no parent. An empty track leaves the structure on its still picture.
 
 ### REG-STR-040
 
@@ -873,9 +875,9 @@ any shipped class reaches a stale nonzero length is not established.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| REG-OBJ-046 | `R1395` fills a `0x6c`-byte `objects.reg` class record and run-length expands the two kind-6 tracks into an animation timeline it builds rather than stores. | High / Medium | ● active | [EXP-0038](../experiments/EXP-0038-object-frame/) |
+| REG-OBJ-046 | `R1395` fills a `0x6c`-byte `objects.reg` class record and run-length expands the two kind-6 tracks into an animation timeline it builds rather than stores. | High / Medium | ● active (amended) | [EXP-0038](../experiments/EXP-0038-object-frame/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | REG-OBJ-047 | `DeadObject` is a class subscript, while `FireObject` is a two-valued flag that is only ever compared, never dereferenced. | High / Medium / Unknown | ● active | [EXP-0038](../experiments/EXP-0038-object-frame/) |
-| REG-UNITS-049 | `R0395` fills a `0x12c`-byte `units.reg` class record and builds three animation timelines by run-length expansion; unlike objects, `File` inherits. | High / Medium | ● active | [EXP-0039](../experiments/EXP-0039-unit-frame/) |
+| REG-UNITS-049 | `R0395` fills a `0x12c`-byte `units.reg` class record and builds three animation timelines by run-length expansion; unlike objects, `File` inherits. | High / Medium | ● active (amended) | [EXP-0039](../experiments/EXP-0039-unit-frame/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | REG-UNITS-050 | `Dying` is a `units.reg` `ID` naming the class whose sheet carries the corpse, and `unit+0x15a` is the corpse stage, which the server's state sync sets. | High | ● active (amended) | [EXP-0039](../experiments/EXP-0039-unit-frame/), [EXP-0071](../experiments/EXP-0071-animation-driver/) |
 | REG-UNITS-051 | `Flip` is not a mirror flag on the art: it halves the sheet, and the missing directions are produced at runtime by reflecting the stored half. | High | ● active | [EXP-0039](../experiments/EXP-0039-unit-frame/) |
 
@@ -894,8 +896,7 @@ any shipped class reaches a stale nonzero length is not established.
 - The array at `+0x2c` is not a registry key. The loader run-length expands the
   two kind-6 tracks into it, appending `AnimationFrame[i]` exactly
   `AnimationTime[i]` times (`L07433..L07434`,
-  `CArray::SetAtGrow(m_nSize, B[0])` at `L07435`). Unsigned `JBE`/`JC` make a
-  non-positive time contribute nothing; both heads are dropped per round, and
+  `CArray::SetAtGrow(m_nSize, B[0])` at `L07435`). Unsigned `JBE`/`JC`: only a time of 0 contributes nothing; a negative time counts as 2^31 or more; both heads are dropped per round, and
   the loop ends when either track empties. The resulting length is stored at
   `+0x3c`.
 - The renderer takes the animation phase modulo that length (`TERR-SPR-042`).
@@ -909,6 +910,8 @@ non-inheritance: each key→offset pair is a `PUSH`/`CALL`/`MOV` triple in a
 listing read end to end, the expansion loop is reproduced instruction by
 instruction, and `File`'s non-inheritance is one named immediate. Medium for the
 timeline-length distribution, a measurement over one registry.
+
+**Amended.** EXP-0809. Lists of different length: the shorter one ends the track (`REG-UNITS-049`). Correction: only a time of 0 gives no step. The compare is unsigned (`JBE`, `JC`), so a negative time counts as 2^31 or more.
 
 ### REG-OBJ-047
 
@@ -984,6 +987,8 @@ end to end, with key names resolved from the operand addresses
 (`evidence/rom-unit-frame-excerpt.md` §5); the expansion loop is reproduced
 instruction by instruction; `File`'s inheritance is one named load. Medium for
 the length distributions, one registry.
+
+**Amended.** EXP-0809. Lists of different length: the track pairs the entries from the front and ends with the shorter list; the rest is dropped without a message, and the start goes on. The number of steps is the sum of the first n times, n being the shorter length. The time is taken without a sign: 0 gives no step, a negative time gives at least 2^31 steps, which the loader tries to store. An empty track divides by 0 when a unit with it is drawn walking (`L02606`), or stands idle with `IdlePhases` not 0 (`L02505`). A class without an own `IdleAnimFrame` list takes its parent's `IdleAnimTime` list as pictures (`L27926` pushes that key).
 
 ### REG-UNITS-050
 

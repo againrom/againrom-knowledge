@@ -97,14 +97,15 @@ at `[0]`.
 
 `R0065` never reads the type-6 array. It iterates the **player's own unit list** at
 `player+0x20`, placing the hero (`player+0x34`) at the drop cell exactly and everything else
-within `ftol(max(5.0, sqrt(nUnits) + K))` of it. Over all 28 campaign maps of both roots, roster
-slot 1 owns 19 of 2333 type-6 records, on five maps: `41.alm` 3, `71.alm` 4, `120.alm` 10,
-`150.alm` 1 and `151.alm` 1. The spawner installs those records into the player's own
-containers, so the walk moves them off their authored cells to the drop cell; the other 23 maps
-place nobody for the player. A consumer that builds the party from the map file starts 23 of
-the 28 campaign missions empty, and on the other five keeps 19 units at authored positions that
-the engine replaces with the drop cell (`MISSION-START-001`; its former clause that a campaign
-map places nobody for the player is superseded by this census).
+within `ftol(max(5.0, sqrt(nUnits) + K))` of it (`MISSION-START-001`, whose count of map units and
+clause that the walk moves them are retracted).
+
+The walk passes over a ground unit that already stands in its cell of the new map. The spawner has placed
+every type-6 unit before the walk, so ground units of the map keep their authored cell, their facing and
+the orders of the map load. Only units carried over are set at the drop. Over all 28 campaign maps
+of both roots the player owns 9 of 2333 type-6 records: `41.alm` 3, `71.alm` 4, `150.alm` 1 and
+`151.alm` 1. The owner word is the slot number, not the colour id. LOAD does not run the walk
+(`MISSION-389`, High).
 
 The routine's second half — a by-name lookup of a node called **`"Humans"`** whose children are
 `label#id` strings with their own `(x, y, radius)`, or `param[1] == -1` meaning "at the drop
@@ -153,3 +154,4 @@ result. It is a sectioned text overlay whose sections the engine looks for by na
 it**; its consumers are hero import, patrol paths, outposts and item setup.
 
 The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).
+The drop word of a joiner stays 0; he starts on a random entry of the drop list, and every shipped map has one entry. (SESSION-126)

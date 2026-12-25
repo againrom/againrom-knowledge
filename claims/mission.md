@@ -265,7 +265,7 @@ witnessed GUI or a successful load.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-START-001 | `R0065` puts the player's own unit list on the map and never reads the type-6 array; a campaign map usually places nobody for the player, but 5 of the 28 do. | High | ● active (amended, partially retracted, superseded) | [EXP-0096](../experiments/EXP-0096-campaign-mission/) |
+| MISSION-START-001 | `R0065` puts the player's own unit list on the map and never reads the type-6 array; a campaign map usually places nobody for the player, but 4 of the 28 do. | High | ● active (amended, partially retracted, superseded) | [EXP-0096](../experiments/EXP-0096-campaign-mission/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | MISSION-DROP-002 | The map's whole contribution to the start is one packed cell, and the engine picks from the drop array at random rather than taking the first entry. | High | ● active (amended, superseded) | [EXP-0096](../experiments/EXP-0096-campaign-mission/) |
 
 ### MISSION-START-001
@@ -288,17 +288,11 @@ witnessed GUI or a successful load.
   bound to triggers (`evidence/audit.txt` §1).
   That entry point is the `World\Mission\<n>.ini` overlay's (`TRIG-INI-012`),
   which the install does not ship.
-- Over all 28 campaign maps of both roots, roster slot 1 owns 19 of 2333 type-6
-  records: 3 on `41.alm`, 4 on `71.alm`, 10 on `120.alm`, 1 each on `150.alm`
-  and `151.alm`, and 0 on the other 23
-  (`EXP-0100/evidence/slot1-census-{en,ru}.txt`, identical figures on both
-  roots). The owner key is the type-5 `+0x00` id of `ALM-GRP-041`; it leaves 422
-  of 2333 records naming no slot, against the rival key `+0x04`'s 2324.
-  `10.alm`'s 0 of 35 is real but is not the corpus.
+- Over all 28 campaign maps of both roots the player's slot owns 9 of 2333 type-6
+  records, on `41.alm`, `71.alm`, `150.alm` and `151.alm` (`MISSION-389`).
 - The type-6 spawner `R0151` installs each record into its owner's own
   containers (`L06603`, `L00295`, `PARTY-WRITE-011`), and the placement walk
-  then runs over that container. On those five maps the drop cell overwrites the
-  map-authored positions of the player's own units.
+  then runs over that container and skips those units (`MISSION-389`).
 
 **Confidence.** High for the positive half: the walk's instruction sequence is
 read whole, the `"Humans"` node's corpus absence has its denominator, and
@@ -307,12 +301,13 @@ read whole, the `"Humans"` node's corpus absence has its denominator, and
 **Amended.** EXP-0100 narrowed the headline. The absence clause, that a campaign
 map places nobody for the player, is retracted, and so is the discriminator
 built on it: "the alternative predicts a nonzero slot-1 count and is excluded
-outright" was an argument from a one-map sample, and the corpus has five nonzero
-maps. [`retracted.md`](retracted.md) records the clause as superseded by the
-slot-1 census above. The `"Humans"` lookup's base read "on `mapObj+0x44`".
+outright" was an argument from a one-map sample, and the corpus has four nonzero
+maps. [`retracted.md`](retracted.md) records the clause as superseded. The `"Humans"` lookup's base read "on `mapObj+0x44`".
 `R0065`'s `this` is the server singleton (EXP-0100, `MISSION-DROP-002`),
 so the lookup runs on `server+0x44`, the map sub-object; its instructions and
 behaviour are unchanged. The positive half is otherwise unamended.
+
+**Amended.** `MISSION-389`: the count by the colour id and the clause that the drop overwrites the places of the map are retracted. The owner word is the slot number, the player owns 9 records on 4 maps, and the walk skips each ground unit that stands on the map. `retracted.md` holds the wording.
 
 ### MISSION-DROP-002
 
@@ -1242,9 +1237,9 @@ against and no more.
 | MISSION-VICTORY-031 | The success panel's static input programme starts on Victory, but Escape is not a Continue click. | High / Medium | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-032 | At construction, End Quest's first row is disabled exactly when `campaign phase == 2 && copied campaign+0x3bc == 0`. | High / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-033 | At construction, “Victory after Continue” is reachability, not a `completed && continued` predicate. | High / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
-| MISSION-VICTORY-034 | Mission completion is restored through `Player+0x3c`, and mission entry, resumed entry included, explicitly resets the delayed-Victory latch. | High / Medium / Unknown | ● active (amended) | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
+| MISSION-VICTORY-034 | Mission completion is restored through `Player+0x3c`, and mission entry, resumed entry included, explicitly resets the delayed-Victory latch. | High / Medium / Unknown | ● active (amended) | [EXP-0233](../experiments/EXP-0233-victory-continue/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MISSION-VICTORY-035 | Failure and loose maps do not share the success Continue transition: failure offers Exit to Main Menu and Load Game, and loose maps author no success action. | High | ● active (partially retracted, amended) | [EXP-0233](../experiments/EXP-0233-victory-continue/), [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
-| MISSION-VICTORY-036 | The customisation boundary splits resource wording in `main.res` from compiled choices in `rom.exe` and from the traced load semantics of the delayed-Victory latch. | High / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
+| MISSION-VICTORY-036 | The customisation boundary splits resource wording in `main.res` from compiled choices in `rom.exe` and from the traced load semantics of the delayed-Victory latch. | High / Unknown | ● active (amended) | [EXP-0233](../experiments/EXP-0233-victory-continue/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### MISSION-VICTORY-029
 
@@ -1356,12 +1351,10 @@ ordering and the resulting constructor input. Medium for the player-visible
 save-after-Continue presentation, because it was not witnessed and
 post-construction enable mutators were not enumerated.
 
-**Unknown.** Whether another serialized field represents Continue or delayed
-permission.
-
 **Amended.** By `SAV-1825` and `MENU-388`: mission entry stores 0 at Player `+0x3c` for a Player with a hero, on the resumed route too
 (`L07357`), so the loaded completion value stands only until entry. With a win counter `session+0xb3ac` of 1 and a living hero the
 server then sends the success message again (Medium after LOAD).
+EXP-0810. `SESS-307` answers the open question from a run: in that run nothing restored Continue; the panel appears again within 3 s of the LOAD.
 
 ### MISSION-VICTORY-035
 
@@ -1406,10 +1399,7 @@ Continue's control, result and handler are EXP-0233's
 **Confidence.** High for the resource selections, compiled operands, Player
 serializer and explicit reset behaviour.
 
-**Unknown.** Whether another serialized field or a later route restores Continue
-or delayed permission. The direct-displacement census cannot establish that
-every original save lacks some other Continue or delayed-permission
-representation or a later restoration route.
+**Amended.** EXP-0810. `SESS-307` shows in one run that Continue is not restored: after the LOAD the success message is sent again.
 
 ## Failure-panel exits and the LOAD entry
 
@@ -1655,7 +1645,7 @@ Mission 111 places the Troll (unit 119, class 68, `class2` 3), the Ogre (unit 53
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-M100-079 | In 100.alm the amulet 0x0e23 starts as loot of unit 146; T10 takes it from 10001 at (78,132), the win pass from roles 10001..10005; a holder no role names keeps it, a kept one through the culls; town entry unsearched. | High / Medium / Unknown | ● active | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/) |
+| MISSION-M100-079 | In 100.alm the amulet 0x0e23 starts as loot of unit 146; T10 takes it from 10001 at (78,132), the win pass from roles 10001..10005; a kept companion no role names carries it into the first town save. | High / Medium | ● active (amended) | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### MISSION-M100-079
 
@@ -1675,7 +1665,9 @@ At the end the amulet's fate follows its holder:
 
 **Confidence.** **High** for the authored placement, triggers and nodes (decoded whole, both roots; the comparison codes read from the pass's table, `compare-table.tsv`). **Medium** for outcomes 2 to 4 within the culls, which depend on `ITEM-170`'s closure and on which roles resolve. **Unknown** for the amulet's fate after the culls.
 
-**Unknown.** Which hero a role resolves to in a given roster (`TRIG-HEROORD-075`). No original save of mission 100 exists in the searched corpus of 134 files, so no outcome was observed.
+**Unknown.** Which hero a role resolves to in a given roster (`TRIG-HEROORD-075`).
+
+**Amended.** EXP-0809. Outcome 2 is closed: the item stays in his pack in the first town save (Medium: no routine that removes an item without these three was searched for). This also closes the Unknown of the amulet's fate for this holder. Items leave a pack only through `R0095`, `R1522` and `R2068`. Their callers are the script opcode, commands of the player, the shop, a dismissal and the merge of packs. None runs between the cull and the town screen, and the SAVE writes the whole pack. He is kept if his class word lies in 0x21..0x3f and his Player is a human one.
 
 ## Mission minimap raster contract
 
@@ -1946,8 +1938,8 @@ install's stored settings, not program defaults.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-098 | Of the paths read, three can fail `51.alm` in mode zero without input after a LOAD: the reporter's primary arm (posts only if `Player+0x3e != 0`), its loss-counter arm and the death teardown `R0208`; other `0xb4` posters were not traced. | High / Medium / Unknown | ● active (amended) | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
-| MISSION-099 | The instant dispatcher `R0262` also runs from Outposts: `R0431`, in nonzero mode only, links an instant in `+0x8c`; each Outpost build runs `+0x8c` if not negative. It is the only linker found; the serializer restores a saved one. | High / Unknown | ● active | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
+| MISSION-098 | Of the paths read, three can fail `51.alm` in mode zero without input after a LOAD: the reporter's primary arm (posts only if `Player+0x3e != 0`), its loss-counter arm and the death teardown `R0208`; other `0xb4` posters were not traced. | High / Medium / Unknown | ● active (amended) | [EXP-0633](../experiments/EXP-0633-sav-load-reads/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| MISSION-099 | In nonzero mode each Outpost build runs the first instant (`R0262`) whose `+0x34` (first group) or `+0x3c` (later group, repeated player or unit) is its object. The 16 installed loose maps link none: no instant names a group (High). | High / Medium | ● active (amended) | [EXP-0633](../experiments/EXP-0633-sav-load-reads/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### MISSION-098
 
@@ -2003,14 +1995,12 @@ posters of `0xb4`, every writer of Player `+0x34` or actor `+0x13c`, or every ro
 actor's death. The teardown site is Medium (one reading, not committed). Unknown which arm
 failed the owner's runs.
 
-**Unknown.** The SAV's values and the arm that fired. No SAV in the lawful corpus names
-`51.alm`; 12 of 116 carry no map name. Loading that SAV in the original and recording per full
-tick Player `+0x3c`, `+0x3e`, the primary's `+0x94` and `+0x13c` and `session+0xb3b4`, and at
-the moment of failure the latch and the type of the dying actor (or watching whether the
-primary dies before the message), settles it.
+**Unknown.** The values of the failing SAV and so the path that fires. The file is not in the kept saves: no SAV there names `51.alm` (searched again, 461 files). Run: load that SAV and read per full tick Player `+0x3c`, `+0x3e`, the primary's `+0x94` and `+0x13c` and `session+0xb3b4`.
 
 **Amended.** `MISSION-184` commits the teardown window `L23096..L23097`: the third loss path is High. It tests
 neither the latch nor the primary.
+
+EXP-0809. The order of the paths within a tick is fixed. The actor walk runs in every sub-tick and the reporter only in the one whose number modulo 16 is 15, after the walk. So a primary or companion of class 0x21..0x3f with health of -10 or less and a dying count of 0 fires the teardown first (`L17252`). Otherwise the reporter tests the primary (absent, or stage not 0) before the loss counter equal to 1.
 
 ### MISSION-099
 
@@ -2035,14 +2025,11 @@ neither the latch nor the primary.
   node can therefore fail a mission with no trigger naming it: in nonzero mode, or after a LOAD
   of an Outpost whose saved `+0x8c` is that node's index.
 
-**Confidence.** High for the calls and stores read. Unknown which maps or modes link an
-instant to an Outpost.
+**Confidence.** High for the calls and stores read and for the count. Medium that a hosted game plays only such loose maps; the campaign maps were not counted.
 
-**Unknown.** The meaning of instant record `+0x34` and `+0x3c`: a run of the original on a
-network map that builds an Outpost on a Player's object, recording the index `R2174`
-returns and the instant `R0262` runs, settles it. Whether any shipped map's instant names a
-Player's object there is settled by a census of the shipped maps' instant records, a static
-read of the maps.
+**Unknown.** Which instant a map made by another author would link; the rule above answers it for a given map.
+
+**Amended.** EXP-0808 Q4. In the map binder the first type-2 group goes to instant `+0x34`. Further groups and repeated players or units share `+0x3c`. The Outpost search `R2174` returns the first instant with the group's pointer in either slot. The 16 loose maps of the two installs, 12 distinct files, hold 11 instants in 11 files and 1,631 groups under a computer's Player; no instant has a group parameter (`evidence/instgroups.tsv`).
 
 ## Network-mode reporter export
 
@@ -2115,7 +2102,7 @@ Listings EXP-0667 `evidence/p9/listings/w-R1298.txt`, `evidence/p6/op3e.tsv`, `e
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-107 | The entry point runs hook `L03697` before the call at `L20329` (`L20330`, not read); it requests 53-bit precision; later runtime requests (`FAME-027`) were not read. The word at `R0435`'s slope store stays Unknown. | Medium / Unknown | ✔ promoted | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+| MISSION-107 | The entry point runs hook `L03697` before the call at `L20329` (`L20330`, not read); it requests 53-bit precision; later runtime requests (`FAME-027`) were not read. The word at `R0435`'s slope store stays Unknown. | Medium / Unknown | ✔ promoted (amended) | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### MISSION-107
 
@@ -2133,9 +2120,11 @@ Listings in `experiments/EXP-0683-rom1-sav-sim/evidence/` (`n1`, `n2`, `n3`, `n6
 
 **Confidence.** Medium for the hook, its call order and the requested precision, read as instructions in the EN image only (no RU window) and from a linear decode. Unknown for the precision and rounding field in force at `R0435`'s slope store: the hardware word at process start, the loaded libraries (`ddraw.dll`, `dsound.dll`, `smackw32.dll`, and the install's own `ddraw.dll`) and the DirectDraw cooperative-level call can change it after the hook, and none of that code was read. The 16 saved-word callers of `L03753` (`FAME-027`) and the sites at `L20358`, `L20359` were not read.
 
-**Unknown.** In a running mission break at `R0435` and record the x87 control word (compare 0x027f against 0x007f), then repeat after a windowed and a full-screen start.
+**Unknown.** The control word at `R0435`. The program asks for 53 bits at start and changes the word nowhere in between for good. DirectDraw and the driver run after that request, and the program does not ask them to keep the word: the cooperative level is set with 8 in a window and 0x11 in full screen, without 0x1000. Run: read the word at `R0435` in both modes.
 
 **Extends.** `MOVE-230`, `FAME-027`, `FAME-025`, `MAGIC-481`: orders the setter against the entry point and reads the two `+0x50` call sites; their Unknown on the native word stays.
+
+**Amended.** EXP-0809. The choice of the cell does not depend on 53 or 64 bits. The slope is stored as a single; for coordinates of a map of up to 160 cells no product comes close enough to an integer for the two to differ, and 200,000 random cases agree. With 24 bits 4 of the 200,000 cases move the first probed cell, by one cell (`models.txt`); `MOVE-098` counted 7 of 20,000 in its own set.
 
 ## The equipment message against the server tick
 
@@ -2166,7 +2155,7 @@ Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n10` (`w01`..`w06`, `calle
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-112 | With [L00285]+0x0c nonzero, map load gives each nonempty group of each Player with +0x28 nonzero one Outpost at the truncated mean member cell: one entry per member (class byte, kind, 1, larger extent), countdown 120. | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+| MISSION-112 | With [L00285]+0x0c nonzero, map load gives each nonempty group of each Player with +0x28 nonzero one Outpost at the truncated mean member cell: one entry per member (class byte, kind, 1, larger extent), countdown 120. | High / Medium | ● active (amended) | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | MISSION-113 | A computer group's Outpost rebuilds it at the 121st phase-12 step after its last member's teardown: one new actor per entry, seated by R1145 around the Outpost cell at radius = the entry's low byte; a failed seat drops it. | High / Medium | ● active (amended) | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
 
 ### MISSION-112
@@ -2202,8 +2191,7 @@ reader of it was classified here. Medium that `+0x28` nonzero means computer con
 
 **Extends.** `SAV-1388`, `MISSION-099`, `SAV-1429`: the build's geometry and entries.
 
-**Unknown.** Run that settles the gate's meaning: `rom.exe` EN, one multiplayer map hosted and one campaign map loaded,
-breakpoint on `R1603`, recording whether it runs and `[L00285]+0x0c` at that moment.
+**Amended.** EXP-0809. The gate word is set by the map itself. The server start stores 0 for a campaign and 1 for a host (`R0119`: phase below 2). The map load then overwrites it with 1 when the map's type-0 dword `+0x70` is above 1, else 0 (`L02087..L02089`), before the call at `L17598`. All 28 campaign maps of each root hold 1 there, so in a campaign the word is 0 and `R1603` does not run. The installed multiplayer maps hold 4 to 16, so in a hosted game it is 1 and the routine runs. The one exception is the RU `Horror.alm` with 1: hosted, it runs with 0 and gets no Outposts.
 
 ### MISSION-113
 
@@ -2346,7 +2334,7 @@ image has the same SHA-256.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-118 | In 30.alm (EN, RU) subscript 0 is action id 2, send message 4; with 10002 unresolved the Healer trigger sends message 16, runs id 13 on 10001, sends message 4 in place of id 14, then WIN (slot order Medium) | High / Medium | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| MISSION-118 | In 30.alm (EN, RU) subscript 0 is action id 2, send message 4; with 10002 unresolved the Healer trigger sends message 16, runs id 13 on 10001, sends message 4 in place of id 14, then WIN (slot order Medium) | High / Medium | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MISSION-119 | First instant in file order, built always only in 90.alm (message 1) and 130.alm (WIN); in 60 (op 16 unit 70), 81 (op 10), 120 (op 16 unit 150), 131 (group 4 move), 151 (group 1 stand ground) subscript 0 only if its record exists at binding | High / Medium | ● active (partially retracted) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | MISSION-120 | No operand without a base register and no immediate in the census loads cursor slot 25 `dice`: the 28-slot registry `L01211..L22334` has no indexed or immediate reference, and slot 25 has only its store, its teardown and one compare | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | MISSION-121 | Neither shipped root holds a `.srv` or `.asl` file, so the line read that fills `frame+0x3b4` has no shipped file at a start without `-aslfile`; the field keeps its constructed value | Medium | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
@@ -2370,11 +2358,9 @@ Table `evidence/subscripts.tsv` (generator `subscripts.py` over `tools/mis30 -mo
 and RU. Medium for the run order: subscript order
 equal to file order is Medium (`TRIG-BINDORDER-101`), and the slot order within a trigger is the file's.
 
-**Unknown.** The text and display of message 4 at that moment. Settle with an original run of mission 30 to the
-healer without a second character, logging the messages and the win.
-
 **Amended.** `TRIG-228` reads the binder's slot loop and the runner: the slots of a trigger run in file order (High).
 That subscript 0 is the first node of the file stays Medium.
+EXP-0810. What is seen: the text of message 16 (`text/battle/m30/event16.txt`, EN 1259 and RU 1117 bytes). Message 4 (`event04.txt`) does not appear after it: its request comes while the panel of 16 is open and the arm drops it (`L27920`). The win arm has no such test and opens its page over the panel. High for the arms, Medium in play.
 
 ### MISSION-119
 
@@ -2666,7 +2652,7 @@ school and the map from the town and click the rectangle of C.
 |---|---|---|---|---|
 | MISSION-180 | At a mission end with a queued request the road ends at the main mission's map object; slot `+0xc` (`R0678`) returns that number. The map opened on arrival is the selected mission's, `+0x118`, which differs after a side mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-181 | With the hall of fame open an Escape key-down posts nothing: the main frame's arm forwards it to the root, and neither the hall and its button nor the main menu, map view or right column acts on it (child list Medium). | High / Medium | ✔ promoted (partially retracted) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
-| MISSION-182 | The pack and spellbook keep their open or closed state between missions: no mission start or end was found to change it (Medium). A fresh process has both closed, entering a shop or inn closes the book, a mission LOAD sets both. | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-182 | The pack and spellbook keep their open or closed state between missions: no mission start or end was found to change it (Medium). A fresh process has both closed, entering a shop or inn closes the book, a mission LOAD sets both. | High / Medium | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MISSION-183 | The mission menu's Game Options button is built enabled in every phase; the arm it reaches asks only for state word 1, which the menu's own close restores. The 19 control rectangles read again equal `MENU-073` (Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-184 | In mode 0 every teardown of an actor of type `0x21..0x3f` whose Player has `+0x28` = 0, companion or primary, sends the loss message with no latch test; the client's latch `frame+0x3c0` lets one failure panel open per mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-185 | The decay walk runs before the world step in the same stepper call, when the sub-tick counter modulo 16 is 12, so a body torn down in a call is first walked 1 to 16 calls later. The teardown itself runs the decay routine once. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
@@ -2745,10 +2731,9 @@ Windows `evidence/nav/r5-rom1/q5-*.txt`; call census `q5-calls.txt`.
 **Confidence.** High for the routines, the direct call census and the push census. Medium that nothing else changes the state: a
 call through a pointer or a message number built in a register would not show.
 
-**Unknown.** The state seen on screen. Run: the EN original, New Game, open the pack and the book, end mission 10, walk to
-mission 20 without entering the shop or the inn, and note both at its start.
-
 **Extends.** `MISSION-169`, `TOWN-347`.
+
+**Amended.** EXP-0810. The state on the screen was seen in the run of `SESS-308` for missions 10 and 20: both stayed.
 
 ### MISSION-183
 
@@ -3405,3 +3390,35 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** The first targets lead to distinct forwarding bodies. Each slot pointer agrees with the image.
 
 **Unknown.** Whether the different cleanups change anything a player sees.
+
+## Units the map places for the player (EXP-0811)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-389 | ROM1: entering a mission leaves standing each ground unit the map itself placed; only units not standing on the new map are set at the drop. The installed campaign maps give the player 9 units, on maps 41, 71, 150, 151. LOAD moves nobody. | High | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+
+### MISSION-389
+
+- **Test.** The entry walk `R0065` asks for the ground unit in the cell where the listed unit has its place (`R1826`, `L24806`). When that is the unit itself, it goes to the next one.
+  The spawner `R0151` has put every map unit into its cell before (`R1145` with radius 0, `R0050`), so the walk skips a ground unit. A unit of the air, if a map gave the player one,
+  would not be found this way and would be set at the drop (Medium: the air slot was not followed; the nine installed records were not affected).
+- **Who is set.** A unit carried over from the last mission. The hero goes to the drop cell; each other one to a free cell in a square around it, side
+  trunc(max(5, square root of n + 4)), n the length of the whole list, map units included.
+- **What stays.** Place, facing and orders. The facing is the random one of the constructor; the direction word `+0x1c` of the record is not read. The orders are those of the
+  map load (`MISSION-115`).
+
+| Map | Records, unit ids | Cells | Direction in the record |
+|---|---|---|---|
+| 41 | 36, 37, 38: 64, 65, 66 | 41,67; 44,66; 46,67 | 0 |
+| 71 | 0, 1, 2, 62: 41, 42, 43, 107 | 15,18; 52,66; 55,68; 39,9 | 6, 12, 12, 8 |
+| 150 | 0: 13 | 14,103 | 0 |
+| 151 | 158: 589 | 67,130 | 6 |
+
+- **Map 120.** Its ten records of the older count have owner word 5. That word is the number of the Player slot (`ALM-OWN-039`), here `Village`; the player's own slot is 1 and
+  only has the colour id 5. They are not the player's units.
+- **LOAD.** `R0131` runs the walk only for a Player whose byte `+0x3d` is 0; a save holds 1.
+- **Saves.** Unit 589 stands at 67,130 in a save of mission 151 and unit 13 at 14,103 in three of mission 150. The drops are 72,132 and 14,104.
+
+**Confidence.** High: the test, the spawner's placing and the owner word are read, both map sets give the same nine records, and the saved cells agree.
+
+**Amends.** `MISSION-START-001`.

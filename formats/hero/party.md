@@ -53,7 +53,7 @@ The class bit 0 of a drawable opens the inventory. The hero types `0x20..0x3f` h
 nothing sets it later). Selected alone, a hired Human is drawn on the doll and a hired siege unit has a flat portrait (Medium). The
 pack is empty, the doll gives nothing on a double click or a drag, ground items cannot be picked up or handed to him, and
 the shop's list leaves him out. The doll's drop tests the owner, the unit's state for the two hand slots and the item's
-class, and not this bit, so whether a held item can be put on him is Unknown. — PARTY-072
+class, and not this bit, so whether a held item can be put on him is Unknown. — PARTY-072. An item in the hand returns to the holder's pack at the group key, so the figure gets nothing.
 
 The pack strip then draws one centred text, `main.txt` row 51 (EN "No hero selected", RU "Герой не выбран"). It draws the same text for no
 selection and for two or more selected units. — MENU-478

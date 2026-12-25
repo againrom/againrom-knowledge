@@ -273,7 +273,7 @@ EN `allods2.exe`.
 |---|---|---|---|---|
 | R2-ASSET-680 | ROM2 units.reg, objects.reg and structures.reg (the same files in EN and RU): every time list is as long as its picture list. One object, 7, names pictures past its phase number; its picture file is one of seven that the archive lacks. | High | ● active (branch candidate, amended) | [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) |
 | R2-ASSET-681 | ROM2: in the 142 installed maps no two units, buildings, checks or actions share a number and no group has two owners, so "the last wins" decides nothing. Unit numbers over 10,000 aside, one is missing: a check in map 42. | High | ● active (branch candidate) | [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) |
-| R2-ASSET-682 | ROM2 (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 trigger conditions, in campaign maps only. 48 ask for nearness and stay false with nobody there; three ask for distance and come true (maps 21, 63, 85; in play: Medium). | High / Medium | ● active (branch candidate) | [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) |
+| R2-ASSET-682 | ROM2 (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 campaign trigger conditions. 48 ask for nearness and are false with nobody there; three ask for distance and are then true (maps 21, 63, 85; in play: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md), [EXP-2407](../experiments/EXP-2407-runs-2c/) |
 
 ### R2-ASSET-680
 
@@ -346,15 +346,19 @@ Input: the maps of R2-ASSET-681. RU has 50 conditions. The loose maps have none.
 - **RU.** Map 52 lacks one of these triggers there, and in its trigger 11 the third condition is another.
 - **What it means.** On map 21 it fits the sense: no unit of player 4 is near. On maps 63 and 85 the player must have lost his last grouped unit, and then the mission is lost in any case, so nothing changes for him (Medium). All three have the flag that lets them run once.
 
-**Confidence.** High for the count and the conditions. Medium for play: whether the script runs once before the party stands on the map, which would set off 63 and 85 at once, was not followed here.
+**Confidence.** High for the count and the conditions. Medium for play: missions 63 and 85 depend on successful local admission and placement.
 
-**Unknown.** That first pass. Run: EN original, mission 63, save in the first second; read register and latch of trigger 1.
+**Unknown.** Actual first-save values after intervening movement or a late join.
 
 **Amends.** R2-ENGINE-6581: its Unknown, which installed maps use the checks 15 and 16.
 
 **Builds on.** R2-ASSET-379, R2-ENGINE-1316, R2-ENGINE-6581.
 
+**Amended.** EN ordinary campaign entry places the party before either distance latch, assuming timely local join and successful placement near the drop. [Static case 21](../experiments/EXP-2407-runs-2c/EXP-2407.md#q21) (Medium).
+
 **Evidence.** [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) question 9; `evidence/distance.tsv`; `evidence/reads.tsv` 901.
+
+**Amended.** [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md) Q44 (Medium). EN mission 63 normally processes local admission before the first script phase. A grouped hero at (38,131) gives distance 4, so the greater-than-30 condition fails.
 
 ## Second-game unread routines: the text tables of the client (EXP-2393)
 
@@ -406,7 +410,7 @@ EN `allods2.exe`. The start routine `L2.01428` reads the files in this order; th
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-626 | ROM2 (EN = RU) Shapes.txt and Materials.txt: a missing column is 0. Lines under 12 characters are passed over. Room is made for 7 shapes and 16 materials and never grows: one line more is written past the table's end. | High / Medium | ● active (branch candidate) | [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md) |
+| R2-ASSET-626 | ROM2 (EN = RU) Shapes.txt and Materials.txt: a missing column is 0. Lines under 12 characters are passed over. Room is made for 7 shapes and 16 materials and never grows: one line more is written past the table's end. | High / Medium | ● active (amended, branch candidate) | [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
 | R2-ASSET-627 | ROM2 (EN = RU) text tables: the text of Spells, Magic Items, Units and Humans is what follows the line's last tab. A line ending in a number gives that number as the text; a line without a tab gives the whole line, name included. | High | ● active (branch candidate) | [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md) |
 
 ### R2-ASSET-626
@@ -428,6 +432,8 @@ EN `allods2.exe`. The text tables are read only without a data.bin (R2-ASSET-495
 **Builds on.** R2-ASSET-495, R2-ASSET-578.
 
 **Evidence.** [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md) question 1; `evidence/reads.tsv` 101 to 109; `evidence/twins.tsv`.
+
+**Amended.** [EXP-2408 Q23](../experiments/EXP-2408-runs-2d/EXP-2408.md#q23). EN, High for parsing. With both binary sources absent, missing trailing cells stay zero. Shapes lines shorter than 12 or starting with a tab are skipped. Blade in place of blade in weapon column 6 gives 0. Accepted Shapes row eight writes past seven rows. Completion after that write is Unknown because adjacent memory matters.
 
 ### R2-ASSET-627
 
@@ -503,7 +509,7 @@ EN `allods2.exe`. The parser of the eleven tables `L2.14769` runs only without a
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-578 | ROM2 (EN; RU in part) data tables read from Data.bin: row 0 of weapons, armour and shields is empty. Getters test no bound: a weapon or building number past the end makes nothing, a spell's or armour's is read past it. | High / Medium | ● active (branch candidate) | [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) |
+| R2-ASSET-578 | ROM2 (EN; RU in part) data tables read from Data.bin: row 0 of weapons, armour and shields is empty. Getters test no bound: a weapon or building number past the end makes nothing, a spell's or armour's is read past it. | High / Medium | ● active (amended, branch candidate) | [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
 
 ### R2-ASSET-578
 
@@ -531,11 +537,13 @@ EN `allods2.exe`. The routines have equal RU bodies but for `L2.03904` (weapon) 
 
 **Evidence.** [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) question 1; `evidence/reads.tsv` 101 to 115; `evidence/twins.tsv`.
 
+**Amended.** [EXP-2408 Q19](../experiments/EXP-2408-runs-2d/EXP-2408.md#q19). EN, High for unchecked address base + 32 times the spell byte. No bounds fallback at that getter. Fault versus displayed text is Unknown for an unspecified number and heap contents. A readable adjacent row and an invalid value pointer are different outcomes.
+
 ## Second-game sounds without a sample (EXP-2384)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-584 | ROM2 sfx.res (EN, RU): Din1, Din2, Ddruid5, Ddruid6 and dout hold no sample, so the Druids' shop greeting and keeper give no sound (Medium as heard). Kaarg's Kin2 is not in the archive. | High / Medium | ● active (branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
+| R2-ASSET-584 | ROM2 sfx.res (EN, RU): Din1, Din2, Ddruid5, Ddruid6 and dout hold no sample, so the Druids' shop greeting and keeper give no sound (Medium as heard). Kaarg's Kin2 is not in the archive. | High / Medium | ● active (amended, branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
 
 ### R2-ASSET-584
 
@@ -568,12 +576,14 @@ So in the Druids' shop a player hears the forest loop, the birds, the tools, the
 
 **Evidence.** [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md); reads 201 to 211; `evidence/names.tsv`; `evidence/twins.tsv`.
 
+**Amended.** EN Druid keeper contributes no sample on idle, buy or sale. The ordinary buy, sell, nofit and Dotdel cues are separate. Device clicks remain unknown. High / Unknown for this extension. [EXP-2409 Q31](../experiments/EXP-2409-runs-2e/EXP-2409.md#q31) gives the conditions and remaining limits.
+
 ## Second-game unread routines: a cut data table file, the counts of a map file (EXP-2385)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-590 | ROM2 (EN = RU) data.bin ending early gives "Invalid or outdated", result 2; a cut in the last row's values is silent. The program start ignores result 2, the server start reads again and gives up. Later bytes are not read. | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
-| R2-ASSET-591 | ROM2 (EN = RU) map file: units, buildings, sacks and script records have no limit but memory. With a count above the file, each missing building repeats the last; triggers are zeros, other records hold leftover memory (Medium). | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
+| R2-ASSET-590 | ROM2 (EN = RU) data.bin ending early gives "Invalid or outdated", result 2; a cut in the last row's values is silent. The program start ignores result 2, the server start reads again and gives up. Later bytes are not read. | High / Medium | ● active (amended, branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md), [EXP-2407](../experiments/EXP-2407-runs-2c/) |
+| R2-ASSET-591 | ROM2 (EN = RU) map file: units, buildings, sacks and script records have no limit but memory. With a count above the file, each missing building repeats the last; triggers are zeros, other records hold leftover memory (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md), [EXP-2407](../experiments/EXP-2407-runs-2c/) |
 
 ### R2-ASSET-590
 
@@ -589,9 +599,11 @@ EN `allods2.exe`. Reader `L2.03916` (RU `R2.0016`), opened by `L2.04071` (RU `R2
 
 **Confidence.** High for the reader, the catcher and its class, and the two callers. Medium that the eight routines never run (R2-SESSION-995).
 
-**Unknown.** What the client shows from half-filled tables. Run: EN original, a copy of the install with a loose `World\Data\Data.bin` cut in the Humans table; start it, read the log and try to begin a campaign.
+**Unknown.** What the partially initialized client can paint before the failed campaign start.
 
 **Builds on.** R2-ASSET-026, R2-ASSET-495, R2-ENGINE-5999.
+
+**Amended.** EN cannot start a campaign if the loose file is selected and ends inside Humans, assuming the same file on retry. [Static case 35](../experiments/EXP-2407-runs-2c/EXP-2407.md#q35) (Medium).
 
 **Evidence.** [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) question 2; `evidence/reads.tsv` 201 to 227; `evidence/containers.tsv`, `evidence/twins.tsv`.
 
@@ -615,9 +627,11 @@ EN `allods2.exe`, reader `L2.02484` (RU `R2.0002`). It builds on R2-ASSET-129 fo
 
 **Confidence.** High for the loops, the growth and the building's variables. Medium for the content of the other missing records: the allocation clears nothing (R2-ENGINE-6298).
 
-**Unknown.** Whether the mission build refuses such records. Run: EN original, a copy of a small map whose header names one building more than the record holds and whose building record is the last of the file; look for two buildings on one cell or a log line.
+**Unknown.** Rendering of overlapping objects and a missing first record.
 
 **Builds on.** R2-ASSET-120, R2-ASSET-129, R2-ENGINE-1324, R2-ENGINE-6298.
+
+**Amended.** EN final type-4 section one ordinary building short appends the previous building twice on a successful map build. Duplicate rendering is unproved. [Static case 41](../experiments/EXP-2407-runs-2c/EXP-2407.md#q41) (Medium).
 
 **Evidence.** [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) question 3; `evidence/reads.tsv` 301 to 311; `evidence/shapes.tsv`.
 
@@ -625,7 +639,7 @@ EN `allods2.exe`, reader `L2.02484` (RU `R2.0002`). It builds on R2-ASSET-129 fo
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-554 | ROM2 (EN = RU) text tables: a short row leaves 0, an empty cell -1 (Shapes, Materials: 0 for both), extra columns and members drop. Keywords count in small letters only. A row over 2,560 bytes overruns (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-ASSET-554 | ROM2 (EN = RU) text tables: a short row leaves 0, an empty cell -1 (Shapes, Materials: 0 for both), extra columns and members drop. Keywords count in small letters only. A row over 2,560 bytes overruns (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
 | R2-ASSET-555 | ROM2 (EN = RU): the .reg string reader `L2.22409` cuts a text at 2,048 bytes and then leaves no end mark; lists have no limit; a list of numbers read as bytes keeps the low byte of each. In play it reads one text (Medium). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
 | R2-ASSET-556 | ROM2 (EN = RU) paths in an archive: both slashes part a path, only 15 characters of a name count, a doubled slash misses, a slash at the end is ignored. A folder's name opens as a false file, a root marked as sorted excepted. | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
 
@@ -654,8 +668,6 @@ The parser of the eleven tables runs only without a data.bin (R2-ASSET-495). EN 
 
 **Confidence.** High for the converters and the clearing. Medium for the 2,560 bytes: no other object between the two addresses was found among the operands of the listed code. Medium for the tables of `L2.22412` (R2-ASSET-495).
 
-**Unknown.** Run of R2-ASSET-495, with one short row and one keyword in capitals.
-
 **Amends.** R2-ASSET-495: a missing cell at the end of a row is 0, not -1; the keyword test is exact.
 
 **Builds on.** R2-ASSET-495.
@@ -663,6 +675,8 @@ The parser of the eleven tables runs only without a data.bin (R2-ASSET-495). EN 
 **Amended.** R2-ASSET-626: in Shapes and Materials a missing column is 0 as well; a line under 12 characters is passed over, and an eighth shape or a 17th material is written past the table. R2-ASSET-627: the text after the last tab does not look at the number of columns.
 
 **Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 4; `evidence/reads.tsv` 401 to 404; `evidence/twins.tsv`.
+
+**Amended.** [EXP-2408 Q23](../experiments/EXP-2408-runs-2d/EXP-2408.md#q23). EN, High for parsing. With both binary sources absent, missing trailing cells stay zero. Shapes lines shorter than 12 or starting with a tab are skipped. Blade in place of blade in weapon column 6 gives 0. Accepted Shapes row eight writes past seven rows. Completion after that write is Unknown because adjacent memory matters.
 
 ### R2-ASSET-555
 
@@ -715,13 +729,13 @@ EN `allods2.exe`, look-up `L2.21878`, `L2.22426`, `L2.03131`, `L2.22427`, `L2.04
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-313 | ROM2 type-6 0x0a is 0..7, 0x20 is 0..14, no reader found (Medium); EN 0x20 is even, 10 in 6,255 of 6,395 Units and all 1,066 Humans; no field is read as a level or experience in the two bodies read; level source Unknown. | High / Unknown | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
+| R2-ASSET-313 | ROM2 type-6 0x0a is 0..7, 0x20 is 0..14, no reader found (Medium); EN 0x20 is even, 10 in 6,255 of 6,395 Units and all 1,066 Humans; no field is read as a level or experience in the two bodies read; level source Unknown. | High / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
 | R2-ASSET-314 | ROM2 installed maps: type-6 owner is 1..15 with high word 0 and never above the map's player count; flags 0x0c are 0, 4, 16 or 20 and bit 0x10 selects the Humans arm (EN 1,066, RU 1,847). | High | ✔ promoted (branch candidate, amended) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ASSET-315 | ROM2 type-6 health words: EN 1,155 of 7,461 and RU 2,512 of 15,482 hold an equal pair; in 917 of 935 EN Units pairs the value is the row's healthMax; 5 records per root hold 0x24 only. | High / Medium | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ASSET-316 | ROM2 installed maps: every type-6 definition id resolves to a Data.bin Units row (flag 0x10 clear) or Humans row (set) by serverID; EN 241 and RU 250 distinct (arm, id) pairs, none matching two rows. | High / Medium | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ASSET-317 | ROM2 installed maps: type-4 kinds name Buildings rows 1..179 by position, EN 176 distinct kinds in 3,270 elements, RU 178 in 6,081; every kind has a row; the 28-byte elements are all kind 0x21. | High / Medium | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ASSET-318 | ROM2 type-4 word +0xc is zero on 203 EN and 312 RU elements. EN state 15 tests Building +0x42 on kinds 76 and 77. The total across generic readers is Unknown. | High / Unknown | ✔ promoted (branch candidate, amended) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
-| R2-ASSET-319 | ROM2 installed sack items (EN 139, RU 327) decode to weapon, shield, armour and magic-item rows in range (table names by use, Medium); for every weapon, shield and armour the row's Slot equals A; none has A of 0, 3, 11, 13 or 15. | High / Medium | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
+| R2-ASSET-319 | ROM2 installed sack items (EN 139, RU 327) decode to weapon, shield, armour and magic-item rows in range (table names by use, Medium); for every weapon, shield and armour the row's Slot equals A; none has A of 0, 3, 11, 13 or 15. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ASSET-320 | ROM2 Data.bin collections the map joins use: Units 241 entries (180 with 62 parameters, 61 empty), Humans 289 (284 with 26, 5 empty), Buildings 179, Weapons 27, Armors 30, Shields 9, MagicItems 96; EN, RU equal in counts and widths. | High | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 
 ### R2-ASSET-313
@@ -750,6 +764,8 @@ value in the two bodies read; the Data.bin Units row holds healthMax (slot 4), X
 **Unknown.** Meaning of 0x0a, 0x20 and the level source. Run: on copies of an installed map, set 0x20 of one Units
 record from 10 to 3, and in another copy 0x0a by 1; load each in `allods2.exe` and compare the unit's colour,
 palette, size and level with the unedited copy.
+
+**Amended.** [EXP-2408 Q11](../experiments/EXP-2408-runs-2d/EXP-2408.md#q11). EN, Medium for the whole load. Changing file +0a or +20 alone predicts the same level, size and palette on these two construction paths. The expanded +20 health access does not read file +20. Aliases outside those bodies remain open.
 
 ### R2-ASSET-314
 
@@ -837,6 +853,8 @@ the row's Slot parameter equals A. The sack head, owners and binding values are 
 **Confidence.** High for the decode and the join as computed. Medium for the names of the tables, which are by use (R2-ENGINE-1513; the weapon, shield and armour tables are named by admission use at High in R2-ENGINE-264, the magic-item table by use only).
 The meaning of B and C values is shown only as counts in the table; their effect is read in the constructors by their
 calls (R2-ENGINE-1513, Medium).
+
+**Amended.** [EXP-2410](../experiments/EXP-2410-cited-second/EXP-2410.md): R2-ENGINE-7423: at run time the row's Slot alone decides; a kind A that differed from it would have no effect.
 
 ### R2-ASSET-320
 
@@ -1305,13 +1323,12 @@ EN and RU payloads are equal for every pushed key.
 **Confidence.** High for the archive populations, absences and WAV fields.
 Unknown for the effect of loading an absent key.
 
-**Unknown.** What the slot loader stores when the key is absent; a read of
-the sound object constructor on a missing entry would settle it.
-
 **Amended.** R2-ENGINE-687 narrows the absent-key Unknown: the slot holds a
 sound object with the key and no data, and each start's lazy load ends
 without data when stream open `L2.03656` returns 0. That archive lookup
 `L2.03657` returns null for an absent key was not read.
+
+**Amended.** EN failed Kin1 and Kin2 lookups never reach playback. Neither key exists in either installed sfx.res. Entry can still play Kvox5. High for this extension. [EXP-2409 Q37](../experiments/EXP-2409-runs-2e/EXP-2409.md#q37) gives the conditions and remaining limits.
 
 ## Character generator resources and templates
 
@@ -2771,7 +2788,7 @@ read of the shot (crops at 2x or 3x).
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-148 | At 1024x768 the EN first mission's stats sheet shows the name line and 16 label lines from BODY to SPEED (17 lines in all); the mission game menu lists seven buttons from Save Game to Return to Game. | High / Medium | ● active | [EXP-2074](../experiments/EXP-2074-rom2-mission-1024/) |
+| R2-ASSET-148 | At 1024x768 the EN first mission's stats sheet shows the name line and 16 label lines from BODY to SPEED (17 lines in all); the mission game menu lists seven buttons from Save Game to Return to Game. | High / Medium | ● active (amended) | [EXP-2074](../experiments/EXP-2074-rom2-mission-1024/) |
 
 ### R2-ASSET-148
 
@@ -2818,11 +2835,9 @@ R2-SESSION-202.
 seven buttons (states that waited for input). Medium for
 each number and word (eye reads of the small font).
 
-**Unknown.** Which game state makes the mission box differ from the
-town's (the screen size or the mission): a 640x480 mission run that
-clicks MAIN MENU would settle it.
-
 **Evidence.** [EXP-2074](../experiments/EXP-2074-rom2-mission-1024/)
+
+**Amended.** EN campaign missions at 640 by 480 and 1024 by 768 use the same seven controls and centred panel. The town uses five. High for this extension. [EXP-2409 Q33](../experiments/EXP-2409-runs-2e/EXP-2409.md#q33) gives the conditions and remaining limits.
 
 ## Mission-menu and item texts at 1024x768 as the EN original shows it
 
@@ -3525,7 +3540,7 @@ written, so a script that adds identity 23 through another opcode is not exclude
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-192 | In both ROM2 roots map 50's trigger 24 is the one trigger running action 34 (instant 35, bank 780 = 1), beside actions 35 and 43, under check 34 (opcode word 4) against check 17 (word 65538). | High / Unknown | ✔ promoted (branch candidate) | [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/) |
+| R2-ASSET-192 | In both ROM2 roots map 50's trigger 24 is the one trigger running action 34 (instant 35, bank 780 = 1), beside actions 35 and 43, under check 34 (opcode word 4) against check 17 (word 65538). | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/), [EXP-2407](../experiments/EXP-2407-runs-2c/) |
 
 ### R2-ASSET-192
 
@@ -3547,8 +3562,9 @@ instant-35 node with target 780 (R2-SESSION-114 counts four instant-35 nodes per
 check 34 with opcode word 4 and its parameters test and what compare 2 means, so for whether the trigger fires in
 play.
 
-**Unknown.** An original run that plays mission 50 and compares bank offset 0xC30 in saves before
-and after its end would settle it.
+**Unknown.** Whether unit 44 becomes healthy before a scan in a particular playthrough.
+
+**Amended.** EN mission 50 can add 52 if unit 44 reaches positive health at a scan before departure. The initial zero does not unlock it. [Static case 22](../experiments/EXP-2407-runs-2c/EXP-2407.md#q22) (Medium).
 
 **Evidence.** [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/RESULTS.md), question 3.
 
@@ -4343,9 +4359,9 @@ the frame measurement is [EXP-2037](../experiments/EXP-2037-rom2-tips/)'s art ta
 |---|---|---|---|---|
 | R2-ASSET-269 | The ROM2 Kaarg taverner state 5 shows a5 elements 0..28 by a 95-entry index table, equal in EN and RU and ending in -1; a repeated index holds its picture one more step per repeat; the table is published as text. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 | R2-ASSET-270 | ROM2 shop loader EN L2.00771 reads myitem.256, shopitem.256, costs, costm, backinvg, backinvb and backinvs; hero, shelf and table cells share painter L2.00845, which draws backinvg or backinvs. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
-| R2-ASSET-271 | ROM2 Kaarg gates request SFX\Town_kaarg\Kdoor1.wav when the sampled selector is 8 and the latch is 0, and Kdoor2.wav when it is not 8 and the latch is set; EN and RU read equal. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
+| R2-ASSET-271 | ROM2 Kaarg gates request SFX\Town_kaarg\Kdoor1.wav when the sampled selector is 8 and the latch is 0, and Kdoor2.wav when it is not 8 and the latch is set; EN and RU read equal. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 | R2-ASSET-272 | The ROM2 generic inn candle container holds 10 pictures and the cauldron 21, as many as their names lists; the advance helper cycles over count-1 entries, so the last picture is not selected by it. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
-| R2-ASSET-273 | ROM2 druid shop keeper shows movies\shop_druid a2 after a Buy or Sell, a1 for flag 0x10, and nothing after a refused Buy or a category press; EN and RU read equal. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
+| R2-ASSET-273 | ROM2 druid shop keeper shows movies\shop_druid a2 after a Buy or Sell, a1 for flag 0x10, and nothing after a refused Buy or a category press; EN and RU read equal. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 
 ### R2-ASSET-269
 
@@ -4435,6 +4451,8 @@ the pointer inside the gate (opening). Playback and file content are Unknown.
 **Unknown.** Whether the wave files play. An original run in the Kaarg town,
 moving the pointer onto and off a gate, settles it.
 
+**Amended.** EN requests Kdoor1 once on entering selector 8 and Kdoor2 once on leaving. Both have samples in both editions. Audibility is device dependent. High / Unknown for this extension. [EXP-2409 Q36](../experiments/EXP-2409-runs-2e/EXP-2409.md#q36) gives the conditions and remaining limits.
+
 ### R2-ASSET-272
 
 Generic inn builder L2.00761 sizes the candle container to the names-list
@@ -4465,8 +4483,9 @@ a category press show none.
 button responses in the druid shop. The file counts of a1 and a2 and the
 setter of 0x10 are not claimed here.
 
-**Unknown.** The owner's sound. An original run in the druid shop (Buy,
-Sell, refused Buy, category press) settles the pictures and the sound.
+**Unknown.** Device output during a Druid transaction with effects enabled.
+
+**Amended.** EN Druid keeper contributes no sample on idle, buy or sale. The ordinary buy, sell, nofit and Dotdel cues are separate. Device clicks remain unknown. High / Unknown for this extension. [EXP-2409 Q31](../experiments/EXP-2409-runs-2e/EXP-2409.md#q31) gives the conditions and remaining limits.
 
 ## Installed script operation and trigger census
 
@@ -5354,7 +5373,7 @@ triggers. A pad is a type-4 element of kind 48, the Data.bin Buildings row Telep
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ASSET-386 | ROM2 53.alm (EN = RU) holds action node 37 (op 25: 23, 255, 15, 121, 15, 121, 13, 22) as the one action of trigger 25, whose one condition row compares check 38 (op 7: 89, 15, 121) with check 6 (op 65538: 4) under comparison code 5. | High | ● active (branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
-| R2-ASSET-387 | ROM2 maps (59 EN, 83 RU) hold 9 action 25 nodes per root, all with p0 = 23, and 16 EN / 18 RU type-9 records (mode below 4, cell nonzero) with event byte 23 handed to the writer; 18 event-23 cells per root lie at a pad's base + (1, 1). | High | ● active (branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
+| R2-ASSET-387 | ROM2 maps (59 EN, 83 RU) hold 9 action 25 nodes per root, all with p0 = 23, and 16 EN / 18 RU type-9 records (mode below 4, cell nonzero) with event byte 23 handed to the writer; 18 event-23 cells per root lie at a pad's base + (1, 1). | High | ● active (amended, branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
 
 ### R2-ASSET-386
 
@@ -5419,6 +5438,8 @@ record moves a unit: it rests on R2-ENGINE-1778, and a write refused by bit 0 of
 such a pad, walk a unit onto the cell at its base + (1, 1).
 
 **Evidence.** [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) `evidence/census.py`, `evidence/derive.py`, `evidence/derived/census/{summary,a25-nodes,t9-cell-events,t4-kind48}.tsv`, `evidence/derived/join/{event23-cells,kind48-events}.tsv`.
+
+**Amended.** [EXP-2408 Q22](../experiments/EXP-2408-runs-2d/EXP-2408.md#q22). EN, Medium outside the traced step. A pad alone with no event and no pending command destination gives no teleport on arrival. The building centre supplies neither event 23 nor the target. An old pending ground move or a separate script can still move a unit.
 
 ## ROM2 script nodes: shipped caster actions 21 and 24 (EXP-2202)
 
@@ -5533,7 +5554,7 @@ the pass and tick values: matching, S = 100 (R2-ENGINE-1819) and the rate (R2-EN
 |---|---|---|---|---|
 | R2-ASSET-419 | ROM2 `itemname.bin` holds the 491 distinct u16 item IDs of `itemname.pkt` in the same order and `itemname.txt` has 491 lines per root; the program joins line i to ID i (R2-ENGINE-2060). EN and RU files agree in count. | High / Medium | ● active (amended, branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
 | R2-ASSET-420 | A ROM2 item ID splits into kind (bits 8-11), class (5-7), material (12-15), row (0-4); for 395 of 395 equipment IDs kind is the Slot of Data.bin row `row` and bit `material` of the row's word `class` is set. | High / Medium | ● active (amended, branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
-| R2-ASSET-421 | The 491 ROM2 item IDs use kinds 1, 2, 4 to 10, 12 and 14 (Weapons, Shields, Armors Slots 4 to 10 and 12, MagicItems); class values index the 7 Shapes rows and material values the 16 Materials rows by position (Medium). | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+| R2-ASSET-421 | The 491 ROM2 item IDs use kinds 1, 2, 4 to 10, 12 and 14 (Weapons, Shields, Armors Slots 4 to 10 and 12, MagicItems); class values index the 7 Shapes rows and material values the 16 Materials rows by position (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
 | R2-ASSET-422 | Each ROM2 root's `graphics.res` holds 491 `inventory/*.16a` members, byte-equal in EN and RU. The name rule plus `.16a` maps 491 IDs onto them. Six of eleven direct EN calls build `graphics/inventory/<name>.16a` (computed calls excluded). | High / Medium | ● active (branch candidate, amended) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
 | R2-ASSET-423 | EN and RU agree in `world.res` and the inventory pictures; no RU `itemname.txt` line holds an English Data.bin row name (EN 343 of 395); only EN ships `itemname.pat`, named by no ASCII string of `allods2.exe`. | High / Medium | ● active (branch candidate, amended) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
 
@@ -5594,11 +5615,13 @@ Counts per kind over the 491 IDs, per root (equal): kind 1 154, 2 37, 4 11, 5 14
 
 **Confidence.** High for the counts. Medium for naming a class value by a Shapes row and a material value by a Materials row: the join is by position and shape of the data; no body that reads a Shapes or Materials name was read.
 
-**Unknown.** The in-game text that names a class (for example a Rare item) beyond the item name line. Settle it with a run of the original that shows an item of each class and compares the name and the panel text.
+**Unknown.** Class captions in windows outside the information panel and ordinary item card.
 
 **Amends.** R2-ASSET-298 (Medium, EXP-2182) holds the same kind census (1:154, 2:37, 4:11, 5:14, 6:56, 7:28, 8:30, 9:20, 10:22, 12:23, 14:96); the counts here equal it and are restated at High on the generation and reproduction runs named in R2-ASSET-420. R2-ASSET-297 holds the armour Slot values 4, 5, 6, 7, 8, 9, 10 and 12, which agree with the kinds above.
 
 **Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/census/groups.tsv`, `names.tsv`, `rows.tsv`.
+
+**Amended.** EN shows no separate Shapes class label in the inspected information panel and ordinary item card paths for classes 0 through 6. Medium for this extension. [EXP-2409 Q35](../experiments/EXP-2409-runs-2e/EXP-2409.md#q35) gives the conditions and remaining limits.
 
 ### R2-ASSET-422
 
@@ -5635,7 +5658,7 @@ Compared files: `world.res` (`data/itemname.bin`, `data/itemname.pkt`, `data/dat
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-469 | ROM2 Map Editor EN/RU new map: side 16 + size choice (32..240), every type-1 tile the land's item data, every type-2 byte the altitude (0..126), type 3 zero; defaults 64 and 64 and Grass 0x11 are Medium (sort order, track bar messages). | High / Medium | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
+| R2-ASSET-469 | ROM2 Map Editor EN/RU new map: side 16 + size choice (32..240), every type-1 tile the land's item data, every type-2 byte the altitude (0..126), type 3 zero; defaults 64 and 64 and Grass 0x11 are Medium (sort order, track bar messages). | High / Medium | ● active (amended) | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
 | R2-ASSET-470 | ROM2 Map Editor EN/RU new map options, both off by default: Randomize alts adds rand / 2730 - 6 (-6..6) to each type-2 byte in 7..120; Randomize tiles replaces each tile by a random word of its row of the table at L2.15415. | High / Medium | ● active (amended) | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
 | R2-ASSET-490 | ROM2 Map Editor (EN = RU) Randomize tiles, table L2.15415: a row is a base tile and the other tiles of its row, 2 to 7 words, 0xffff for none. The first row that holds the tile is taken; a seventh word comes once in 32768 draws. | High / Medium | ● active (branch candidate) | [EXP-2362](../experiments/EXP-2362-rom2-client-net/) |
 | R2-ASSET-471 | ROM2 installed maps, EN 59 and RU 83: no type-5 player name, type-7 node name, node text or trigger prefix holds a byte above 0x7f before its first zero byte; every field is nonempty. | High | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
@@ -5659,6 +5682,8 @@ So a new map is square, side 16 plus the size choice: 48, 80, 144, 208 or 256, 8
 **Builds on.** R2-ASSET-231, R2-ASSET-232, R2-ASSET-233.
 
 **Evidence.** [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) question Q5; passes 07 to 14.
+
+**Amended.** [EXP-2408 Q8](../experiments/EXP-2408-runs-2d/EXP-2408.md#q8). EN, Medium for standard slider replies and alphabetical combo order. The untouched 80 by 80 map predicts 6400 copies of tile 17, height 64 and object 0. Copying the last tile over the first eight rows and masking leave that tile unchanged.
 
 ### R2-ASSET-470
 
@@ -5768,7 +5793,7 @@ The kinds with no arm include Church (11), Inn 1 (43), Inn 2 (44), Teleport Pad 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ASSET-494 | ROM2 EN: the table turned into running sums is the item effect table (Magic), columns 4..27, only when read as text; the installed data.bin never falls there, so holds the sums already (Medium). Weights by item kind; a negative cell is 0. | High / Medium | ● active | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md) |
-| R2-ASSET-495 | ROM2 EN: eleven text tables in `World\Data\` are read only when data.bin is neither loose there nor in world.res; all eleven must exist, then a loose Data.bin is written. The .reg route has no direct caller or stored address (Medium). | High / Medium | ● active (amended) | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md) |
+| R2-ASSET-495 | ROM2 EN: eleven text tables in `World\Data\` are read only when data.bin is neither loose there nor in world.res; all eleven must exist, then a loose Data.bin is written. The .reg route has no direct caller or stored address (Medium). | High / Medium | ● active (amended) | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
 
 ### R2-ASSET-494
 
@@ -5828,3 +5853,5 @@ Data.bin.
 **Amended.** R2-ASSET-554: a column missing at the end of a row is 0 (Shapes and Materials were not followed), an empty cell is -1, an empty cell of Shapes and Materials is 0. The keywords are compared exactly, in small letters. The bodies equal their RU twins.
 
 **Amended.** R2-ASSET-620: Materials and Shapes have room for 16 and 7 rows; a row is numbered by its place among the lines not passed over.
+
+**Amended.** [EXP-2408 Q23](../experiments/EXP-2408-runs-2d/EXP-2408.md#q23). EN, High for parsing. With both binary sources absent, missing trailing cells stay zero. Shapes lines shorter than 12 or starting with a tab are skipped. Blade in place of blade in weapon column 6 gives 0. Accepted Shapes row eight writes past seven rows. Completion after that write is Unknown because adjacent memory matters.

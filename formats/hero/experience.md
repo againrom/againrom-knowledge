@@ -72,7 +72,7 @@ raise   if xp[slot] > S(skill[slot]):  skill[slot] += 1     ONE level, never two
 after   a raise re-snapshots base[1..5] and calls vt+0x50 (the whole derive);
         on the +0x4c & 4 arm it also re-powers every spell in the book,
         power = clamp(skill[Sphere] + Mind - 30, 0, 100)
-no raise -> skill[i] = min(base[i] + bonus[i], 100) for i = 1..5
+no raise -> skill[i] = min(base[i] + bonus[i], 100) for i = 1..5. Such a blow pays min(chop(chop(0.5*V*d/M + 1) * (Mind/30 + 0.25)), one level step), d being the whole damage.
 ```
 
 Three feeds, all `vt` slots of the same two vtables and all **stubs** on the non-human one:
@@ -192,7 +192,7 @@ Per killing path for a hero mage: a Lightning kill credited after the PointEffec
 The Human and Humanoid equip and remove slots `+0x38`, `+0x3c`, `+0x40` call no actor slot `0x54` (HERO-268, High).
 That a Human's kill value `+0x1c` keeps its value from the last slot-`0x54` call across a skill gain with an equip or a
 removal is Medium (item bodies other than the weapon's unread). An item use (`L18679`) recomputes it; the template
-build and a price Effect also write it (HERO-216), and seven slot-`0x54` callers stay unread. — HERO-268, HERO-216
+build and a price Effect also write it (HERO-216). The seven other callers of slot `0x54` build an actor or call it on an item or an Effect. — HERO-268, HERO-216
 
 ## Awards that are not paid
 
@@ -204,3 +204,9 @@ build and a price Effect also write it (HERO-216), and seven slot-`0x54` callers
 ## Unread routines of the client, seventh part (first game)
 
 - First game multiplayer: a kill of a non-humanoid creature pays its whole XPvalue in gold to the killer's Player, if the killer is a humanoid or a hero. The creature's owner is not asked and loses nothing. A creature that kills pays nobody (HERO-349, High).
+
+## ROM1 program paths
+
+A potion brings a hero's kill value +0x1c up to date for the one who kills him; changing weapons
+does not (Medium). Use at R0935 calls actor +0x54 after the effect loop on positive health.
+Weapon equip and the worn-effect walker have no direct +0x54 call. (HERO-268)

@@ -241,7 +241,7 @@ Null skips source dispatch; negative source HP clears it; zero/positive HP
 admit source virtual `+64`. Death instead reads Unit `+40` and dispatches
 source virtual `+48` before award virtual `+60`. Null periodic source can
 coexist with a mapped credited actor. Destruction, intervening callbacks and
-first native-consumer chronology remain Unknown. — SAV-909, SAV-910
+first native-consumer chronology remain Unknown. — SAV-909, SAV-910. A dead source stays a valid object and gets no credit from Poison (MAGIC-1100).
 
 For the selected source classes, Unit `+64` is empty; Humanoid/Human `+64`
 keeps the Effect source as the progress `+5c` receiver. Conditional cases

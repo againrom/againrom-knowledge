@@ -262,10 +262,10 @@ A save can also change records of a loaded map:
   (Medium). — ALM-386
 - A left drag moves a structure or a unit to the cursor cell without a bounds or
   occupancy test and keeps its id, key and owner. A caster entry keeps the old
-  cell of a moved structure. — ALM-367, ALM-384
+  cell of a moved structure. — ALM-367, ALM-384. A structure dragged past the last editable column is written, but the next opening drops it. Two units on one cell both survive a save and a reopening with that cell.
 - A type-9 entry named by a loot element is linked at load, copied with a unit
   placed from the template and removed with its unit. No reachable command that
-  makes one was found (Medium). — ALM-385
+  makes one was found (Medium). — ALM-385. After the deletion of an earlier recipe a clone placed in the same session keeps its old recipe numbers, now one too high for each recipe removed, and its source takes the clone's numbers.
 - A loot record whose owner object is not found raises a message and is moved
   to unit 1. Its position is written from the owner object, not from the loaded
   position; the owner is written as 0 for one object class. Of the installed
@@ -382,7 +382,7 @@ The editor's edits change linked records together:
   taken from a carrying unit by a right click gives each placed unit its own copy of
   the loot record and of the type-9 entries its elements link. — ALM-364
 - Deleting a unit removes its loot record, the linked type-9 entries and the kind-8
-  entries that carry its id, and renumbers the links that remain. — ALM-364
+  entries that carry its id, and renumbers the links that remain. — ALM-364. After the deletion of the copied unit the next placement copies the loot of the unit that followed it in the loot list, or an empty record if it was the last.
 - A new structure is written with the picked class, the smallest free id, the current
   player and the dialog's hit points in both words. An object is one byte of the
   object layer. — ALM-368

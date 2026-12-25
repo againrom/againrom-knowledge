@@ -391,7 +391,7 @@ In EN a Human placed from a map is built by a constructor chain whose base runs 
 
 Magic reads, set 4 (EN unless RU is named): a book's release `L2.07040` calls `L2.19581`, whose null test jumps to
 `L2.19583` (unread) and which hands a non-null block to the region routines (EN and RU equal; the no-region path
-unread), so a known book is torn down and released while the known spell stays single (use path: Medium)
+unread), so direct use releases even a known book (Medium). The body L2.01887 returns it before use (High; that it is the double click is Medium, R2-ENGINE-5672)
 (R2-ENGINE-4760, High / Medium; amends R2-ENGINE-4317); the effect 28/30 light block stores frame x 10 at four map
 entries per path point, the four corners of one cell and the writer's R 0 corners, and the unit light method `L2.19574`
 (slot binding Medium) is empty (R2-ENGINE-4761, High / Medium; amends R2-ENGINE-448); the strike reaches the weapon
@@ -502,3 +502,22 @@ creation time or the owner's ordinal; the draw call was not trapped (R2-ENGINE-5
 - ROM2 EN map and unit picture ends run distinct cleanup calls before releasing the +0xc string and ending the base. (R2-ENGINE-6975)
 
 EN weapon row 27 reads unused_value_0 from stats.txt (R2-ENGINE-6973, R2-ASSET-638). Neither graphics archive has this folder. RU selector join Medium. (R2-ENGINE-4912)
+
+## State across actions and saves
+
+- EN (High for the body L2.01887, Medium that it is the double click) Normal double click returns the Fire Arrow book to both a fighter and a mage who knows it (R2-ENGINE-5672). Teardown requires reaching item use. (R2-ENGINE-3050, R2-ENGINE-3112, R2-ENGINE-3494, R2-ENGINE-4317, R2-ENGINE-4760)
+
+## Client observations
+
+RU direct death into stages 2 to 4 skips the action 6 sheet reset. A draw before another change uses the current body and a corpse frame. Stage 5 skips drawing. (Medium, R2-ENGINE-4914)
+
+EN a Stone Cursed Human (mark 44) at death stage up to 2 is drawn grey. An invisible one (mark 32) whose owner shares sight is drawn half mixed with what is behind it. Daylight alone fixes no RGB. (High / Medium, R2-ENGINE-5310, R2-ENGINE-5940 partially retracted on the peasant identification)
+
+
+## Static findings and limits
+
+EN, Medium assuming an attack reaches or remains on the client. A nonzero blow can sound under fog. The event has no sight gate. This network sender withholds fresh unseen state. Single player bypasses that gate. Actual audibility depends on channel availability and mixer output. See R2-ENGINE-6024.
+
+
+- Second game: a fallen body plays its dying frames once; every later record of the unit replays the last two, for the owner at each point lost by bleeding and for all at a heal (EN) (R2-ENGINE-7425, R2-ENGINE-4914, High).
+- Second game: a sloped ground cell stretches the 32 pattern rows over the height of each of its 32 columns and runs the light evenly from the top edge to the bottom edge (R2-ENGINE-7426, R2-ENGINE-996, R2-ENGINE-6416, High).

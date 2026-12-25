@@ -118,9 +118,12 @@ drawn class (`HERO-191`). The register stores that could have set another class 
 The picture of such a body is the `Dying` row of that class at bone frame stage - 2, on the hero's own sheets when they
 hold that many frames; a row without bone phases gives the standing frame (`UNIT-500`, Medium for the message order).
 A map-placed hero-kind human reads 1 or 23 until its first equipment message (`MAGIC-426`).
+A dead fighter hero comes back with class 1, a dead mage hero with class 23. (UNIT-451)
+A loaded dead mage is not drawn: his bone frames 192 to 215 lie past the 144 frames of his sheet. (UNIT-500)
 
 In one EN run a hired man saved dead in stage 3 kept class, stage and bones picture over a LOAD, and drawable `+0x84`
 went from 6 to 0 (UNIT-604, Medium for a hero).
+A dead hero differs from a hired man: his class after LOAD comes from the empty slots. (UNIT-604)
 
 ## Figure equipment slots (`HERO-APPEAR-047`…`HERO-APPEAR-055`, `HERO-FIGURE-062`)
 
@@ -308,7 +311,8 @@ unarmed humanoids without either bit, never for a drawable with bit `0x1` (`ANIM
 field   file       k   event (ANIM-095)
 +0x24   easy.wav   1   0x73 blow, health before it at least half and above -10
 +0x28   hard.wav   2   0x73 blow, health before it below half and above -10;
-                       state sync while the corpse stage stays 1
+                       state sync while the corpse stage stays 1 (bleeding, or a
+                       heal that leaves the body down, ANIM-765)
 +0x2c   die.wav    3   state sync that moves the corpse stage from 0 to 1
 half = maximum health unit+0x100 / 2, truncated toward 0
 ```
@@ -366,13 +370,14 @@ each of indices 2..6 and 8..11 is.
 The speaker test on drawable `+0x7c` reads the selected flag (UNIT-440).
 
 In one EN run selecting a hired unit by its group key while the hero held a pack item put the item back at the front
-of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium).
+of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium). It holds for every kind of item (PARTY-072).
 
-The speaker chooser reads one cell past its list on a draw of 32767 and uses it without a test (UNIT-722). For lists of up to 41 members the cell lies in the spare bytes
-of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool writes it; it keeps what an earlier owner left. Its value is Unknown. — UNIT-734
+The speaker chooser reads one cell past its list on a draw of 32767 and uses it without a test that it is a unit (UNIT-722). For lists of up to 41 members the cell lies in the spare bytes
+of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool writes it; it keeps what an earlier owner left. Its value is Unknown. — UNIT-734. The order is sent before the speaker is chosen. A leftover 0 gives silence; another leftover is used as a unit without a test. What a leftover word does is in UNIT-722.
 
 - First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).
 - First game: a hero loaded dead in stage 2 to 4 takes his class from slots 0 and 1; armour only picks the sheet folder. The death took all three off, so a fighter shows bones and a mage's body is not drawn (Medium) (UNIT-794, High / Medium, amending UNIT-500).
+  The cell of a loaded dead mage shows no body, because both picture guards skip a frame past the end of the sheet. (UNIT-794)
 - First game: the wave files of the eight hero voices are read at the first request and kept to the end of the program. A missing one is silent and is looked for again at each request (HERO-319, High).
 
 ## Unread routines of the client, sixth part (first game)

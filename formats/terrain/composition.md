@@ -115,7 +115,7 @@ vt+0x28  R0552   the BODY     third argument = the CMapView+0xb0 light level
 
 anchorX = frameW/2 + (CenterX - Width /2)      class +0x34, +0x2c   (units.reg record, REG-UNITS-049)
 anchorY = frameH/2 + (CenterY - Height/2)      class +0x38, +0x30
-    frameW/frameH via vt+0x20 / vt+0x24 at the DRAWN frame, in BOTH passes
+    frameW/frameH via vt+0x20 / vt+0x24 at the DRAWN frame, in BOTH passes. Tracks of different length end with the shorter list; the steps are the sum of the paired times.
 
 BODY     dstX = unit+0x60 - anchorX                                    (L10428..L10429)
          dstY = unit+0x64 - anchorY - unit+0x10 - unit+0x68

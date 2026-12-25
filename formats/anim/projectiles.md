@@ -62,6 +62,7 @@ aim `+88/+8c/+90` from target cached centre `+58/+5c` and height `+10`.
 The cached centre contains `128*(virtualSize-1)` relative to cached position;
 it is a different input from raw shooter x/y. First-frame cache freshness
 and the visible impact pixel remain Unknown. — AI-674
+The first picture of a shot is one step from its release point: d / n with n = d / 200, for d of 200 or more, 25 to 30 pixels at 4 cells and more; the last step ends on the target's centre. (AI-674)
 
 ## Moving targets and independent application
 
@@ -169,7 +170,7 @@ cell, while a homing record aims at the footprint centre. No stage stores the
 target's size: the Position has no size byte, AreaEffect `+0x49` holds the
 Radius, and the record has no size field. MAGIC-289's transport-flight/default-entry clauses are partially retracted;
 the stationary wrapper and fixed child destination are specified by MAGIC-293. The point the AreaEffect
-retains is the application's adjusted Position (MAGIC-449, MAGIC-450).
+retains is the application's adjusted Position (MAGIC-449, MAGIC-450). For a creature of side 2 at rest the record is its anchor cell with fine 255 on both axes, and a SAVE in the flight holds it.
 
 SAVE writes the 16 leaves of every record. LOAD reads them, rebinds the view,
 the ID and the map node, and loses the word list `+0xa8` (a loaded picture
@@ -192,6 +193,9 @@ before it draws, and frames can precede the first driver pass. Two calls have no
 rebuild between them when one pass of the idle loop catches up two or more
 sub-ticks or draws no frame; whether that happens right after a LOAD is Unknown.
 — SAV-1203, SAV-1857, SAV-1812, ANIM-PACE-017
+After LOAD one driver call precedes the first rebuild with the right cell; a picture-13 record saved at phase 2 or 6 marks its own cell unless a pass comes a full period late. (SAV-1203)
+Saved phases 2 and 6 mark the right cell in the ordinary case, because a frame lies between the first two steps. (SAV-1857)
+The two scroll routines keep the view 8 cells or more from the corner, so a loaded projectile is missing in the first frames instead of shown at map point 0,0 (Medium: LOAD stores the saved view origin directly). (SAV-1812)
 
 After LOAD the frame rebuilds the view and can draw before the first driver pass. A
 loaded projectile is therefore drawn at map point 0,0 until its first driver
@@ -201,6 +205,7 @@ save. Pictures 34 and 36 draw nothing at first: their point list is empty
 
 In one EN run a restored fireball and a restored explosion had map point 0,0 after LOAD, the right point 0.2 to 1.0 s
 later under breakpoints, and the right cell one derive after that (SAV-1881, High for the words).
+Map point 0,0 lies outside the view, so the misplaced record is not seen (Medium). (SAV-1881)
 
 ## Prologue, destructor and cached geometry
 
@@ -330,6 +335,7 @@ The trail sheet is `[L02869 + 4k]` with k 0 for code 10, 1 for code 12 and the d
 
 SAVE does not write the trail; a loaded record starts with an empty one, and
 the driver refills it for pictures 10 and 12. — SAV-1193
+The first frames after LOAD show neither the shot nor its trail; both return with the first step (Medium). (SAV-1193)
 
 
 ## Picture-7 coordinate callback
@@ -671,7 +677,7 @@ except the second record of picture 60, which takes its aim z. Aim z is a drawab
 
 The burst enters its 3x3 cells into the view's table at action phase 4 and marks their tile words at phase 8. The cell comes from the cached point, which a SAVE does not
 carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved at phase 3 or 7 acts on the map corner. A paint after that call restores the cell.
-(MAGIC-909, High / Medium)
+(MAGIC-909, High / Medium). The marks go to the cells (0,0), (1,0), (W-1,0), (0,1), (1,1) and to four words before the plane; no SAVE keeps them (SAV-1203, SAV-1150).
 
 - First game: the burst record of a catapult shot over 1448 units exists four steps after the release. The transport is first visited one step after the release, fires on the third and its inner effect, behind the last node, runs on the fourth (Medium) (SAV-1154 and SAV-1149, amended by the order of MAGIC-435).
 - First game: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium); an entry outlives a map change and a LOAD in the same run (MAGIC-972) (MAGIC-948, High / Medium, amending SAV-1151 and MAGIC-WALLFIRE-058).
@@ -684,3 +690,10 @@ carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved
 
 - First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; the sight: not run) (MAGIC-972, High / Medium).
 - First game, tables of the map view: no limit but the 16-bit number. A record for a unit number already there updates that thing. A shot takes the next number untested, so after 65,536 shots a former one still there is replaced and not freed (Medium) (ANIM-710, High / Medium).
+
+## ROM1 program paths
+
+A flyer's drawable is made at height 16. The state arm at L16034 stores 0 for every unit. The
+placement call at L04897, also 0, belongs to a sack. The two calls of slot +0x54 for a unit pass
+height 0 (HERO-329). No movement message was found that lifts a target, a flyer included (Medium).
+(ANIM-561)

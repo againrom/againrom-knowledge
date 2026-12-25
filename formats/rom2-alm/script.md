@@ -1349,3 +1349,21 @@ RU Valley2 trigger 0 requests one Stone Curse on 556 and increments register 74.
 
 - Second game: the objectives window draws an open row grey, a completed one white and a failed one red (R2-ENGINE-889, High).
 - Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
+
+## State across actions and saves
+
+- EN (High) Saved latch bytes follow compiler indices. After successful compilation an inserted one-shot inherits its index's latch and the displaced original can fire again. (R2-ENGINE-6126)
+- EN (Medium) For a resolved corpse check 27 returns 1 at the matching centre. Check 7 gives distance and check 6 gives 255 for state 16. (R2-ENGINE-5903)
+- EN (Medium) Action 27 can move a still bound corpse or removed unit without restoring HP or clearing removal. On success state 0 and order 12 precede possible Guard 11 for nonzero owner +0x2c. This holds for a save before further ticks; that the unit is written to the save, and keeps state 0 through L2.00263, is not shown. (R2-ENGINE-4297, R2-ENGINE-4490, R2-ENGINE-4491)
+- EN (High) Normal campaign LOAD restores the saved win count before the result check. The live-script shortcut is bypassed. (R2-ENGINE-2130)
+
+## Static cases and limits
+
+
+- EN mission 60 orders a patrol. Guard diversion and early advance prevent an unconditional arrival or period prediction. (Medium, R2-ENGINE-4942).
+
+- EN ordinary campaign entry places the party before either distance latch, assuming timely local join and successful placement near the drop. (Medium, R2-ASSET-682).
+
+- Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
+- Second game: a group's order is written into the command block of a dying member too, but his order word is set back to 0 at each step and is saved as 0 (R2-ENGINE-1696, High).
+- Second game: a sloped ground cell stretches the 32 pattern rows over the height of each of its 32 columns and runs the light evenly from the top edge to the bottom edge (R2-ENGINE-7426, R2-ENGINE-996, R2-ENGINE-6416, High).

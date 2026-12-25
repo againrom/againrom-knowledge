@@ -50,9 +50,10 @@ byte order are stated separately in the relevant layouts.
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+Of two copies of a new book one remains, one second apart or in quick succession; only two releases inside one pacer step use up both. (ITEM-353)
 
 ## Readings of routines without a claim, part t (first game)
 
 - First game: loot that names a unit by a number no unit on the map has makes the loader read near address 0 when the record holds a valid item (crash Medium). Number 0 means a sack on the ground (ITEM-498, High / Medium).
-- First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium).
+- First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers by code do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium). The makers of armour, shields and weapons by name refuse an unknown name before they read a number (ITEM-546).
 - First game: a pack joins two pieces when both stack and their codes are equal, without a look at effects. The shelf compares the effects of pieces that do not stack, in order. Counts are 16-bit and wrap at 65,536 (ITEM-499, High / Medium).

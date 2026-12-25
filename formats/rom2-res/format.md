@@ -127,3 +127,7 @@ actual failed requests. — R2-ASSET-212
 - Second game: the data of an effect or voice is read whole at its first play and kept until its page closes or, for the common effect and voice tables, until the program ends; neither volume 0 nor switching the music off gives it back; each first play leaves 4096 bytes unfreed (R2-ENGINE-6733, High / Medium).
 - Second game: the pointer's step runs the music, so a missing next tune ends the program in the game loop (no outer catcher: Medium); inside a window message a box comes and the program goes on (R2-ENGINE-7146, R2-ENGINE-6914, High / Medium).
 - Second game: RU searches loose files in the same order as EN; it enters a missing disc folder into the list without an error (R2-ENGINE-6322, High / Medium).
+
+## Client observations
+
+EN uncaught startup failure requests a runtime termination box. Fullscreen visibility depends on the display and window manager. (Medium / Unknown, R2-ENGINE-6002, R2-ENGINE-6378)

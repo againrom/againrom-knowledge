@@ -235,6 +235,7 @@ binder, which never builds a check whose `Target_Group` failed to resolve; the t
 the unbuilt check then resolves to **slot 0**, which is the hazard that replaces it.
 
 The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).
+The drop word of a joiner stays 0; he starts on a random entry of the drop list, and every shipped map has one entry. (SESSION-126)
 
 First-game Stand Ground scorer distance: `R0252` takes max(abs dx, abs dy) of the two stored cell words `+2` (`R0167` on word `+2` of each Position object); no footprint term (`AI-1382`, High). That this word is the top-left anchor is the convention of `MOVE-196` (High / Medium), not read in `AI-1382`.
 

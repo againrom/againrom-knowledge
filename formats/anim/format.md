@@ -48,6 +48,7 @@ state-sync send, and server stage from the drawable's preceding stage.
 Its finite caller table and native helper bounds are ANIM-129, ANIM-130,
 ANIM-131, ANIM-132 and ANIM-133. ANIM-126's omitted-mask clause is narrowed;
 ANIM-095's three-helper Unknown is resolved for native receiver bindings.
+The frames of a body in stage 1 are in ANIM-765.
 
 Runtime member offsets identify original in-memory fields. Wire offsets and
 byte order are stated separately in the relevant layouts.
@@ -93,3 +94,7 @@ Table L10100 supplies the zero selector through slot +0x38 (ANIM-388).
 Five derived picture destructors share the same final cleanup (ANIM-651). The pointer object visits four single pointers and an array of eight, skipping nulls, before releasing the text member (ANIM-735).
 
 With zero colours the DIB palette builder leaves the old handle alone and returns zero. With a positive count it reverses the three source channels, sets flags to zero and stores the new handle. The return value is one even for a null result (ANIM-736).
+
+## ROM1 program paths
+
+For equipment during death, see the [related rule](state-projector.md#rom1-program-paths) (ANIM-131).

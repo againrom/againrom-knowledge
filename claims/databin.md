@@ -963,7 +963,7 @@ The claim stands here because the ledger of archives has no reserved ID.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| DAT-141 | ROM1: an empty `Data.bin` row has no name and no number list. A maker given row 0 of weapons, armour, shields or magic items does not refuse it and reads a number at an address near 0 (crash: Medium); building and spell makers refuse row 0. | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+| DAT-141 | ROM1: an empty `Data.bin` row has no name and no numbers. Code makers given row 0 of weapons, armour, shields or magic items read near address 0 (crash: Medium); building, spell and by-name weapon, armour and shield makers refuse it. | High / Medium | ● active (branch candidate, amended) | [EXP-0802](../experiments/EXP-0802-unread-t/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 
 ### DAT-141
 
@@ -989,6 +989,8 @@ Windows `q6-*` of `evidence/windows.tsv`.
 **Unknown.** What a player sees. Run: `rom.exe`, a copy of a map with the loot code 0x0100 (weapon, row 0) in a sack; start it.
 
 **Extends.** `DAT-ROWCOUNT-066`, `DAT-ROWLEN-050`, `UNIT-795`, `ITEM-CODE-029`, `ITEM-222`.
+
+**Amended.** `ITEM-546`: the table holds for the makers by code. The makers of weapons, armour and shields by name refuse index 0 and read no number.
 
 ## Unread routines at L25878 to L06030 (EXP-0804)
 

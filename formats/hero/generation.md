@@ -342,3 +342,9 @@ The second row is the string `+0xf0` of the record. The accept of the first page
 The network character page consumes the draw message after calling its draw slot. The credits page forwards it after drawing (MENU-600). The panel lookup requires a nonzero owner field at +0x104. It subtracts the mapped origin and another 12 pixels on each axis (HERO-395).
 
 The card reset prepares four text slots and four 32 by 32 rectangles at vertical intervals of 33 pixels (HERO-396). Two separate reset loops clear mask 2 on three and four dwords (HERO-397). Page arrays use strides 16 and 4 with the same capacity rule (HERO-398). Eight panel cleanups end at L25246. The page cleanups of tables R1312, L21316 and L07691 use a separate base at L26013 (HERO-394).
+
+## ROM1 program paths
+
+The first key typed extends the offered name, with no click before (Medium). The page never sets a
+focus, so the router asks its children in turn and reaches the name field (MENU-086). Whether
+another child of the page takes the key first is Unknown. (TEXT-075)

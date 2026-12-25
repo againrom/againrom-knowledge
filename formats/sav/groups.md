@@ -203,8 +203,9 @@ inclusion of every currently listed Group, including empty ones. Final saved
 population and full town chronology remain bounded. — SAV-1234, SAV-1251
 
 The named tavern handler commits Groups and members before one debit. Rebuild
-credits the last tracked cost before detaching marked mercenaries; same-visit
-undo activation and source-Group retention through callbacks remain Unknown.
+credits the last tracked cost before detaching marked mercenaries; no
+second refund in a visit was found (Medium), and source-Group retention
+through callbacks remains Unknown.
 — PARTY-043
 
 The three raw sections' rel32/dword target scans give bounded caller candidates,
@@ -276,3 +277,9 @@ A node of a trigger table keeps its Group pointer when a human Player's empty Gr
 ## Ten named questions about the first game
 
 - First game, start files of missions 10, 20, 30 and 41 as the original writes them: 29 fields have no origin found; many Unit and Human fields are tied to the map and `Data.bin` only by repeating for one map record and row (Medium). Free for a writer, for no constructor read stores them (Medium): position `+06` of every object; Unit `+bc`, `+bd`, `+12a`, `+12b`, `+6c`; Building Token `+0c` and `+46`; Sack Token `+08`, `+0c`, `+0e`. In the Groups of player 1, `+1c` and AI `+0a`, `+0b`, `+24`..`+2c`, `+44`, `+48` are left from before (writer Unknown). The cost and height planes are not in the file (SAV-2017, High / Medium).
+
+## ROM1 program paths
+
+On entering the inn the price of the last squad comes back, once. It is taken again on leaving if
+the player keeps the squad. No second refund in one visit was found (Medium: indirect calls).
+(PARTY-043)

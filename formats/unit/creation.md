@@ -7,7 +7,7 @@
 `units.reg` is the **client drawable's** class record (`REG-UNITS-049`) and the simulation
 module never reads that array (`REG-UNITS-061`, amended; this simulation-domain clause is retained). `Data.bin` **Units** is the **simulation
 actor's**. The join is `units.reg ID == Data.bin typeID`; the tier `face` (1..4) exists only
-on the `Data.bin` side, so one `units.reg` class covers a whole tier family.
+on the `Data.bin` side, so one `units.reg` class covers a whole tier family. Tracks of different length end with the shorter list; the steps are the sum of the paired times.
 
 Drawable and simulation fields have different consumers:
 
@@ -339,7 +339,7 @@ The map objects of the client carry a check of position, offsets and picture num
 number in 0..256, the offsets from -1 cell to 8 cells before the far edge. Its nine tables share one body. No call of it was found, so no path that shows its report was found
 (UNIT-758, High / Medium).
 
-- First game: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer (UNIT-787, High / Medium / Unknown, amending UNIT-352).
+- First game: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer (UNIT-787, High / Medium / Unknown, amending UNIT-352). A fresh mission 110 saves 3 for units 7, 9, 16 and 47 to 54. A creature keeps its authored Shooting value (UNIT-787).
 
 ## Unread routines of the client, seventh part (first game)
 

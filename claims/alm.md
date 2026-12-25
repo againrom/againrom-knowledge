@@ -3552,8 +3552,8 @@ Instrument: section table and one window of the editor image (pass N29); one win
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ALM-384 | EN editor: a left drag with the structure or unit tool moves the pressed object to the cursor cell with no bounds or occupancy test, keeping id, key, owner; kind-4 entries keep the old cell; no structure clone command was found (Medium). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
-| ALM-385 | EN editor: a loot-linked type-9 entry (item recipe) is linked at load, cloned with a unit placed from the template and removed with its unit; dialog 280, which edits its elements, has no caller and no template (Medium). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-384 | EN editor: a left drag with the structure or unit tool moves the pressed object to the cursor cell with no bounds or occupancy test, keeping id, key, owner; kind-4 entries keep the old cell; no structure clone command was found (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| ALM-385 | EN editor: a loot-linked type-9 entry (item recipe) is linked at load, cloned with a unit placed from the template and removed with its unit; dialog 280, which edits its elements, has no caller and no template (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | ALM-386 | EN editor: trigger names, script node labels and player names are stored as the bytes GetWindowTextA returns; no OEM or other conversion runs, so the code page is the system ANSI one (Medium: Windows behaviour). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
 | ALM-387 | EN editor map view: the origin is clamped to 8..size-8-view, so its draw loop never takes the 8 outer columns or top 8 rows and marks no border; up to 4 bottom-band rows are passed to drawing (visibility Medium); minimap extent unread. | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
 | ALM-388 | EN editor height drag: radius max(1, dx/32), rings weighted by cos(pi d/2R), step limit in the wedge nearer the anchor's column; the helpers L15252 and L15261 only report a precision exception and return the value unchanged. | High | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
@@ -3576,10 +3576,10 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 
 **Confidence.** High for items 1 to 3, 5 and 6 as instructions read; the absent tests of item 3 rest on both arms and on the cell computation. Medium for item 4's consequence and for item 7's negative: menus, accelerators and the windows read hold no structure clone, but not every handler was read.
 
-**Unknown.** What the editor shows and saves for a structure whose footprint is dragged across size - 8. Run: the EN editor on a new 64x64 map, place a structure of two or more cells, drag it to the last visible column at the right end of the scroll range, save, reopen; read whether the reader makes it. A drag past the left edge needs mouse capture: the view origin is at least 8 (`ALM-387`), and none of the five `SetCapture` sites lies in the view handlers read.
-
 **Amends.** `ALM-SAVE-268` (its Unknown on an editor command that changes `+6` or `+0xa`).
 **Extends.** `ALM-367`.
+
+**Amended.** EXP-0809. The save writes every object with the cell the drag left. On reopening `L02332` makes a structure only when both cell numbers are above 7 and cell + extent (words `+0x10`, `+0x14` of its class) is below size - 8, the same test as for a new one. A structure dragged so that it reaches size - 8 is in the file and is dropped by the next reading; the save after that no longer has it. A structure on another object is kept, as the reader tests no occupancy.
 
 ### ALM-385
 
@@ -3594,9 +3594,9 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 
 **Confidence.** High for items 1 to 5 as instructions read. Medium for item 6 (a computed call is outside the scans) and for the consequence in item 4.
 
-**Unknown.** Whether an entry number in a cloned record is ever renumbered wrongly in a session. Run: the EN editor, a map with two units, one with a linked item; pick and place that unit, delete the first entry's owner, save; read the loot arrays of the file.
-
 **Amends.** `ALM-363` (what dialog 280 edits).
+
+**Amended.** EXP-0809. The clone's record is never renumbered. A copied recipe keeps the back-link to the source's loot record, so when an earlier recipe goes, `L14474` writes the clone's new number into the source's record. The clone keeps the numbers it got at its placement, and the writer stores them raw. After the deletion of the owner of recipe 1 (one recipe) every number in the clone is 1 too high: it names the recipe behind its own, or, for the last one, a recipe that does not exist. The source's loot names the clone's copies. If the deleted unit is the source itself and has two or more recipes, the loop `L15351` reads its next number after the copies of the clone have overwritten it: it removes a recipe of the clone and leaves one of its own. In every case its emptied record stays behind the back-links; the next removal of an earlier recipe writes through its freed array at address 0 plus the index and stops the editor. A LOAD of the saved file sets the back-links anew from the numbers as they stand.
 
 ### ALM-386
 
@@ -3718,10 +3718,10 @@ Static reads of the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70
 | ALM-361 | EN editor hit test: a structure spans TileWidth x TileHeight cells, a unit TileSize squared, a sack one; replayed on the installed maps, all 206 EN and 60 RU building casters keep their authored building id (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
 | ALM-362 | rom.exe: a cell trap uses the cell as its table key; a building caster needs a non-zero cell, keeps its low bytes in the payload and takes its position from the building. The AI pass searches and casts from that cell (`SAV-1860`). | Medium | ● active (amended, branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
 | ALM-363 | EN editor: no reachable code found that makes a new ground sack or edits one (Medium). A `CBackPack` comes from load, with no item test, or from a whole-map copy. The add, append, delete routines and dialog 280 (absent) have no caller. | High / Medium | ● active (amended) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
-| ALM-364 | EN editor: a unit placed from a template without loot gets no type-8 record; with loot, the record and its linked type-9 entries are copied and relinked. Delete removes both and renumbers. A right click makes the template a copy. | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-364 | EN editor: a unit placed from a template without loot gets no type-8 record; with loot, the record and its linked type-9 entries are copied and relinked. Delete removes both and renumbers. A right click makes the template a copy. | High / Medium | ● active (amended, branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | ALM-365 | EN editor map view: the status line and the Shift-click tile message show an object's hash key as its ID; the optional labels show a structure's id and a unit's id and group. No unit name appears in the texts read (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
 | ALM-366 | EN editor: a unit placed from the start-up template has class 1; second key, flags, definition, group, direction 0; no loot; health and mana words 0xffff; stat bytes 0. No store of the 11 skill and resistance bytes was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
-| ALM-367 | EN editor dialogs: unit class, player, group, second key, direction, sex, hero or mercenary type, inventory flag; structure class, player, hit points; ids read-only. A left drag moves a unit or a structure, with no bounds or occupancy test. | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-367 | EN editor dialogs: unit class, player, group, second key, direction, sex, hero or mercenary type, inventory flag; structure class, player, hit points; ids read-only. A left drag moves a unit or a structure, with no bounds or occupancy test. | High / Medium | ● active (amended, branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | ALM-368 | EN editor creation: a structure gets the picked class, smallest free id, hit points in both words, current player and 0 in four more fields; an object is a cell byte; nodes and triggers are appended copies; a unit's id is set once (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
 
 ### ALM-360
@@ -3840,11 +3840,10 @@ Windows `q5-*`, `q8-copy-*`, `q8-add` of the plan `e2-editor`; censuses `q5-copy
 **Confidence.** High for the stores and calls listed. Medium for the stale index as an outcome, and for the back pointer's
 effect: no editor session was run.
 
-**Unknown.** What a stale index places. Run: in the EN editor right-click a carrying unit, Cancel, delete it, left-click a free cell, save
-and read the new unit's type-8 link and that record.
-
 **Amends.** `ALM-EDITCLONE-301`: the units tool does copy an existing unit with its loot, without a separate command.
 **Extends.** `ALM-EDITUNIT-276`, `ALM-EDITLINK-298`.
+
+**Amended.** EXP-0809. The template keeps the index r of the deleted loot record, and the next placement copies whatever record stands at r. If a record followed the deleted one, it has moved to r: the new unit gets a copy of that other unit's loot with copies of its recipes. If the deleted record was the last, the list slot r still holds its pointer (the removal at `L15351` neither clears the slot nor frees the record) and its arrays are empty: the new unit gets a loot record without items.
 
 ### ALM-365
 
@@ -3933,11 +3932,9 @@ windows and censuses `q9-drag-*` and `q9-button-down` of the plan `e5-editor`.
 **Confidence.** High for the controls, stores, masks and the two drag arms, read to their ends. Medium for the sack dialog's absence and for the
 next load of a caster whose building was dragged: no editor session was run.
 
-**Unknown.** What the editor saves and reloads for a structure dragged where placement refuses one, or for a unit dropped on an occupied
-cell. Run: the EN editor on a new map; drag a structure into the outer 8 cells and a unit onto another unit, save, reopen, and compare the
-records and the objects shown.
-
 **Amends.** `ALM-EDITUNIT-278` item 6: `Male` clears the whole flag dword, not bit 2 alone, and the masks clear the high half.
+
+**Amended.** EXP-0809. Units on one cell all survive. The writer writes each unit with its own position words, and reader case 6 with `L02321` tests neither bounds nor occupancy. A unit dragged outside the border survives the same way. For structures see `ALM-384`.
 
 ### ALM-368
 
@@ -3970,7 +3967,7 @@ trigger being the only goal record: other writers were not searched for. Cited p
 |---|---|---|---|---|
 | ALM-408 | ROM1: at a campaign mission start the Player list is the human's Player with `+0x28` = 0, then one new Player per type-5 record 2..n with `+0x28` = 1. In all 28 campaign maps of each root record 1 authors 0 and the others 1. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | ALM-409 | EN editor: the altitude randomizer adds rand/2730 - 6 (-6 to 6) to each cell except an 8-cell border, column by column. A result outside 1..126 leaves the cell. After each change only the vertical step limit of 31 is applied. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
-| ALM-410 | ROM1 hosted map: a joined human gets a new Player with control 0 and the first free number from 0x10. Map player 1 stays a separate Player of control 1. The shipped multiplayer maps place no unit for player 1. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| ALM-410 | ROM1 hosted map: a joined human gets a new Player with control 0 and the first free number from 0x10. Map player 1 stays a separate Player of control 1. The shipped multiplayer maps place no unit for player 1. | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### ALM-408
 
@@ -4029,6 +4026,6 @@ Windows `evidence/nav/r14-rom1/q16-*.txt`, `r15-rom1/q16-*.txt`, `r16-rom1/q16-*
 
 **Confidence.** High for the factory, the numbers, the owner search and the census. Medium for the playing host: the order of its join and the map load is composed from two routines.
 
-**Unknown.** Run: EN original, host an edited map with one unit of owner 1, once as a playing host and once as a dedicated server, and read the unit's Player.
-
 **Extends.** `SESS-072`, `UNIT-OWNER-009`, `HERO-244`.
+
+**Amended.** EXP-0809. With a playing host the unit belongs to the host. `R1667` sets phase 1, builds a new server with an empty Player list and joins (`R0912`, `R0644` waits for the answer), so the Player exists before `R0099` loads the map. He is built with ordinal 1 and stands first in the list; the map's Players are appended behind him, and `R0425` returns the first match. A server alone (`R1666`, phase 3) makes no join of its own, so its list is empty at the map load (Medium: no client joins before), and the unit belongs to map player 1, with the control word of his record. The pointer is stored at the spawn; a player who joins later gets no such unit.

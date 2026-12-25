@@ -11,7 +11,8 @@ Server stage is byte `actor+0x13c`; client stage is byte `drawable+0x15a`.
 They need not be equal before a message. The client saves its old stage,
 copies server stage only under mask `0x8`, and runs the stage switch even
 when that bit is absent. Old 1/current 1 calls hurt event 2; old 0/current 1
-calls event 3. Voice admission is a further condition. — ANIM-095, ANIM-126
+calls event 3. Voice admission is a further condition. Each stage-1 sync starts
+the replay of 4 ticks again. — ANIM-095, ANIM-126, ANIM-765
 
 A projector call is not necessarily a state-sync message. Recipient 0
 iterates the player list and selects a human player or the actor's owner.
@@ -183,3 +184,9 @@ static population. — ANIM-129, ANIM-131, ANIM-132, ANIM-133
 ## Ten named questions about the first game
 
 - First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130). Body armour above slot 1 bypasses the pack action checks. Continued selection at stage 1 is unverified.
+
+## ROM1 program paths
+
+A mage dying at stage 1 can still be sent armour while he is selected (Medium). The stage-1 arms do
+not remove the selection. The equip panel tests selection and owner before the 0x22 sender, and the
+sender at R0238 has no health or stage test. How long he stays selected is Unknown. (ANIM-131)

@@ -548,3 +548,12 @@ relative dwords or EN `Scenario.dll` calls (completeness Medium) (R2-ENGINE-5251
 - Second game: choosing units by a digit key or a portrait gives no voice; all 13 gesture calls of the order and selection code stand behind the speaker picker (R2-ENGINE-720, High / Medium).
 
 - ROM2 EN music list entries occupy four bytes and the list count is read at player +0x48. (R2-ENGINE-6984)
+
+## Client observations
+
+EN five accepted U commands at full 142 health give 141 through 137 and five easy cue requests. Starts are limited to one per 1500 ms per unit. (High / Medium, R2-ENGINE-5832)
+
+
+## Static findings and limits
+
+EN, Medium assuming an attack reaches or remains on the client. A nonzero blow can sound under fog. The event has no sight gate. This network sender withholds fresh unseen state. Single player bypasses that gate. Actual audibility depends on channel availability and mixer output. See R2-ENGINE-6024.

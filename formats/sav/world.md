@@ -43,7 +43,7 @@ on LOAD is not identified. A structure that cast from type-9 entries has no
 caster after the load and casts nothing (seen in two EN runs; UNIT-615). Whether a
 standing Building creates effects by another route is Unknown. — SAV-1439, SAV-1011
 
-In an EN run reloaded AreaEffects ticked with a null caster after LOAD (Medium: one run). — MAGIC-730, SAV-1011
+In an EN run reloaded AreaEffects ticked with a null caster after LOAD (Medium: one run). — MAGIC-730, SAV-1011. The spell pays nothing after LOAD; the kill award follows the credit saved in the victim and pays only a character (type 0x21..0x3f) (MAGIC-1099).
 
 Saved cell rows overlay ALM-created rows before Sacks load. Cell identity
 repair waits until Sacks and triggers exist. Actor/Building/SpellEffect keys
@@ -152,7 +152,7 @@ documents:
 | Missing rows | Observed effect |
 |---|---|
 | border rows `1f/1f` and footprint rows `25/25` (static/dynamic; a 6,400-row zero-based array written instead) | buildings not drawn, together with a zero Building publication mask and type word; which field drives it is not separated — SAV-1093 |
-| static bit 0x20 at the four sack cells (originals `20/20`) | the sack lookup fails: trigger `Get sack` sees no sack and fires at LOAD, and a click on a sack is refused. With the rows present, a click walks the hero to the sack and completes the pick-up, and the trigger fires on that pick-up. A pick-up issued while the hero already stands on the sack's cell can still succeed; that path is Unknown — SAV-1097 |
+| static bit 0x20 at the four sack cells (originals `20/20`) | the sack lookup fails: trigger `Get sack` sees no sack and fires at LOAD, and a click on a sack is refused. With the rows present, a click walks the hero to the sack and completes the pick-up, and the trigger fires on that pick-up. A pick-up issued while the hero already stands on the sack's cell can still succeed; occupation can restore the bit, though the timing in this case is Unknown — SAV-1097 |
 | a row at every cell record (static `payload+1 \| 0x20`, dynamic `\| 0x40` with a ground occupant) | no unit collision; the rows restore it. Static 0x20 and dynamic 0x40 were not separated by any run. Dynamic 0x40 composes movement mask `0x41` directly; bit 5 (static 0x20) is in none of the three constructor-set masks, but it gates the cell-record lookup that dynamic bit 6/7 is recomputed from, so an indirect bit-5-to-collision path is not excluded — SAV-1098, SAV-1102 |
 
 A dynamic 0x40 bit with no cell record is not visited by the recompute. Two foreign-written
@@ -172,8 +172,8 @@ the LOAD. The teardown empties the slot, LOAD copies records and rows as they ar
 A click whose sack lookup fails (a cell with no sack, or one without static bit 0x20) sends
 nothing to the client and starts no walk. The refusal text reaches the message line only when
 the frame's phase field is 3, the host console panel (Medium); with phase 2 read as the
-campaign (Medium), a campaign player sees no line (Medium). Whether the refusal stops an
-activity already running is Unknown, and the unit's reply plays at the click unless the
+campaign (Medium), a campaign player sees no line (Medium). The refusal does not stop a walk
+or fight under way (Medium), and the unit's reply plays at the click unless the
 3000 ms voice stamp refuses it. The text is `Sack not found at ` with the decimal column, a
 comma and the decimal row, the same in EN and RU.
 — ITEM-250, TEXT-137, SAV-1097, MENU-112, SESS-PHASE-002 (partially retracted: one read is a range test, MENU-256)
@@ -224,7 +224,7 @@ feed the temporary unit/cell caster; operation 26 reads relocation coordinates.
 Residue meanings and aliased/computed consumers remain Unknown. `TRIG-CELLTAIL-035` is amended: its
 sole-reader and shipped no-effect clauses are retracted.
 — SAV-CELLLOAD-111, SAV-CELLLOAD-112,
-SAV-CELLLOAD-113, TRIG-CELLTAIL-035
+SAV-CELLLOAD-113, TRIG-CELLTAIL-035. After a LOAD of mission 10 each of the two trap cells casts one Lightning per entry, and the trap stays.
 
 The ground-actor key `+04` is bound like the other nine keys, by saved address
 only. LOAD does not look at actor positions, so a record saved without the key
@@ -316,7 +316,9 @@ LOAD restores every trigger slot before rebuilding the map's trigger programme.
 Located literal slot writes cover 90..93: 90..92 at construction, 93 there and
 at two runtime sites followed by check/pattern evaluation. Other established
 slot accesses use script-selected indices; other literal slot writes remain
-Unknown. — SAV-650, SAV-658
+Unknown. Script action 1 also adds 1 to slot 90; the second such site is
+reached by nothing found, and the clause of partially retracted `SAV-658` that
+it runs is withdrawn. — SAV-650, SAV-658
 
 During rebuild, check opcode `0x10002` writes node `+48` into the compiled
 slot and advances it; `0x10003` does neither on the selected arm. Successful
@@ -461,3 +463,13 @@ and stored new addresses (MOVE-436).
 ## Readings of routines without a claim, part t (first game)
 
 - First game, LOAD: the script finds a dead unit still, because the list of dead is one source of its number table. A name that is gone drops the condition or instant, and later conditions move up a slot, off their saved values, which the next pass writes anew. The fired-once flags are kept by the trigger's place and do not move (TRIG-403, High / Medium). The join moves the actor into a new group. A shipped loss of the named group by transfer remains unverified.
+
+## ROM1 program paths
+
+Privileged pickup takes the sack from the list and asks no bit (MENU-108). Ordinary lookups test bit
+5 even at the actor’s cell. Occupation can restore it through the found-record refresh of AI-943.
+Why the quick pick-up in a generated document worked is Unknown. (SAV-1097)
+
+A miss exits before the pickup setter, so a walk or fight under way goes on (Medium; AI-1018,
+AI-1223). A hit clears actor +0x54 and sets +0x50 to 2 before later pathfinding. Whether a blocked
+route is told to the player is Unknown. (ITEM-250)

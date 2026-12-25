@@ -292,7 +292,7 @@ with the index (70 at frame 0 to 317 at frame 5; `ITEM-321`; Medium for the draw
   corresponding decoder behavior remain Unknown. — SPR256-OVL-015,
   SPR256-PAL-018
 - Object sheets use their class's Index, Index+timeline[phase], or 0; they
-  have no unit-style block layout. — TERR-SPR-042, REG-OBJ-046
+  have no unit-style block layout. — TERR-SPR-042, REG-OBJ-046. The track ends with the shorter list; only a time of 0 gives no step, a negative one is read as a huge number.
 - External palette selection is specified for the named projectile paths by
   `PAL-PROJ-011`; other no-palette variants remain Unknown.
   — SPR256-VAR-004

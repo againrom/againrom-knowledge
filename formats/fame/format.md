@@ -119,6 +119,8 @@ no stage baseline, so a loaded hostile corpse at stage2 to 4 adds a count.
 The campaign reader runs after these messages and stores the saved B over it,
 so the corpse is not counted twice (Medium). Only a new game clears B.
 Native behaviour remains Unknown. — FAME-021, FAME-022, FAME-028, SESS-237
+LOAD followed by SAVE at once leaves the counter unchanged. (FAME-022)
+LOAD followed by SAVE at once leaves the counter unchanged, whatever corpses lie on the map. (SESS-237)
 
 C's raw projection does not establish a Human-class prerequisite. For the
 Human/Humanoid source path, the copied field is the stored aggregate of six
@@ -127,6 +129,7 @@ LOAD separately restores the aggregate and slot values. This score path does
 not recompute them from levels or sum the party. The six-slot interpretation
 for other actor classes or an unproved final cached source remains Unknown.
 — FAME-023, HERO-XP-077, SAV-HEROXP-063
+The experience in the score is that of the player's own primary hero. (FAME-023)
 
 The source cache is at `[[frame+d0]+3f54]`. One receiver assignment selects a
 new drawable when its map count is 1, without an ownership predicate. Preview
@@ -134,6 +137,7 @@ paths can also populate this cache, transfer a raw value into C or explicitly
 zero C in a temporary derive. A full new-game or LOAD ordering that guarantees
 the main hero and the latest experience at final scoring remains Unknown.
 — FAME-024
+The cached drawable at `view+0x3f54` is the player's own primary hero, in a new game too. (FAME-024)
 
 A selected startup initializer requests x87 precision bits0200 (53-bit) and
 preserves incoming rounding bits. Its full control word and survival to the
@@ -159,6 +163,8 @@ nothing before it. On a new game the client waits for the cache to be non-null
 before it sends entry and fails at 15 s, so a drawable is registered earlier;
 the candidate chain runs from the hero-create packet through the projector and
 its owner match, and the first drawable there is Unknown. — FAME-026, FAME-034
+The first drawable of a new game is the player's primary hero, so the score reads his experience. (FAME-026)
+The create arm sends the participant's own primary hero before entry; he is the first drawable. (FAME-034)
 
 No game-code instruction writes the x87 control word, but game code calls C
 runtime entries that reload `027f` (53-bit, nearest) and four merge-helper

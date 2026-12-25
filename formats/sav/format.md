@@ -32,6 +32,7 @@ writers accumulate groups of 16 simulation sub-ticks and received hostile
 corpse-stage transitions, respectively; their precise guards and reconstruction
 limits are in the campaign reference. LOAD does not locally clamp or recompute
 these counters. — FAME-021, FAME-022
+LOAD followed by SAVE at once leaves the counter unchanged. (FAME-022)
 
 ## Notation
 
@@ -156,3 +157,5 @@ SAV-TRAIL-026, SAV-ORIGFAULT-335, SAV-WRITERAUDIT-380
 
 EN run: after LOAD the script lookup finds a dead unit (death by a write) whose body is gone and a unit taken off the map; both have an object that is not in
 the actor list. The dead one holds health -10001, action 0x10 and stage 5. — SAV-1968 (Medium)
+
+First game, read, no run (Medium): after a LOAD each script outpost (opcode 0x10003) stands twice, the saved one and a new one of the binder. With living members of its group both count, on one group; without them the new one has no owner and the program ends at the first sub-tick 12. (SAV-2148, High / Medium)

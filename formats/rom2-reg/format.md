@@ -401,3 +401,16 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 - ROM2 EN three script lookups choose a bucket with the key shifted right four bits, then compare the entire key at node +8. (R2-ENGINE-6035)
 
 Per edition 100 installed type-3 cells select five of the seven missing files outside the copied rectangle. No copied cell selects any of the seven (R2-ENGINE-5587). Other effect producers remain Unknown. (R2-ASSET-680)
+
+## Client observations
+
+EN Teleport message 86 skips the cast while the walking countdown is positive. At zero the attack phase gate still applies. (High, R2-ENGINE-704)
+
+
+## Static findings and limits
+
+EN, High for the record distinction. Ordinary potion counts survive, including 64. Effect records restore quantity one and skip the stored price. Tag 1 is omitted. Medium for the final loadout because worn items are equipped again. An unchanged round trip for all fields is ruled out. See R2-SESSION-671.
+
+EN and RU setup writes remain Unknown because the installed scripts delegate to an absent executable. EN starts with GameSpeed 4, FormationMode 1, WimpyMode 0 and AutoCasting 25 when values are absent. Those defaults do not identify setup writes. Run: on a clean system, export the registry before and after the external installer that the setup script names (the file is in neither installed tree), before the first launch. See R2-ENGINE-6971.
+
+EN, Medium assuming an attack reaches or remains on the client. A nonzero blow can sound under fog. The event has no sight gate. This network sender withholds fresh unseen state. Single player bypasses that gate. Actual audibility depends on channel availability and mixer output. See R2-ENGINE-6024.

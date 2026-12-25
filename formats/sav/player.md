@@ -122,6 +122,8 @@ Session entry clears the field for a Player with a hero, also after LOAD; the
 reporter sets it again if the restored `session+b3ac` is 1 (Medium for a LOAD). The cheat
 `#victory` runs the client's win arm only and leaves the field as it was.
 — SAV-1825
+After Continue, SAVE and LOAD of a mission won by its trigger the panel appears again; see `SESS-307`. (SAV-1825)
+Mission Failed after a second Continue in mission 10 is the script's guard on unit 21 (check 18): she was dying at the SAVE. It does not need the LOAD. (SESS-307)
 
 The field's own wire instructions: the store reads the byte into `DL`, pushes
 it and calls the archive's one-byte write primitive; the load pushes the field's

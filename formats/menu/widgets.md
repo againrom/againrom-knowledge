@@ -201,6 +201,7 @@ Medium).
 
 The list's double click reads no point. The other character-generation panels
 have no double-click action. — MENU-144, MENU-145, MENU-146
+A press on the strip under the last row stores the pointer's window y as the selection; a double click there reads past the list and most likely stops the program. (MENU-144)
 
 ## Radio buttons and check boxes
 
@@ -396,6 +397,7 @@ the press was. A check box ignores the button flag of a move, so a drag changes 
 
 - First game: a window gets its place from four numbers at 209 places in the code and from a ready rectangle at 56, all of these in the builders of dialogs and of the generation screen. The third constructor, without a place, is never run (Medium) (MENU-604, High / Medium).
 - First game: new content of a list box replaces only the rows; first shown row and choice keep their numbers, and a missing row is not drawn. In the diplomacy list a press below its visible rows changes nothing (MENU-605, High / Medium).
+  On the 2-pixel strip under the last row the choice becomes the pointer's window y. (MENU-605)
 - First game: the end pieces and the knob of a scroll bar get their places from a message posted at the making. Before a value is set the knob stands at the start: the top of a vertical bar, the left of a horizontal one (MENU-606, High, amending MENU-078).
 - First game: a plain dialog text stands at the upper edge of its rectangle: 21 calls place it at the left edge and 24 centred. Right and bottom are possible and never used. A text wider than its rectangle is neither cut nor wrapped (Medium) (TEXT-361, High / Medium).
 - First game, Serial Settings: a drop field with the focus differs only in the colour of its text; its arrow has a second picture while pressed; the first row added is the value shown (MENU-644, High).
@@ -417,7 +419,7 @@ the press was. A check box ignores the button flag of a move, so a drag changes 
 
 ## Unread routines of the client, seventh part (first game)
 
-- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together (TEXT-411, High / Medium).
+- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy would write before the buffer. No item of the shipped tables, maps or shops has more than 8, its name included (Medium: sources). Box and drag frame are never drawn together (TEXT-411, High / Medium).
 - First game outcome pages, EN letters: with no Alt, V (either case) presses Victory; only small e, l press Exit, Load Game; Continue has no working letter. At opening Enter presses Victory or Exit. RU letters: Medium (MENU-656, High / Medium).
 - First game: 18 classes of inner windows free at their end the texts, lists, boxes and pictures their constructors made. The script text of a talk window is freed by its closing step (MENU-694, High).
 - First game: the town and training pages free their pictures and sounds when closed and again at their end. Closing the training page frees the school view's too, closing the Shop the merchant view's (MENU-695, High).
@@ -435,3 +437,9 @@ Three panel destructors go straight to child cleanup. The panel with table L0117
 ## Control slots and list storage
 
 The four selected size slots return four bytes (MENU-615). Other slots return constants or leave the result register unspecified (MENU-699). The selection controls share a cleanup target, one through an extra forwarding step (MENU-701). Seven index helpers return a slot address at four-byte pitch. Count accessors read the field at +8. The helper at R2378 subtracts the dword at offset zero from the dword at +8 (MENU-703).
+
+## ROM1 program paths
+
+For item line counts, see the [related rule](../text/hover.md#rom1-program-paths) (TEXT-411).
+
+For initial name input, see the [related rule](../hero/generation.md#rom1-program-paths) (TEXT-075).

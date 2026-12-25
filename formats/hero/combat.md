@@ -277,7 +277,7 @@ experience, per LANDED blow and only to a human class (the monster slot is a stu
   across both, and a kill award, when the death processor pays it, passes neither refusal
   (HERO-XPKILL-203, Medium for the writer census) -- and, past that, capped and credited to ONE slot by
   the [experience rules](experience.md), which is where it becomes a skill level; a mage's spell
-  kill pays the Fire slot for damage kinds 1..5 (MAGIC-473; High as code; Medium for the school paid in play)
+  kill pays the Fire slot for damage kinds 1..5 (MAGIC-473; High as code; Medium for the school paid in play). Such a blow pays min(chop(chop(0.5*V*d/M + 1) * (Mind/30 + 0.25)), one level step), d being the whole damage.
 ```
 
 **`dyingTime` is a floor on the dwell, not the whole of it, and a corpse is not out of reach.**
@@ -319,4 +319,4 @@ The teardown runs at stage 1. With health -10 or less it comes 8 sub-ticks after
 
 ## Defence of a hero who lies fallen at the victory
 
-The mission-end cull restores health, mana and the stage of a kept hero but neither doubles nor derives his defence. The value halved by the fall stays in the town and its SAVE until an item, a load step, training or an effect derives him; that no other step derives him is Medium. The next mission entry sends the autohealing command, which derives every actor of the Player. (UNIT-709, High / Medium)
+The mission-end cull restores health, mana and the stage of a kept hero but neither doubles nor derives his defence. The value halved by the fall stays in the town and its SAVE until an item, a load step, training or an effect derives him; that no other step derives him is Medium. The next mission entry sends the autohealing command, which derives every actor of the Player. (UNIT-709, High / Medium). The town save holds the halved value unless he carried an effect on a characteristic at the end or the settings panel was confirmed.

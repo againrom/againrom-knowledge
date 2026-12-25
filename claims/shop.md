@@ -3367,7 +3367,7 @@ Windows `evidence/nav/r2-rom1/q16-*.txt`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-344 | ROM1: the client descriptor of a Shield and of a Weapon takes its fighter bit 0x2 and mage bit 0x4 from bits 0 and 1 of Data.bin parameter 15 `sutableFor`, by the same code as Armour. No other column enters. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
-| SHOP-345 | ROM1: from a mission's end to the town shop no store resets the draw state `+0x74`. A hero left at 3, 7 or 8 (blow, shot, cast) takes no weapon or shield there until the next mission or a LOAD (path: Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SHOP-345 | ROM1: from a mission's end to the town shop no store resets the draw state `+0x74`. It is still 3 there only after a crossbow kill within 4 cells, in part of the phases; such a hero takes no weapon until the next mission or a LOAD. | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SHOP-346 | ROM1: the figure's drop routine never puts the quest documents into an equipment slot. It posts the page request 0x463 and then refuses the item, so it returns to the pack at its own index and the figure does not change (page close Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 
 ### SHOP-344
@@ -3399,9 +3399,9 @@ Windows `evidence/nav/r12-rom1/q6-*.txt`, `r13-rom1/q6-copy.txt`; census `r11-ro
 
 **Confidence.** High for the stores, the cull and the gate. Medium for the path: that the last driver call before the end can leave 3, 7 or 8 is composed, not seen.
 
-**Unknown.** Run: EN original, win a mission with the blow of the selected hero, enter the shop at once and drag a weapon to his figure; repeat after SAVE and LOAD in the town.
-
 **Extends.** `SHOP-101`, `PARTY-CULL-004`.
+
+**Amended.** EXP-0810. The blow lands `charge` + ranged extra steps into an animation of the class's length. The rest is 4 to 7 steps for every melee, staff and bare-hand class, at most 5 for the bow and 16 less the ranged extra for the crossbow. The success message is drained 10 to 25 steps after the blow: trigger pass at step phase 6, reporter at phase 15, client one step later. So the hero can equip at once, except after a crossbow kill: 6, 3, 2 and 1 of 16 phases at distance 1, 2, 3 and 4 leave state 3. After a town SAVE and LOAD he always can: the drawable is new with state 0. Table `models.tsv`. The melee clause of the former headline is thereby narrowed. High for the numbers, Medium for the path.
 
 ### SHOP-346
 
@@ -3504,7 +3504,7 @@ census.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-364 | ROM1 merchant: a nod or a refusal waits until a running idle movement ends: up to 28 steps of at least 100 ms (2.8 s or more). A nod asked during a refusal goes on from its picture number, then the refusal plays whole. Leaving drops all. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| SHOP-364 | ROM1 merchant: a nod or refusal waits out a running idle movement (up to 28 steps of 100 ms or more). Leaving keeps the picture number: a shelf press soon after return can crash the game (Medium: read, not seen). | High / Medium | ● active (branch candidate, amended) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### SHOP-364
 
@@ -3524,15 +3524,15 @@ Windows `q7-*` of `evidence/windows.tsv`. Names as in `SHOP-ANIMATION-083`: idle
 
 **Confidence.** High for the steps, the order and the leaving. Medium for the fault: it is read from the slots, not seen.
 
-**Unknown.** What the fault shows. Run: EN original, any town, enter the shop, wait for the merchant to move by himself, leave in the second half of that movement, enter at once and press another shelf; watch for a stop of the program.
-
 **Extends.** `SHOP-ANIMATION-082`, `SHOP-ANIMATION-083`, `SHOP-ANIMATION-084`.
+
+**Amended.** EXP-0810. Leaving clears the running mark `+0x240` and frees the pictures, but the picture number `+0x254` stays. A press on another shelf before a new idle movement starts makes the nod go on from it. At 12 to 23 the draw reads an empty slot and address 0; at 24 to 27 it takes a flag or counter word as an address. Both end the program. At 11 the nod steps to 12 and ends properly. If an idle movement starts first the nod waits and plays whole. The chance of that rises with each 100 ms step: a press 1, 3 and 5 steps after the entry meets the old number with 0.60, 0.22 and 0.08 (`models.tsv`, last movement 6.2 s before). High for the path, Medium for play.
 
 ## Ten named questions about the first game (EXP-0784)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-376 | ROM1 Map Shop page with no living marked hero: the index -1 is kept as a word and read back as 65535. The page uses list element 65535, not the one before the first, and tests nothing. With no answer to 0x32 shelves and table stay empty. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| SHOP-376 | ROM1 Map Shop with no living marked hero: index -1 reads back as 65535 and a foreign word at list base + 262140 is called before the first frame; play stops there unless it is an object (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | SHOP-377 | ROM1: a take of n pieces cuts the shared piece at once, so all open instances have the lower count; the others are sent that shelf, the taker nothing. A request above the count takes the rest. A return that merges is told to the others. | High | ● active (amended, branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
 
 ### SHOP-376
@@ -3563,9 +3563,11 @@ Windows `q6-*` of `evidence/windows.tsv`. Opening: `R1315`, then the page's slot
 
 **Confidence.** High for the order, the store as a word, the missing tests and the four buttons. Medium for what follows from the foreign element.
 
-**Unknown.** The outcome in play. Run: a hosted map with a Shop, two heroes of one player, the marked one dead; step on the Shop with the other; note whether the page opens, whose pack it shows, or the text of the error.
+**Unknown.** The content of the heap word at list base + 262140. It lies outside the program; no run is asked.
 
 **Amends.** `TOWN-827`: its open case named the element before the first. **Extends.** `SHOP-202`, `SHOP-213`, `SHOP-PICKER-043`.
+
+**Amended.** EXP-0810. The order inside `R0705`: strip from element 0 (the living hero's pack), then the read at list base + 262140, the figure, the virtual call at `L23337` and the store of flag 8. The paint flag `+0x148` is set only after them, so no frame of the page is seen before the stop (Medium: the content of that word).
 
 ### SHOP-377
 

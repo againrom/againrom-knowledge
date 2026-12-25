@@ -182,7 +182,9 @@ nonzero entry argument and Player `+3d == 0`. Tavern's Human arm passes
 equip and its first-kind-41 Spell builder. Refusal or displacement can leave
 an item in the pack. These conditions amend the earlier composed entry
 result; later callbacks do not acquire a general carried-Weapon refresh rule.
-— ITEM-203, ITEM-197, ITEM-HUMEQ-030
+An armour or shield name that no row holds gives an empty item of type 0, which is
+refused when worn and goes to the pack.
+— ITEM-203, ITEM-197, ITEM-HUMEQ-030, ITEM-546
 
 Restoring an existing Human directly assigns the archived worn references
 and raw-appends the archived pack elements. Human LOAD rebinds its Humans
@@ -371,6 +373,7 @@ In an EN run a pickup put the item at the pack index the order carried (0 unscro
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+Of two copies of a new book one remains, one second apart or in quick succession; only two releases inside one pacer step use up both. (ITEM-353)
 
 ## Suitability bits of a shield and a weapon, and the quest documents
 

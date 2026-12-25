@@ -2499,7 +2499,7 @@ native audibility. Request tracing on press, Enter and Escape settles it.
 | DLG-ROLE-084 | With every companion joined and alive, `npc21` is the primary (Medium), `npc22` the mission-30 companion, `npc23` Naira or else Brian and Danath, `npc24` the mission-100 companion, joined by Brian or Rood Glaen for a male primary. | High / Medium | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
 | DLG-ORDER-085 | The live-actor walk returns the first passer in the client map's order: bucket `(runtime id >> 4) mod 17` ascending, newest insertion first within a bucket; which of two passing heroes speaks is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
 | DLG-TAGARM-086 | When a live companion answers, the `iamfemale`/`iammale` pages `m130/event01` 2, `m130/event03` 7 and `m130/event06` 2 match no tag, so those three dialogues end early on both roots (arm order of `DLG-TAGARM-027`, Medium). | High / Medium | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
-| DLG-PARTY-087 | Hero-band actors answer `npc21` to `npc24`; the class setter, called only from `L03117`, gives a mercenary no bit 0 and no other writer was classified (Medium); an absent or dead companion passes its pages on. | High / Medium / Unknown | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
+| DLG-PARTY-087 | Hero-band actors answer `npc21` to `npc24`, mercenaries do not (Medium); an absent or dead companion passes its pages on. One that found no place on the map is still sent to the client (High), before the first dialogue (Medium). | High / Medium | ● active (amended) | [EXP-0618](../experiments/EXP-0618-speaker-roles/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | DLG-NAME-088 | The dialogue panel prints no speaker name (Medium): its children are the portrait, text control and button, and no instance name opens the body of any of the 274 EN and 281 RU `npc21` to `npc24` tags. | High / Medium | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
 
 ### DLG-ROLE-083
@@ -2651,8 +2651,9 @@ never do: that rests on the setter's arms, the population fact about Humans rows
 unclassified remainder of `+0x18c` writers. Medium for the removal of a dead companion, which rests on the culls of `PARTY-CULL-004` and
 `PARTY-ENDCULL-026` without a traced death in a mission.
 
-**Unknown.** Whether a member the placement walk could not seat reaches the client's map. A
-save taken after an overfull placement settles it.
+**Unknown.** Any other writer of the class word `+0x18c`; the setter's remainder was not classified.
+
+**Amended.** EXP-0808 Q21. A failed search for a place is logged and the member is appended all the same (`L14155`). The world send of the entry (`L03115`) sends him whole, and the client makes his figure after the tests of owner, class and mask (`SAV-1118`). A dialogue is record 0xb6, sent by `R0188` from an instant (`L12409`) or from a cheat. Records go down one line in order (`R0217`), and a campaign's instants run in ticks, which start after the entry.
 
 ### DLG-NAME-088
 

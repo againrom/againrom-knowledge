@@ -141,8 +141,9 @@ With positive p14, duration D is u16(T(min(1.05^p*3*16,65000))) for id 15,
 or u16(T(1.025^p*p14*16)) otherwise. With no positive p14 but positive p11,
 D=u16((p11<<4)+floor((p<<4)/10)); otherwise D=0. If global dword L06743
 equals 4 and id is 20, the formatter replaces D with floor(D/7)+10. The
-displayed value is then D*0.0625. The meaning and ordinary-context reach of
-that global remain Unknown, so both variants are part of this contract.
+displayed value is then D*0.0625. The global is
+4 after own TCP/IP was chosen and stays so for the rest of the program's run
+(Medium for a campaign after it), so both variants are part of this contract.
 Exact native floating and one-decimal rounding boundaries remain unproved.
 — TEXT-132
 
@@ -238,7 +239,7 @@ automatically wrapping them by words. Long descriptions already carry these
 separators in both installed languages. — TEXT-HOVERPAINT-053
 
 This lifecycle is separate from introductory `text/tips/*.txt` panels, whose
-constructor, controls and persistent `TipsMode` gate are documented in the town
+constructor, controls and `TipsMode` gate (not saved on Windows NT: Medium, `TOWN-186`) are documented in the town
 claims. Disabling an introductory panel is not evidence that the hover
 controller's distinct enable field is disabled. `TOWN-184` is amended: only
 the room named in one aside of that claim is retracted, and the operand-order
@@ -270,4 +271,16 @@ when both apply. The Game Options receivers of `patch.txt` 52, 53 and 54 are Sha
 
 ## Unread routines of the client, seventh part (first game)
 
-- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together (TEXT-411, High / Medium).
+- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy would write before the buffer. No item of the shipped tables, maps or shops has more than 8, its name included (Medium: sources). Box and drag frame are never drawn together (TEXT-411, High / Medium).
+
+## ROM1 program paths
+
+The most property lines found below an item's name are 7: a shop weapon with three base lines, the
+heading and three effects or one spell, and one weapon of a campaign map. With the name that is 8
+lines, which fill the buffer exactly. Armour and shields give at most 6 (Medium: shipped tables,
+maps and shop taken as all the sources). (TEXT-411)
+
+After own TCP/IP was chosen, a campaign started in the same run of the program shows Stone Curse
+with the short duration (Medium). Start-up join and host by TCP pass 4 to the mode setter; the
+connection page passes the kind chosen. The end of a session does not write the global, so the 4
+stays. (TEXT-132)

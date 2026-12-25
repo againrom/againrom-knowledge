@@ -34,7 +34,7 @@ the primary does not.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1046 | After LOAD a Retreat unit's first policy call needs `+0xb388` or its Group's AI `+0x45` nonzero and group order 0; no actor `+0x3c`, `+0x4c` or progress test is on the read path. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
+| AI-1046 | After LOAD a Retreat unit's first policy call needs `+0xb388` or its Group's AI `+0x45` nonzero and group order 0; no actor `+0x3c`, `+0x4c` or progress test is on the read path. | High / Medium | ● active (amended) | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1047 | On the LOAD arm's new-session path `+0xb388` ends 0: base constructor `R0124` stores 0 there; the arm skips the build unless `[L00004]` is 0. | High / Medium | ● active (amended) | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
 | AI-1048 | On the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD is the AI slot at pre-increment counter 6 mod 16; the thread loop `R0075` has no modulo (`AI-904`) and is not excluded. | Medium | ● active (amended) | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
 | AI-1049 | In zone `L02478..L00612` three value-1 stores set `mover+0x98`, as `MAGIC-ACTGATE-079` states image-wide (Medium); no found call site lies in the progress 1 or 2 arms, so the tail sees the entry value. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
@@ -53,7 +53,7 @@ Window listings `experiments/EXP-0669-rom1-retreat-load/evidence/p1/listings/` `
 
 **Confidence.** High for the comparisons and jumps the three listings show. Medium for "no actor gate": the arm `L01795` and `R0100` rest on the older cards, and the caller set rests on `AI-780` (sweep `R0148` unreachable, wrappers without a found caller); the rel32 census `experiments/EXP-0669-rom1-retreat-load/evidence/p2/callers.tsv` lists five sites of `R0008` (`L14643`, `L14644`, `L14645`, `L14646`, `L00284`) and two of `R0023` (`L00282`, `L18964`).
 
-**Unknown.** Which Group bytes one native save of a Retreat unit holds: save one, read Group AI `+0x20` and `+0x45`, LOAD in a fresh process and log the first entry of `R0008` with its actor.
+**Amended.** EXP-0809. The saved bytes: the Retreat command (0x14) puts the units into a new Group with order 0, and nothing changes it, so AI `+0x20` is 0. For a Group of a human Player AI `+0x45` is 1 from the constructor and is never recounted. For a computer Group it is the count of the last pass, and its saved value has no effect: the first pass after LOAD recounts it (`L00164`, `AI-654`) before it reads it. So the first pass after LOAD, the sub-tick 6 modulo 16, calls the policy: with an enemy of positive health in his search square the unit gets a move away from the enemies; with none it asks for an ordinary victim.
 
 ### AI-1047
 
@@ -135,9 +135,9 @@ Composed from `AI-1049`, `AI-365`, `AI-364`, `AI-649`, `AI-798` and `SAV-1262`; 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1017 | A unit held by Stone Curse is neither refused nor skipped by a group Move: it joins the new group, counts in centre, spread test and rate, gets its own destination and pending Move, and can act on it once its progress-4 hold ends. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| AI-1017 | A unit held by Stone Curse is neither refused nor skipped by a group Move: it joins the new group, counts in centre, spread test and rate, gets its own destination and pending Move, and can act on it once its progress-4 hold ends. | High / Medium | ● active (amended) | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1018 | When an order's target id is in neither list at dispatch, the dispatcher leaves before the order arm, but after the listed units joined a new group of order 0 and `R0014` ran on each; their own states stay, and no new scroll is taken. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
-| AI-1019 | A group command whose first listed unit does not resolve (unknown player, id not in that player's list, or action 0x10) ends at once and no unit gets an order; a later unresolved unit is skipped and the rest are ordered. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| AI-1019 | A group command whose first listed unit does not resolve (unknown player, id not in that player's list, or action 0x10) ends at once and no unit gets an order; a later unresolved unit is skipped and the rest are ordered. | High / Medium | ● active (amended) | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 
 ### AI-1017
 
@@ -154,7 +154,7 @@ Listings `evidence/p1/listings/r-L08227.txt`, `r-R0079.txt` and `c-R0215.txt` (o
 
 **Confidence.** High for the resolver, the group store, the three setters' tests and the executor branches (listed instructions; EN and RU are one image). Medium for the composition over ticks: the byte table that maps progress 4 to `L00543` is `AI-512`'s read, `R0014` and the client paths before the builder are other claims' reads, and no original run was made. Medium that the kind read after the hold is the one the last pass stored: `AI-513` reads the group pass writing the pending kind during the hold, and whether that kind is this Move is Unknown.
 
-**Unknown.** Whether the pending Move is still the stored pending kind when the hold ends. Settle with the original: `rom.exe` EN, a mission with a mage holding Stone Curse and a party of three. Curse one party unit, order a formation Move of all three, save every second. The cursed unit's `ord+0x0a` should hold its own cell offset from the target at once, and it should walk there after the effect ends.
+**Amended.** EXP-0809. The held unit keeps its destination. The Move command leaves its Group at order 4. The pass of that order (`R0154`) stores pending 1 and stores `ord+0x0a` back into itself; it changes the order of a member only when he stands at his destination or when `mover+0x90` is set with his cell equal to `mover+0x76`, and the setter cleared `mover+0x90`. During the hold no step runs, so neither is met. On release progress returns to 0, and the next actor pass reads pending 1 with the old destination. One case replaces it: at the end of each Group pass a unit whose health is at or below `ord+0x44` (Wimpy) or `ord+0x40` gets a flight order when an enemy is near (`R0105`, `R0106`).
 
 ### AI-1018
 
@@ -189,6 +189,8 @@ Committed listing `EXP-0544` `w01-dispatcher.txt` (`L18741..L00533`) and `EXP-04
 **Confidence.** High for the branches and for the resolver body (listed instructions; EN and RU are one image). Medium for which play states leave an unresolved first id: the interval between the client's send and the dispatch was not measured, and the writers of action 0x10 are other claims' reads.
 
 **Unknown.** Settle with the original: `rom.exe` EN, two units selected, the one whose id the record lists first dying (action 0x10) in the tick of a Move click; the other should not move. With the roles exchanged it should move.
+
+**Amended.** `AI-1828` gives the rule for the first id of the record: bucket (id >> 4) mod 17 rising, in a bucket the newest drawable first.
 
 ## First-game combat: reach of a moving target, invisibility on attack, script defence, halving, hero corpse (EXP-0663)
 
@@ -741,7 +743,7 @@ Window `s-R0110` (`evidence/s2/p4/listings/`, ends at its range end) and `k-L183
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-862 | In six cast-chain windows (card) the five calls of the block builder `R0020` centre on the actor's own cell with a spell `+9` or order `+8` radius, none on a spell cell; six callees are read, nine direct callees unread (card). | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
-| AI-863 | A Prismatic Spray list-B entry is not selected while list A is non-empty: its score is the list-A score shifted left 8, at least 65536 unless the edge distance is a multiple of 256; selection needs below 65530 (Medium). | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
+| AI-863 | A Prismatic Spray list-B entry is not selected while list A is non-empty: its score is the list-A score shifted left 8, at least 65536 unless the edge distance is a multiple of 256; selection needs below 65530 (Medium). | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-864 | A refused reacquisition of an AI-owned unit stores `ord+8` = 0xb and calls `R0205`, an idle turn that stores `actor+0x54`, `ord+0x54` and facing byte `+1` and calls `R0056` (read by `AI-884`); `ord+0xc` is untouched. | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-865 | The in-position gate `R0041` passes when the direction helper `R0051` equals the actor's facing byte and the edge distance `R0036` is at most the reach byte; `R0247` stores nothing outside its frame in its own instructions. | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-866 | `R0035` returns slot `+4` of the cell record, which `TERR-CELLREC-146` names the domain 1 or 2 actor; a domain-3 actor (slot `+8`) is not returned, so the Heal list holds the caster only if it sits in slot `+4` (Medium). | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
@@ -749,7 +751,7 @@ Window `s-R0110` (`evidence/s2/p4/listings/`, ends at its range end) and `k-L183
 | AI-868 | The executor `R0016` holds two timer-import calls and two table jumps (targets unread); the admission `R0268` holds one `vt+0x1c` call, its callees `R0269`, `R0904`, `R0621` none; executor callees unread. | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-869 | A census of the 246 direct `disp:0x40` stores in `.text`: the 121 functions of the direct-edge closure of `calls.tsv` from the resolver `R0265` (depth 8) and the blow path above it hold only the resolver's two (Medium). | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-870 | The cast arm registers its area object through `R1113` and `R0647`, a list append with no virtual call in the code read; the DirectDamage slot `R0564` (identity from `UNIT-AREADIRECT-072`) subtracts `+0x94` in the stage call. | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
-| AI-871 | The object at `[L00004]` that the Spray scorer receives is allocated with 0xc320 bytes at both its constructing stores, so scratch `+0xd74` holds at most 11627 dwords; the capacity itself stays Unknown. | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
+| AI-871 | The Spray's pointer array holds 100: candidate 101 overwrites the return address and no victim is hit (read, no run). Scratch +0xd74 at [L00004] holds at most 11627 dwords; its own capacity stays Unknown. | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-872 | The cover and engage bodies read load none of `+0x94`, `+0x96`, `+0x54`, `+0x50`, `+0x42`, `+0x144`; the block builder appends the slot `+4` occupant of each cell, so a unit still in a cell record is a candidate (Medium). | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 
 ### AI-862
@@ -782,8 +784,7 @@ Listings `evidence/nav1/listings/h-R0109.txt`, `evidence/nav2/listings/h-53ddd0b
 **Confidence.** High for the arithmetic of the listings. Medium that no valid layout reaches 256: the footprint getter `vt+0x1c` is unread, and a total size of 1 or less would allow distance 256 (`v >= 65280` needs `(sizeA + sizeB) << 7 <= 255`). The scratch capacity at `+0xd74` stays Unknown.
 
 **Amended.** By `AI-871`: the scorer's receiver is the object at `[L00004]`, allocated with 0xc320 bytes, not the manager's size at `[L00285]`; the capacity stays Unknown.
-
-**Unknown.** Settle with the original: a Prismatic Spray caster with corpses in view, ten or more living enemies, and a candidate list longer than the scratch area; record which targets are struck. The scratch capacity needs the layout of the object at `[L00004]` between `+0xd74` and `+0xa9c4` (`AI-871`).
+EXP-0809. A list of 101 candidates never reaches the choice in use: `AI-871` closes the case.
 
 ### AI-864
 
@@ -905,7 +906,7 @@ Listings `evidence/nav6/listings/h-L18247.txt`, `h-L18248.txt`; `evidence/nav5/d
 
 **Confidence.** High for the allocation size and the receiver. Two limits: the census of stores to `L00004` is over absolute-address stores in `.text`, so a store through a register is not scanned; and the stored value is the return of the constructor `R0077` (unread), taken as the allocated pointer. The capacity is Unknown: the layout between `+0xd74` and `+0xa9c4` is unread, and the stack array of 100 entries in `R0109` is reached first by a list above 100 entries.
 
-**Unknown.** Settle with the original: a Spray caster against a list of at least 101 candidates; record the stack and the strikes.
+**Amended.** EXP-0809. The scratch capacity does not decide. The pointer array of `R0109` fills the frame up to the return address: the frame is 0x1e0 bytes, the array begins 0x190 below the return address and holds 100. Candidate 101, counted over list A and then list B, is stored over the return address; 102 to 105 over the four arguments. The routine then jumps to that unit's object instead of `L27895`. The rays are applied in the loop after that point, so no victim is hit, and the mana is already spent.
 
 ### AI-872
 
@@ -1425,7 +1426,7 @@ Existing-Player search `L00181..L00182` compares the incoming CString with Playe
 | AI-QUICKASSIGN-278 | F5–F8 reach map branches `L00191/L00192/L00193/L00194`, sending message `0x417`, slots 0–3 and the Ctrl latch to the spellbook controller at `campaign+0xec`. | High | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-QUICKINVOKE-279 | Plain quick-key message `0x417` copies a nonnegative stored index into controller `+0x60`; a negative value leaves it unchanged. | High | ● active (amended) | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-QUICKOWNER-280 | The reached quick-slot owner is the spellbook controller constructed by `R0083` and retained at `campaign+0xec`, not an actor/group-relative array. | High / Medium | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
-| AI-QUICKSAVE-281 | Original writer `R0084` emits controller offsets `+0x64..+0x70` in order as `SpellBook/Shortcuts`, kind 6 and 16 payload bytes: F5, F6, F7, F8 signed zero-based spell indices, with `-1` unbound. | High | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
+| AI-QUICKSAVE-281 | Original writer `R0084` emits controller offsets `+0x64..+0x70` in order as `SpellBook/Shortcuts`, kind 6 and 16 payload bytes: F5, F6, F7, F8 signed zero-based spell indices, with `-1` unbound. | High | ● active (amended) | [EXP-0273](../experiments/EXP-0273-quick-slots/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1282 | With the book open, the F5-F8 arm of `R0819` sends `0x417` to the popup and calls nothing else; `R0096` stores the slot's spell at `+0x60`, as book-cell click `R1209` stores its cell; neither body writes `view+0x99c` or `+0x74`. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
 | AI-1283 | A map click under the cast cursor builds order `0x1e`/`0x1f` (`0x25`/`0x26` with an item) for `+0x60`; the click's own tail closes the book only when `view+0x99c` is 5. Mode 0: book stays open is Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | AI-1284 | In the mission view's code, direct-displacement sweep of `.text`, the only nonzero store of `view+0x99c` is `R0097`; the `0x40f` toggle writes no mode. Block copies, computed addresses and the `0049xxxx` object are outside. | High / Medium | ● active (branch candidate, amended) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
@@ -1495,6 +1496,8 @@ Construction sets its four dwords `+0x64/+0x68/+0x6c/+0x70` to `-1`, separately 
 It separately emits current spell `+0x60` as `SpellBook/Pressed` and book visibility as `IsOpen`. Restore paths `R0098` and `R0099` read the array and copy four dwords to the same controller, without per-index validation; `Pressed` is separately restored. This identifies the four meanings left open by `SAV-ORIGFAULT-335`, not full malformed-save compatibility. All 27 preserved-root saves (EN 23, RU 4) have four `-1` slots and `Pressed=-1`; they contain no populated round-trip witness.
 
 **Confidence.** High for the bounded original save/load programme and exact corpus measurements. Populated-slot original reload behaviour and later invalid-value handling are unwitnessed; broader session persistence remains Unknown.
+
+**Amended.** EXP-0809. A populated save is read back in full: the resume opens the book, stores `Pressed` in controller `+0x60` and the four slots in `+0x64..+0x70`, then restores the selection. `+0x60` is written elsewhere only by the constructors, the messages 0x411 and 0x417, a click in the book and a right click (`MENU-065`). So the first left click on a target with a selected mage casts that spell (`L01352..L27896`); no choice is needed.
 
 ### AI-1282
 
@@ -1700,7 +1703,7 @@ Move `R0108` finishes with group order 4, so group dispatch no longer uses the p
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-SPRAY-266 | Prismatic Spray ranks the shared group candidate lists in their existing order, rather than performing a radius search. | High | ● active (amended) | [EXP-0243](../experiments/EXP-0243-prismatic-victims/) |
+| AI-SPRAY-266 | Prismatic Spray ranks the shared group candidate lists in their existing order, rather than performing a radius search. | High | ● active (amended) | [EXP-0243](../experiments/EXP-0243-prismatic-victims/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-SPRAY-267 | Only Prismatic Spray's secondaries pass the group visibility, first-member diplomacy/invisibility and corpse fallback gates; its primary bypasses them. | High / Unknown | ● active (amended) | [EXP-0243](../experiments/EXP-0243-prismatic-victims/) |
 
 ### AI-SPRAY-266
@@ -1710,6 +1713,8 @@ Move `R0108` finishes with group order 4, so group dispatch no longer uses the p
 **Confidence.** High. The direct caller, complete selector and complete builder already carried by `AI-GROUPSEE-068` distinguish this from an unordered set and a spatial-radius collector. The score-scratch capacity is explicitly outside the claim.
 
 **Amended.** By `AI-871`: the receiver of the scratch writes is the object at `[L00004]`, allocated with 0xc320 bytes; the capacity of `+0xd74` is bounded by 11627 dwords and stays Unknown.
+
+EXP-0809. The effect of a list above 100 is in `AI-871`: entry 101 replaces the return address.
 
 ### AI-SPRAY-267
 
@@ -1723,7 +1728,7 @@ Move `R0108` finishes with group order 4, so group dispatch no longer uses the p
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-INPUT-121 | The map's physical left contract is inactive-down-to-start, active-up-to-act. | High | ● active | [EXP-0190](../experiments/EXP-0190-combat-controls/) |
+| AI-INPUT-121 | The map's physical left contract is inactive-down-to-start, active-up-to-act. | High | ● active (amended) | [EXP-0190](../experiments/EXP-0190-combat-controls/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | AI-SELECT-122 | Mission selection has four exact forms, with a gate on both Shift forms. | High / Medium | ● active | [EXP-0190](../experiments/EXP-0190-combat-controls/) |
 | AI-PANEL-123 | The command-panel/key contract is: Attack mode 1 → target `0x19`, ground fallback move `0x16`; Move mode 2 → `0x16`; Guard immediate `0x17`; Defend mode 4 → target `0x1b`, ground no-op; Cast mode 5 → spell `0x1e/0x1f` or item `0x25/0x26`… | High | ● active | [EXP-0190](../experiments/EXP-0190-combat-controls/) |
 | AI-MINIMAP-124 | The 160x158 minimap acts on left DOWN, not up: default moves the camera `0x406`; move emits `0x16`; attack emits `0x19` on any non-zero cell object id and otherwise `0x1a`; defend emits `0x1b` only with an id… | High | ● active | [EXP-0190](../experiments/EXP-0190-combat-controls/) |
@@ -1736,6 +1741,8 @@ Move `R0108` finishes with group order 4, so group dispatch no longer uses the p
 `WM_LBUTTONDOWN` clips to the map and stores a marquee origin only while global `[L00210]` is zero; a repeated down while it is nonzero is a consumed no-op, and double-click aliases this same gate. `WM_LBUTTONUP` closes the marquee, updates the hit and reaches selection or the cursor command only while that global is nonzero. It does **not** call `ClipCursor(NULL)`: `R0111` passes the session rectangle at `session+0x6c0`. An up without an active marquee skips clipping, hit update, selection and cursor action, but the later selected-item placement arm still runs when `session+0x3cc` is nonzero, emitting `0x23` for the `item+6 == 0xffff` branch or `0x22/0x32` through the alternate transfer builder. The threshold is `screenW*10/640` = 10/12/16 pixels. A rectangle strictly beyond it goes to selection; it is not discarded. At equality the result depends on whether the caller entered selection for another reason, because the outer test is `>` while the selection routine's click test is `<`
 
 **Confidence.** High (the physical vtable slots, both `[L00210]` gates, post-gate selected-item branches/opcodes, the bytes that pass the address at offset `0x6c0` to `ClipCursor` and both threshold comparisons are read end to end and raw-asserted)
+
+**Amended.** `AI-1829` answers which release is a box and which a click for each kind of press: the press stores its corner only.
 
 ### AI-SELECT-122
 
@@ -2330,7 +2337,7 @@ All **28 campaign maps agree placement for placement, group for group and opcode
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-CLICK-050 | A map click is turned into an order by the CURSOR it was made under, not by what it hit — and the attack cursor is the only one that produces two different orders. | High | ● active (partially retracted) | [EXP-0109](../experiments/EXP-0109-attack-order/), [EXP-0190](../experiments/EXP-0190-combat-controls/) |
+| AI-CLICK-050 | A map click is turned into an order by the CURSOR it was made under, not by what it hit — and the attack cursor is the only one that produces two different orders. | High | ● active (partially retracted, amended) | [EXP-0109](../experiments/EXP-0109-attack-order/), [EXP-0190](../experiments/EXP-0190-combat-controls/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | AI-CLICK-051 | What an attack order carries, from its producer: one static command record, a target actor id, and every selected unit by id. | High / Medium | ● active (amended, superseded) | [EXP-0109](../experiments/EXP-0109-attack-order/) |
 | AI-CURSOR-052 | The hostility test happens at HOVER, one step before the click, and it reads a view-side row rather than the session's diplomacy matrix. | High | ● active (amended, partially retracted) | [EXP-0109](../experiments/EXP-0109-attack-order/), [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-PANEL-053 | Ordering an attack takes two clicks, and the first one only ARMS a mode | High | ● active (partially retracted, superseded) | [EXP-0109](../experiments/EXP-0109-attack-order/), [EXP-0110](../experiments/EXP-0110-order-gates/), [EXP-0190](../experiments/EXP-0190-combat-controls/) |
@@ -2351,6 +2358,8 @@ The EN and RU `rom.exe` are one image (SHA-256 `942e9b72…`), so their agreemen
 on this code read is not independent corroboration.
 
 **Amended.** Partially retracted by EXP-0190. The drag-discard clause only — the cursor arms, attack fallback and absence of a click-time diplomacy test stand: `R0211` sends a rectangle whose width or height is strictly greater than the threshold to `R0212`, and that routine performs rectangle selection (refuted, EXP-0190). `retracted.md` holds the full entries.
+
+**Amended.** `AI-1829`: the cursor compared is the one looked up again at the release point, not the one shown at the press.
 
 ### AI-CLICK-051
 
@@ -2431,8 +2440,8 @@ Fourteen instructions, read whole: `R0228()` returns a block whose `+0x14` holds
 | AI-PANEL-061 | `view+0x144` is a selection-derived flags word rebuilt on every selection change, and only two of its six bits reach the panel — one of them ownership. | High / Medium | ● active (partially retracted) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-MINIMAP-062 | There is a second click surface, it is the SMALL-cursor one, and its gates are not the map click's. | High | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-SURFACE-063 | The complete producer census: exactly three input surfaces reach the order-builder family, plus one producer with no cursor arm at all. | High / Medium | ● active (partially retracted, superseded) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
-| AI-FANOUT-064 | One order carries at most 253 unit ids and the 254th is dropped in silence. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
-| AI-SELECT-065 | `view+0x9b8` is a `CMapWordToPtr` from unit id to object, not an array, and the order carries every entry the per-object flag `+0x7c` marks. | High / Medium | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
+| AI-FANOUT-064 | One order carries at most 253 unit ids and the 254th is dropped in silence. | High | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| AI-SELECT-065 | `view+0x9b8` is a `CMapWordToPtr` from unit id to object, not an array, and the order carries every entry the per-object flag `+0x7c` marks. | High / Medium | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 
 ### AI-KEYMOD-059
 
@@ -2496,6 +2505,8 @@ That is very likely not an *order* at all: `AI-CMD-032` has the order space's `0
 
 **Confidence.** High (the routine is read end to end; the guard, the stride, the base displacement and the increment are four cited instructions in one fourteen-instruction body, and `0xfd` is an immediate in the image, not a derived figure). The alternative ruled out — that the ceiling is a buffer size checked elsewhere — is excluded by the guard being inside the append itself and by the count's width being one byte
 
+**Amended.** `AI-1828` gives the walk that decides which 253 units are named: buckets of the id, newest first, whatever the order of picking.
+
 ### AI-SELECT-065
 
 The layout is fixed by three independent uses rather than asserted: `R0213`, `R0234` and `R0212` all reach it by adding `0x9b8` to the view pointer and then read `+0x04` as a bucket **array of pointers** (the element read at `L00729`), `+0x08` as the **bucket count** they compare an index against, and the assoc's `+0x00` `pNext` / `+0x04` `nHashValue` / `+0x08` `key` (a `WORD`) / `+0x0c` `value` — MFC's `GetNextAssoc` walk, bucket chain then forward scan. `m_nCount` is therefore `0x9b8 + 0xc` = **`view+0x9c4`**, and that is exactly the field all three feed to the inlined `GetStartPosition` idiom that turns a non-zero count into all ones (`L00626`, `L00730`, `L00731`), which yields `-1` for a non-empty map and `0` for an empty one.
@@ -2505,6 +2516,8 @@ The layout is fixed by three independent uses rather than asserted: `R0213`, `R0
 **Confidence.** High for the container's identity and layout (three routines reach it independently, each read at instruction level, and the `m_nCount` displacement is confirmed by arithmetic — `0x9b8 + 0xc` — against the field the `GetStartPosition` idiom actually loads, which is a check the layout could have failed). **Medium** for the writer set: `disp:9b4` gives `view+0x9b4` two stores over 123 hits / 78 owners / 0 orphan, but `disp:9b8` returns only **3** hits and none in the input path, because adding the constant 0x9b8 to a base carries it as an immediate — the readers are visible only to `imm:9b8` (51 hits). **Inferred, not established**: that `obj+0x7c` means *selected*. It is the flag the builder filters on; `disp:7c` is 790 hits over 433 owners, too common a displacement to close by sweep
 
 **Amended.** By `UNIT-440`: that `+0x7c` means selected is established by the calls of the selection routine `R0212`, which clear, set and toggle it.
+
+**Amended.** `AI-1828`: the table holds every drawable, not the selected ones alone; the selection is the flag `+0x7c`. Its bucket count stays 17.
 
 ## Facing before a strike
 
@@ -9474,8 +9487,8 @@ to every cast. No original run was made.
 |---|---|---|---|---|
 | AI-672 | The read engage writer selects pending 5, standing acquisition and reacquisition select 6; class and weapon tables do not partition those local physical routes. | High / Medium | ● active | [EXP-0596](../experiments/EXP-0596-attack-facing/) |
 | AI-673 | At progress zero, suppressed row 6 loads no attack and preserves facing on the quiet-tail path; running progress 1/2 bypasses pending rows. | High / Medium | ● active | [EXP-0596](../experiments/EXP-0596-attack-facing/) |
-| AI-674 | The read unit-shot producer starts at shooter raw x/y plus class ShootOffset-minus-Center times 8; successful driver lookup aims at the target cached centre. | High | ● active | [EXP-0596](../experiments/EXP-0596-attack-facing/) |
-| AI-675 | The normal actor-target spell producer starts from caster cached centre plus its class offset and initializes aim from the target cached centre and height. | High | ● active | [EXP-0596](../experiments/EXP-0596-attack-facing/) |
+| AI-674 | The read unit-shot producer starts at shooter raw x/y plus class ShootOffset-minus-Center times 8; successful driver lookup aims at the target cached centre. | High | ● active (amended) | [EXP-0596](../experiments/EXP-0596-attack-facing/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| AI-675 | The normal actor-target spell producer starts from caster cached centre plus its class offset and initializes aim from the target cached centre and height. | High | ● active (amended) | [EXP-0596](../experiments/EXP-0596-attack-facing/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### AI-672
 
@@ -9568,10 +9581,7 @@ direct shooter-footprint term or unadjusted target fine-point aim in these
 named paths. No assertion of global writer coverage, pointer alias immunity
 or runtime cache freshness is made.
 
-**Unknown.** Native first visible origin, cache freshness and impact pixel.
-Capture a physical Bat_Sonic shot on EN mission 120, recording class/facing,
-raw and cached points, producer stores, first driver and first draw. That
-trace settles whether current raw and cached coordinates agree at release.
+**Amended.** EXP-0810. The producers count the flight in steps: `R0603` stores distance / 200 at `+0xa0`, `R0620` distance / 200 for picture 10 and distance / 384 for picture 12; a cell is 256 units, a pixel 8. The driver runs in the map step of the release, so the first picture shows the shot one step on. With d the distance in units and n = d / 200 truncated, the step is d / n for d of 200 or more: 25 to 30 pixels from 1000 units on, up to 49 below 400 units, toward the target's centre. A target that moves shifts the aim by its own step / n, less than 1 pixel for n of 5 or more. The last step, n = 1, ends exactly on the target's centre `+0x58`/`+0x5c` of that call. High for the arithmetic, Medium for the picture (one step per picture).
 
 ### AI-675
 
@@ -9596,11 +9606,7 @@ Complete producer, position helpers and geometry listings support the named
 operand flow; MAGIC-261 supplies the previously measured offset branches.
 Alternate producers and cache scheduling are outside this positive claim.
 
-**Unknown.** First visible frame, refreshed-cache timing and actual impact
-pixel. An original actor-target Fire Arrow trace with a multi-cell target,
-plus Fire Ball as a point-target control, must record producer/driver/draw
-points and the target raw/cached geometry. A mission-120 owner fixture
-with that cast opportunity would settle the visible comparison.
+**Amended.** EXP-0810. The producers count the flight in steps: `R0603` stores distance / 200 at `+0xa0`, `R0620` distance / 200 for picture 10 and distance / 384 for picture 12; a cell is 256 units, a pixel 8. The first picture shows a Fire Arrow one step on: 25 to 30 pixels at 4 cells and more. A Fire Ball: d / n with n = d / 384, 48 to 58 pixels from 1920 units on. Both end on the aim point; with an actor target that is his centre of that call. High for the arithmetic, Medium for the picture.
 
 ## Spell-weapon attack control dependence
 
@@ -10695,7 +10701,7 @@ the remaining overlap/address-formation population and computed write routes.
 | AI-751 | Of four Guard pursuers that still saw the teleported unit, three walked on and one held the target without a step; the three Mover goals took the new cell 17 to 51 sub-ticks later (EN, hops of 2 and 3 cells). | Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
 | AI-752 | A Guard group drops the hero on a pass where no member sees it: kind 1 to each post, assigned target 0, `ord+0x0c` kept; three EN drops all preceded the relocation, so a teleport out of sight is Unknown. | Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
 | AI-753 | A pursuer struck before the target teleports keeps the pre-teleport cell in `ord+0x58` until the next blow, its stamp count continuing; sight at a pass is not a function of the offset alone (EN, Guard). | Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
-| AI-754 | After a teleport from out of sight into a Guard group's sight, the group engaged at the first group pass, 6 sub-ticks after the relocation (EN, one observation). | Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
+| AI-754 | After a teleport from out of sight into a Guard group's sight, the group engaged at the first group pass, 6 sub-ticks after the relocation (EN, one observation). | Medium | ✔ promoted (amended, branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### AI-750
 
@@ -10785,6 +10791,8 @@ at 12694 and re-engaged at 12710 as the near member moved between seen and unsee
 **Confidence.** Medium: one relocation into sight.
 
 **Unknown.** A second relocation into sight from a pursuit already dropped by the same group.
+
+**Amended.** EXP-0809. The second meeting on the way home is read: MOVE-435.
 
 ## A fleeing party and Guard mages in two saves
 
@@ -13371,7 +13379,7 @@ enumerated (no dword in the image equals an entry). Its Medium for later stages 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1273 | A second scroll read while walking to a first scroll's target meets the helper's unguarded `+0x64` compare: 0 reads address 8; another spell id leaves the first scroll lost and its pending Spell replaced; the same id returns it. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+| AI-1273 | A second scroll read while walking to a first scroll's target meets the helper's unguarded `+0x64` compare: 0 reads address 8; another spell id leaves the first scroll lost and its pending Spell replaced; the same id returns it. | High / Medium | ● active (amended) | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1274 | With three scrolls, a second read during the first cast's wind-up and a third before the second installs give two casts and no mana; a third read after that install and before its admission gives three casts and mana once. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
 
 ### AI-1273
@@ -13415,17 +13423,15 @@ helper `R0014`, the actor setter `R0011` and the action body `R0037`), EXP-0545
 the hero carries depends on its history (other writers of `+0x64`: `AI-609`, Medium), the pending kind is rewritten by
 the group pass (`AI-491`), and the pack arithmetic of the take and the return is `AI-1222`'s Medium.
 
-**Unknown.** The outcome of the read at address 8 (no exception handler was read). Settle with the original: a hero
-mage that has not cast since the mission start reads a scroll of a long-cast spell at a unit beyond its reach, then
-reads a second scroll of the same spell while walking; record whether the program faults, then the pack's scroll
-count, the casts that land and the mana, per tick. Repeat after a book cast of another spell and after a book cast of
-the same spell. A move order given during the walk reaches the same read.
+**Unknown.** What the system does with the unhandled read is seen in `AI-1644`: the program ends.
 
 The helper runs before the opcode arm for every order (`AI-490`), so these outcomes follow any order given while
 `+0x68` holds a scroll and the action word is not `0xd` or `0xe`; the second scroll is the case read here.
 
 **Amends.** `AI-490`: the compare dereferences `+0x64` unconditionally. `AI-1222`: its case set is extended to the
 walking case. **Extends.** `AI-357`, `MAGIC-317`, `AI-489`, `AI-1261`, `AI-1163`, `AI-609`.
+
+**Amended.** EXP-0809. The matching case is read whole. After a book cast `actor+0x64` holds the book's own Spell object (`L16967` takes the pointer from the book). A scroll of the same spell is then returned to the pack, and the helper deletes that object (`L21190..L21191`). The book keeps the pointer (`R0017` reads it from the array at `actor+0x140`), so the next use of that spell from the book reads freed memory.
 
 ### AI-1274
 
@@ -14883,7 +14889,7 @@ hero 3 cells away, logging `R0106`'s return and the list count; then end its pur
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1360 | A Stand Ground setter replacing pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player path the dispatcher helper `R0014` runs first and may clear `+0x64`, `+0x68`. | High / Medium | ● active (amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1360 | A Stand Ground setter replacing pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player path the dispatcher helper `R0014` runs first and may clear `+0x64`, `+0x68`. | High / Medium | ● active (amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### AI-1360
 
@@ -14912,15 +14918,13 @@ claims) and for the fields the scroll order writes (`AI-357`). Medium for the pl
 while row 8 or 9 is pending (0, or a Spell retained from an earlier cast) decides between the clear, the message and
 the read of address 8, and that state is not read here. The virtual calls under `R0046` (`AI-531`) are not read.
 
-**Unknown.** What a read of address 8 does in the original. Settle with the original: give a mage two scrolls, read
-one at a far target, issue Stand Ground before the cast starts, and record `actor+0x44`, `+0x64`, `+0x68` and the
-inventory before and after; repeat with a computer group whose order 3 setter runs.
-
 **Amends.** `AI-351`: its Unknown on `R0072` is answered by `AI-531` (an Amended line there). **Extends.** `AI-352`,
 `AI-357`, `AI-490`. Root: EN `rom.exe`; the RU image has the same SHA-256.
 
 **Amended.** By `AI-1644`: the read of address 8 faults and ends the program (EN run; the scroll's effect list was made by writes). In that run `actor+0x44`
 read 0 during the approach, before Stand Ground, so the parked Spell this card places there was not found; the store that empties it is unread.
+
+EXP-0809. `+0x64` during the approach is 0 for a mage who has not cast since his construction or LOAD or whose last cast was a scroll or a staff, and the book's Spell after a book cast. The parked Spell is not in `+0x44` then: the setter has moved it to order `+0x30` (`L19557`, `L19559`).
 
 ## Dead actors on the on-map list and LOAD (EXP-0713)
 
@@ -15139,7 +15143,7 @@ host and 3 for a server (Medium for the session names).
 | AI-1400 | The guard post block `R0020` lists the centre cell, then rings 1..r; ring k walks i = -k..k: keys +k·256+i, -k·256+i, then (abs i < k) i·256+k, i·256-k; one record per cell, tail-appended | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | AI-1401 | The defeat reporter's -50 (`L06591`) walks only the reporting Player's own list at `Player+0x20`, head to tail, and stores health word `+0x94` = -50 in each element | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | AI-1402 | `R2284` (`R2284`) has two direct callers, the record destructor `L16017` (on its `+0x24` list) and the destructor `L16018`; no direct caller is in an order, group or per-tick routine | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
-| AI-1403 | Helper `R0014` reads byte `+8` of `[actor+0x64]` with no null test and no exception frame, so 0 reads address 8; the image's top-level filter `L22304` handles only C++ throws | High / Medium / Unknown | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| AI-1403 | Helper `R0014` reads byte `+8` of `[actor+0x64]` with no null test and no exception frame, so 0 reads address 8; the image's top-level filter `L22304` handles only C++ throws | High / Medium / Unknown | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### AI-1400
 
@@ -15227,10 +15231,9 @@ Listings `evidence/nav/p2/q16-helper-R0014.txt`, `evidence/nav/p4/q16-filter-L22
 **Confidence.** High for the unguarded read and the filter body. Medium that nothing handles the fault: the
 exception frames on the call chain from the dispatcher to the thread start were not enumerated. Unknown at runtime.
 
-**Unknown.** Whether the process ends. Settle with the run named for the same read: a hero that has never cast
-reads a scroll whose target is out of reach, then a second scroll while walking, logging whether the process ends.
-
 **Amended.** The frames from the actor pass to the program entry are listed in `SESS-238`: one catch-all that rethrows, the window wrapper `L12198` whose only catch takes `CException*`, and an entry filter whose table gives the access violation `0xc0000005` the default action (0), so the error goes on to the system filter.
+
+EXP-0809. A mage without an earlier cast holds 0 there: the constructor `R0185` stores it, and no other routine but a cast sets it. `AI-1644` saw the program end.
 
 ## Trigger binder: what selects each first-pass Group `+0x48` store (EXP-0716)
 
@@ -15268,7 +15271,7 @@ access pattern; the resolver `R0421` and the meaning of `[ebp-0x40]` were not re
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-1440 | ROM1, in the two censuses: no dword or immediate or absolute operand points into `R0042..R0004` except the executor's two calls of `R0042` and branches inside the range; none equals a piece start after `L19329`. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
-| AI-1441 | ROM1 AI driver `R0076` calls the Group dispatcher in one call for each Group that passes the `session+0xb388` / +0x45 gate; on the counter route it runs only at counter low 4 bits 6, so those calls share one phase of 16. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| AI-1441 | ROM1 AI driver `R0076` calls the Group dispatcher in one call for each Group that passes the `session+0xb388` / +0x45 gate; on the counter route it runs only at counter low 4 bits 6, so those calls share one phase of 16. | High / Medium | ● active (amended) | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### AI-1440
 
@@ -15307,7 +15310,7 @@ lands at the next counter value whose low four bits are 6, the same value for al
 **Confidence.** High for both bodies, read from instructions; the walk has no other exit than its two loop tests.
 Medium that the counter route is the only route into `R0076`: its callers were not censused here.
 
-**Unknown.** Which Groups hold +0x45 = 0 (a human participant's Group would then get no AI call, so no reissue).
+**Amended.** EXP-0809. The recount `L00164` skips every actor whose Player has `+0x28` = 0 when it clears and when it counts, so a human Group keeps the 1 of the constructor and gets its call on every pass. A computer Group holds 0 when no member stands near a human unit and its AI `+0x48` is 0.
 
 ## Executor turn calls, structure targets in state 3 and the Alt+U report (EXP-0721)
 
@@ -15808,7 +15811,7 @@ registered and passes the list builder's flag test (`AI-923`), and that the mage
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1538 | First game: an escort whose subject has action 0x10 is stood down on its first group-order-0 pass: command state 0xc, post word = own cell, pending 0, `ord+0x10` kept; the same call then runs the acquisition. | High / Medium | ● active (branch candidate) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md) |
+| AI-1538 | First game: an escort whose subject has action 0x10 is stood down on its first group-order-0 pass: command state 0xc, post word = own cell, pending 0, `ord+0x10` kept; the same call then runs the acquisition. | High / Medium | ● active (amended, branch candidate) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1539 | First game: the strike distance `R0247` has three direct callers, all in the strike. The edge gap `R0036` has 12 direct sites, in targeting, gate, walk and score; the cell distance `R0162` has 14, in group and order routines. RU. | High / Medium | ● active (branch candidate) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md) |
 | AI-1540 | First game, held adjacent attack: `actor+0x6c` ends its updates as C, C-1 .. 1, then r on the blow update, r-1 .. 0, then 0 and C again (these two Medium). C is the charge byte `+0x134`; r is `+0x135` plus 0..3 plus a penalty. | High / Medium | ● active (branch candidate) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md) |
 | AI-1541 | First game: a hostile's death does not end an explicit Retreat (Medium in play). The stand-down tests name a dead object only for states 3, 8 and 0x11; state 0x16 counts living hostiles each pass and, with none, runs the acquisition. | High / Medium | ● active (branch candidate) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md) |
@@ -15842,14 +15845,15 @@ match, and the escort arm runs for it.
 **Confidence.** High for the tests, the stores, their order and the dispatch (table and target body are committed). Medium for the state after a LOAD: it needs the saved subject to hold action 0x10
 and to be in the object map, and a group whose order is 0; no save was read and nothing was run.
 
-**Unknown.** What the read of `+0x54` returns when the saved word is not in the map. Run: RU `rom.exe`, a mission with a hero escorting a unit that is killed; save with the body on
-the map, load, and record `actor+0x50`, `ord+0`, `ord+8`, `ord+0xc` and `ord+0x10` of the escort after each of three group passes.
+**Unknown.** The dword at the saved address + 0x54 in the new process. It is decided by the address space of the machine, not by the program. Run: a save whose escort names an address that no saved object had; read the exception address or `actor+0x50` after the first pass.
 
 **Amends.** AI-FOLLOWDEATH-119 (its "only test is on a different state" and its prediction that the escort keeps the order), AI-438 (its missing writer for the subject's death).
 
 **Builds on.** AI-1146, AI-642, AI-636, SAV-1262.
 
 **Evidence.** `experiments/EXP-0749-both-ai-1/evidence/native/q01-rom1/`.
+
+**Amended.** EXP-0809. On a map miss nothing clears the order. `R0170` keeps the saved number, `L19520` reads `[number+0x54]` with no test, and state 8 or 0x11 is left only when that dword is 0x10. A killed subject is no miss: its body is on the saved dead list, so its key is in the map.
 
 ### AI-1539
 
@@ -16751,13 +16755,13 @@ cast (`MAGIC-TELEPORT-370`).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1638 | EN run: a mage with a standing attack order casts once at a cell (also his own cell) and goes back to his first victim with no new order; without an attack order, after one cast at a cell, he stands until an enemy comes near. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1638 | EN run: after one cast at a cell a mage with an attack order attacks his first victim again with no new order; by reading, only if that is the nearest visible enemy in reach (AI-1670). Without an order he stands. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1639 | EN run: one hero mage of mission 141 without his staff took an attack order and stood 9 to 15 s, at a monster 22 cells off and a companion 4 cells off or adjacent. The order stayed; the attack began when the staff was put back on. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | AI-1640 | ROM1: a unit with a book but no Heal that defends a hurt unit faults at `L18495` and the program ends; while the defended unit is whole it follows normally. The Heal record was removed by a write (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | AI-1641 | EN run: a summoned bat ordered to attack a companion exactly under it did not move: it turned to heading 0xE0, the direction byte for a zero offset, and struck from where it was; no pursuit cell was chosen. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
-| AI-1642 | EN run: one book order of Fire Arrow or Fireball is one cast (one mage); a living Fire Arrow target got no repeat. A Heal order gave three casts. A target written dead on the mage's walk into range gets one cast at its body. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1642 | EN run: one book order of Fire Arrow or Fireball is one cast (one mage); a living Fire Arrow target got no repeat. A Heal order gave three casts. A target written dead on the mage's walk into range gets one cast at its body. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1643 | EN run: a Move with cell `ord+0x0a` written to 0 on the walk goes on past the ordered cell (17,66 to 34,52 in 10 s); the word stayed 0. The aim cell 0,0 is read from AI-1473, not observed (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
-| AI-1644 | ROM1: a Stand Ground given to a mage who walks towards the target of a scroll ends the program: the scroll's return reads through `+0x64`, which is 0 then, at `L21185`. The scroll's effect was written (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1644 | ROM1: a Stand Ground given to a mage who walks towards the target of a scroll ends the program: the scroll's return reads through `+0x64`, which is 0 then, at `L21185`. The scroll's effect was written (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### AI-1638
 
@@ -16775,9 +16779,9 @@ loading a save of another program; party values are not facts of the original.
 **Confidence.** Medium: one mage, one mission, one run; the victim's health and maximum were writes of 9000. The install pass and the held victim are read in
 `AI-1293`.
 
-**Unknown.** A victim out of the reach of the staff after the cast. The same after a cast at a unit (the aim the question names first).
-
 **Extends.** `AI-1293`.
+
+**Amended.** EXP-0809. Both open cases are closed by `AI-1670`. A cast at another unit and a cast at a cell end alike in state 0xc with pending 0 and no victim. The old victim is attacked again only when he is the nearest visible enemy within the reach byte `actor+0x12c`; outside that reach the mage does not follow him.
 
 ### AI-1639
 
@@ -16840,9 +16844,9 @@ mission word and start cell. Party from a save the original wrote after loading 
 
 **Confidence.** Medium: one mage, one run; the death was a write, not a blow of a companion.
 
-**Unknown.** A target whose body is gone before the mage is in range.
-
 **Extends.** `AI-1293`.
+
+**Amended.** EXP-0809. A target whose body is gone is answered by MAGIC-949: the object stays on the dead list with its last cell, the mage walks there and casts once.
 
 ### AI-1643
 
@@ -16873,10 +16877,9 @@ Launch 12, mission 10. Rows Q8 of `evidence/runs/readings-e.tsv`; window `R0014`
 **Confidence.** High that the routine reads through `+0x64` with no test and that the fault ends the program: window and run agree. Medium for play: one order, and the
 scroll's effect list was made by writes.
 
-**Unknown.** The same with a scroll from a shop or a sack: it would show whether `+0x64` is 0 on every approach. Whether the scroll comes back when `+0x64` holds the Spell of the
-scroll. The store that empties `+0x44` before that moment. Setup: a mage, a SAVE with two scrolls, LOAD, an order at a cell out of reach, T within 1 s, no write.
-
 **Extends.** `AI-1360`, `AI-490`, `AI-617`.
+
+**Amended.** EXP-0809. The source of the scroll makes no difference: the helper asks only for the effect kind 0x29 and for a class byte `+0x44` other than 2, and reads nothing that tells where the scroll came from. The store that empties `actor+0x44` is `L19559` (unit target) or `L20872` (cell target), in the setter of the same command. The scroll comes back when `+0x64` holds the Spell of the same id from a book cast (`AI-1273`).
 
 ## A Group Move and its member destinations (EXP-0778)
 
@@ -17001,3 +17004,50 @@ Windows `q1-*` of `evidence/windows.tsv`; census `q1-callers`.
 **Unknown.** None that the question asks.
 
 **Extends.** `AI-ACTIVITY-324`, `AI-653`, `TERR-SIGHT-116`.
+
+## Units left out of one order; box and click on the map (EXP-0811)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1828 | ROM1: an order names the first 253 selected units by the walk of the drawable table: (id >> 4) mod 17 rising, newest first, not pick order. Ids 1 to 254 entered in rising order: unit 240 gets no order. | High | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| AI-1829 | ROM1: a left press on the map reads nothing under the pointer. At the release a box over 10 pixels wide or high (12, 16 at the larger screens) selects; a smaller one acts by the cursor at the release point. A box never gives an armed order. | High | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+
+### AI-1828
+
+- Selection sets the flag `+0x7c` of a drawable and adds nothing to a list. The builder `R0215` walks the table `view+0x9b8` of all drawables
+  and hands each flagged id to `R0092`, which takes 253.
+- The bucket of an id is ((id & 0xffff) >> 4) mod 17. The count 17 is set in the constructor `R0391`, and the one other store, in `R0509`, keeps
+  it. A new entry goes to the head of its chain.
+- So the units left out are the last selected ones of this walk, whatever was picked first.
+- Case of the question: ids 1 to 254 registered in rising order. The walk is 15..1, 31..16 and so on to 254..240. The one unit without an order is 240.
+  Registered in falling order it is 254. From id 272 on the buckets are used again: with ids 1 to 300 the 47 units 224..238 and 240..271 get none
+  (239 is named).
+- The first id of the record is the first of the same walk; it decides whether the command runs at all (`AI-1019`).
+
+**Confidence.** High: the walk, the insertion, the count and the cap are read whole. The numbers come from a model of the walk (`evidence/models.txt`).
+
+**Amends.** `AI-FANOUT-064`, `AI-SELECT-065`, `AI-1019`.
+
+### AI-1829
+
+- **Press** (`L22931`, also the double click `L25084`). It limits the pointer to the map, stores both corners and sets the flag `[L00210]`. There is
+  no hit test, no selection and no order. What lies under the press is stored nowhere.
+- **Release** (`R0239`). It clears the flag, looks up the thing and the cursor under the release point anew (`R0219`) and calls `R0211`.
+
+| Release | Nothing armed | Armed order |
+|---|---|---|
+| box: width or height above screen width x 10 / 640 | selection by the box (`R0212`) | the same selection; the order is not given |
+| click over an own unit | selects it; with Ctrl held attack, with Alt move | the armed order on it |
+| click over an enemy | attack | the armed order on it |
+| click over a sack | pick up when one own human is selected; else move there | the armed order at the point; Defend sends nothing |
+| click over empty ground | move | the armed order at the point; Defend sends nothing |
+
+- The four presses of the question (own unit, enemy, sack, ground) therefore give one and the same table: only the release point and the box size count.
+- With no own unit selected (`view+0x140` = 0) every click goes to the selection routine.
+- After a click an armed mode is cleared. After a box it is cleared only when `R0212` runs to its tail (`L27897`). A box over no own unit without
+  Shift returns before it, so the order stays armed.
+- At a size exactly on the limit the release counts as a click, since `R0211` asks for more than the limit.
+
+**Confidence.** High: the press, the release, the hover choice and the click handler are read whole.
+
+**Extends.** `AI-CURSOR-052`, `AI-CURSOR-126`. **Amends.** `AI-INPUT-121`, `AI-CLICK-050`.

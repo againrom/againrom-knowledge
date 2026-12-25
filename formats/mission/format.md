@@ -144,7 +144,7 @@ no trigger names the map's LOSE node, and only a saved Outpost `+0x8c` could run
 it. The reporter runs once per full tick (992 ms at the default speed), so a SAV
 that already meets a reporter arm fails at the first pass. A failure about 10 s
 later needs a change after LOAD, such as the primary's death or an actor's death in
-the teardown, or a panel delay that was not measured (`MISSION-098`).
+the teardown, or a panel delay that was not measured (`MISSION-098`). Within a full tick the death teardown comes first, then the reporter's test of the primary, then its loss counter.
 
 The teardown's message has no latch test and no test for the primary. In mode 0 each teardown (health -10 or less) of an actor of
 type `0x21..0x3f` whose Player has `+0x28 == 0` sends it, so a companion's teardown loses the mission and several teardowns
@@ -408,6 +408,7 @@ This local predicate does not establish every town-return callback or a complete
 Group reorder/rebuild rule. Those wider boundaries remain Unknown. — PARTY-042
 
 The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).
+The drop word of a joiner stays 0; he starts on a random entry of the drop list, and every shipped map has one entry. (SESSION-126)
 
 A placed unit with its own start cell is placed at radius 0: the clamp to 8..size-9, the n by n footprint test of both planes against Mover byte `+0x05`, then the occupy; a failure destroys it, and the Group lookup and stances follow placement (`MISSION-115`, Medium, composed from `MOVE-120`, `MISSION-109` and `SESSION-124`).
 
@@ -469,6 +470,7 @@ Unknown. — MISSION-186
 No mission start or end was found to open or close them (Medium). A new process has both closed; after that each keeps its state, over a New
 Game too. Entering a shop or an inn closes the book, and a LOAD of a mission save sets both. The casting mode of the map
 view opens the book and closes it again. In a shop the book belongs to the shop's own object. — MISSION-182
+The run from mission 10 to 20 left pack and book as they were. (MISSION-182)
 
 ## Decay walk and teardown
 
@@ -479,9 +481,11 @@ walk is therefore 1 to 16 stepper calls later; the teardown itself has run the d
 In one EN run a mission won, continued and saved showed the Mission Completed panel again right after the LOAD (SESS-307, Medium). Continue itself did not bring
 it back during 8 s of play. After a win by the typed command (not the trigger win), 13 s of play and a SAVE, the LOAD showed no panel; what decides is Unknown
 (SESS-307, Medium).
+Mission Failed after a second Continue in mission 10 is the script's guard on unit 21 (check 18): she was dying at the SAVE. It does not need the LOAD. (SESS-307)
 
 In one EN run the open pack, the open spell book, the open tip box and the selected hero were carried from mission 10
 into mission 20 (SESS-308, Medium).
+Through a town the pack strip stays, a visit to shop or inn closes the book, one hero is selected, and the tip box is replaced by the next mission's. (SESS-308)
 
 In EN runs a mission tip left open stayed in place over the mission menu, the End Quest panel, a SAVE and a
 LOAD of one process, even one of another mission; a new process showed no tip (SESS-309, Medium).
@@ -492,6 +496,8 @@ A resumed mission runs the ordinary mission entry, which stores Player `+0x3c` =
 not stand. With an outcome counter of 1, a lose counter other than 1 and a living hero the server reports success again
 (Medium). — `MISSION-VICTORY-034` (amended), `MISSION-LATCH-014` (amended), `MENU-388`,
 `SAV-1825`
+After Continue, SAVE and LOAD of a mission won by its trigger the panel appears again; see `SESS-307`. (SAV-1825)
+In one run nothing restored Continue: the panel came again after the LOAD (`SESS-307`). (MISSION-VICTORY-034)
 
 Nothing of a script reaches the next mission: the mission end deletes the script object with its registers, marks, counters, lists
 and tables, and the map loader makes a new one whose registers, marks, counters and lists start empty (first game). — `TRIG-328`
@@ -572,3 +578,10 @@ The statistics array cleanup walks backward from count minus one and releases ea
 ## Status and outcome controls
 
 The server console, loss page, cutscene list and win page have distinct cleanup targets. The button wrapper of table L13371 uses a fifth target. All five call cleanup before testing the low bit for deletion (MISSION-356).
+
+## ROM1 program paths
+
+In the map binder the first type-2 group goes to instant +0x34. Further groups and repeated players
+or units share +0x3c. An Outpost takes the first instant with its group in either slot. The 16 loose
+maps of the two installs, 12 distinct files, hold 11 instants and none has a group parameter, so
+none is linked there. (MISSION-099)

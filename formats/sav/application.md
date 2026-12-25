@@ -88,7 +88,7 @@ A fifth element covers the reads but is not the canonical writer shape.
 
 The shortcut wire meanings are established. Original reload of populated
 bindings and later malformed-index behavior remain Unknown; restore has no
-local per-index check. — AI-QUICKSAVE-281, SAV-916
+local per-index check. — AI-QUICKSAVE-281, SAV-916. After LOAD the pressed spell is armed again: the first target click casts it.
 
 The save arm of the writer has 36 setter call sites in a fixed order:
 `CurrentState/InBattle`, `Character/Name`, six `GameOptions` entries, `View/X`
@@ -272,6 +272,7 @@ dedicated launch-point leaf from cached `+28/+2c`. A moving projectile can
 therefore save a point different from its origin; SAVE does not freeze the
 original cast point in a second field. Native in-flight SAVE/LOAD and
 post-load cache restoration remain unobserved. — MAGIC-267
+The first picture after LOAD shows neither path nor light of a bolt in flight; the first step draws a new random path. (MAGIC-267)
 
 The ordinary Prj constructor/LOAD path initializes empty arrays at projectile
 +0xa8, +0xc8, +0x110, +0x124 and +0x138. The sixteen scalar leaves do not
@@ -334,6 +335,7 @@ target `+0x5c` null; the send carried target 0 in LOADs 2 and 4. The input has n
 target reference for that caster. Whether that missing reference alone causes
 the null is Medium. LOADs of the original resave and of `game0018.sav` build no
 such record. — SAV-1364, SAV-1365, SAV-1366, MAGIC-424
+The original shows the stray shot of that file too: it flies 25 pixels a step toward the upper left corner and leaves the view. (SAV-1365)
 
 The reached mission consumer stores the low u16 of FreeIndex into the live counter before it builds
 the records, and SAVE writes that counter back, so a round trip keeps it and
@@ -373,6 +375,7 @@ driver fills for pictures 10 and 12, is not saved and starts empty after LOAD. T
 either: `x/y` is the current point. A dead shooter's pending damage is not part
 of the projectile and is never applied; the record itself keeps flying. —
 SAV-1193, SAV-1192, SAV-1133
+The first frames after LOAD show neither the shot nor its trail; both return with the first step (Medium). (SAV-1193)
 
 ## Unknown entries and extension survival
 
@@ -408,6 +411,7 @@ On a mission LOAD the program joins under the name `Self` and then overwrites it
 One map-view object serves the whole process. A town SAVE therefore writes the cell, the four display options and the pack state that the last mission left. Entering the shop or the inn closes the book. (SAV-1952, SAV-1470, High / Medium)
 
 A LOAD posts the formation and retreat commands from the view's fields, and the autohealing command from the global `[L06258]`, which the save does not hold, before it reads the file's `GameOptions`. After a LOAD the three party commands come from the values the process already holds, not from the file. The file's values reach the view, not the commands. (MENU-484, High / Medium, amended: MENU-693)
+After LOAD the units use the retreat level of before the LOAD, while Game Options shows the file's, until OK is pressed. (MENU-484)
 
 ## Readings of routines without a claim (first game)
 
@@ -417,3 +421,10 @@ A LOAD posts the formation and retreat commands from the view's fields, and the 
 
 - First game: options are read from the registry at the start and not tested. A number outside its button group marks no row, and Ok stores it again. Play takes a wrong retreat value as 0, a wrong formation as 1, an autohealing value of 3 to 100 as that per cent of mana, and keeps the old value for any other (MENU-693, High / Medium, amending MENU-484).
 - First game: Load opens the chosen save by name only after the mission in play is torn down. A file gone, or without the save mark or with an old version, loads nothing and the mission is lost (what is seen: Medium). Save keeps the free number found at its opening and empties a file that has got this number since (SAV-2113, High / Medium).
+
+## ROM1 program paths
+
+Town LOAD opens neither the pack nor the book before the first input (Medium: indirect calls). The
+routines that open them are called from input, from the mode setter and from the mission start; town
+LOAD takes none of these. After L19480 it updates selection and timer, asks for the stock and
+posts 0x42e. (SAV-1486)

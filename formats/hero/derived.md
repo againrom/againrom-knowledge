@@ -120,7 +120,7 @@ class bit choosing the factor 1 or 2, and the modifier word `+0xe0` added by the
 command `0x46` subtype 3 (mission start and LOAD resume), on a skill level rise or a bought level, on equipment and load
 changes, at an effect arm's tail and on a revive. An experience award that raises no level does not run it, so the
 maximum follows the total only at the next run. The list is complete only for the call sites the published claims
-attribute (`HERO-264`).
+attribute (`HERO-264`). After an award without a level the maximum stays old; the next weapon change brings it to the formula's value for the new total.
 
 ## Modifier fold `R0840(actor+0xd4, actor)`
 

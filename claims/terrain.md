@@ -43,7 +43,7 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/terrain/for
 | TERR-LIGHT-030 | The sun model's cycle-off default θ is a literal, and it is not π/4. | High | ● active (amended, partially retracted) | [EXP-0031](../experiments/EXP-0031-terrain-gradient-span/), [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
 | TERR-GEOM-031 | The altitude becomes a destination row, by subtraction — and the heights are signed at the point of use. | High | ● active (amended) | [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/) |
 | TERR-GEOM-032 | Flat vs sloped is chosen from the four projected corner Y, and is exactly "all four corner altitudes equal". | High | ● active | [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/) |
-| TERR-GEOM-033 | What the two blitters actually draw. | High | ● active | [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/) |
+| TERR-GEOM-033 | What the two blitters actually draw. | High | ● active (amended) | [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | TERR-GEOM-034 | The edge interpolation is a table walk, and the table is a startup-built Bresenham step table. | High | ● active (amended) | [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/) |
 | TERR-GEOM-035 | The displacement is vertical only, and the horizontal clip is whole-cell. | High | ● active | [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/) |
 | TERR-GEOM-036 | Ownership, seams, and the two places the model degenerates. | High / Medium | ● active (amended, superseded) | [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/) |
@@ -460,6 +460,8 @@ The affected former wording below is partially retracted. See the
 **Original status.** ● active
 
 **Evidence.** [EXP-0035](../experiments/EXP-0035-terrain-cell-geometry/)
+
+**Amended.** `ANIM-574` gives the light inside the cell for the same routine: column k starts from the left value plus k/32 of the difference to the right one, on the top and on the bottom edge, and runs down the column in H equal steps. Each cell begins again at column 0, source row 0 and its own four corner values, so the pattern starts anew.
 
 ### TERR-GEOM-034
 
@@ -2788,9 +2790,9 @@ later cost writer" stays Medium.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TERR-FOG-234 | ROM1's local fog-clear phase is 32-(counter&31) counted calls when enabled; the acquired LOAD root keeps the view, but the first cold-LOAD phase is Unknown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0539](../experiments/EXP-0539-fog-after-load/) |
-| TERR-FOG-235 | ROM1's acquired presentation path can stamp moved units between periodic clears; the first post-LOAD stamp still depends on guards and callback order. | High / Unknown | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/) |
-| TERR-FOG-236 | ROM1's acquired frame path rebuilds two vertex shroud grids from the tile high pair; the end-of-LOAD picture and last writers remain Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0539](../experiments/EXP-0539-fog-after-load/) |
+| TERR-FOG-234 | ROM1's local fog-clear phase is 32-(counter&31) counted calls. The counter counts pacer steps since the program started: after a cold LOAD the first clear and restamp come on the 32nd call, after a warm one on call 32-(c&31). | High / Medium | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| TERR-FOG-235 | ROM1 stamps sight after LOAD from the first step: each own unit standing centred in its cell is stamped on call 1. A unit saved between two cells is stamped at the next centre or by the periodic restamp, whichever comes first. | High / Medium | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| TERR-FOG-236 | ROM1's frame path rebuilds two vertex shroud grids from the tile high pair. The first picture after LOAD comes before the first step: explored cells at half light, no cell in sight (Medium in play). | High / Medium | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | TERR-FOG-237 | The two acquired ROM1 executables are byte-identical; their bounded writer census does not exclude additional visible-bit writers or locale-data timing differences. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/) |
 
 ### TERR-FOG-234
@@ -2820,9 +2822,7 @@ resetting it: aliases, bulk copies, indirect callbacks and code decoding
 limits remain. Retention does not mean the counter cannot advance during
 LOAD. Unknown for c at the end of a cold LOAD and its first clear tick.
 
-**Unknown.** Full message/callback ordering and counter changes from view
-construction through cold LOAD were not observed. A mission-150 cold/warm
-LOAD trace of the counter and clear entry would settle the phase.
+**Amended.** EXP-0810. The counter `view+0xa70` gains 1 in each call of `R0334`. That routine runs on message 0x401 only (`R0454`), and only the pacer `R0560` of a running mission sends it. The view is built once in the process with the counter 0, and no LOAD step writes it. With c steps since the start of the program the first clear after LOAD is call 32-(c&31); in a fresh process c is 0. High for the count, Medium in play.
 
 ### TERR-FOG-235
 
@@ -2848,17 +2848,11 @@ positive local routes, supplementing TERR-FOG-085 and TERR-DRAWSTAMP-170.
 call between clears, and that the clear has a restamp route. Unknown whether
 LOAD callbacks stamp earlier or the first post-LOAD call admits a stamp.
 
-**Unknown.** Standing/repeated-position units can fail slot 44. Conditional
-on TERR-FOG-234's phase and an eligible visited party unit, a periodic
-restamp can be on counted call 1..32, with 0..31 earlier calls without that
-clear. A nonzero global gate, no eligible unit, or unobserved callbacks
-prevent an unconditional finite first-stamp bound. Mission-150 cold/warm
-LOAD with tile-write and presentation-entry traces would distinguish them.
-
 **Amended.** TERR-FOG-268 narrows the first-stamp Unknown for one owner run:
 the SAVE the owner took at once after a cold LOAD held 34 cells on the
 party's sight rim, read with Medium confidence as a party stamp. Which route stamped and on
 which call remain open.
+EXP-0810. Order of a step: `R0548` calls slot `+0x44` (`L14409`) for each drawable. It stamps when the low 5 bits of the pixel position are 16 on both axes and the pair differs from the last stamped pair; a drawable built by LOAD has no last pair, so an own unit at rest passes on call 1. Sight `+0x102` is present by then: the resync projects each actor with mask -1 before the first step. A unit saved in mid-step waits for the centre of a cell or for the clear of `TERR-FOG-234`. High for the guards, Medium in play.
 
 ### TERR-FOG-236
 
@@ -2881,10 +2875,7 @@ store effects. They do not prove the last writer at the end of LOAD, the
 initial contents of allocated vertex grids, a completed first draw, or
 the player-visible first-frame extent. Those are Unknown.
 
-**Unknown.** LOAD processes messages and performs indirect callbacks before
-and after Fog restoration. Their full effects and the first consumed tile
-state were not closed. Trace tile bits, both vertex grids, drawable gates,
-stamp/clear entries and first paint on a named cold/warm LOAD to settle it.
+**Amended.** EXP-0810. LOAD restores the explored bits and stamps nothing. The full paint that ends the start (`MENU-505`, `MENU-508`) comes before the first idle pass, so before the first 0x401. It reads tiles with the explored bit and without the sight bit. The first step then stamps (`TERR-FOG-235`).
 
 ### TERR-FOG-237
 
@@ -2946,7 +2937,7 @@ scaled-byte forms.
 | TERR-FOG-265 | In one owner run of ROM1 EN mission 150, a cold LOAD then the SAVE the owner took at once kept all 372 explored cells and added 34, at Chebyshev 5..7 from the three party heroes; a SAVE about 5 s later was identical. | High | ● active (branch candidate) | [EXP-0587](../experiments/EXP-0587-fog-load/) |
 | TERR-FOG-266 | ROM1's client stamp marks a 2x2 tile block per positive accumulator cell, walks from drawable +0x34/+0x38 and reads heights from map+0x10; the light parser fills it from ALM type 2. | High / Medium | ● active (branch candidate, amended) | [EXP-0587](../experiments/EXP-0587-fog-load/) |
 | TERR-FOG-267 | The transcribed client stamp at the heroes' saved cells and sight words explains 28 of the 34 gained cells; no variant within 2 cells and sight 1280..2304 explains all 34; 28 is not unique or maximal. | Medium / Unknown | ● active (branch candidate, amended) | [EXP-0587](../experiments/EXP-0587-fog-load/) |
-| TERR-FOG-268 | The SAVE the owner took at once held the added cells, read as a party stamp; no tick or call count is known; a standing unit's presentation calls the stamp every call; the clear phase stays Unknown. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0587](../experiments/EXP-0587-fog-load/) |
+| TERR-FOG-268 | The SAVE the owner took at once held the added cells: a party stamp. The first step after LOAD stamps every own unit at rest through slot +0x44; the periodic clear is not needed (Medium for this run). | High / Medium | ● active (branch candidate, amended) | [EXP-0587](../experiments/EXP-0587-fog-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | TERR-FOG-269 | ROM1's stamp pair is reached through nine vtables and the accumulator builder has one direct caller; an extended tile-mask store census classifies all 6 hits; cast and teleport stamps stay Unknown. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0587](../experiments/EXP-0587-fog-load/) |
 
 ### TERR-FOG-265
@@ -3094,10 +3085,6 @@ range covers them) and the time `+0x102` becomes nonzero were not read. Unknown 
 the cold-LOAD clear phase (TERR-FOG-234) and whether the first stamp came from
 slot `+0x44` or the clear's restamp.
 
-**Unknown.** An owner run that saves after each of the first presentation
-frames of a cold LOAD cannot separate the routes either, since SAV drops bit
-14. A runtime trace of the slot-44 and clear entries on the same LOAD would.
-
 **Amended.** TERR-FOG-275 narrows when `+0x102` changes: a body of class code
 0x40 or above first takes its prototype's `+0xa4` (value not read), and a
 message with bit `0x2000` sets it, to the owner's client or for an actor named
@@ -3107,6 +3094,7 @@ in TERR-FOG-275; which message comes first after a cold LOAD stays Unknown.
 owner took at once is 2 above the input's. TERR-FOG-280 adds a SAVE 4
 sub-ticks after a LOAD in a running process (Medium window) that holds the same cells. The
 presentation-call count and the stamping route stay Unknown.
+EXP-0810. The route is slot `+0x44` on the first step (`TERR-FOG-235`). The SAVE is 2 sub-ticks after the input's, so at least one step ran; the periodic clear of a cold LOAD needs 32 (`TERR-FOG-234`).
 
 ### TERR-FOG-269
 
@@ -3151,7 +3139,7 @@ each, would decide the cast, teleport and structure stamps.
 | TERR-FOG-272 | On the parser-framed type-2 grid of EN 150.alm, the client stamp at the three heroes' saved cells and +0xa4 words sets exactly the 34 cells the at-once SAVE added and no cell it lacks. | High / Medium | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
 | TERR-FOG-273 | ROM1's unit drawables take the stamp's footprint from units.reg TileSize through the class array indexed by units.reg ID; shipped TileSize is 1 except IDs 26, 27, 66, 68, 72 (2) and 71 (3). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
 | TERR-FOG-274 | A .text census of writes overlapping drawable +0x102 finds 34 hits; six reach drawables: two constructors, the creation prototype copy, state-message bit 0x2000, the building arm and the character-screen frame. | High / Medium | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
-| TERR-FOG-275 | A body's client sight +0x102 is its server actor's +0xa4 as of the last message with bit 0x2000, sent to the owner's client; a new body of class code 0x40 or above first takes its prototype's +0xa4. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
+| TERR-FOG-275 | A body's client sight +0x102 is its server actor's +0xa4 as of the last message with bit 0x2000, sent to the owner's client; a new body of class code 0x40 or above first takes its prototype's +0xa4. | High / Medium | ● active (branch candidate, amended) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | TERR-FOG-276 | ROM1 structure drawables get sight Buildings scanRange x 256 from the building arm and bind slot +0x48 to the stamp body; their presentation slot does not stamp; a clear restamps one with sight whose owner row has bit 3 (`ANIM-289`). | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
 
 ### TERR-FOG-271
@@ -3323,9 +3311,7 @@ client word equals the server `+0xa4` at the stamp: messages without bit
 prototype word taken by a class code from 0x40 was not read. Unknown which call sends bit `0x2000` first
 after a cold LOAD, a hire or a summon.
 
-**Unknown.** Reading the callers that pass `0xffffffff` and the LOAD resync,
-or a runtime trace of `L16269` on a cold LOAD of mission 150, would place
-the first nonzero `+0x102`.
+**Amended.** EXP-0810. The first nonzero `+0x102` after LOAD: the entry resync projects each actor with mask 0xffffffff, which holds bit 0x2000, to the owner's client before the mission's first step. High for the mask, Medium in play.
 
 ### TERR-FOG-276
 
@@ -3360,7 +3346,7 @@ the guards; that every built structure is still in the map at a clear stays Medi
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TERR-FOG-279 | ROM1's LOAD nulls view+0x80 before its message pump; the landscape handler then builds a new map whose tile plane the parser fills from the ALM type-1 record; on EN 150.alm no type-1 word has bit 14 or 15. | High / Medium | ● active (branch candidate, amended) | [EXP-0592](../experiments/EXP-0592-fog-warm-load/) |
-| TERR-FOG-280 | In two owner sessions on EN mission 150, SAVEs 2 sub-ticks after a cold LOAD and 4 after a LOAD in a running process held the 34 stamped cells; TERR-FOG-272's set is exact for 3 new resaves; the route is Unknown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0592](../experiments/EXP-0592-fog-warm-load/) |
+| TERR-FOG-280 | In two owner sessions on EN mission 150, SAVEs 2 sub-ticks after a cold LOAD and 4 after a LOAD in a running process held the 34 stamped cells; TERR-FOG-272's set is exact for 3 resaves. The route is slot +0x44 on the first step (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0592](../experiments/EXP-0592-fog-warm-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### TERR-FOG-279
 
@@ -3446,14 +3432,7 @@ counter from the head (SAV-HEAD-025), and later writers at LOAD were not read.
 Medium that the LOAD before `game0041` ran in a process that had already run a
 document (SAV-1311). Medium that party stamps wrote the cells (TERR-FOG-272).
 
-**Unknown.** Which route wrote them (slot `+0x44`, the clear's restamp
-through `+0x48`, or a callee of the SAVE root), on which presentation call,
-and whether client drawables keep their last stamped pair `+0xc0/+0xc4`
-across a LOAD. Since the loaded `game0042` plane already held the 34 cells,
-`game0043` cannot show whether a LOAD of a mid-step document stamps. A trace of
-`L02578` entries and their callers on a LOAD of `9704 fog` in a running
-original, or a reading of the client body teardown at LOAD, would settle the
-route and the drawable question.
+**Amended.** EXP-0810. LOAD deletes the drawables and builds new ones (`SAV-1822`), so the last stamped pair does not survive. The first step stamps each unit at rest (`TERR-FOG-235`); a unit saved in mid-step is stamped later, at a cell centre or by the periodic restamp.
 
 ## Cell planes at a fresh-map start
 
@@ -4160,7 +4139,7 @@ the `L15252` branch is unread; it is reachable only when the entry control word 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TERR-CLICK-262 | The read hover gate distinguishes four-corner aggregate 0xc000 from every other pair value; an unexplored or fogged clicked corner alone does not decide the cast cursor. | High / Medium | ● active (branch candidate) | [EXP-0571](../experiments/EXP-0571-teleport-admission/) |
-| TERR-CLICK-263 | The read hover maps x by arithmetic shift plus view origin and y by a projected-row search; its no-match row is visible-row count+4, not a demonstrated actual-map clamp. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0571](../experiments/EXP-0571-teleport-admission/) |
+| TERR-CLICK-263 | ROM1 map click: column by shift, row by a projected search, visible rows + 4 when none fits. An accepted walk is clamped to 8..size-9, a cell cast keeps the clicked cell (High). Which clicks at the edge are accepted is Unknown. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0571](../experiments/EXP-0571-teleport-admission/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### TERR-CLICK-262
 
@@ -4178,9 +4157,11 @@ R0218 writes map x = arithmetic_shift_right(screenX,5)+view +0x5c and map y = R0
 
 The client point builder stores the resulting low words; the cell setter later keeps each low byte (MAGIC-TELEPORT-365). No own comparison against actual map width/height or actual-map coordinate clamp was found in hit, row helper, click, point builder or setter. Displacement, rel32 and dword scans: zero.
 
-**Confidence.** High for the complete conversion body and own stores. Medium for the local absence of actual-extent validation. Unknown for a click beyond actual width/height or on the map border: projected-grid producers, viewport bounds, serialization and server dispatcher can change which input reaches these bodies.
+**Confidence.** High for the complete conversion body, its own stores, the clamp of a walk and the two bytes of a cell cast. Medium for the local absence of a test against the map's extent. Unknown for a click on the border or beyond the map: the projected grid, the viewport and the server's tests decide which clicks arrive.
 
-**Unknown.** Read projected-grid/viewport producers and complete R0061, then the coordinate consumers and R0178, to decide border/outside-map admission. No out-of-grid lookup safety or universal wrap/clamp rule is claimed.
+**Unknown.** Which clicks on the border or beyond the last row are accepted. The way from the click (`R0377`, `R0218`) through the server's arm (`R0061`) and the route (`R0178`) was not joined for a map's edge. It needs a run.
+
+**Amended.** EXP-0808 Q14. The member setter `R0301` clamps each target byte to 8 through size minus 9 after any formation addition (`MOVE-216`, `TERR-SIGHT-116`). The cast test `L13144` compares spell parameter 4 with 2 and does not read its coordinate arguments; the setter `R0012` packs the two bytes as they came.
 
 ## Structure light sources
 

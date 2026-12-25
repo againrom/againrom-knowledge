@@ -565,6 +565,7 @@ items. (`SHOP-155`)
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+Of two copies of a new book one remains, one second apart or in quick succession; only two releases inside one pacer step use up both. (ITEM-353)
 
 ## Drag, release and shop requests
 
@@ -597,7 +598,7 @@ A drag from a shop grid takes one unit, or the whole element while the keyboard 
 pack does the same, but takes up to 1000 coins without the latch. Only the drop-gold dialog accepts a typed amount.
 (`SHOP-225`; `SHOP-226`, partially retracted)
 
-The shop grids and the mission pack both take on the first move with the button held; the press takes nothing. (`SHOP-204`, partially retracted; `MENU-460`)
+The shop grids and the mission pack both take on the first move with the button held; the press takes nothing. (`SHOP-204`, partially retracted; `MENU-460`). A pack item released on panel 5 or 6 comes back with the next change of the pack.
 
 A refused release returns the item to its origin on every grid. With the view word `+0x144` at 0 nofit is requested; for a refusal by a shelf's
 kind test no sound request was found (Medium), except Put_On when the item returns to the trade table. A shelf item released over the character panel returns to its shelf with no sound request found
@@ -636,6 +637,7 @@ shelves (SHOP-392, High / Medium).
 ## A figure that refuses weapon and shield after a mission
 
 No store between the mission's end and the shop clears the draw state `+0x74`. A hero whose last drawn state was 3, 7 or 8 is refused slots 0 and 1 until the next mission or a LOAD. (SHOP-345, High / Medium)
+A blow's animation ends before the shop can open for every weapon but the crossbow; a crossbow kill within 4 cells leaves state 3 in 6, 3, 2 or 1 of 16 phases. After a town SAVE and LOAD the state is 0. (SHOP-345)
 
 ## Double click and right button on the three grids (first game)
 
@@ -644,6 +646,8 @@ nothing. With a full tray the piece from a shelf goes back at the release (Mediu
 High / Medium)
 
 - First game: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium) (TOWN-827, High / Medium, partially retracted: only its clause on the page without him, see SHOP-376; amending SHOP-213).
+  When the marked hero is dead and another enters, the pack strip gets the living hero's pack and the program then calls through a foreign word before the first paint: play stops (Medium). (TOWN-827)
+  The far element is used before the paint flag is set, so no frame of the page is seen before the stop (Medium: the content of that word). (SHOP-376)
 
 ## Ten named questions about the first game
 
@@ -676,3 +680,7 @@ High / Medium)
 - First game, map shop: the shop's own goods on the table of a customer whose line is lost are deleted with it. The shelf keeps the lowered counts for everybody until the shelves are filled anew (SHOP-467, High).
 - First game: a shelf's draw can take one kind many times. Drawn pieces that stack share one entry; pieces with effects, potions apart, stay separate. Plain arms get a new count by shape, at most 8 (SHOP-468, High).
 - First game: a pack joins two pieces when both stack and their codes are equal, without a look at effects. The shelf compares the effects of pieces that do not stack, in order. Counts are 16-bit and wrap at 65,536 (ITEM-499, High / Medium).
+
+## ROM1 program paths
+
+For release over the Escape menu, see the [related rule](../menu/format.md#rom1-program-paths) (MENU-460).

@@ -1861,7 +1861,7 @@ instruction probes and malformed-stream native thresholds.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-135 | `TipsMode` is one process-wide word `[L03631]`, default 1, loaded from registry `HKLM\SOFTWARE\1C\Allods` value `TipsMode` at startup and saved there; after that load only the popup checkbox and Game Options OK write it; SAV lacks it. | High | ✔ promoted (amended, branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
+| MENU-135 | `TipsMode` is one word `[L03631]`, default 1, read from `HKLM\SOFTWARE\1C\Allods` at startup; popup checkbox and Game Options OK write it; SAV lacks it. On Windows NT the registry save is refused (Medium). | High | ✔ promoted (amended, branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-136 | `TipsMode` gates every tip construction, every tip step and the pre-create cycle; it does not gate the `shop2` retext or the detailed-page skill cycle, and clearing it deletes no open popup. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 | MENU-137 | Seven call sites construct the tip popup class `L06362` through `R1261`, each with a literal rectangle; its two other constructors have no caller; Close posts `0x45a`, which the mission arm or the owner turns into deletion. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 | MENU-138 | The detailed-page stat `+` and `-` buttons draw rest, hover, pressed or disabled art; `+` is disabled when the pool is below the cost or the stat is 45 or more, `-` when the stat is 15 or less; `pnlon` and `mnlon` are never drawn. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
@@ -1891,6 +1891,7 @@ The 6 occurrences of `L06413` are the initializer, load, save and the Game Optio
 **Confidence.** High: complete raw dword census with every hit read in its instruction.
 
 **Amended.** By `MENU-318`: the save opens its key with KEY_READ (0x20019); that the value reaches the registry is Unknown.
+EXP-0810. On Windows of the NT line the value does not survive the program (`MENU-318`) (Medium: rule of the system).
 
 ### MENU-136
 
@@ -1988,7 +1989,7 @@ Input:
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-143 | A double click is the operating system's `0x203`: the frame's window class carries `CS_DBLCLKS` and the frame forwards `0x203` to the control tree; no routine read compares press times to form a double click. | High / Medium | ✔ promoted (branch candidate) | [EXP-0517](../experiments/EXP-0517-double-click/) |
-| MENU-144 | In the Load dialog the list's double-click slot sends `0x444` with the stored selection and no hit test; the dialog treats `0x444` as Load, so the row the first press selected is loaded. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0517](../experiments/EXP-0517-double-click/) |
+| MENU-144 | Load dialog: a double click sends 0x444 with the stored selection and loads the pressed row. On the strip of up to 2 px under the last row it stores the pointer y; no listed file loads and the game likely stops (Medium). | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0517](../experiments/EXP-0517-double-click/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-145 | In the shop a backpack double click selects the hit item and, for a carried item, runs the borrowed character panel's item action; the press slot only scrolls on an arrow or enters the grid's base press. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0517](../experiments/EXP-0517-double-click/) |
 | MENU-146 | The tavern roster's and the chargen statistic panel's double-click slots run their own press slot first at the `0x203` point: the roster selects again, the statistic panel attempts a second step within the step's own bounds. | High / Medium | ✔ promoted (branch candidate) | [EXP-0517](../experiments/EXP-0517-double-click/) |
 
@@ -2074,9 +2075,7 @@ the install's DirectDraw wrapper changes message delivery; it was not read.
 parent at `+0x30` is the dialog: shown by the construction call, the store was
 not read.
 
-**Unknown.** The value stored on the unwritten-local path, and whether a press
-reaches it: the list bottom is rounded to whole rows plus 2 pixels
-(`MENU-120`).
+**Amended.** EXP-0810. The unwritten local is `[ebp-4]` of `L13920`: the stack word that `R0642` left there, the pointer's window y in pixels. A press on the strip of up to 2 pixels below the last row stores that y as the selection and sends it by 0x46d to the dialog's `+0x80`. A double click then sends 0x444; `R0737` reads list element y with no bound test and copies text through that foreign word. No file of the list is loaded; the likely end is a stop of the program. High for the value, Medium for the outcome.
 
 ### MENU-145
 
@@ -2467,7 +2466,7 @@ was not tested. Ok in the Server and Multiplayer screens was not pressed.
 |---|---|---|---|---|
 | MENU-ROUTE-164 | In one EN launch with `-1024`, captures 10.5 s apart showed a partial frame, black, the Buka logo, the Nival logo, then the intro movie; Esc during the movie showed the main menu within 2.5 s. | High / Unknown | ● active (amended) | [EXP-0625](../experiments/EXP-0625-rom1-route/) |
 | MENU-ROUTE-165 | The EN Load Saved Game list orders saves by file write time, newest first; its arrow buttons moved the highlight and the view in three captures after 4, 10 and 12 clicks; it reopens with row 1 highlighted. | High / Medium | ● active | [EXP-0625](../experiments/EXP-0625-rom1-route/) |
-| MENU-ROUTE-166 | In the EN original under the live debugger, one click on the main menu's Quit was followed by the process ending 0.92 s later through an access violation; no capture was taken after the click, so a confirmation screen is not excluded. | Medium | ● active | [EXP-0625](../experiments/EXP-0625-rom1-route/) |
+| MENU-ROUTE-166 | ROM1 main-menu Quit asks no question (read). In one EN run under a debugger the process ended 0.92 s after the click with an access violation outside the game image (Medium). | Medium | ● active (amended) | [EXP-0625](../experiments/EXP-0625-rom1-route/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### MENU-ROUTE-164
 
@@ -2530,7 +2529,9 @@ fault exit, not a clean close); no capture was possible after the click. Runs 01
 by the tool's quit command, not by Quit, and add nothing. Medium for the exit fault: the
 debugger may change the exit path.
 
-**Unknown.** The exit code without a debugger; whether a confirmation was drawn before the fault.
+**Unknown.** The module of the fault and the exit code without a debugger. No fault was found by reading the routines from Quit to the end of the window (`R1322`, `R0805`); Medium (`EXP-0810`). Run: EN original without a debugger, Quit, read the exit code.
+
+**Amended.** EXP-0810. No confirmation is drawn: button 8 posts WM_CLOSE (`MENU-168`), and its handler `R1322` tears the mission down, clears the screen word and closes the window; the destroy handler `R0805` writes `famehall.dat` and the settings and frees the views. Neither asks a question. High.
 
 ## Selection summary bits and the tail of the rectangle notify (EXP-0681)
 
@@ -3101,7 +3102,7 @@ Instrument: dword table dumps of three vtables (pass N25) and the stub body (pas
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-221 | Ctrl+U sends `Player+0x58` 100, 50 or 0; no direct call to the heal routines in the key handler or the record's arm; a human's mage heals above that floor: itself, else the first damaged ally of the block list, centre first then rings 1..R. | Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| MENU-221 | Ctrl+U sends `Player+0x58` 100, 50 or 0; no direct call to the heal routines in the key handler or the record's arm; a human's mage heals above that floor: itself, else the first damaged ally of the block list, centre first then rings 1..R. | Medium | ● active (amended) | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 
 ### MENU-221
 
@@ -3137,6 +3138,8 @@ label names each state is not read here.
 `Player+0x58`, the mage's `actor+0xa0`, mana, `ord+8` and `ord+0x28` across two group passes.
 
 **Amends.** None. **Extends.** `MENU-057`, `SAV-726`, `AI-1113`, `AI-789`, `AI-969`.
+
+**Amended.** `MAGIC-485`: `+0x98` is 0 for Catapult and Ballista alone, and no store by a fixed offset in `L17286`..`L27909` changes it after the constructor, the Units row and LOAD.
 
 ## World-map keys and the world-map paint gate (EXP-0702)
 
@@ -3862,7 +3865,7 @@ note which one closes it.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-364 | The cutscene list opens on a left-button release over main menu region 2 (mask byte `0xa0`) when 2 is the first region the held button touched; it posts `0x43b`, and the list's OK posts it again. Five direct calls reach the movie routine. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-364 | The cutscene list opens on a left release over menu region 2 (byte `0xa0`) if the held button touched 2 first, or with Shift or Ctrl held throughout; it posts `0x43b`, as does the list OK. Five direct calls reach the movie routine. | High / Medium | ● active (amended) | [EXP-0742](../experiments/EXP-0742-rom1-client-6/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | MENU-365 | The pre-create page's paint `R1474` picks the spark's place, a random point in one of five rectangles, and holds its clock: a frame step at the first paint after more than 63 ms, then a pause of 500 to 1004 ms. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
 | MENU-366 | The detailed page's three command labels use ramp `[L09922]`, top (255,255,116), while hovered and `[L09928]`, top (185,159,73), otherwise; a press moves the label 1 px and does not change the ramp. | High | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
 | MENU-367 | No room title was found in the tavern, shop or school: the text draws in their painters are captions, numbers, cell texts and the unit card, and the 15 room pictures seen show no lettering (Medium). | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
@@ -3898,6 +3901,8 @@ Listings `evidence/nav/r1-rom1/q1-*.txt` and `evidence/nav/r4-rom1/q1-startup.tx
 exists: a computed message number is outside the search.
 
 **Extends.** `MENU-MASK-004`, `MENU-STATE-007`, `MENU-168`. **Amends.** `VIDEO-094`, `VIDEO-095`.
+
+**Amended.** `MENU-729`: the rule of the first region holds for a mouse word of exactly 1. With Shift or Ctrl held a press on another button and a release over region 2 do post `0x43b`.
 
 ### MENU-365
 
@@ -4523,7 +4528,7 @@ from `scenario.res`, start that mission and time the screen until it changes; re
 |---|---|---|---|---|
 | MENU-316 | F12 switched on mid-session shows the last completed sample: the toggle writes only its flag, and the only stores found for the count, elapsed and time fields are the view constructor's and the draw's own sampler (Medium). | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-317 | The music player is built in random mode 1; that start-up never copies the stored SoundRandom to it is Medium. The mode setter's one caller outside the player is the Random Order checkbox. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| MENU-318 | In both exit panels "Exit to Main Menu" posts 0x41e and "Exit to Windows" posts WM_CLOSE 0x10; both end the session through R1283. The settings save opens its key with read access, so its effect is Unknown. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-318 | In both exit panels "Exit to Main Menu" posts 0x41e and "Exit to Windows" posts WM_CLOSE 0x10; both end the session through R1283. The settings save opens its key for reading, so Windows NT to 11 stores nothing (Medium). | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-319 | Readers of the four render option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 plus its key arm. That the list is complete is Medium. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-320 | Partial answer: the screen builder uses frame-sized or frame-edge rectangles, 640x480 pages centred by four words, literals in the 160 px column, and a literal Drop Gold box at x 100, y H-200. Other builders are not swept. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | MENU-321 | Drop Gold reopens with text "0", the caret and selection of its last use, and focus on the next focusable child (Medium as seen); held gold released on the map is the only other caller of its command sender. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
@@ -4603,13 +4608,11 @@ Listings `evidence/nav/r2-rom1/q7-*.txt`.
 
 **Confidence.** High for the messages, the two routes, the callers and the access mask.
 
-**Unknown.** Whether the registry write takes effect on a given Windows. Run: EN original, change the music volume,
-quit, read the value `HKLM\SOFTWARE\1C\Allods` before and after, once as administrator and once as a plain user.
-
 **Amends.** `MENU-ITEM-012` (its clause that both exit rows post `0x41e`); `TOWN-186`, `MENU-135`, `VIDEO-093` (they
 take the registry save as effective).
 
 **Amended.** `MENU-426` saw no change of the key in one faulting exit; the run line stays open.
+EXP-0810. The save `R1984` opens the key with access 0x20019 (KEY_READ), tests no result and calls the value setter for each value (imports `[L27910]`, `[L10640]`, `[L27911]`). Windows of the NT line refuses a value write through such a handle, for an administrator too; Windows 95 and 98 do not check the right. The same routine serves the exit (`L12953`) and the film start (`L12943`). So no option, connection setting, phone number or film bound outlives the program on Windows NT to 11 (Medium: rule of the system); on 95 and 98 all do.
 
 ### MENU-319
 
@@ -4767,7 +4770,7 @@ High for these static paths. The equality check uses the entire dword. The secon
 |---|---|---|---|---|
 | MENU-424 | EN run: while an axe is held in the shop for 3 s, cursor frame count `L23000` is 1 and frame `L23001` is 0 in four reads. The held axe did not animate. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 | MENU-425 | EN run, no SoundRandom in the registry: at the main menu the music player has mode `+0x20` 1 while config word `L03126` is 0 and the checkbox is empty. Stop calls the fade with 2000 and 8000; the player stops 0.68 and 0.74 s later. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
-| MENU-426 | EN run under the debugger, plain user, Windows 11: after a music volume change and Exit to Windows the settings key held its two old values. The process ended by an access violation of unread cause; whether the save ran is unread. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-426 | EN run under the debugger, plain user, Windows 11: after a music volume change and Exit to Windows the settings key held its two old values. The process ended by an access violation of unread cause; whether the save ran is unread. | Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-427 | EN run: Escape in the Hall of Fame opened from the main menu left the page on screen, in pictures 10 s after a first press and 2 s after a second; its Ok button returned to the main menu. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 | MENU-428 | EN run: a double click on New Game starts one game. The main menu release `R0820` is entered once, the start arm `L20532` once; the second release does not reach the closed menu. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 | MENU-429 | EN run: under one breakpoint on `R1474` the character page was painted 2610 times a second with the pointer still and about 2400 with it moving. This is a lower bound; the rate without a breakpoint is unread. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
@@ -4818,10 +4821,11 @@ clicks.
 
 **Confidence.** Medium: one exit, one account.
 
-**Unknown.** Whether `R1984` was entered before the fault; the module and stack of the fault; the same exit as
-administrator, without the debugger and without the `ddraw.dll` wrapper.
+**Unknown.** The module and stack of the fault.
 
 **Amends.** `MENU-318`. **Extends.** `MENU-ROUTE-166`.
+
+**Amended.** EXP-0810. The two old values need no fault: the save cannot write through a key opened for reading (`MENU-318`). An administrator gets the same.
 
 ### MENU-427
 
@@ -5105,7 +5109,7 @@ and count the steps.
 |---|---|---|---|---|
 | MENU-436 | ROM1 school: the 31st speech latch lies one dword past the size the school object asks for; no store that sets it was found (Medium). It read 0 and the speech was skipped in three EN starts under a debugger; a normal start was not read. | High / Medium / Unknown | ● active (amended) | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | MENU-437 | ROM1 Drop Gold with the 0 deleted and Enter pressed: the converted stack word is 0, the top of the root view, so the request is 0 and nothing drops. It rests on the system rectangle test writing at most two dwords there (Medium). | High / Medium | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
-| MENU-438 | ROM1, by static reading only, not seen in play: one way was found to send a gold drop for blocked ground. A raised Ghost, first in the map walk, becomes the sole selected unit while gold is in hand (Medium). | High / Medium | ● active (amended) | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
+| MENU-438 | ROM1, by static reading only, not seen in play: one way was found to send a gold drop for blocked ground. A raised Ghost, first in the map walk, becomes the sole selected unit while gold is in hand (Medium). | High / Medium | ● active (amended) | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### MENU-436
 
@@ -5199,9 +5203,7 @@ Windows `evidence/nav/r1-rom1/q8-*.txt`. Two senders build command `0x23` (censu
 **Confidence.** High for the two senders, the guard, the digit arms, the primary rule and the server test. Medium for the whole
 way: it is read statically and not seen, and the Ghost's id decides it.
 
-**Unknown.** Whether a map places a player's own structure or another mover without bit 0 in a digit group. The run: EN, a mage
-with Control Spirit, a humanoid corpse at a shore; do the input above with 1000 gold, then read the purse and the cell; if the
-hold is cancelled at the second key, raise another Ghost and repeat.
+**Unknown.** Whether a map places a player's own structure or another mover without bit 0 in a digit group.
 
 **Amends.** `MENU-321`: the primary may stand on blocked ground. **Extends.** `ITEM-311`, `ITEM-315`, `UNIT-440`.
 
@@ -5212,6 +5214,7 @@ Water loses it stays Unknown.
 
 **Amended.** By `MENU-460`: the input line said "press the pack's gold and hold the button". The press takes nothing; the gold comes into
 hand with the first mouse move over its cell while the button is held (`L22586`), so that move must precede the key.
+EXP-0810. The Ghost's way is read to its end. The plain digit (`R1682`, `L24126`) clears the flags of the others; the guard `L24123` returns the gold only when the primary unit loses its flag. If the Ghost is primary nothing is returned, the count is 1 and the release sends the Ghost's cell; the server debits the purse and `R0472` refuses the sack on bit 0: the gold is lost. The primary unit is the first of the map walk. The hero has id 1, bucket 0 of 17, so the Ghost leads only with an id in bucket 0 (2..15, 272..287 and so on) that an earlier actor or sack has freed. With another id the hero is primary and the second key puts the gold back. High for the routines, Medium in play.
 
 ## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
 
@@ -5241,7 +5244,7 @@ one after Close.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-460 | ROM1 mission pack: a mouse move with the left button held, not the press, takes the item unless the take refuses; no distance is tested. The release puts it at the cell under the pointer. With no move message nothing is taken (Medium). | High / Medium | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+| MENU-460 | ROM1 mission pack: a mouse move with the left button held takes the item, not the press; no distance is tested. Release puts it at the cell under the pointer. Release over the Esc menu does nothing: the item stays in hand (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### MENU-460
 
@@ -5300,12 +5303,15 @@ amount. Other routines read the latch too (census `q1-latch-refs.txt`).
 **Confidence.** High for the message table, the handlers, the receivers and the latch. Medium that a press with a still pointer takes nothing in
 play: the system may deliver a move message with no motion of the hand. Medium for the return of an item lost over panel 5 or 6.
 
-**Unknown.** The release over an open in-mission menu: its routine was not read. Run: EN original, mission 10, pack open. Press and release on cell 0
-with no move and count the hits of `R1264`. Take an item, release it over the minimap, and read the count of the list at the hero's `+0xc8` before
-and after the next message `0x76`. Take an item, press Esc, release over the menu, and read `session+0x3cc`.
+**Unknown.** Whether a press with a still pointer takes nothing in play. Run: EN original, mission 10, pack open. Press and release on cell 0
+with no move and count the hits of `R1264`.
 
 **Amends.** `MENU-271`, `SHOP-226`, `SHOP-250`, `SHOP-204`: `L22586` is the move handler, not the press. `MENU-438`: its input line needs a
 mouse move over the gold before the key; a press alone puts nothing in hand. **Extends.** `UNIT-346`, `SHOP-225`, `SHOP-264`.
+
+**Amended.** EXP-0809. A pack item released on panel 5 or 6 comes back (High): message 0x76 list 2 rebuilds the pack from the server's (`R0670`) after each command 0x22 that changes the pack.
+
+**Amended.** EXP-0808 Q12. What the player sees: the item hangs on the pointer until the menu is closed and he releases it elsewhere. The menu holds the pointer messages, so the pack gets no release. The menu's own release slot returns zero and a button that was not pressed does nothing. Opening the menu (`L23104`, `R0361`, `R0362`) does not touch the hand word `+0x3cc`. In a campaign the open menu stops the messages that could clear the hand; in a network game they go on, and message 0x76 (`L24197`) or a deselection can clear it (Medium).
 
 ## Save dialog, world-map Esc, music player, hover bit and empty pack (EXP-0762)
 
@@ -5674,8 +5680,8 @@ Windows and censuses `evidence/nav/r1-rom1/q13-*.txt`. The compare is `R0751`, t
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-484 | ROM1: a SAVE right after OK in Game Options writes the new values, not the commands' effect. A LOAD posts formation and retreat again from the view, autohealing from global `[L06258]`, before it reads the file's options. | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
-| MENU-485 | ROM1: gold held in the hand stays in the hand through Escape and F1 to F3, and the saved purse still holds it whole. No LOAD step was found that empties the hand (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| MENU-484 | ROM1: a SAVE right after OK in Game Options writes the new values, not the commands' effect. A LOAD posts formation and retreat again from the view, autohealing from global `[L06258]`, before it reads the file's options. | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| MENU-485 | ROM1: gold held in the hand stays in the hand through Escape and F1 to F3, and the saved purse still holds it whole. No LOAD step was found that empties the hand (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-486 | ROM1 demo: the 0x425 arm (release New Game, `MENU-168`; demo menu not read) shows no character page. It makes fighter "Danath" (40, 36, 25, 17) and starts mission 41; its map adds one companion, NPC row 22 (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | MENU-487 | ROM1: the file of a new network character is `game%04d.chr`: the prefix `game` and the slot number in decimal, padded with zeros to four digits. A new character takes the lowest number from 0 that no listed file has. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | MENU-488 | ROM1 generator's first page: besides Enter, Escape and the name's letters its key slot acts on Backspace, Tab and the four arrows. Tab and the arrows only move the focus; no key changes the lit portrait or the difficulty. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
@@ -5697,11 +5703,10 @@ Windows `evidence/nav/r3-rom1/q11-*.txt`, `r4-rom1/q11-optptr.txt`, `r5-rom1/q11
 **Confidence.** High for the stores, the posts and the order in `R0099`. Medium for the constructor's values as what a fresh process sends: a start-up read of stored
 settings was not looked for.
 
-**Unknown.** Run: EN original, set Retreat to a new value in Game Options, press OK and quick-save while paused; restart the program, LOAD, and compare the units' retreat threshold with the option.
-
 **Extends.** `MENU-074`, `SAV-1951`, `AI-720`, `SAV-1470`.
 
 **Amended.** By `MENU-693`: the options are read from the registry at the start (`R1985`), so a fresh process sends the stored formation and retreat; 1 and 0 hold only without stored values.
+EXP-0810. After a restart the option is not kept on Windows of the NT line (`MENU-318`) (Medium: rule of the system). LOAD sends the retreat level of the process (`L14417`) before it reads the file's (`L27912`) and sends none afterwards. The units then use the level of before the LOAD, while Game Options shows the file's, until OK is pressed. High for the order, Medium in play.
 
 ### MENU-485
 
@@ -5717,9 +5722,9 @@ Windows `evidence/nav/r19-rom1/q12-*.txt`; censuses `r18-rom1/q12-hold.txt`, `q1
 
 **Confidence.** High for the stores, the clears and the key arms. Medium for LOAD: the census sees direct calls and direct stores, and no run showed the hand after one.
 
-**Unknown.** Run: EN original, purse 500, drag the gold out of the pack, press Escape with the button down, SAVE, LOAD the file, and read the purse and the pointer.
-
 **Extends.** `MENU-321`, `SAV-1951`, `MENU-307`.
+
+**Amended.** EXP-0810. After LOAD the hand still holds the amount: `[session+0x3cc]` is cleared by neither `R1301` nor `R0099`, and `L13346` clears it only when the flag of the current primary unit goes to 0. The purse message sets the client's purse to the file's whole sum (`L04963`). The pointer over the map shows gold (`[0x3d8]`, `L01543`). A release over the pack adds the held amount to the shown purse (`L09917`): the client shows the sum plus the held gold until the next purse message, the server's purse is unchanged. High for the stores, Medium in play.
 
 ### MENU-486
 
@@ -5863,7 +5868,7 @@ Windows `evidence/nav/r11-rom1/q4-*.txt` to `r16-rom1/q4-*.txt`; sizes and rows 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-516 | ROM1: the Esc panels, the objectives sheet and Save share one dialog base (`R0758`, frame `R0760`) that snaps the size and centres. At 640x480: Esc 296x296, town 296x232, objectives 488 wide, Save 488x360. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
-| MENU-517 | ROM1 message 0xb9: the client compares its old row with the new one. Bit 3 set posts texts 142+143, cleared 144+145; bit 0 set 148+149, cleared 146+147. Each line shows 3 s with sound slot 15. The row is the receiver's own. | High | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| MENU-517 | ROM1 message 0xb9: the client compares its old row with the new one. Bit 3 set posts texts 142+143, cleared 144+145; bit 0 set 148+149, cleared 146+147, 3 s each, sound slot 15. The first row after a join gives no line (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### MENU-516
 
@@ -5916,11 +5921,13 @@ Windows `evidence/nav/r1-rom1/q3-*.txt`.
 - A blow (`R0126`) sets bit 0 in each of the two cells that holds neither bit 0 nor bit 1 (`L00251`, `L00252`). For each cell it sets it sends that side, if its `Player+0x28` is 0, its row.
   Where both cells were set, each side reads that the other declared war.
 
-**Confidence.** High: the arm, the row builder and the two senders are read to their ends; the texts are rows 142 to 149 of `main.txt` of both installs.
+**Confidence.** High for the message: the arm, the row builder and the two senders are read to their ends; the texts are rows 142 to 149 of `main.txt` of both installs. Medium for the first row, which joins the order of three messages.
 
-**Unknown.** Which bits the join senders `L22468` and `L24498` change on the first row. Run: two-player original, join, record the lines.
+**Unknown.** Whether an index at or above the client's count is met at a join; such an index is skipped (`L27913`).
 
 **Extends.** `UNIT-673`, `SESS-DIPLO-025`, `ANIM-439`.
+
+**Amended.** EXP-0808 Q18. A player who joins sees no line for the other humans: the announcement sets their cells to 0 (`AI-1307`) and the first row brings 0 again (Medium). Entry clears the cells of the other humans both ways. The update path `R0132` runs after a hero's death and writes 2 between that player and the Player `Self`, whose number is below 16; the client compares only from 16 up, so this gives no line.
 
 ## Network character page, connection pages and the chat line (EXP-0772)
 
@@ -5934,7 +5941,7 @@ Windows `evidence/nav/r1-rom1/q3-*.txt`.
 | MENU-555 | ROM1 character page: files list newest first by write time; row 0 opens chosen. A stored character shows its figure and, once played, the unit card, gold, monsters killed, players killed and deaths; New Character no figure, an empty sheet. | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-556 | ROM1 game list: rows hold the session name only, in byte order. A name "-COMPUTER-" would stand first, but no server start read adds the dashes (Medium). The second list holds the chosen game's players; the chosen name survives a search. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-557 | ROM1 Escape: in the game list it only stops a running search (Medium). The serial, address and phone pages return to Select Connection, which, like the map dialog, takes it as Cancel. The page with two fields has no caller found. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
-| MENU-558 | ROM1 remembers connection kind, address and serial settings in memory at each page's Ok, before the connection is tried, and asks the registry to store them at exit or a cutscene. Whether Windows accepts that write is Unknown. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md), [EXP-0805](../experiments/EXP-0805-families-a/) |
+| MENU-558 | ROM1 remembers connection kind, address and serial settings in memory at each page's Ok, before the connection is tried, and asks the registry to store them at exit or a cutscene. Windows of the NT line refuses that write (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md), [EXP-0805](../experiments/EXP-0805-families-a/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-559 | ROM1 chat line: unsent text is lost when the line closes, and the line opens empty. Up brings back all rows of the last message sent, one message only. Enter on an empty line clears that memory. | High | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md), [EXP-0805](../experiments/EXP-0805-families-a/) |
 
 ### MENU-550
@@ -6174,12 +6181,10 @@ Read past the preregistered window limit (plans r26 to r30, `AMENDMENT.md`): the
 
 In one EN run on Windows 11 a changed music volume did not reach the key (`MENU-426`).
 
-**Unknown.** Whether the values reach the registry, and the address after a restart. Run: EN original, address page, type 192.168.100.200, Ok, Cancel, exit, read
-`HKLM\SOFTWARE\1C\Allods\lastip`, start again and open the address page; repeat with the value set by hand to a name of 25 characters.
-
 **Extends.** `VIDEO-077`, `MENU-498`.
 
 **Amended.** EXP-0805 adds the following ROM1 entry points. The settings helpers distinguish binary serial data, a protocol dword and a terminated address. The address page keeps its sixth argument at +0x78.
+EXP-0810. The key is opened for reading only (`MENU-318`). On Windows of the NT line the address page shows the registry's old value after a restart, on 95 and 98 the last one confirmed.
 
 | Entry | Role | Listed rel32 sites (first caller) | Sample slot |
 |---|---|---|---|
@@ -6231,7 +6236,7 @@ High for these static paths. The two paths join on the temporary. Only the nonze
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-542 | ROM1 selection frame: the pointer is confined to the map view, whose bottom becomes the top of the spell book if open, else of the pack if open. Button up, both toggles and any panel restore the older clip; the focus handlers do not. | High / Medium / Unknown | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
-| MENU-543 | ROM1 command panel: a mouse move with the left button down is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry; over Guard, Stand Ground, Retreat each move orders again. Right up cancels, right down is idle. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+| MENU-543 | ROM1 command panel: a mouse move with the left button down is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry; over Guard, Stand Ground, Retreat each move orders again. Right up cancels, right down is idle. | High / Medium | ● active (amended) | [EXP-0771](../experiments/EXP-0771-mission-screen/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | MENU-544 | ROM1 spell book: a move with the left button down picks each available cell it crosses, one with the right button down clears the choice. A double click is a press. Of these events only moves go on to the map view. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 | MENU-545 | ROM1 help text: a held left button moves it a line per repeat, up in the upper half, down in the lower. Only the two help builders call its enabler, when a scroll bar is needed; tips do not (Medium: writers of `+0x90`). Real rate: Unknown. | High / Medium / Unknown | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 | MENU-546 | ROM1 diplomacy: above 8 rows (font line: Medium) it scrolls. A row click only selects. Hidden rows' boxes are not drawn, but the first row below still takes clicks (same Medium font line). Enemy and alliance exclude. No key acts (Medium). | High / Medium | ● active (amended) | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
@@ -6292,13 +6297,14 @@ Windows `evidence/nav/q3-*.txt`; table `L01177` in `q3-vtable.txt`.
 - Leaving all cells clears the highlight but not the armed mode, except that Cast closes the book.
 - 0x405 goes to `R0318`. An armed mode is cleared (Cast also closes the book); with none armed the selection is cleared.
 
-**Confidence.** High for the seven slots, the press, the route and the return of 0x40b. Medium that a repeated order shows no difference in play beyond the repeated command:
-the effect of a second equal order was not read.
+**Confidence.** High for the seven slots, the press, the route and the return of 0x40b. The effect of a repeated order is in `MENU-731`.
 
 **Unknown.** How many moves Windows delivers while the pointer crosses a button. Run: EN original, mission 10, select two men, hold the left button on Move and drag slowly over
 Guard; count the commands 0x17 sent.
 
 **Amends.** `AI-PANEL-158` (its Unknown, the path from 0x40c to `R0097`). **Extends.** `AI-PANEL-053`, `AI-PANEL-123`, `MENU-COMBAT-019`.
+
+**Amended.** `MENU-731` reads the effect of a repeated order: it clears the pending orders of the group, so it is not without effect.
 
 ### MENU-544
 
@@ -6380,7 +6386,7 @@ row's Enemy box, scroll down and look at the box of row 9.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-532 | ROM1 main menu: `Ok.wav` is requested on the left press over any of the eight regions, disabled ones too. Releasing, or dragging into a region, requests nothing. An accepted release closes the menu and stops the sound. | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| MENU-532 | ROM1 main menu: `Ok.wav` is requested on a left press with no Shift, Ctrl or other button over any of its eight regions, disabled too. Release or drag into a region requests nothing. An accepted release closes the menu and stops the sound. | High / Medium | ● active (amended) | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | MENU-533 | ROM1 hall of fame, Ok: no picture unless the pointer is on it; the off picture under the pointer, the on picture with the left button down there. A press there plays `Ok.wav`. A release there closes, wherever the press was. | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
 | MENU-534 | ROM1: dragging onto a radio group with the left button down selects the row under the pointer, again at every move, as if pressed (delivery Medium). A check box ignores the drag. In Game Options nothing is stored before OK. | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
 
@@ -6400,6 +6406,8 @@ Windows `evidence/nav/r1-rom1/q3-*.txt`. The file is `SFX\ChrGen\Ok.wav`, holder
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MENU-340`, `MENU-364`.
+
+**Amended.** `MENU-729`: with Shift or Ctrl held the press asks for no sound; with Alt it does.
 
 ### MENU-533
 
@@ -6446,7 +6454,7 @@ Windows `evidence/nav/r6-rom1/q11-*.txt`; the options handler `evidence/nav/r8-r
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-564 | ROM1 network map: when a player's primary hero falls no line names the death (Medium). The teardown exports the hero, and a joined client then shows main.txt row 203 "Your character is saved", grey, for 30 seconds. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| MENU-564 | ROM1 network map: no line names the death of a player's primary hero (Medium). The teardown exports the hero; a client, and a host who plays (Medium), then sees main.txt row 203 "Your character is saved", grey, 30 seconds. | High / Medium | ✔ promoted (amended) | [EXP-0773](../experiments/EXP-0773-left-rows-1/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | MENU-565 | ROM1 outcome pages: a loss has Exit at (137,228) and Load at (137,252), 366x24; a win has Victory at (212,240) and Continue at (212,264), 208x24. Esc is Load or Continue, and on the loss page it works with no save. | High / Medium | ✔ promoted (amended) | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
 
 ### MENU-564
@@ -6464,13 +6472,13 @@ Windows `evidence/nav/r1-rom1/q1-*.txt`.
   the cheats.
 - The count of deaths stands on the character sheet, beside main.txt row 246.
 
-**Confidence.** High for the teardown, the export and the client arm. Medium for "no line names the death": it joins an older census of posts with a
-search of the program's strings.
+**Confidence.** High for the teardown, the export and the client arm. Medium for "no line names the death": it joins an older census of posts with a search of the program's strings. Medium for the playing host: nothing was run.
 
-**Unknown.** The line on the host's own screen when the host's hero falls, because the join byte of a local player was not followed. Run: two
-machines, a hosted map, let one hero die, read the message line on both.
+**Unknown.** Nothing the question asks.
 
 **Extends.** `HERO-214`, `HERO-215`, `MISSION-MSGPOST-058`.
+
+**Amended.** EXP-0808 Q20. What the player sees: the host who plays gets the same grey line about his saved character as his guests, and nothing that says he died. He enters by the same join as they do, which sets `Player+0x3e` (`L27914`); only the making of a Player and the end of his line clear it (`L27915`, `L27916`). The export tests that byte before it sends 0xbe.
 
 ### MENU-565
 
@@ -6539,7 +6547,7 @@ was looked at.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-524 | EN run: a click on a hired man with a scroll in the hand selects him and lets the scroll fall to the ground. Over him the pointer is a sack. The scroll stays in the hand after a release over the statistics panel. | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MENU-524 | EN run: a click on a hired man with a scroll in hand selected him and the scroll fell to the ground; the read code keeps the holder selected (cause of the difference Unknown). A release over the statistics panel keeps the scroll. | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-525 | EN run: the mission tip is one box. An open one goes over from mission 10 to 20 with its last text; the next tip replaces the text; the town shows its own tip instead, and mission 30 starts with none. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | MENU-526 | EN run: the last page of New Game shows the figure of the chosen hero in a framed oval in the lower right, 466..640 by 238..480 of the 640 by 480 page (the frame; 14 px left of x 480). | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
@@ -6555,9 +6563,11 @@ Launch 8, mission 20, one of three scrolls lifted from the hero's strip. Rows Q1
 **Confidence.** High for the drop on the ground: `ITEM-366` reads the release, and the run shows the drop. Medium for the selection: one run; `ITEM-366` reads that a
 release with a unit selected selects nobody, so the way of the selection is open.
 
-**Unknown.** The selection by a group key with this item: the instrument sends no Ctrl chord. `UNIT-603` has it for an axe.
+**Unknown.** Why the run selected the hired man: no routine read gives it (`MENU-592`). The selection by a group key with this item: the instrument sends no Ctrl chord; `UNIT-603` has it for an axe.
 
 **Extends.** `ITEM-366`, `UNIT-603`, `MENU-438`.
+
+**Amended.** EXP-0810. By reading, a click on a hired man with the scroll held leaves the holder selected. The scroll goes to the hired man's cell when an own human stands within 2 cells of it, else to the holder's cell. Medium: read; the one run shows the other selection.
 
 ### MENU-525
 
@@ -6588,9 +6598,9 @@ Launch 6, a fighter and a mage. Row Q23 of `evidence/runs/readings-a.tsv`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-580 | ROM1 Serial Settings drop lists: the arrow button or Down opens one, Up, Down, Page Up, Page Down or a press moves the row, and only Enter or a mouse release on it takes it. A press beside it keeps the old value; Escape leaves the page. | High | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
-| MENU-581 | ROM1 phone page: Dial puts a new number first before dialling; a known one keeps its place. Delete drops the chosen row unasked, even with focus on a button. A stored number over 63 characters would come back as the one before it (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0805](../experiments/EXP-0805-families-a/) |
+| MENU-581 | ROM1 phone page: Dial puts a new number first before dialling; a known one keeps its place. Delete drops the chosen row unasked, even with focus on a button. A stored number over 63 characters would come back as the one before it (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0805](../experiments/EXP-0805-families-a/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-582 | ROM1 Load and Save dialogs list saves by last write time, newest first. Files of one time have no order of their own; a file with another tag gets no row (an empty file does, MENU-677), and the reading sets no limit of rows. | High | ● active (amended, branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0805](../experiments/EXP-0805-families-a/) |
-| MENU-583 | ROM1 text line: a press puts the caret before the letter under the pointer and drops the selection; a drag selects. A typed letter first deletes the selection, even if it finds no room. A drag back over its start leaves letters selected. | High | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| MENU-583 | ROM1 text line: a press puts the caret before the letter under the pointer and drops the selection; a drag selects. A typed letter first deletes the selection, even if it finds no room. A drag back over its start leaves letters selected. | High | ● active (branch candidate, amended) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | MENU-584 | ROM1 music buffer: 8 s, or 4 s under 24,000,000 bytes of physical memory (times Medium), refilled by halves. Concluded: a pause under about half is not heard, one of the whole or more repeats old sound, else the position decides. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
 | MENU-585 | ROM1 map dialog: its map search runs in a thread of its own, and the list can be used meanwhile. Ok, Cancel and the start by message 0x45e each tell the thread to stop and wait for it without a limit; it asks once per file. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
 
@@ -6638,11 +6648,10 @@ Windows `q2-*` of `evidence/windows.tsv`. Class table `L06384`; the list has the
 
 **Confidence.** High for the page and the key. Medium for the return of a long number: it rests on the rule of the registry call, that a refused query writes nothing.
 
-**Unknown.** Whether the registry takes the values: the key is opened with read access (`MENU-558`).
-
 **Extends.** `MENU-558`, `MENU-557`, `TOWN-548`.
 
 **Amended.** EXP-0805 adds the following ROM1 entry points. The phone book writer passes a four-byte count and one terminated string per index. The list constructor and its paired deletion entries identify the table used on the page.
+EXP-0810. On Windows of the NT line the registry takes none of the numbers (`MENU-318`) (Medium: rule of the system); the list lasts as long as the program.
 
 | Entry | Role | Listed rel32 sites (first caller) | Sample slot |
 |---|---|---|---|
@@ -6709,6 +6718,8 @@ Windows `q4-*` of `evidence/windows.tsv`. Class table `L06349`: Save, Drop Gold,
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MENU-091`, `MENU-321`, `MENU-369`, `MENU-126`.
+
+**Amended.** `MENU-730`: the near-end rule belongs to the mouse drag alone; the Shift keys keep the fixed end.
 
 ### MENU-584
 
@@ -6897,7 +6908,7 @@ Windows `q6-*` of `evidence/windows.tsv` (plans r17 to r19).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-592 | ROM1, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame over an own unit does. The unit under the pointer is never tested for it. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| MENU-592 | ROM1, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame over an own unit does. The unit under the pointer is never tested for it. | High / Medium | ● active (branch candidate, amended) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-593 | ROM1 statistic panel, right column (x 0x4a to 0x9e, y 0x7a to 0xab): from level 6 the hover text of row r is main.txt slot 176 + r (r 0 to 4), for every unit type. At level 7 the left column answers first for x below 0x50. | High | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
 | MENU-594 | ROM1 documents panel is silent: opening, turning a page or a document, OK and closing ask for no sound, and neither do the methods of the document records (Medium for the system calls and the repaint of the screen). | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
 
@@ -6920,10 +6931,11 @@ Windows `q2-*` of `evidence/windows.tsv`. View table `L03067`: press `L22931`, r
 
 **Confidence.** High for the three routines and their conditions. Medium that a held item always has a cursor object of its own: each such object makes its picture anew, and no route that gives it one of the shared cursors was found.
 
-**Unknown.** The run behind `MENU-524` selected a hired man by such a click; nothing in these routines gives that. Run: EN, one hero selected, a scroll held; press and release on a hired man without moving the
-pointer, once with the hero more than 2 cells away; read the frame word, the cursor `[L00619]` and the selected flags before and after.
+**Unknown.** Why the run behind `MENU-524` selected a hired man by such a click. Run: EN, one hero selected, a scroll held; press and release on a hired man without moving the pointer; read the frame word, the cursor `[L00619]` and the selected flags before and after.
 
 **Extends.** `ITEM-366`, `MENU-524`, `UNIT-440`, `MENU-542`.
+
+**Amended.** EXP-0810. The other half of the click is read. With the sack pointer `[L01212]` the dispatcher `R0211` matches no arm, so neither a drag from the strip nor a map click changes the selection. The scroll goes to the clicked cell when an own human stands within 2 cells of it, else to the holder's cell.
 
 ### MENU-593
 
@@ -7089,7 +7101,7 @@ Windows `q10-*` of `evidence/windows.tsv` (plan r10).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-604 | ROM1: a window gets its place from four numbers at 209 places in the code and from a ready rectangle at 56, all of these in the builders of dialogs and of the generation screen. The third constructor, without a place, is never run (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
-| MENU-605 | ROM1 list boxes: new content replaces only the rows. The first shown row and the choice keep their numbers, also when the new list is shorter; a missing row is not drawn. In the diplomacy list a press below its rows changes nothing. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| MENU-605 | ROM1 list boxes: new content replaces only the rows. The first shown row and the choice keep their numbers, also when the new list is shorter; a missing row is not drawn. In the diplomacy list a press below its rows changes nothing. | High / Medium | ● active (branch candidate, amended) | [EXP-0786](../experiments/EXP-0786-unread-d/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-606 | ROM1 scroll bars and sliders: end pieces and knob get their places from a message posted at the making, not at once. With no value set the knob stands at the start of the bar: the top of a vertical one, the left of a horizontal one. | High | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
 | MENU-607 | ROM1 main menu: its 18 pictures and its sound are read from the archives each time it opens and freed each time it closes; nothing stays during a game. A missing picture ends the program, a missing sound is silent (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
 
@@ -7132,6 +7144,8 @@ Windows `q5-*`.
 
 **Extends.** `MENU-144`, `MENU-119`.
 
+**Amended.** EXP-0810. The strip of up to 2 pixels under the last row is an exception: the stored choice is the pointer's window y (`MENU-144`).
+
 ### MENU-606
 
 Windows `q6-*`. The class is `L06344`.
@@ -7172,7 +7186,7 @@ Windows `q8-*`; census `q8-callers`.
 | MENU-614 | ROM1 dialogs of the tables L25232 to L12929 are made anew at each opening and deleted at the closing, so an unconfirmed entry is lost. Two objects stay: the Drop Gold box and the server console. No third was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
 | MENU-615 | ROM1 dialog controls each hand over 4 bytes: a number, a text address or a row list. A list's row test lets a number equal to or above the row count read one past the end; a damaged stored serial setting reaches it (effect: Unknown). | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | MENU-616 | ROM1 credits and hall of fame read pictures and text anew at each opening and free them at the closing. A missing picture ends the program with a box; a missing Ok.wav is silent; a missing credits.txt raises a file error (its look: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/), [EXP-0805](../experiments/EXP-0805-families-a/), [EXP-0806](../experiments/EXP-0806-families-b/) |
-| MENU-617 | ROM1 Sound Options marks the first title at every opening, not the track that plays. Play then starts that title unless the player is on it. With an empty track list Play, Stop, Random Order and the music slider are off. | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| MENU-617 | ROM1 Sound Options marks the first title at every opening, not the track that plays. Play then starts that title unless the player is on it. With an empty track list Play, Stop, Random Order and the music slider are off. | High / Medium | ● active (branch candidate, amended) | [EXP-0788](../experiments/EXP-0788-unread-f/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### MENU-614
 
@@ -7286,9 +7300,9 @@ Windows `q14-*` of `evidence/windows.tsv` (plan r14).
 
 **Confidence.** High for the builder, the Play arm and the setter. Medium for the case after Random Order: it joins two routines and was not run.
 
-**Unknown.** The sight and sound after Random Order. Run: EN original, a mission with music; Sound Options, note the title that sounds; tick Random Order, press Play with the first row chosen; note whether the music changes.
-
 **Extends.** `MENU-075`, `MENU-076`, `MENU-152`, `MENU-474`.
+
+**Amended.** EXP-0810. After Random Order, first title chosen. The order table is filled anew, the place `+0x58` stays, and the sound goes on. Play compares 0 with the new number at that place (`L26088`). Equal: `R2086` starts the running buffer, which changes nothing, whatever title sounds. Different: the player stops and opens the first title from its beginning, also when that title was sounding. Random Order off: equal only at place 0. On: equal by chance, about 1 in n. High for the routines, Medium in play.
 
 ## Unread routines of windows, Shop, network and archives (EXP-0790)
 
@@ -7695,7 +7709,7 @@ Windows `q13-*` of `evidence/windows.tsv`; census `q13-c-pointer`.
 |---|---|---|---|---|
 | MENU-674 | ROM1: of 60 class tables no dialog's end posts a message or stores a setting; one end, of the school room's cell view, stops its sound. The map dialog's end also closes the handle of its search thread. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
 | MENU-675 | ROM1: pages and panels under the root window are made at the start and deleted with the main window. Of 32 ends read, eight stop sounds (menu, fame, two character pages, shop, inn, training, town); none stores an entry. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
-| MENU-676 | ROM1: map end and LOAD do not disarm a pressed command: neither reset writes the armed command or the panel's lit cell. A selecting or ordering click, the right button or a no-target command ends it (in play: Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+| MENU-676 | ROM1: map end and LOAD do not disarm a pressed command: neither reset writes the armed command or the panel's lit cell. A selecting or ordering click, the right button or a no-target command ends it (in play: Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0800](../experiments/EXP-0800-unread-r/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-677 | ROM1 Load and Save rows: file name whole, title 256 bytes, neither cut nor counted. The read is not tested: an empty save gets a row with the title of the file read before it; a file that cannot be opened faults (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | MENU-678 | ROM1 host map page: a map found just before Ok or Cancel still reaches the page (order of delivery: Medium): the page waits for the search and only then posts its closing message. All entries are freed with the page. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
 
@@ -7751,9 +7765,9 @@ Windows `q6-*` of `evidence/windows.tsv` (plans r7, r15).
 
 **Confidence.** High for the stores, the senders and the two resets as read. Medium for play: nothing was run, a LOAD's other routines were searched only through the census of the displacement `+0x99c`, and a selection by a number key was not followed.
 
-**Unknown.** What the player sees. Run: EN original, a mission with a save; select a unit, press A, press F3 and load the save; move the pointer over an enemy; press a group key; look at the pointer and at the command panel.
-
 **Extends.** `AI-1284`, `AI-1286`, `AI-CURSOR-178`, `AI-PANEL-053`, `MENU-543`.
+
+**Amended.** EXP-0810. The armed command acts after LOAD. `view+0x99c` = 1 stays, and the selection comes from the file (`SAV-1822`). The first click on the ground sends Move 0x16 to that cell for the selected units (`L27917`, `R0215`: the attack pointer's ground arm) and then ends the mode (`L00643`). A file with nobody selected gives no order. High for the routines, Medium in play.
 
 ### MENU-677
 
@@ -7877,7 +7891,7 @@ Windows `q2-*` of `evidence/windows.tsv`. The pages are made once a run by `R031
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-689 | ROM1: a dialog closes once, at its first answer; a box or sheet would keep a later one. The main window never forgets the address of the loss page and of the film list, so a later window there could act as they do (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+| MENU-689 | ROM1: a dialog closes once, at its first answer; a box or sheet would keep a later one. The main window never forgets the address of the loss page and of the film list, so a later window there could act as they do (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0803](../experiments/EXP-0803-unread-u/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MENU-690 | ROM1 windows remember one former holder of capture and focus. No order bringing a freed window back was found, with 2 of 35 callers of the removal read (Medium). After a third window the lowest has neither again. | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
 | MENU-691 | ROM1 Sound Options during the two-second fade after Stop: a second Stop ends the music at once, Play ends the fade and sets the slider's loudness, and a moved slider is stored but not heard until Play. | High | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
 | MENU-692 | ROM1 host map page: each opening reads the folder anew and chooses the first map found, not the map of the former game. A map whose file goes after that stays in the list and can be chosen; the start then fails (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
@@ -7900,9 +7914,11 @@ Windows `q1-*` of `evidence/windows.tsv` (plan r1); censuses `q1-loss`, `q1-film
 
 **Confidence.** High for the routers, the closing routine and the missing clearing. Medium for the effect in play: it needs the library to give the same address again, and nothing was run.
 
-**Unknown.** Whether it happens. Run: EN original, lose a mission, choose Load and load a save, open Game Options, press Ok; compare the address of the window with the dword `+0x110` of the main window.
+**Unknown.** Whether the two addresses meet in play: that follows from every allocation between the loss page and Game Options. Run: EN original, lose a mission, choose Load and load a save, open Game Options, press Ok; compare the address of the window with the dword `+0x110` of the main window.
 
 **Extends.** `MENU-601`, `MISSION-DEFEAT-046`, `DLG-KEYS-040`.
+
+**Amended.** EXP-0810. The sizes allow it; whether it happens is Unknown. The allocator is the program's own, not the system's: `R1567` rounds a request up to 16 bytes and serves it from its pages (`R1568`). The loss page (0x6c) and Game Options (0x68) both take 0x70 bytes, so a free place of the first fits the second exactly. With equal addresses `R0709` finds the loss page first (`L27918`): Ok posts 0x41e and the mission ends, Cancel posts 0x418. The LOAD between them makes and frees many small objects, which can take the place first. High for the sizes and the arm; whether the places meet is Unknown.
 
 ### MENU-690
 
@@ -8218,3 +8234,61 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** The seven address calculations return without a load through the computed pointer. The count getters load the field itself.
 
 **Unknown.** Bounds enforcement by callers.
+
+## Keys held over the main menu, text line stretch, repeated panel orders (EXP-0811)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-729 | ROM1 main menu: with Shift or Ctrl held, a press on a button gives no sound and no pressed picture. The release then posts the command of the button under the pointer, even after a press elsewhere. Alt changes nothing. | High | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| MENU-730 | ROM1 text line: only a mouse drag uses the routine that loses the start point. Shift with Left, Right, Home or End keeps the fixed end. A double click marks nothing, a press with Shift does not extend, and Ctrl with a letter does nothing. | High | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| MENU-731 | ROM1: a repeated Guard, Stand Ground or Retreat record clears the orders pending in its group, so units fed with one each sub-tick stand and take none (Medium). Repeats within one sub-tick act as the last. Swarm only arms. | High / Medium | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+
+### MENU-729
+
+- The window routine `R0701` hands the key word of the mouse message on unchanged. The hit test `R1148` treats the button as held only when that word is
+  exactly 1 (`L27919`). Shift makes it 5 and Ctrl 9. Alt is not in the word.
+- With the word 1 the first region touched is kept in `+0xe0`; `+0xdc`, the region the release posts, is that region or -1.
+- With Shift or Ctrl nothing is kept. `+0xdc` follows the pointer as without a button. The press finds `+0xe0` = -1, so it asks for no `Ok.wav`.
+
+| Press, release | no key or Alt | Shift or Ctrl held all the time |
+|---|---|---|
+| A, A | sound, command of A | no sound, command of A |
+| A, B | sound, nothing | command of B |
+| A, empty ground | sound, nothing | nothing |
+| empty ground, B | command of B | command of B |
+
+- A key first pressed during the hold leaves the kept region alone. The pointer can then leave the button and `+0xdc` keeps the last region, so the release still posts it.
+- The disabled buttons (`+0xe4`) are refused at the release in both cases.
+
+**Confidence.** High: the path from the window message to the three handlers is read whole; the table is the output of a model of it.
+
+**Amends.** `MENU-532`, `MENU-364`. **Extends.** `MENU-340`.
+
+### MENU-730
+
+- `L24901` has no direct call. It stands in the mouse-move slot of three classes of text line, and it acts only with the left button down.
+- The four Shift arms of the key routine `R1260` (`L06495`, `L06496`, `L06497`, `L06498`) move the end that holds the caret and keep the other. When the
+  caret crosses the fixed end the first stretch is dropped.
+- Example, start at 5, out to 8, back to 2: the drag leaves 2..8 marked, Shift with the arrows leaves 2..5.
+- Without Shift the four keys drop the stretch. Left or Home at place 0, and Right or End at the last place, do nothing and leave it.
+- A double click reaches a stub (`L12103`). A press (`L24899`) does not look at Shift and drops the stretch.
+- Ctrl with a letter: the key table has no arm for letters, and the character it makes lies below a space and is refused (`L19793`). Stretch, text and caret stay.
+
+**Confidence.** High: the callers are counted by calls, jumps and stored addresses, and the arms are read whole.
+
+**Amends.** `MENU-583`. **Extends.** `MENU-091`.
+
+### MENU-731
+
+- **Sending.** Each mouse move inside the button sends one record (`R0223`, `R0224`, `R0102`) and asks for the voice reply again. Swarm keeps the panel's current
+  cell, so it arms once and sends nothing until the click on the map.
+- **Taking.** The server empties the whole queue in every sub-tick (`R0191`). Every record makes a new Group of the same units and writes the same mode words again.
+- **Not the same as the first.** The record also sets the pending order `ord+8` to 0. The group pass that writes a pending order runs once in 16 sub-ticks,
+  in the same sub-tick before the queue is emptied. A record that comes later takes that order away.
+- **Bound.** The repeats of one sub-tick end as the last one. At most one group decision falls in 16 sub-ticks. After the last record the units wait up to 16 sub-ticks for the next pass.
+
+**Confidence.** High for the sending, the queue and the stores of a record. Medium that a stream of records holds the units still: it joins the read bodies, and no run was made.
+
+**Unknown.** How many mouse moves Windows delivers in a second. Run: the one named in `MENU-543`.
+
+**Amends.** `MENU-543`.

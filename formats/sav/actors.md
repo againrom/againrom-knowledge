@@ -192,6 +192,7 @@ A stored load of 181 with own weight 178 and an empty container can survive
 original load/resave; recomputing would destroy that state. Sight is not
 restricted to whole cells. Its named constructor gives `0x0500`; LOAD can retain
 zero without that becoming a general constructor/default value. — SAV-794, SAV-795, SAV-796
+The six Humans whose sight exceeds the stat formula wear an Armor with a scanRange effect of 1: 1781 + 256 = 2037. (SAV-795)
 
 LOAD restores health `+94` and maximum `+96` as stored and SAVE writes them as held; no LOAD step rescales them by the session difficulty. The drawable fill
 scales the prototype maximum by the session difficulty, which holds the head value while LOAD's client loop runs; the unit card's figure after LOAD is that
@@ -384,7 +385,7 @@ the Dead actors section names a map repair:
 | Unit `+60`, `+61` | kind-9 install copies order `+3c`/`+3d`; caster wrapper from its arguments | phase-0 admission, release | SAV-1546 |
 | Mover `+72`, `+82..+89` | step-entry and claim routines copy Position cell and sub-cell bytes | `+72` read; `+82..+89` none in the census | MOVE-240 |
 | Mover `+06`, `+70`, `+9c`, `+94`, `+96` | stepper: next cell, own cell, 0; near search: goal and own cell | not established for `+94`/`+96` | MOVE-241 |
-| Mover `+0b..+6b` | a 16-entry table: count, kind bytes, two word arrays, and a byte `+0x1c+k` from the argument at `[esp+0x38]` | not established | MOVE-242 |
+| Mover `+0b..+6b` | a 16-entry table: count, kind bytes, two word arrays, and a byte `+0x1c+k` from the argument at `[esp+0x38]` | not established | MOVE-242 No use of this code by the program was found: no relative call or jump and no stored address aims into it. |
 | Mover `+03`, `+79..+7b`, `+8e`, `+8f`, `+9e`, `+9f`, `+a5`, `+b2`, `+b3` | none in the census | none in the census | MOVE-243 |
 | Order `+10`, `+68` | setters (unread) | group pass: dead test and follow call; `+68` copied with kind 0xf | AI-1146 |
 | Order `+16`, `+17`, `+1c..+1f`, `+2c..+2f`, `+34..+37`, `+3e`, `+3f`, `+48..+4b`, `+4d..+4f`, `+5b`, `+64..+67`, `+6c..+6f`, `+72..+77` | none in the census | none in the census | AI-1147 |
@@ -400,7 +401,7 @@ Player body `+57`, group AI `+0x48` and session wire 1400..1415. Player body
 `+57` alone and the group's own AI block `+0x48` alone are each individually
 insufficient; the remaining hero Token/block/word-list/session subgroup, taken
 together, is sufficient. Which single byte within that subgroup decides control
-is Unknown. — SAV-1095, SAV-1100
+is Unknown. — SAV-1095, SAV-1100. What decides is the hero's sub-cell pair: off the centre the client is given the cell of the mover word +0x06. Within the subgroup only the hero's sub-cell pair matters (SAV-1095).
 
 An AI start state of zeros (post 0,0, 19-byte block `+4` 0, mover `+08/+09`
 0,0, group centre and guard radius 0, diplomacy template 0) coincides with an
@@ -409,14 +410,14 @@ mission-start original's values removed it. The driver is the actor's own
 16-byte personal AI-start record, not its owner's AI group's 12-byte block:
 reverting the personal record alone reproduces the fight regardless of the
 group's state, and reverting the group alone does not, regardless of the
-personal record's state. — SAV-1096, SAV-1101
+personal record's state. — SAV-1096, SAV-1101. The field that decides is the post (SAV-1843). Within the record the post decides (SAV-1843).
 
 Of the start fields the tail of the group arm for order 1 reads only the post `ord+0x00`, once the
 member has no candidate: a member away from its post, or with a post of 0,0,
 gets a move order to the post. The arm does not repair a zero post. That this walk
 starts the fight is Medium. The record's 16 bytes are two of the Position, nine of the mover block,
 the post, order `+0x14` and `+0x71` and actor `+0x50`; all are 0 where she fought, and which one
-decides was not isolated. — SAV-1843
+decides was not isolated. — SAV-1843. Restored alone, only the post keeps the witch in place.
 
 ### Town document and the next mission start
 
@@ -509,6 +510,7 @@ run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d
 
 A party hero dead at stage 2 to 4 gets a new drawable with class byte 0, and its
 class is derived from the slots of its body (Medium for the picture). — UNIT-451
+A dead fighter hero comes back with class 1, a dead mage hero with class 23. (UNIT-451)
 
 That full mask includes bit `0x8000`, so the owner's Human drawable receives
 the saved load word `+0x90` for the sheet's weight row (Medium). — HERO-260
@@ -596,6 +598,7 @@ countdown reaches zero, and the original faults; a weapon-borne cast rewrites
 `+64` from the weapon first (Medium; observed at phase 0 only; the phase-5 path
 with order `+5c` 0 is Unknown). The rule and its case table are in SAV-1264.
 — SAV-1262, SAV-1263, SAV-1264
+A save in the wind-up of a scroll cast ends the program after LOAD when the countdown reaches zero: the scroll's Spell has no record and the release reads address 4 (Medium: read, not seen). (SAV-1264)
 
 A book cast saved in its wind-up continues: LOAD restores action `+54`, phase `+58`, target `+5c`,
 cell `+60/61`, Spell `+64`, countdown `+6c`, done `+136` and the order, and the countdown runs on.
@@ -611,6 +614,7 @@ and 1 at `+136`, and leaves order `+09` and the countdown. The prologue of a new
 running cast. A death leaves the Spell of a book cast, but returns a scroll in wind-up to the pack and stores 0 in both
 words. A scroll's Spell has no record in the file, so LOAD restores 0 for it (Medium). A script's temporary caster is
 not saved (Medium). — SAV-1771
+LOAD of a save made in a scroll's wind-up ends the program at the end of the countdown (Medium in play). (SAV-1771)
 
 The countdown `+6c` falls by 1 per actor tick in the wind-up (phase 5), in the recovery (phase 7) and between death
 stages. Completion `+136` is 0 from the start of a cycle to the end of recovery, then 1. LOAD tests neither byte.
@@ -619,12 +623,14 @@ stages. Completion `+136` is 0 from the start of a cycle to the end of recovery,
 LOAD keeps `+8e`, `+90` and the modifier object as stored and runs no equip
 routine (Medium); the first derive and a later weapon or shield removal start
 from the stored values. — HERO-170, HERO-171
+Removing a worn weapon after LOAD lowers `+0x8e` and `+0x90` by its weight; the speed stays unless the quotient of load by capacity changes. (HERO-171)
 
 A Human the map places starts with `+8e` = 0 from Unit init. Each equip adds
 the worn item's `+4a` after storing the slot and each removal subtracts it; a
 pickup adds 0. The first STORE of the mission therefore holds the sum of the
 worn items' `+4a` (Medium that every worn item arrives through equip).
 — HERO-194
+In the 31 saves the original wrote every living Human's `+0x8e` equals the sum of the worn items' `+0x4a` (351 of 351). (HERO-194)
 
 After LOAD the stored `+90` is read by the weight-delta helper, which derives
 only when `load/capacity` changes, and by the compact sender; the first derive
@@ -780,7 +786,7 @@ In these files every nonzero active word names a record. The queued word names n
 — SAV-1867 (partially retracted), SAV-1903
 
 Either word may hold the key of a structure. The file marks no kind: LOAD gives every Token, Building included, its new address and maps the word
-to it (Medium). No original file read holds such a victim. — UNIT-649
+to it (Medium). No original file read holds such a victim. — UNIT-649. After a LOAD both words name the Building, the swing goes on, and the first strike lands.
 
 The pending order byte 2 occurs in none of the 1,274 records, and mover `+0x98` is 0 in all of them. — AI-1598, AI-1600
 
@@ -802,6 +808,7 @@ file without a recorded original mark does (SAV-1263).
 ## A running action over the mission's end
 
 - First game: the mission's end stores no Order or Mover byte of a kept member. A town SAVE carries his strike, cast or step under way in Order `+9`; the actor's own action words are cleared (SAV-1990, High / Medium, amending SAV-1353).
+  A town SAVE after a cast cut by the mission end has Order `+9` 2 (wind-up) or 3 or 0 (walk), an old address in Order `+0x30` and no item in the cast slot. The clause that a waiting scroll always goes back to the pack is retracted: it holds only for a Spell of the same id. (SAV-1990)
 - First game: the pending order and the queued target words of a kept member stay in his Order as old addresses, also of deleted objects. Only the actor's own target words become 0 (SAV-1991, High).
 
 ## Ten named questions about the first game

@@ -104,7 +104,7 @@ value of 0 or less and reloads from `+0x84`: with a reload of 120 the period is
 an Outpost record in the stream; world LOAD also builds the map's Outposts
 through the binder (`SAV-1373`), and no corpus SAV holds an Outpost record
 (`SAV-1374`), so no restored `+0x88` was observed. Whether the group record
-survives a LOAD is Unknown. — SAV-1410
+survives a LOAD is Unknown. — SAV-1410. After a LOAD the saved count goes on at the first sub-tick 12 (SAV-2148).
 
 On LOAD the check binder appends one new Outpost per opcode-`0x10003` node after
 the Building container was restored, and does not read the container. Its
@@ -114,7 +114,7 @@ node would therefore coexist with the new one, if a save holds a binder-built
 Outpost; callees of the arm are unread. That a LOAD route also runs the session
 start `R0512` is not read for routes other than the Load click. The next
 phase-12 run decrements a restored `+0x88` unless the group record has members;
-whether a record survives is Unknown. — SAV-1430, SAV-1428
+whether a record survives is Unknown. — SAV-1430, SAV-1428. By reading (no run; Medium), after a LOAD the restored and the new Outpost both stand (SAV-2148). A binder-built Outpost without members has no owner and faults on its first run (SAV-2148).
 
 Eleven stores write an Outpost's `+0x80`, `+0x84`, `+0x88` and `+0x8c`: the
 constructor helper, the entry setter, the countdown, the multiplayer builder and
@@ -266,7 +266,7 @@ book refresh at the first sub-tick rewrote it, so the stale byte did not reach
 a cast order. A LOAD with frontend `+6bc` = 3 and a town LOAD are Unknown.
 EN `game0021` stores Teleport `+09` = 1; a SAV the original wrote after two
 casts stores 3.
-— MAGIC-420, SAV-1361
+— MAGIC-420, SAV-1361. A LOAD always sends the record that refreshes the reach.
 
 TableLine's grammar is for the descriptor-created base object. Other vtables
 advertise the same descriptor and some use different serializers; those
@@ -468,7 +468,7 @@ When a Building's computed damage reaches its HP, `R0653` releases the entries o
 ## Effect owner and transport residue (first game)
 
 - An effect's owner is not saved. In play it keeps the raw caster pointer after the caster dies, and the dead caster's
-  object is still allocated on the dead list; that no routine clears the pointer is Medium; a caster with `+0x3c` = 0 is never stored (SAV-1787).
+  object is still allocated on the dead list; that no routine clears the pointer is Medium; a caster with `+0x3c` = 0 is never stored (SAV-1787). The mission end ends every effect on the party, so a dismissed mage leaves none in force (MAGIC-1100).
 - A cast-built SpellTransport comes from an uncleared small-block pool, and no constructor, cast or tick store reaches
   Token `+0x08` and `+0x0c`. The values of a first SAVE are residue (Medium) and are not fixed (SAV-1789, MAGIC-413).
 - In two saves of the same cast the SpellTransport fields Token `+0x08` and `+0x0c` held different leftover values
@@ -518,3 +518,7 @@ Each Spellbook slot holds a Spell of its own in play (Medium). A LOAD shares one
 ## Class getters and list storage
 
 The picture getters return class records, including CA16 and CDib (SAV-2098). Three array destructors step by four bytes and one by 320 bytes (SAV-2123). The 320-byte stream helper uses the same length in both directions. Its presence does not establish a save path through that slot (SESSION-392).
+
+## ROM1 program paths
+
+For instant parameter binding, see the [related rule](../mission/format.md#rom1-program-paths) (MISSION-099).

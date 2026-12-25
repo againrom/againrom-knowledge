@@ -290,6 +290,7 @@ language-dependent letter. Hard-coding the accelerators reproduces one release o
 `0x41e`, `Exit to ~Windows` at `0x10`, `~Return to Game`), `== 0` raises the three-row
 `R1172` (the same two exit rows and `~Return to Game`), both at
 `(100,100)-(440,340)` (MENU-ITEM-012, partially retracted: the Windows row's message is MENU-318's).
+The settings save opens its key for reading only: on Windows of the NT line nothing it saves outlives the program, on 95 and 98 all does (Medium: rule of the system). (MENU-318)
 
 **Geometry.** Each row is a panel-local rect `(40, 40+30(n−1), width−48, 40+30n)`:
 252 px wide, 30 px tall, the first starting 40 px below the panel top
@@ -478,6 +479,8 @@ Three broadcast notices report a cheater, an ineffective use and a successful us
 phase-3 host console adds `disconnect <id>` and `curse <id>` (`MENU-112`). No other cheat input was
 found in the searched populations (`MENU-113`); the SAV consequence of each state change is
 `MENU-114`, for `#victory` with `SAV-1825`: a later SAVE holds the earlier latch.
+After Continue, SAVE and LOAD of a mission won by its trigger the panel appears again; see `SESS-307`. (SAV-1825)
+Mission Failed after a second Continue in mission 10 is the script's guard on unit 21 (check 18): she was dying at the SAVE. It does not need the LOAD. (SESS-307)
 
 The frame handler never reads the map key handler's return: it forwards the key, then always
 calls the MFC default, so a return of 0 only lets the root offer the key to its other children
@@ -754,9 +757,9 @@ not read. — MENU-243
   MENU-271 (partially retracted), MENU-460
 - The release goes to the panel under the pointer. The pack inserts at the pointed cell; the character panel wears or uses the item; the book
   panel returns it to the pack; the map drops it. The minimap and button panels clear the hold with no command,
-  and gold released there leaves the client's purse reduced. — MENU-460
+  and gold released there leaves the client's purse reduced. — MENU-460. A pack item released on panel 5 or 6 comes back with the next change of the pack.
 - A worn item is lifted by the first move with the button held, unless the lift refuses: a foreign unit, or the two lowest slots in draw
-  state 3, 7 or 8. Released on the panel it is worn again; if the panel refuses, it goes to the pack. The point of the move must lie on the picture of the item; a mage's staff comes off the same way (one EN run). — TOWN-774
+  state 3, 7 or 8. Released on the panel it is worn again; if the panel refuses, it goes to the pack. The point of the move must lie on the picture of the item; a mage's staff comes off the same way (one EN run). — TOWN-774. A worn item released there stays worn on the server; the next change of worn items shows it again.
 - The experience row of the sheet prints the experience total, for hero and mage the sum of the six skill experiences, with no limit, at level 7 and for a drawable with flag bit 0.
   A hired unit has no such row (Medium). — UNIT-662
 - The unit sheet uses level 7 for the local player's hero and 0 (name and side label) for another player's, except a player who holds the local
@@ -806,6 +809,7 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
 - In one EN run under the debugger on Windows 11, not as administrator, a changed music volume was not in the settings
   key after Exit to Windows; the process ended with an access violation, cause unread, and whether the save ran was not
   read (MENU-426, Medium).
+  The unchanged key needs no fault to explain it: the save writes through a key opened for reading. (MENU-426)
 - Readers of the option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 and its key
   arm. Medium that the list is complete. — MENU-319
 - At a wide frame the map view, the column, the two lower strips and the chat entry follow the frame; the 640x480 pages
@@ -821,6 +825,7 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
   static reading: a raised Ghost of the player on Water, added by Shift+digit or key E and then selected alone by the digit,
   when it precedes the hero in the map walk. The release then sends its cell and the gold is lost (Medium, not seen). A release with a selection count other than 1 deletes the
   held gold and sends no command. — MENU-438
+  The Ghost loses the gold on Water only when his id lies in the first hash bucket (2..15, 272..287); otherwise the hero stays primary and the second key returns the gold. (MENU-438)
 - In an EN run a release over open ground sent the selected hero's cell; with that cell made to refuse, the gold was lost (MENU-438).
 - Bits of `+0x3dc`: 0 map, 1 shop, 2 inn, 3 and 15 a modal (bit 3 has other setters), 4 world map, 5 school, 6 credits, 7 main menu, 8 a timed
   sequence without a found sender, 9 statistics page, 10 character list, 11 hero creation, 12 hall of fame, 13 logos and
@@ -888,10 +893,12 @@ for the serial kind and belongs to the network game; no single-player route was 
 ## Waiting options, held gold, the first generator page and the demo (first game)
 
 After OK in Game Options the new values are in the view at once and their commands wait. A SAVE at that moment writes the values and not the effect of the commands. (MENU-484, High / Medium, amended: MENU-693)
+After LOAD the units use the retreat level of before the LOAD, while Game Options shows the file's, until OK is pressed. (MENU-484)
 
 A SAVE between the client debit of a gold drop and its command holds the whole purse. (SAV-1951, MENU-095, High / Medium)
 
 Gold in the hand stays there through Escape and F1 to F3, and the saved purse holds it whole. (MENU-485, High / Medium)
+After LOAD the gold is still in the hand; a release over the pack makes the shown purse too large by that amount until the next purse message. (MENU-485)
 
 On the first generator page Tab and the arrows move only the focus and Backspace deletes a letter. No key changes the portrait or the difficulty. (MENU-488, High / Medium)
 
@@ -901,6 +908,7 @@ The two hand slots of the figure refuse both ways while the unit's draw state is
 arrow flew; in the wind-up it was put back. (TOWN-350, High / Medium)
 
 In one EN run a click on a hired man with an item in the hand did both: the item fell to the ground and he was selected. (ITEM-366, MENU-524, Medium)
+By reading, the holder stays selected; the scroll falls on the clicked cell within 2 cells of an own human, else on the holder's cell (Medium: read; one EN run selected the hired man). (MENU-524)
 
 EN run: a click on a hired man with a scroll in the hand selects him and lets the scroll fall to the ground. Over him the pointer is a sack. The scroll stays in
 the hand after a release over the statistics panel. — MENU-524 (High / Medium)
@@ -949,6 +957,7 @@ Game list and connection pages:
   — MENU-557
 - Connection kind, address and serial settings are kept in memory at Ok, before the connection is tried. The registry write follows at exit or before a cutscene; whether it takes effect is
   Unknown. The kind is stored as a row number, and an address longer than 19 characters is not read back (Medium). — MENU-558
+  On Windows of the NT line the connection settings do not outlive the program. (MENU-558)
 
 Chat line:
 
@@ -960,20 +969,25 @@ Chat line:
 - With the left button held, each mouse move over the command panel is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry. Guard, Stand Ground
   and Retreat order again at every move, since the order's answer clears the current cell. A right release cancels the armed mode, or the selection when none is armed. A
   right press does nothing (MENU-543, High / Medium).
+  A repeated Guard, Stand Ground or Retreat clears the pending orders of its group; a record in every sub-tick keeps the units standing (Medium). Swarm only arms (MENU-731).
 - With the left button held, each available cell of the spell book that the pointer crosses becomes the choice; with the right button held the choice is cleared. Only the
   moves go on to the map view, which pans on a held right button (the pan from a drag that begins on the book is Medium) (MENU-544, High / Medium).
 
 ## Main menu sound and the unused title (first game)
 
-The main menu requests `Ok.wav` on the left press over any of the eight regions, disabled ones too. An accepted release closes the menu and stops the
+The main menu requests `Ok.wav` on a left press with no Shift, Ctrl or other button over any of the eight regions, disabled ones too. An accepted release closes the menu and stops the
 sound. (MENU-532, High / Medium)
+
+With Shift or Ctrl held the press gives no sound and no pressed picture, and the release posts the command of the button then under the pointer, even
+after a press on another button. Alt changes nothing. (MENU-729, High)
 
 The text "No Name" is copied once at start and no reader was found. No save gets it (Medium for a computed pointer). (SESS-331, High / Medium)
 
 - First game: a drop list of the serial page opens by its arrow button or by Down with the focus. Up, Down, Page Up, Page Down or a press moves the row; only Enter or a mouse release on the list takes it. A press outside keeps the old value, and Escape leaves the page (MENU-580, High).
 - First game: on the phone page Dial puts a new number first in the list before dialling, and a known one keeps its place. Delete drops the chosen row without a question, even with the focus on a button. A stored number over 63 characters would come back as the one before it (Medium) (MENU-581, High / Medium).
+  On Windows of the NT line the phone list lasts only as long as the program (Medium: rule of the system). (MENU-581)
 - First game: the Load and Save dialogs list the saves by the last write time of the file, newest first. Files of one time have no order of their own, and a file with another tag gets no row, but an empty file does (MENU-582, High, amended: MENU-677).
-- First game: a press in a text line sets the caret and drops the selection, and a drag selects. A typed letter deletes the selection first, even if it then finds no room. A drag back over its start leaves letters selected (MENU-583, High).
+- First game: a press in a text line sets the caret and drops the selection, and a drag selects. A typed letter deletes the selection first, even if it then finds no room. A drag back over its start leaves letters selected (MENU-583, High). Shift with Left, Right, Home or End keeps the fixed end; Shift with a press, a double click and Ctrl with a letter mark nothing (MENU-730, High).
 - First game: the music buffer holds 8 s, or 4 s with under 24,000,000 bytes of physical memory (times Medium), and the pointer poll refills it by halves. Concluded from this: a pause under about half of it is not heard, one of the whole buffer or more repeats old sound, and between the two it depends on the play position. Tracks join with no silence added (MENU-584, High / Medium).
 - First game: the map search of the map dialog runs in a thread of its own while the list can be used. Ok, Cancel and the start by message 0x45e tell the thread to stop and wait for it without a limit; it asks once per file (MENU-585, High / Medium).
 - First game: during the search for games the page answers, one waiting message per pass of about 10 ms. Cancel ends the search and leaves at once; Escape only ends it. A program close ends it too, but its quit message is lost (SESSION-381, High / Medium).
@@ -981,6 +995,7 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 ## Ten named questions about the first game
 
 - First game, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame that covers more than half of an own unit does. The unit under the pointer is tested for the drop cell alone (MENU-592, High / Medium).
+  The item goes to the clicked cell when an own human stands within 2 cells of it, else to the holder's cell; the selection does not change. (MENU-592)
 - First game, statistic panel: on the five rows of the right column (x 0x4a to 0x9e, y 0x7a to 0xab) the hover text is slot 176 + row from level 6 on, for every unit type; at level 7 the left column answers first for x below 0x50 (MENU-593, High, amending TEXT-209).
 - First game: the documents panel asks for no sound: not on opening, on turning a page or a document, on OK or on closing (calls inside the system library: Medium) (MENU-594, High / Medium).
 - First game: the end pieces and the knob of a scroll bar get their places from a message posted at the making. Before a value is set the knob stands at the start: the top of a vertical bar, the left of a horizontal one (MENU-606, High, amending MENU-078).
@@ -1010,6 +1025,7 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game dialog controls each hand over 4 bytes: a number, a text address or a row list. A list's row test lets a number equal to or above the row count read one past the end; a damaged stored serial setting reaches it (effect: Unknown) (MENU-615, High / Medium / Unknown).
 - First game credits and hall of fame read pictures and text anew at each opening and free them at the closing. A missing picture ends the program with a box; a missing Ok.wav is silent; a missing credits.txt raises a file error (its look: Medium) (MENU-616, High / Medium).
 - First game Sound Options marks the first title at every opening, not the track that plays. Play then starts that title unless the player is on it. With an empty track list Play, Stop, Random Order and the music slider are off (MENU-617, High / Medium).
+  After a change of Random Order, Play with the first title chosen starts that title from its beginning unless the new order holds it at the player's place; then nothing changes. (MENU-617)
 
 ## Unread routines of the client, sixth part (first game)
 
@@ -1021,6 +1037,7 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game: the end of a dialog gives memory back; no message, setting or pointer call is in it. One end among 60 class tables, the school room's cell view, stops its sound; the end of the map dialog also closes the handle of its search thread (MENU-674, High / Medium).
 - First game: the pages and panels under the root window are made in one routine at the start and deleted with the main window. Of 32 ends read eight stop sounds and none stores an entry (MENU-675, High / Medium).
 - First game: neither the clean-up at a map end nor the reset of a LOAD disarms a pressed command. The armed command and the lit cell of the command panel stay until a click that selects or orders, the right button or a command without a target (in play: Medium) (MENU-676, High / Medium).
+  After LOAD an armed attack still acts: the first ground click moves the units the file selects and then ends the mode. (MENU-676)
 - First game, Load and Save: file name and title (256 bytes) are neither cut nor counted. An empty save shows the title of the file read before it; a file that cannot be opened faults (Medium) (MENU-677, High / Medium, amending MENU-582).
 - First game, map page of the host: a map found just before Ok or Cancel still reaches the page (order of delivery: Medium), because the page waits for the search before it posts its closing message. All entries are freed with the page (MENU-678, High / Medium).
 
@@ -1047,6 +1064,7 @@ The map browser initializes four numeric fields to zero before filling a file en
 ## Dialogs, pages and settings of the client, unread routines (first game)
 
 - First game: a dialog closes once, at its first answer; a box or sheet would keep a later code. The main window never forgets the addresses of the loss page and of the film list, so a later window that gets such an address could act as they do (Medium) (MENU-689, High / Medium).
+  The loss page and Game Options take equal places of 0x70 bytes in the program's own heap; the sizes allow an equal address, and whether it happens is Unknown. (MENU-689)
 - First game: a parent window remembers one former holder of capture and one of focus. In the two routines read, of 35 that take a window out, no way was found for a freed window to come back as holder (Medium); after three windows one over the other the lowest has neither (MENU-690, High / Medium, amending MENU-625).
 - First game, Sound Options during the two-second fade after Stop: a second Stop ends the music at once, Play ends the fade and sets the loudness of the slider, and a moved slider is stored but not heard until Play (MENU-691, High).
 - First game, map page of the host: each opening reads the folder anew and chooses the first map found, not the map of the former game. A map whose file goes after that stays in the list and can be chosen; the start then fails (Medium) (MENU-692, High / Medium).
@@ -1060,3 +1078,15 @@ One dispatch test requires the entire state at +0x3dc to equal one. Another test
 The chat painter adds the underscore to a temporary copy when the caret flag is set (MENU-559). The control size slots report four bytes (MENU-615). The file list copies 320 bytes per find record (MENU-677) and zeroes newly added storage on growth (MENU-582).
 
 The phone book writer submits a count and then numbered strings including their terminators (MENU-581). Serial settings take 20 bytes and the protocol takes four. Registry acceptance remains unknown (MENU-558).
+
+## ROM1 program paths
+
+An item held on the pointer stays in hand when it is released over the Esc menu (Medium). The menu
+holds the pointer messages, so the pack gets no release, and opening the menu does not touch the
+hand. In a network game a server message can clear the hand while the menu is open (Medium).
+(MENU-460)
+
+A host who plays gets the same grey line "Your character is saved" as his guests when his hero
+falls, and nothing that names the death (Medium). He takes the join path too: admission sets
+Player+0x3e at L27914, only the making of a Player and the end of his line clear it, and the
+export tests it before sending 0xbe. (MENU-564)

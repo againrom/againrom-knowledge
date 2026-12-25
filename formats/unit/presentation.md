@@ -57,7 +57,7 @@ shipped population. The appearance routine `R0551` gates on `drawable+0x18c` bit
 arm sets for these actors, and returns immediately.
 
 So the drawn class of a non-hero actor is a **stored** property and needs no recomputation, and its
-sheet is the class record's own `File` in the ordinary way (`REG-UNITS-049`).
+sheet is the class record's own `File` in the ordinary way (`REG-UNITS-049`). Tracks of different length end with the shorter list; the steps are the sum of the paired times.
 
 This is the opposite of the hero arm, where the id is discarded on arrival and the drawn class is
 recomputed from equipment on every state message — [hero appearance](../hero/appearance.md). **One code path

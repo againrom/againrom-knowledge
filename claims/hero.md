@@ -1033,7 +1033,7 @@ runtime with a modified `Data.bin`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | HERO-170 | LOAD keeps equipment-derived state as stored: no LOAD body read calls an equip or remove routine, R0451 or the derive, and +0x8e, +0x90 and the modifier object come from the file. | Medium | ● active (branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
-| HERO-171 | After LOAD the first derive reads the stored +0x8e, and removing a worn weapon or shield subtracts that item's weight from it and the shield's block from the stored modifier object. | Medium | ● active (branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
+| HERO-171 | After LOAD the first derive reads the stored +0x8e, and removing a worn weapon or shield subtracts that item's weight from it and the shield's block from the stored modifier object. | Medium | ● active (branch candidate, amended) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### HERO-170
 
@@ -1057,7 +1057,9 @@ Inputs: HERO-170, SAV-792 (R0451), ITEM-LOAD-005 (the derive), HERO-EQUIP-017 an
 
 **Confidence.** Medium: the chain composes cited claims and HERO-170; no remove after LOAD was observed at run time.
 
-**Unknown.** What makes Human 4's +0x8e zero with a worn weapon; the weapon remove routine's other modifier stores after LOAD.
+**Unknown.** What made Human 4's +0x8e zero in game0030: that file is not among the original-written saves and not on the machine.
+
+**Amended.** EXP-0810. In the 31 saves the original wrote, all 351 living Humans with worn items hold `+0x8e` equal to the sum of the worn `+0x4a` (`worn.py`). Removing the weapon after LOAD subtracts its weight from `+0x8e` and `+0x90`; the speed changes only when the quotient of load by capacity does. Example: 39 with a sword of 20 becomes 19, load 56 becomes 36, speed 19 stays. Human 4's stored 0 becomes minus the weapon's weight and his speed stays, for his load is below his capacity.
 
 ## Sheet rows of a spell-weapon wearer
 
@@ -1895,7 +1897,7 @@ Fire_Arrow id).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-194 | A Human the map places starts `+0x8e` = 0 in Unit init; each equip adds the worn item's `+0x4a` through `R0451` after storing the slot and each removal subtracts it, so its first STORE holds the worn items' sum. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0634](../experiments/EXP-0634-sav-town-fields/) |
+| HERO-194 | A Human the map places starts `+0x8e` = 0 in Unit init; each equip adds the worn item's `+0x4a` through `R0451` after storing the slot and each removal subtracts it, so its first STORE holds the worn items' sum. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0634](../experiments/EXP-0634-sav-town-fields/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### HERO-194
 
@@ -1940,10 +1942,7 @@ into other objects (`L17289`, `L17290`, `L17291`, `L17292`, `L17293`); those cla
 were placed by reading the store forms and are not a committed table. A block copy is
 outside the census.
 
-**Unknown.** No corpus Human's `+0x8e` was compared with its worn items' `+0x4a`; whether
-the corpus values equal the sum is Unknown. Settle with an original run: start a mission
-whose map places a Human with worn items, SAVE on the first frame and compare `+0x8e` with
-the sum of the worn items' `+0x4a`.
+**Amended.** EXP-0810. The comparison is made: in the 31 saves the original wrote, 351 of 351 living Humans with worn items hold `+0x8e` equal to the sum of the worn items' `+0x4a`; 48 without worn items hold 0 (`worn.py`). High.
 
 ## Phases of a blow, a hand cast and an item cast
 
@@ -2404,7 +2403,7 @@ compare the row with the saved `+0x90` divided by 10.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-264 | A Human's maximum mana `+0x9c` is computed by the derive `R0280`: Spirit×2, plus log1.1(XP total/5000+1)×1 or ×2 by class bit, times (1.1^Spirit/100+1), each step truncated, plus modifier `+0xe0`. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+| HERO-264 | A Human's maximum mana `+0x9c` is computed by the derive `R0280`: Spirit×2, plus log1.1(XP total/5000+1)×1 or ×2 by class bit, times (1.1^Spirit/100+1), each step truncated, plus modifier `+0xe0`. | High / Medium | ● active (amended, branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### HERO-264
 
@@ -2457,9 +2456,7 @@ Composed from published bodies; no new window.
 (`HERO-230` is Medium on writers of `+0x130` between a LOAD and a derive). Medium for the event list as a complete
 list: 47 of the 50 census sites were not attributed to a receiver class by a listing.
 
-**Unknown.** The run that settles the lag and the event list: in the original, a mage hero kills enough to gain
-experience without a level rise; read maximum mana before and after (expected unchanged); then equip and remove a
-Weapon and read it again (expected the formula on the new total `+0x130`).
+**Amended.** EXP-0809. The lag is read to the end. The award `R0810` adds to one slot and to the total `+0x130`, and calls the derive only when a level rises. Without one it copies the skill words and leaves `+0x9c` as it was. The next weapon change derives twice, at the removal and at the wearing, and both use the new total. So the maximum jumps then to the formula's value, plus the manaMax of the worn items. Current mana is only cut to the maximum, not raised.
 
 ## Repeated kills and the experience award (EXP-0686)
 
@@ -2511,7 +2508,7 @@ record the experience after each kill; save, load and kill one more; then enter 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | HERO-XPCELL-202 | Experience is refused on bit 1 of `matrix[source player][payer player]`: the struck or killed side's row, not the payer's. | High | ● active (branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/) |
-| HERO-XPKILL-203 | Both refusals need source health >= 0: a kill award that is paid, and a strike leaving -9..-1, skip them (other blow producers not followed). | High / Medium | ● active (branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/) |
+| HERO-XPKILL-203 | Both refusals need source health >= 0: a kill award that is paid, and a strike leaving -9..-1, skip them (other blow producers not followed). | High / Medium | ● active (amended, branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | HERO-XPMAP-204 | Loader-written bit 1 is one-sided in 9 ordered player pairs over 4 of 38 EN maps and in 6 over 3 of 34 RU maps (33 of which yield a type-5 record under this parser; `Horror.alm` yields none). | High | ● active (branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/) |
 
 ### HERO-XPCELL-202
@@ -2610,10 +2607,7 @@ writers of `actor+0x54 = 0x10` other than `L01710` and the teardown it calls wer
 health below zero; a source felled to exactly 0, dead by the death arm's `<= 0`, keeps both
 refusals. `HERO-KILL-027`'s two refusals never apply to the kill award.
 
-**Unknown.** Whether the original pays a blow that leaves an allied victim at -9..-1 is not
-observed. Settle with an original run: on a map whose two players carry bit 1 toward each other,
-let a fighter hero strike an allied soldier to between -9 and -1 health, SAVE before and after,
-and compare the hero's `actor+0x130`.
+**Amended.** EXP-0809. The blow that leaves an allied victim at -9 to -1 pays x = chop(0.5 * V * d / M + 1) with V the victim's `+0x1c`, d the whole damage of the blow, not cut to the health that was left, and M its maximum health; the sink pays min(chop(x * (Mind/30 + 0.25)), step), step being the experience between the current skill level and the next, a fifth of it in a network game. It needs a victim whose Player has `+0x28` nonzero, a fighter whose skill of the weapon is below 100, and a victim above 0 before the blow. A mage's plain blow pays 0. So a blow of yours that leaves your own party member at -9 to -1 pays nothing, because your Player's `+0x28` is 0; the award is for an allied Player with `+0x28` nonzero.
 
 ### HERO-XPMAP-204
 
@@ -2647,7 +2641,7 @@ of a running mission. Whether RU `Horror.alm` loads players by another route is 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-268 | The Human and Humanoid equip and remove slots (`R0933`, `R0975`, `R0934`) call no actor slot `0x54` (High). That the kill value `+0x1c` keeps its value across an equip or removal is Medium (other item bodies unread). | High / Medium | ● active | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/) |
+| HERO-268 | Human equip and remove slots (`R0933`, `R0975`, `R0934`) call no actor slot `0x54`; using up an item does and rewrites kill value `+0x1c` (High). An equip leaves `+0x1c` alone unless the item has a price Effect (Medium). | High / Medium | ● active (amended) | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### HERO-268
 
@@ -2675,22 +2669,20 @@ Listings `evidence/n5/listings/w-R0933.txt` (25 instructions to `ret 4`), `w-R09
 - So after a skill gain a Human's `+0x1c`, which the kill award halves (`HERO-209`), holds the value of the last slot
   `+0x54` call: the template build (`R0656`) or an item use (`R0935` at `L18679`), or a price Effect's add
   (`L18680`, `HERO-216`). The three bodies read here do not change it. The recompute sources named are the item use
-  (`L18679`), the template build and a price Effect (`HERO-216`); seven slot-`0x54` callers of `HERO-216` and the 34
-  other `+0x1c` stores stay unread. An equip or removal leaving the value unchanged is Medium, since the item's own
-  `vt+0x38` and `vt+0x3c` bodies other than the weapon's are not read.
+  (`L18679`), the template build and a price Effect (`HERO-216`); the 34 other `+0x1c` stores stay unread. An equip or
+  removal leaving the value unchanged is Medium, since the item's own `vt+0x38` and `vt+0x3c` bodies other than the
+  weapon's are not read.
 
-**Confidence.** High for the three bodies and the slot positions, each read to its return or listed by the census.
-Medium for the conclusion: the item classes' `vt+0x38` and `vt+0x3c` bodies other than the weapon's, the container
-add `R0929` and the 34 other `+0x1c` stores of `HERO-216` are not read here.
+**Confidence.** High for the three bodies, the slot positions and the item use, each read to its return or listed by the census. Medium for the conclusion: the 34 other `+0x1c` stores of `HERO-216` and calls through a pointer are not read here.
 
-**Unknown.** Settle with the original: a hero with known skill experience gains experience, then puts on and takes
-off a weapon, then is killed; compare the killer's award with half of the value before the gain; repeat with an item
-use after the gain.
+**Unknown.** Nothing the question asks.
 
 **Amends.** `HERO-216`: the Human equip and remove slots are read and call no slot `0x54` and store nothing at `+0x1c`.
 **Extends.** `ITEM-EQUIP-006`, `SAV-EQUIPCALL-554`; both already say the Humanoid and Human wrappers omit the trailing
 `+0x54` call (High / Medium), which this read confirms from the bodies. `ITEM-USE-113` (potion use commits through
 `Item::Equip`) and `ITEM-CORPSE-034` (the strip call at death) are older reads of the same slots.
+
+**Amended.** EXP-0808 Q2. What the player sees: a potion drunk before he falls brings his price up to date for the killer; changing weapons does not. Use at `R0935` calls actor `+0x54` after the effect loop on positive health. Of the seven callers of slot `0x54` that `HERO-216` left, `R0883`, `R1038`, `R1035` and `R1627` call it on an item or an Effect, `R0932` is the Unit wrapper that the Human table replaces, and `R0184` and `R0656` build an actor. The price arm adds its operand at `L18680`.
 ## Serializer call sites and a map-placed hero's first equipment message (EXP-0706)
 
 | ID | Claim | Confidence | Status | Evidence |

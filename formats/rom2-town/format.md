@@ -1270,8 +1270,8 @@ A sold item stays through entries and leaves until the next fill
 and pending-refill bodies equal EN after masking hexadecimal numbers of five or more digits, and the RU fill
 has the same three callers: `R2-ENGINE-1383`, High / Medium). A load through the load entry redraws stock at the town refill.
 The static shop owner has four `.text` references per root. Its presence in the
-saved graph remains Unknown (R2-SESSION-187). EN `L2.01660` serializes Pointer (R2-ENGINE-2757). Whether a New Game after an earlier game in the same process
-shows the earlier stock is Unknown (`R2-SESSION-188`). EN and RU agree in
+saved graph remains Unknown (R2-SESSION-187). EN `L2.01660` serializes Pointer (R2-ENGINE-2757). A second EN New Game can retain stock
+if category 0 survives and no refill intervenes (`R2-SESSION-188`). EN and RU agree in
 the bodies read in both roots (`R2-ENGINE-475`, High / Unknown).
 
 For valid positive requests and successful allocation, the selected category
@@ -1941,6 +1941,7 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - ROM2 (EN = RU) scroll bar: arrows move the choice one row, the track a page, the thumb drags. A still held button repeats after more than 150 ms, then after more than 66 ms. A drag ends over a bar's width outside (R2-ENGINE-5962, High).
 - ROM2 (EN = RU) slider: the page gets every value of a drag (0x46e) and 0x474 at the release. Arrows and the Left and Right keys step by range/16, at least 1. The three sound volumes change at once, game speed only on Ok (R2-ENGINE-5963, High / Medium).
 - ROM2 text field (EN; RU also drops ~): a typed character or Delete removes the selected text first, Backspace takes only the character left of the caret. The caret turns over after more than 500 ms; press, motion or key restarts the time (R2-ENGINE-5964, High / Medium).
+- Second game: a drag in a text field that passes back over its start does not keep the start as the fixed end; it keeps the last pointer position before the pointer reached or passed the start (R2-ENGINE-5964, High).
 - ROM2 check box: Space toggles, arrows only move an undrawn mark. Radio group: Up and Down change the choice itself; both stop at the ends. A press counts anywhere in the row. EN reports no 0x46e for a radio arrow, RU does (R2-ENGINE-5965, High / Medium).
 - ROM2 (EN = RU) menu focus: moving the pointer over a list, field, box, radio group, slider or button gives it the focus; a scroll bar never takes it, a drop-down only by a press. Tab skips disabled controls, not hidden ones (R2-ENGINE-5966, High).
 - ROM2 (EN = RU) drop-downs: only the serial-link page has them, five. The button or Down opens; a release in the list or Enter takes a row; a press outside closes without taking and also presses what lies there (Medium: read, not run) (R2-ENGINE-5967, High / Medium).
@@ -1965,7 +1966,7 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - ROM2 (EN; RU equal but for offsets) shop drag: over hero's row and hero panel a shop item gets the cantput pointer, over the shelf an own item does. A release on keeper or buttons, or outside, returns the item to its source and index. (R2-ENGINE-6085, High / Medium)
 - ROM2 (EN; RU equal but for offsets) the 1,024 random pairs of a strip place the magenta sparkle on items with flag 0x20: up to seven dots per cell, one pair further for each two steps. They are drawn once per strip object. (R2-ENGINE-6086, High; amends R2-ENGINE-714, R2-ENGINE-2673)
 - ROM2 (EN; RU equal but for offsets) the strip routine that takes a unit by item code uses the first stack with the code and leaves no empty stack; no call of it was found (Medium). Quick keys search the pack by the key's binding instead. (R2-ENGINE-6087, High / Medium)
-- ROM2 shop: previous and next hero wrap at both ends; purse, category, shelf, table stay; the row shows that hero's pack. EN Undo and Exit move own goods to the shown hero's row on the client (final holder Unknown); RU jumps over that loop. (R2-ENGINE-6088, High / Medium; amends R2-ENGINE-249)
+- ROM2 shop: previous and next hero wrap at both ends; purse, category, shelf, table stay; the row shows that hero's pack. EN Undo and Exit move own goods to the shown hero's row on the client (the final holder is the shown hero on successful delivery, Medium, R2-ENGINE-6088); RU jumps over that loop. (R2-ENGINE-6088, High / Medium; amends R2-ENGINE-249)
 - ROM2 (EN = RU; the release differs in offsets) shop buttons: only Undo and Exit sound on the press, in every town the same two files. Each has two dead corners 20 pixels high beside its narrow part. A release elsewhere does nothing. (R2-ENGINE-6089, High)
 - ROM2 (EN, RU) shop sounds are fixed by town; chance picks Druids' and Kaarg's ambient files and the Druids' idle move (Ddruid5 or 6). There and in Kaarg a buy or sale also sounds the keeper. Town 1 never requests step2, breath (Medium). (R2-ENGINE-6090, High / Medium)
 - ROM2 (EN; RU equal under the mask) town square: captions are off while the square's word +0x204 is 0. The three entries set it to 1 near their end; the constructor and the leave clear it. School row 0xea has one more text line in RU. (R2-ENGINE-6091, High; amends R2-ENGINE-241)
@@ -1985,12 +1986,12 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: on a drop an item joins the first equal stack of the strip, else it stands before the item under the pointer; past the end it stands before the money. On the deal table own goods and shop goods never join, goods of two shelves do; an item with flag 0x20 never joins. A full table with no equal stack refuses the drop (R2-ENGINE-6419, High / Medium).
 
 - Second game: cell event 23: a flier tries once at each arrival at the cell's centre and stores no word. A ground unit tries at the centre and once more from command +0xb0; the word is then 0, moved or not. A SAVE between entry and centre keeps the word and LOAD brings it back (R2-ENGINE-6291, High / Medium, amending R2-ENGINE-3834).
-- Second game: the stale word that the sort of a death list of books and potions compares was last in reach of the last enchant or weapon copy or, with neither, of the effect text of the last potion made (Medium: reach by a linear count over the text, abort branches left out; reach, not a store seen at that byte). Its value, and so the item, stays Unknown (R2-ENGINE-6294, High / Medium / Unknown, amending R2-ENGINE-5019).
+- Second game: the stale word that the sort of a death list of books and potions compares was last in reach of the last enchant or weapon copy or, with neither, of the effect text of the last potion made (Medium: reach by a linear count over the text, abort branches left out). In EN the potion parser can store a local address there. The final word and item remain Unknown (R2-ENGINE-6294, High / Medium / Unknown, amending R2-ENGINE-5019).
 - Second game: the page of a Shop on a map asks for the player's own hero, whichever unit came; the server answers only when a Shop is at the hero's cell. The message of a second unit is dropped while the page is open. The page changes the selection (EN, R2-ENGINE-6442) (R2-ENGINE-6296 [the kept selection partially retracted], High / Medium).
-- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
+- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. In EN, the victory and next placement paths leave it set. Roster lookup accepts the bit after redeployment (Medium given successful placement) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
 
 - Second game (EN = RU) text tables: a short row leaves 0, an empty cell -1 (Shapes, Materials: 0 for both), extra columns and members drop. Keywords count in small letters only. A row over 2,560 bytes overruns (Medium) (R2-ASSET-554, High / Medium, amending R2-ASSET-495).
-- Second game (EN; RU in part) Inn quests: the ID joins Inn, player and kind, so no two open quests share it (EN). Kill and escort events skip the ID: if one player's quests of two Inns name one target, one death counts in both (on a map: Unknown) (R2-ENGINE-6380, High).
+- Second game (EN; RU in part) Inn quests: the ID joins Inn, player and kind, so no two open quests share it (EN). Kill and escort events skip the ID: if one player's quests of two Inns name one target, one death counts in both (EN CROSS2 Inns 60 and 180 can share candidate 196 given skill and draws, Medium) (R2-ENGINE-6380, High / Medium).
 - Second game (EN = RU) shop: customers share the stock, each has his own shelf lists and table; no turns. Goods on one's table are out of stock for all at once. A new kind sold is seen by others after re-entry. The shop's end destroys all tables (R2-ENGINE-6381, High / Medium).
 - Second game (EN = RU) Inn on the map: the object made for it hears no event. It asks each quest for a check number and acts on 6 to 11 only; 0 and all others pass. Its base class does nothing for any of them (R2-ENGINE-6382, High).
 - Second game: the opening of a shop page and each step to another hero deselect all units and select the hero shown; with a pointer order armed, that order is cancelled instead and the hero is added. Closing stores nothing, so the hero shown last stays selected (Medium) (EN) (R2-ENGINE-6442, High / Medium, amending R2-ENGINE-6296 [the kept selection partially retracted]).
@@ -2064,3 +2065,72 @@ EN the gate opens the map without a place count. Skip with +12c zero and clearin
 EN the +0x6c transfer in L2.01660 belongs to Pointer (R2-ENGINE-2757). Membership of the static shop owner in the saved graph remains Unknown. (R2-SESSION-157, R2-SESSION-187)
 
 EN selector 4 opens no school in the three square handlers. Kaarg uses a dialogue branch (R2-ENGINE-234, R2-ENGINE-241). (R2-SESSION-216)
+
+## State across actions and saves
+
+- EN (Medium) A capped single weapon at 19999999 sells for 10000000. A fixed tag of 30000000 bypasses the cap and pays 15000000. Preview assumes the same client price. A shop shows 19999999 (fixed tag: 30000000) as the stock price and 10000000 (15000000) on the selling side, if the client record holds the same price (Medium). (R2-ENGINE-2336)
+- EN (Medium) Interrupted scroll preparation can leave the old spell address in command +0x30 at town serialization if no intervening command rewrites it. (R2-ENGINE-6254)
+- EN (High for the body L2.01887, Medium that it is the double click) Normal double click returns the Fire Arrow book to both a fighter and a mage who knows it (R2-ENGINE-5672). Teardown requires reaching item use. (R2-ENGINE-3050, R2-ENGINE-3112, R2-ENGINE-3494, R2-ENGINE-4317, R2-ENGINE-4760)
+- EN (Medium) An offer is outside the saved pack. On a persistent server an older file can restore it only if still current. A successful write during absence excludes it (R2-ENGINE-7103, R2-ENGINE-5285). (R2-ENGINE-4105, R2-ENGINE-5077)
+- EN (Medium) The potion parser can leave a local address at comparator depth 0x240. Later calls and the thread draw leave the selected item Unknown. Literal Necromancer has no generated item roll. (R2-ENGINE-5019, R2-ENGINE-6294)
+- RU (Medium) For the same unmerged piece expect the same key and +0x47 in pack, equipped and reloaded. Made key zero, copied key and initial +0x47 depend on memory (R2-ENGINE-6150). (R2-ENGINE-2437, R2-ENGINE-2458)
+- EN (Medium) Training omits the total feeding maximum health and mana. Equipment uses that old total. Character reconstruction sums the trained values before recomputing maxima. (R2-ENGINE-4471)
+
+## Static cases and limits
+
+
+- EN Load with list focus: after selecting row two and pressing Page Up twice, Enter does nothing, assuming normal key routing. (Medium, R2-ENGINE-5960).
+
+- EN Undo returns owned goods to the newly selected hero on successful delivery. RU clears pending goods during server cancellation and then sends a refresh. (Medium, R2-ENGINE-6088).
+
+- EN cold LOAD shows the fourth Druid category for both 770 values. Ordinary 1 leaves it empty and 2 admits stock if the matching grid was saved and filled. (Medium, R2-SESSION-154).
+
+## Client observations
+
+EN reopens on a fresh shop notice after the screen clears, subject to delivery. Closing alone does not replay the discarded notice. (Medium, R2-ENGINE-6296 partially retracted on selection only)
+
+EN reopens the shown pack at member zero's stored offset, subject to row bounds. Stepping heroes rebinds the offset. (High / Medium, R2-ENGINE-6850)
+
+EN paints zero deal cells through the shop repaint while the spellbook is open, including after a third item is added. (High, R2-ENGINE-6413)
+
+EN statue menu accepts Esc to close and S, L, N, E, R for Save, Load, Sound, Abort and Return respectively on enabled controls. (High, R2-ENGINE-569)
+
+With seat index -1 RU Talk skips conversation. EN reads before the hire array (High); a fault from that value is possible but was not seen (Medium). The preceding word determines the result. (High / Medium / Unknown, R2-ENGINE-1386)
+
+EN shops request Put_On and Put_Off for deal transfers, Scroll even at a limit, nofit for refusal and Out on exit. Output depends on playback. (High / Unknown, R2-ENGINE-6084, R2-ENGINE-6090)
+
+EN Druid keeper contributes no sample on idle, buy or sale. The ordinary buy, sell, nofit and Dotdel cues are separate. Device clicks remain unknown. (High / Unknown, R2-ASSET-584, R2-ASSET-273)
+
+EN campaign missions at 640 by 480 and 1024 by 768 use the same seven controls and centred panel. The town uses five. (High, R2-ASSET-148)
+
+EN requests Kdoor1 once on entering selector 8 and Kdoor2 once on leaving. Both have samples in both editions. Audibility is device dependent. (High / Unknown, R2-ASSET-271)
+
+EN failed Kin1 and Kin2 lookups never reach playback. Neither key exists in either installed sfx.res. Entry can still play Kvox5. (High, R2-ASSET-073)
+
+
+## ROM2 conditions in play
+
+- EN the draw and residual comparator word are independent missing inputs. For up to eight unkeyed items, positive preserves order and negative rotates left by one. The potion assignment can leave a temporary pointer there. Later draws may overwrite it. (R2-ENGINE-6294, Medium).
+- EN and RU Hire toggles an independent flag for kind 1. Seven shipped keys and twenty selection slots do not prove a simultaneous party cap. Other kinds produce rejection text. (R2-ENGINE-971, Medium).
+- EN equal client keys rotate a short list left by one. The first two stale server words and server order still depend on the fill history. (R2-ENGINE-799, Medium).
+- EN a remote shop exit cannot restore the removed server potion. A later drop uses the current pack index and can miss or select another item. (R2-ENGINE-6443, Medium).
+- EN a second New Game can retain nonempty shelf zero. The clear at 522426 belongs to destruction. Entry fills on empty, subject to deals and pending refill. (R2-SESSION-188, Medium).
+
+
+## Static findings and limits
+
+EN, Medium assuming the static shelf survives and no pending refill. A purchase can affect the next campaign. With category 0 still nonempty, L2.00823 keeps the changed shelf. Emptying category 0 instead triggers a draw of all four categories on normal entry. See R2-SESSION-188.
+
+EN, High for parsing. With both binary sources absent, missing trailing cells stay zero. Shapes lines shorter than 12 or starting with a tab are skipped. Blade in place of blade in weapon column 6 gives 0. Accepted Shapes row eight writes past seven rows. Completion after that write is Unknown because adjacent memory matters. See R2-ASSET-554, R2-ASSET-495.
+
+EN, Medium for the whole transition. At each health from -10 through 0 the update preserves hire availability. A selected eligible hire becomes 2 on ordinary departure and town LOAD keeps it, but the mission actor is detached. An already zero bank entry stays zero. See R2-SESSION-367.
+
+EN, Medium for file lookup and the installed error handler. With no unit for speaker 23 the fallback requests fmage body -57. A failed open reports a fatal load error with the file name and takes the abort path. Exact dialog visibility depends on the handler. See R2-ENGINE-5010.
+
+
+- Second game: with an open quest of the Inn its page has no offer: About quest opens nothing, sends nothing and makes no direct sound, the first plaque reads `Cancel quest` and the second is empty (EN) (R2-ENGINE-3930, R2-ENGINE-3931, High).
+- Second game: a worn weapon or shield cannot be lifted or taken off by a double click while the last step drawn was a blow, a shot or a cast; armour can (R2-ENGINE-5671, High).
+- Second game: on the world map the last step sound starts 9 to 40 points before the end of the route; a route of fewer than 18 points has none (R2-ENGINE-5162, High).
+- Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
+- Second game: a group's order is written into the command block of a dying member too, but his order word is set back to 0 at each step and is saved as 0 (R2-ENGINE-1696, High).
+- Second game: a press on the shelf that is already open leaves the list where it is; another shelf opens at its first cell (R2-ENGINE-1355, High).

@@ -922,7 +922,7 @@ Registry values named here sit under `HKLM\SOFTWARE\1C\Allods` (TOWN-186). The d
 |---|---|---|---|---|
 | VIDEO-075 | The cutscene list (message `0x43b`, class `L12929`) shows `cutscene.txt` rows 0..N, N the registry dword at `L12930` (floor 2); OK plays that row's `cutpaths.txt` directory. | High / Medium | ● active (partially retracted, amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | VIDEO-076 | Among the nine request owners of the EXP-0229 census, the 21 music tracks form nine literal lists, one 12-entry list shared by every mission; no direct reference copies the registry `SoundRandom` value to the player. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
-| VIDEO-077 | Shadows, Dynamic lighting, Object animations and Smoothing are 0/1 dwords defaulting to 1, cleared by command-line switches and replaced by a registry load that runs later; they persist with nine other option values. | High / Medium | ● active | [EXP-0457](../experiments/EXP-0457-settings/) |
+| VIDEO-077 | Shadows, Dynamic lighting, Object animations and Smoothing are 0/1 dwords defaulting to 1, cleared by command-line switches and replaced by a registry load that runs later; they persist with nine other option values. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### VIDEO-075
 
@@ -969,6 +969,8 @@ The save runs in the campaign teardown (`L12953`) and before a cutscene (`L12943
 **Confidence.** **High** for the name and storage pairing (the load pairs each name pointer with its destination), the defaults read from instructions and the switch effects. **Medium** that a registry value replaces a switch, which rests on the order of calls in one function, and for the save timing, whose two callers were read but not all paths into the teardown.
 
 **Unknown.** Whether the data-section initial values of `L06416`, `L06417`, `L05659` are the only writers before the load. The effect of `-window`, `-safevideo`, `-640`, `-800` and `-1024`. The `L12954` path that also clears `config+0x20`.
+
+**Amended.** EXP-0810. The save opens the key for reading (`MENU-318`); Windows of the NT line refuses the write (Medium).
 
 ## Music after a Load cancel and after a mission-start exit
 
@@ -1280,9 +1282,9 @@ intervening world/view updates, device HRESULTs and actual audibility.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-093 | SoundRandom is loaded into config and imported by Sound Options; its zero fresh default does not itself prove player initialization, and clicks persist on a later settings save rather than at click or OK. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| VIDEO-093 | `SoundRandom` is loaded into config and imported by Sound Options; its zero default does not prove player initialization; a click reaches the registry only at a later settings save, which Windows NT refuses (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | VIDEO-094 | The read cutscene-list arm is message 0x43b, initially posted by R0820 and reposted after list OK; 0x436 selects another arm, and the initial player action remains unidentified. | High / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
-| VIDEO-095 | Only the read -1 branch can raise the cutscene row bound; it matches the current mission path and writes before video open, after that invocation saved settings; five decoded direct callers have bounded event identities. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| VIDEO-095 | Only the read -1 branch can raise the cutscene row bound; it matches the current mission path and writes before video open, after that invocation saved settings; five decoded direct callers have bounded event identities. | High / Medium | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### VIDEO-093
 
@@ -1311,12 +1313,8 @@ closed; the stored value's exclusive application at click is not proved.
 for fresh-default interpretation, decoded caller/reference absence and
 deferred persistence beyond local click/OK. EN/RU share this executable.
 
-**Unknown.** Full startup transfer and indirect save timing. Trace fresh,
-stored 0 and stored 1 at launch, dialog build, click, track replacement and
-normal exit, then reopen the original profile, to settle them. No profile
-or registry was read or modified here.
-
 **Amended.** By `MENU-317`: the start-up order was read. The settings load runs before the player is built, and the player keeps its constructor value 1. By `MENU-318`: the save opens its key with KEY_READ (0x20019); that the value reaches the registry is Unknown.
+EXP-0810. The click survives a restart only on Windows 95 and 98: the settings save cannot write on the NT line (`MENU-318`) (Medium: rule of the system).
 
 ### VIDEO-094
 
@@ -1377,14 +1375,8 @@ known arguments and message mappings. Medium for five decoded direct
 caller coverage and mission-transition interpretation. Linear decoding,
 indirect callers and bulk writes do not establish a closed caller/writer set.
 
-**Unknown.** Full caller set, exact player labels of 0x425/0x41d and
-dialog+0x358, startup argument, and when a newly raised bound reaches the
-registry beyond a later named save. Owner action: begin/finish a mission
-with a matching movie, including missing-video failure, trace argument and
-L12930, open the list, exit normally and relaunch. Source rows/default
-floor/persistence fields remain VIDEO-075, with its false clauses retracted.
-
 **Amended.** By `MENU-364`: the start-up argument is 0, row 0 of the list. The conditions of that call are in the same card.
+EXP-0810. A raised bound `[L12930]` lasts for the process. The save before the next film and at exit asks the registry to store it; Windows of the NT line refuses (`MENU-318`) (Medium: rule of the system), so the list of films there starts at the stored or default bound after a restart. The bound is written before the film opens, so a missing film raises it too.
 
 ## Shop request parameters and sample lifetime
 
@@ -1720,7 +1712,7 @@ Sweep `evidence/census/catches.tsv` (exception tables of the image); windows `q6
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-190 | ROM1: after Alt+Tab one routine of the live display brings the picture back: the show step sets the mode again and restores the primary surface. The other pictures stay in system memory. The second display class has no part (Medium). | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+| VIDEO-190 | ROM1: after Alt+Tab one routine of the live display brings the picture back: the show step sets the mode again and restores the primary surface. The other pictures stay in system memory. The second display class has no part (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0797](../experiments/EXP-0797-unread-o/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | VIDEO-191 | ROM1 sounds: `SfxN` stands at place N of `SfxCount` + 1 places. No sound is silent for units, spells and shots; fixed numbers are not tested (Medium). No number is compared with the table's end. | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
 
 ### VIDEO-190
@@ -1740,9 +1732,9 @@ The 84, by address: `L26814`, `L26815`, `L26816`, `L26817`, `L26818`, `L26819`, 
 
 **Confidence.** High for the show step, the flags of the two pictures, the messages and the census. Medium for "no part": it rests on `VIDEO-113` and, for the named routines, agrees with `VIDEO-135`. `VIDEO-113` says that the bit which makes the class is never set. The bodies of the 84 were not read one by one.
 
-**Unknown.** Whether the whole screen is right at once after the return, or fills with the next frames. Run: `rom.exe` in full screen, a campaign mission standing still; Alt+Tab away and back; read the first pictures.
-
 **Extends.** `VIDEO-135`, `VIDEO-113`, `VIDEO-111`, `SESS-338`, `MENU-401`.
+
+**Amended.** EXP-0810. The first picture after the return is whole. Focus gain sets the word `+0xbc` (`R0221`). The restored window gets the system's paint message for its whole area, and `R1479` copies that area from the kept back picture in one call of `R0351`, which first restores the surface. The queue delivers it before an idle pass, so 0 further frames are needed. If the system asked for a part only, the first frame would still bring the whole map area (`L09622`), and the column would follow with its next change. High for the routines, Medium for the message of the system.
 
 ### VIDEO-191
 
@@ -1778,7 +1770,7 @@ Parts: `L26901`, `L26902`, `L26903`, `L26904`, `L26905`, `L26906`, `L26907`, `L2
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-205 | ROM1: a sound buffer the system takes away is never restored. The music service tests no answer: a refused lock is written through, a refused position leaves an unset number (fault or silence: Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0800](../experiments/EXP-0800-unread-r/), [EXP-0806](../experiments/EXP-0806-families-b/) |
+| VIDEO-205 | ROM1: a sound buffer the system takes away is never restored. The music service tests no answer: a refused lock is written through, a refused position leaves an unset number (fault or silence: Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0800](../experiments/EXP-0800-unread-r/), [EXP-0806](../experiments/EXP-0806-families-b/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### VIDEO-205
 
@@ -1794,11 +1786,12 @@ Windows `q11-*` of `evidence/windows.tsv` (plan r12); calls of the sound objects
 
 **Confidence.** High for the missing call and the untested answers. Medium for what follows: it depends on the system, and nothing was run.
 
-**Unknown.** Whether a present-day system takes a buffer away at all. Run: EN original, music on; unplug or switch off the sound device, plug it in again; listen for the music and for a sample; note a fault.
+**Unknown.** What the system does with a device that goes and comes back. Run: EN original, music on; unplug the sound device, plug it in again; listen for the music and for a sample; note a fault.
 
 **Extends.** `SESS-333`, `MENU-584`.
 
 **Amended.** ROM1 RU and EN, High for the listed instructions. L26917 passes L13598 and L26918 passes zero. In L06448 the result of the position helper is compared with +78 as unsigned. No device failure was induced.
+EXP-0810. The program does nothing to resume. The sound object has one maker, at the start (`R0576`, one caller, `L23060`), and no call of the system's Restore stands in the sound code. If the system takes the buffers away, music and every effect already loaded stay silent until the program ends or their records are made anew; an effect loaded for the first time asks the old object too. If the system moves the streams to a new device by itself, both go on. High for the program.
 
 | Entry | Operation (hex offsets) | Example reference (hex) |
 |---|---|---|

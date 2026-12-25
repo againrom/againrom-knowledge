@@ -957,7 +957,7 @@ tavern UI.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | PARTY-M100-033 | Mission 100's servant, unit 135 (owner 5, group 21), is a mode-0 placement and is destroyed by the client cull at the mission end, whether or not group 21 was handed to player 1. | High / Medium | ● active | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/) |
-| PARTY-M100-034 | The kept-actor reset returns a castSpell cast-slot item to the pack except when its byte +0x44 is 2, the actor's +0x54 is 0xd or 0xe with +0x136 = 0, or the spell id differs; a class-14 item left there is deleted. | High / Medium | ● active | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/) |
+| PARTY-M100-034 | Mission end with a scroll in the cast slot: wind-up deletes it; walking to target, +0x64 = 0 stops the game, an old Spell of another id loses it, the same id returns it to the pack; byte +0x44 = 2 skips the return (Medium in play). | High / Medium | ● active (amended) | [EXP-0511](../experiments/EXP-0511-m100-servant-amulet/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### PARTY-M100-033
 
@@ -980,7 +980,7 @@ The two bodies write no other actor field (`stores.tsv`). An item in neither pat
 
 **Confidence.** **High** for the order, the tests and the stores (two bodies read whole). **Medium** that the tested effect is the item's first: `R2173` was not read. **Medium** that no callee writes the pack or the worn slots: `R2173` and the `vt+4` destructors were not read. Effect kind `0x29` is castSpell (`MAGIC-ITEM-007`).
 
-**Unknown.** Which items reach `actor+0x68` at a mission end in play.
+**Amended.** EXP-0810. A mission end finds a scroll in `actor+0x68` in one of these states. Walking to the target: `+0x64` is 0 or an old Spell. With 0 the read `[+0x64]+8` at `L21185` stops the program. With an old Spell of another id the scroll is neither returned nor deleted by `R1380` (`+0x136` is not 0), and the cull stores 0 at `+0x68`: it is lost. With the same id it returns to the pack. Wind-up (`+0x54` 0xd or 0xe, `+0x136` 0): `R1380` deletes the scroll and its Spell. Recovery: `+0x68` is already 0, the scroll was used. Medium in play.
 
 ## Inventory across a mission start
 
@@ -1171,7 +1171,7 @@ malformed vectors, multiplayer hire, and a native mixed/siege hire SAVE witness.
 |---|---|---|---|---|
 | PARTY-041 | The read member-detach clears actor+70; owner transfer and tavern roster rebuild use it without a local empty-Group destruction arm. | High / Medium | ● active | [EXP-0570](../experiments/EXP-0570-empty-groups/) |
 | PARTY-042 | Player removal invokes Group deletion after a zero member count and zero owning Player+28; teardown and the mission-end discard arm reach this helper. | High / Medium | ● active | [EXP-0570](../experiments/EXP-0570-empty-groups/) |
-| PARTY-043 | The named tavern hire commits Groups before one debit; roster rebuild credits the last tracked cost and detaches marked mercenaries without a local Group-delete arm. | High / Medium | ● active | [EXP-0570](../experiments/EXP-0570-empty-groups/) |
+| PARTY-043 | ROM1 inn: leaving sends the hire, which makes Groups and debits once; entering credits the tracked sum once and detaches the marked, with no local Group-delete arm. No second refund in a visit was found (Medium: indirect calls). | High / Medium | ● active (amended) | [EXP-0570](../experiments/EXP-0570-empty-groups/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### PARTY-041
 
@@ -1248,10 +1248,9 @@ order and purse arithmetic. Medium for source-Group retention through unread
 flat destruction and event closures. The whole bodies contain no explicit
 empty-Group deletion arm; that negative has this body population only.
 
-**Unknown.** A same-visit control that sends rebuild after a hire, transport and
-callback effects, repeated-visit refund identity and failure recovery.
-The UI activation/message dispatch reached from `L16022`, `L16023`
-and `R0217` would settle same-visit undo. No runtime visit was observed.
+**Unknown.** Transport failure and the identity of a squad over repeated visits.
+
+**Amended.** EXP-0808 Q7. What the player sees: on entering the inn the price of the last squad comes back, once; it is taken again on leaving if he keeps the squad. The two direct senders are the entry `L09216` and the exit `L09217`. Two rebuilds without a fresh charge cannot credit the same amount twice, since the first one clears it.
 
 ## Party after LOAD
 
@@ -1354,7 +1353,7 @@ instead of the three words).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| PARTY-072 | In a mission a selected hired unit has no inventory: with class bit 0 clear the pack is empty and doll use, ground pickup and the shop list pass it by (bit never set later, Medium). A doll drop lacks the test. | High / Medium / Unknown | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| PARTY-072 | In a mission a selected hired unit has no inventory: with class bit 0 clear the pack is empty and doll use, ground pickup and the shop list pass it by (bit never set later, Medium). A doll drop lacks the test. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### PARTY-072
 
@@ -1379,10 +1378,11 @@ Windows `evidence/nav/r7-rom1/q8-*.txt`, `evidence/nav/r9-rom1/q8-classtest.txt`
 **Confidence.** High for each named gate. Medium that a hired unit never gets bit 0: `TERR-194` finds five setters among 68
 stores, none in the client dispatcher (`ANIM-117`), and its receivers are classified by hand.
 
-**Unknown.** Whether an item already held can be put on a hired unit. Run: the EN original, lift an item from the hero's pack, select a
-hired unit by its group key, release over the doll, then read the unit's worn slots in a save.
+**Unknown.** A run of a release over the figure with an item lifted after the hired man was selected; no way to lift one then is read.
 
 **Extends.** `TOWN-349`, `DLG-PARTY-087`, `UNIT-PICT-035`, `MENU-270`, `MENU-271`, `TERR-194`, `ANIM-117`.
+
+**Amended.** EXP-0809. An item held at the moment of the group key never reaches the figure. The key first clears the selection flag of the holder, and `L13346` puts the item into the holder's pack: in front of the first visible cell or into an equal stack (`R0242`), with command 0x22 from the origin to the pack. No test of the kind of item stands there. A worn item ends in the pack too, and gold goes back to the purse. The release over the figure then finds an empty hand (`ITEM-366`).
 
 ## Placement of a joining character
 

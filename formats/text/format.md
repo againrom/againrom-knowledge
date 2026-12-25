@@ -318,8 +318,8 @@ The published rules do not establish:
 - coverage of strings embedded in every possible non-text resource type;
 - the save-label row's native pixels for non-ASCII or malformed strings and
   its visible clipping under the complete native setup (`MENU-122`);
-- whether a keystroke reaches the pre-create name field before the field is pressed
-  (`TEXT-075`), and what the `-name` source string and any untraced opening of that
+- whether another child of the pre-create page takes the first keystroke before the
+  name field (`TEXT-075`; that the field gets it with no click is Medium), and what the `-name` source string and any untraced opening of that
   screen supply (`TEXT-073`);
 - the caret's visible blink period, which adds the repaint interval to 500 ms
   (`TEXT-076`);
@@ -382,6 +382,7 @@ one unit (Medium for that condition). It folds no case. The program's other comp
 The skill-gain line is one of ten fixed `main.txt` strings, 130..134 for a fighter and 135..139 for a mage, with no level and
 no name. It is posted only for the player's primary hero; the set follows the drawable at `view+0x3f54`, which is
 the hero after LOAD (Medium) and Unknown in a new game. — TEXT-194
+In a new game the first drawable is the player's primary hero too, so his class picks the skill words. (TEXT-194)
 
 A class name on the unit card is centred on panel column 72 in font 2 with no fit test, so a wide name would run past the
 row on both sides. The widest `unitname.txt` line is 88 px in RU and 79 px in EN and stays inside. — TEXT-195
@@ -429,9 +430,15 @@ pixel right and down. — TEXT-326
 
 ## Unread routines of the client, seventh part (first game)
 
-- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together (TEXT-411, High / Medium).
+- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy would write before the buffer. No item of the shipped tables, maps or shops has more than 8, its name included (Medium: sources). Box and drag frame are never drawn together (TEXT-411, High / Medium).
 - First game: a font picture missing at the start shows the box "FATAL ERROR: can't load" and ends the program; a missing width table (.dat) ends it without the game's box (Medium). A damaged one is used unchecked. The base font never draws (TEXT-412, High / Medium).
 
 ## Indexed text storage
 
 Reset empties the embedded array. Final cleanup also destroys it. An indexed copy uses a four-byte source slot (TEXT-456). Three adjacent text members are released in reverse order. Separate helpers clean up a stack argument and a deletable receiver. The initializer at L27690 clears bytes +0x0 and +0x100 and releases nothing (TEXT-457).
+
+## ROM1 program paths
+
+For item line counts, see the [related rule](hover.md#rom1-program-paths) (TEXT-411).
+
+For initial name input, see the [related rule](../hero/generation.md#rom1-program-paths) (TEXT-075).

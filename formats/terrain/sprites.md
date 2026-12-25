@@ -188,7 +188,7 @@ sprite = Files[k.File]                        # graphics.res!objects/<path>.256
 `k.timeline` is not a registry key: the loader run-length expands `AnimationFrame[i]`
 `AnimationTime[i]` times into `class+0x2c` and stores the length at `class+0x3c`
 (`REG-OBJ-046`). `animCtr` is `CMapView+0xa70`, the same counter the water phase uses,
-unshifted here.
+unshifted here. The track ends with the shorter list; only a time of 0 gives no step, a negative one is read as a huge number.
 
 **The two flag bits of the tile word** (`TERR-TILE-044` (amended, partially retracted)). Bit 13 is the one `TERR-DIRT-017`
 already uses for the dirt composite; the object pass reads the same bit for the `DeadObject`

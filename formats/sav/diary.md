@@ -119,6 +119,7 @@ hold all-zero Diaries, so the level the owner reported on enemy Humans did not
 come from a Diary count. The first send after a LOAD is made at mission entry,
 without a comparison of counts; that it is the first, and its arrival, are Medium. — SAV-1172, SAV-1173,
 UNIT-416
+A hostile Human of mission 151 has card level 0 until `#show map`, then 7 on every map until `#hide map` or the end of the program. (SAV-1173)
 
 Normal-return setup with nonnull Player `+34` calls the builder with that
 Player, independently of the setup argument's optional initialization arm.

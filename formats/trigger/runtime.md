@@ -25,7 +25,8 @@ session+0xbec4   byte latch[1000]  one per pattern, indexed by the trigger's arr
 Both array sizes are hard: nothing bounds-checks them at build time. A map with more than 100
 conditions or more than 1000 triggers corrupts memory. The shipped maxima are 64 and 36.
 
-Slots 90–92 have literal, non-indexed writes only at session construction.
+Slots 90–92 have literal, non-indexed writes at session construction; script
+action 1 also adds 1 to slot 90.
 Slot 93 (`session+0xbea8`) also has two runtime writers, each followed by
 the check evaluator and then the pattern evaluator. Other slots are written
 through script-supplied indices. Installed check indices do not reach 93;

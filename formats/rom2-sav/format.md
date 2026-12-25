@@ -1282,9 +1282,9 @@ The ancestor prefix, in both roots, writes the position object +0x10, dword
 the owner key +0x14. The programme is the same for every mode. The three
 bodies read do not write the area's caster +0x3c, the words +0x42, +0x44
 (zeroed at construction) and +0x46, or the map cell registrations of a mode-1
-area. The owned effect's +0x44 holds a copy of the caster; whether the nested
-payload writes it, and whether the map saves the registrations elsewhere, is
-Unknown (Medium for the dword width of the writer). — R2-SESSION-330
+area. The owned effect's +0x44 holds a copy of the caster; the payload serializer
+does not write it. The map saves the cell records in a separate transfer
+(Medium for the dword width of the writer). — R2-SESSION-330
 
 ## Nine-save LOAD contract
 
@@ -3020,7 +3020,7 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: a SAVE between a cast and the first run of its effect holds the effect without its caster, a point effect on a unit and an area effect on cells. Not run is shown on a unit by base byte +0x40 = 0, on a cloud by +0x4c = 0 (+0x50 is as the apply set it, R2-ENGINE-1262), on a pulsed area by +0x4f = 0. LOAD changes nothing on the target; the next effect pass runs it, and a cloud's start does not store +0x50 (R2-ENGINE-6288, High / Medium, amending R2-ENGINE-1400).
 - Second game: none of the eight other stores at +0x204 is a unit's: they write the character-creation screen, the town-square pages and a network ring. No store found by the displacement scan returns a living unit's middle flag byte to 0 (block copies and computed addresses are outside the scan); a member handed over by a script keeps 1 into the next mission (Medium) (R2-ENGINE-6289, High / Medium, amending R2-ENGINE-3750 and R2-ENGINE-5223).
 - Second game: cell event 23: a flier tries once at each arrival at the cell's centre and stores no word. A ground unit tries at the centre and once more from command +0xb0; the word is then 0, moved or not. A SAVE between entry and centre keeps the word and LOAD brings it back (R2-ENGINE-6291, High / Medium, amending R2-ENGINE-3834).
-- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
+- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. In EN, the victory and next placement paths leave it set. Roster lookup accepts the bit after redeployment (Medium given successful placement) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
 - Second game: one original save of the entry of mission 10 (`game9999.sav`, set 1) holds 13 group records: programme 3 for the hero's, 18 for the others, goal +0 = mean cell +0x28, radius +0x2d = +0x38 = the spread or 20, +0x30 = 0, and +0x45 = 1 in 9 of them (R2-SESSION-916, High / Medium).
 
 - Second game (EN = RU) save: the unpacker stops only by the packed length. No run is held to the room its own head word gives, none to the end of the block, so a damaged save can write past its buffer (what follows: Unknown) (R2-SESSION-938, High / Medium, amending R2-ENGINE-723, which is partially retracted).
@@ -3101,3 +3101,134 @@ In EN the building, sack and caster update loops each end traversal at a null el
 RU command +0xb4 is rebuilt as a list. Slot +8 restores the encoded count of 16-bit values in order at node +8. List +0xc counts them. Constructor argument 10 is the allocation step. (R2-SESSION-314, R2-SESSION-325)
 
 EN the +0x6c transfer in L2.01660 belongs to Pointer (R2-ENGINE-2757). Membership of the static shop owner in the saved graph remains Unknown. (R2-SESSION-157, R2-SESSION-187)
+
+## State across actions and saves
+
+- EN (Unknown) LOAD can call a tick before input. Five seconds fixes neither the idle schedule nor the number of advances. (R2-ENGINE-671)
+- EN (Medium) State 15 dispatches the saved positive Pointer number on a successful lookup with unchanged script order. Zero and negative numbers skip. (R2-ENGINE-5284, R2-ENGINE-2396)
+- EN (High) Enter with the initial focus after Delete confirms the request immediately. Filesystem success is Unknown. (R2-ENGINE-6912)
+- EN (Medium) LOAD passes the unterminated 256 bytes to a length scan. Later rows remain possible with a readable suffix. Display depends on memory. (R2-ENGINE-7012)
+- EN (High) Empty Slot with a fresh label and duplicate 0 among 0, 1, 2 selects game0001.sav without asking. Duplicates 1 and 2 give slots 2 and 3. (R2-ENGINE-6802)
+- EN (Medium) And RU should transfer the same party, pack and gear with matching resources. Ten field offsets differ across three gear bodies with equal archive widths. (R2-ENGINE-6884)
+- EN (High) Saved latch bytes follow compiler indices. After successful compilation an inserted one-shot inherits its index's latch and the displaced original can fire again. (R2-ENGINE-6126)
+- EN (High) The normal in-mission campaign LOAD clears the script global before the reader tests it. It restores the saved register block before compilation. (R2-ENGINE-6522)
+- EN (High) Expiry reverses one saved Darkness shift exactly modulo 65536 when the sight word and modifier receive no other change. (R2-ENGINE-1241)
+- EN (Medium) A save between ordinary Bless release and the next pass can hold a bare pending point. A valid restored point attempts attachment once before removal. (R2-ENGINE-6288)
+- EN (Medium) Neither freshly loaded summon contributes to the caster limit while both omitted keys remain zero on the sixteenth-tick passes. (R2-ENGINE-6881, R2-ENGINE-1256)
+- EN (High) Replanning attack order 3 first reads the stale target's dword +0x54 (L2.26492); 0x10 there replaces the order with a stand-down (order 12). Otherwise byte +0x4c is read at L2.05580. The memory held there, and so the order run, is Unknown; an unreadable address would fault (Medium). (R2-ENGINE-5293, R2-ENGINE-2392)
+- EN (High) Ground placement tests saved cell +4 even when coordinates disagree. Separate footprint flags may also block movement. (R2-ENGINE-1215)
+- EN (Medium) Interrupted scroll preparation can leave the old spell address in command +0x30 at town serialization if no intervening command rewrites it. (R2-ENGINE-6254)
+- EN (Medium) Action 27 can move a still bound corpse or removed unit without restoring HP or clearing removal. On success state 0 and order 12 precede possible Guard 11 for nonzero owner +0x2c. This holds for a save before further ticks; that the unit is written to the save, and keeps state 0 through L2.00263, is not shown. (R2-ENGINE-4297, R2-ENGINE-4490, R2-ENGINE-4491)
+- EN (Medium) Continue can reopen F2 saving. With restored win count, a valid hero and result reset before evaluation, LOAD posts the victory report again. (R2-ENGINE-4878, R2-ENGINE-4879)
+- EN (Medium) Immediate resave keeps the file's one by one bridge and both masks unless an intervening hook rebuilds the footprint. (R2-ENGINE-5222)
+- EN (High) Normal campaign LOAD restores the saved win count before the result check. The live-script shortcut is bypassed. (R2-ENGINE-2130)
+- EN (Medium) Game0026 has 63 Darkness cells. The cost read preserves both flag bytes and gives 1, 1, 2 for assumed bases 6, 7, 8 or 6, 7, 8 after refresh. (R2-ENGINE-5341)
+- EN (Medium) An offer is outside the saved pack. On a persistent server an older file can restore it only if still current. A successful write during absence excludes it (R2-ENGINE-7103, R2-ENGINE-5285). (R2-ENGINE-4105, R2-ENGINE-5077)
+- RU (Medium) For the same unmerged piece expect the same key and +0x47 in pack, equipped and reloaded. Made key zero, copied key and initial +0x47 depend on memory (R2-ENGINE-6150). (R2-ENGINE-2437, R2-ENGINE-2458)
+- EN (Medium) After three kills from empty the fourth award before further gates is X on cold LOAD or trunc(10X/12) on ordinary transition with the same member. (R2-ENGINE-2978, R2-ENGINE-4024)
+- EN (Medium) Mission LOAD keeps the transferred levels through direct repair. The next eligible award starts from base and gains at most one level before modifiers. (R2-ENGINE-4266)
+- EN (Medium) Training omits the total feeding maximum health and mana. Equipment uses that old total. Character reconstruction sums the trained values before recomputing maxima. (R2-ENGINE-4471)
+
+## Static cases and limits
+
+
+- EN tower bytes 4 and 5 are allocation-dependent on the traced path. Their numeric values in a pair of saves require the heap contents. (Medium / Unknown, R2-ENGINE-4600).
+
+- EN standing tower with a saved empty caster list produces zero starts on the next two eligible turns on the traced load path. (Medium, R2-ENGINE-4201).
+
+- RU spell 22 should retain the caster's player on LOAD for either successful placement, assuming a reused body has the ordinary unit serializer. (Medium, R2-SESSION-327).
+
+- EN and RU Blizzard should resume after restart with 32 minus saved count pulses, next on update c+1 for saved countdown c in 0..2. (Medium, R2-SESSION-161).
+
+- EN LOAD restores Session +4. One eligible building caster with a surviving target starts once per 16 running ticks. First opportunity is 1 + ((6 minus saved phase) modulo 16). (Medium, R2-SESSION-665).
+
+- EN a live teleport event and ground effect occupy separate saved fields. LOAD keeps the six event bytes and resolves live effect keys. (Medium, R2-SESSION-311, R2-SESSION-266).
+
+- EN order 12 produces no first movement through either tested selector path, assuming no intervening order or gate change. (Medium, R2-SESSION-259).
+
+- EN guard saves its command post and prior stamp. A failed out-of-range pursuit can copy Session +0 to command +16. Return planning depends on saved phase and age. (Medium, R2-SESSION-343).
+
+- EN and RU two distinct purchases in an empty default bag give two entries in deal order, index 32767 and weight equal to summed quantity times unit weight, assuming both succeed. (Medium, R2-SESSION-165, R2-SESSION-169).
+
+- RU map Inn contracts should not survive a fresh process. Even a written world lacks the accepted entry needed for payment on the paths read. (Medium, R2-SESSION-563).
+
+- EN a partial slot can appear if its signature survives. Another intact slot remains independently loadable if page construction succeeds. (Medium / Unknown, R2-SESSION-1091).
+
+- EN k credited hostile monster kills of one valid kind add k to Player +a48 and saturate the kind byte at 14. Hall +8 counts qualifying deaths independently. (Medium, R2-SESSION-324, R2-SESSION-322).
+
+- EN and RU Knight rows 253..257 store identities 2144..2148 respectively if placed and saved unchanged. Mission 86 uses only 256 of these five. (Medium, R2-SESSION-297).
+
+## Client observations
+
+EN unit visibility uses the four fog cells and flags of R2-ENGINE-5376. The distance at which the bats first appear was not found. (High / Unknown, R2-ENGINE-829, R2-ENGINE-833)
+
+EN first eligible LOAD paint uses saved X plus pending scroll. A new layout or recenter between restore and paint can clamp it. (Medium, R2-ENGINE-5732)
+
+EN mission LOAD with a hero restores grade 1 for two saved kills of the same server ID, exposing health and mana once the grade block arrives. (High / Medium, R2-SESSION-417, R2-SESSION-486)
+
+EN restores matching selections and saved book and inventory flags separately. With multiple restored units and no eligible hover the panel shows a count, no portrait. (Medium, R2-ENGINE-668, R2-ENGINE-670)
+
+RU Start Mission takes a local tick before posting the entry save. Idle states predict unchanged headings. Restart loads the prior save and posts no new entry save. (Medium, R2-SESSION-363)
+
+EN L2.13527, L2.13528, L2.13529, L2.13526, L2.13525 and L2.13524 return year, month (from 1), day, hour, minute and second of the time object they are called on, here the file's last write time in local time; each has two direct calls, in the Load and Save page builders (computed calls not excluded). The hint displays the label and last write time as DD.MM.year HH:MM:SS. (High, R2-ENGINE-7011)
+
+
+## ROM2 conditions in play
+
+- EN game0044 has four bats with all three command slots empty and flags 18 decimal. Both fallback book branches require mask 4, absent in 18, so neither route casts without a state change. (R2-ENGINE-832, Medium).
+- EN the archive restores +be14 as a dword. A positive reason saved between script and result can therefore cause defeat on LOAD if the owner and outcome gates still pass. (R2-ENGINE-623, Medium).
+- EN campaign join skips the diagonal rewrite at +74 zero. Delivered B9 replaces the temporary 0x3a with 0x22 for diagonal 2 unless another update intervenes. (R2-ENGINE-826, Medium).
+- EN LOAD queues the previous Off before restoring On in the control. With ordered delivery the first move uses server preference 0 until another send. (R2-ENGINE-5286, Medium).
+- EN the receiver is absent from the dump. Neither the object ID nor the first packet flags can be reconstructed from the zero divisor. Unit 32 remains a candidate. (R2-ENGINE-814, R2-ENGINE-815, R2-ENGINE-817, Unknown).
+- EN a missing selected ID, a failed roster lookup and state 16 are distinct possible gates. The specified file lacks original-writer provenance and cannot identify the first rejection. (R2-ENGINE-822, R2-ENGINE-823, R2-ENGINE-824, Unknown).
+- EN after refusal at 1024 entries the archive follows the replacement empty source bag. LOAD restores no source items through that pointer. (R2-ENGINE-2344, Medium).
+- EN a separate zero stack can be saved and extracted whole on a request for one. Potion use requires a selectable row and living user. A merge adds zero. (R2-ENGINE-6760, Medium).
+- EN a non-mage with reach 6 and Drain Life on the weapon can apply it on damaging strikes at distances 2 through 6. The particular game1200 file is not an original write. (R2-ENGINE-907, Medium).
+- EN game0006 has strike continuation ahead of prepared 6. The other three hero rows have no selected command. Earlier group or command processing can change the first actor step. (R2-ENGINE-663, Medium).
+- EN victory and town serialization preserve the bit 8 set by actions 16 or 32. After redeployment it alone does not reject the roster lookup. Actions 17 and 33 restore units on successful placement. (R2-ENGINE-6297, Medium).
+
+
+## Static findings and limits
+
+EN, Medium. In game0038 and game0039 hero 1 passes the state test (0), stays put and fog changes from 99 runs to one of 6400. No selected destination or chat history follows from that pair. Delivery and the first goal require the actual selection and click. See R2-SESSION-337, R2-SESSION-338, R2-SESSION-340.
+
+EN, Medium for continued list membership. In game0045 IDs 23–28 and 39–42 occupy the three queried clusters as corpses. IDs 29–31, 35–37 and 43–46 remain in groups. All twenty are group members in game0044. Neither snapshot specifies two minutes of movement or camera visibility. See R2-SESSION-341.
+
+EN, High for the failing client maximum 0 and current HP 63908 / (446 − 386 − 8) = 1229. Medium for ID 32, row 92. Its candidate saved maximum 1229 would survive an unchanged copy, so that copy alone cannot explain the fault. The dump lacks the receiver. See R2-SESSION-335, R2-SESSION-336.
+
+EN, Medium for Units row 0 under the ordinary initializer (R2-ENGINE-1013). The fault proves a null inner array for a non-owner update. It does not encode the row number or choose one of the 22 candidates. Counts 242 and 290 cannot resolve the missing heap. See R2-SESSION-374, R2-SESSION-375.
+
+EN, High for order 3 and a null target in the captured planner call at L2.05580. Medium for the unit identity (Igles, row 30) by the unique matching candidate. The captured unit address has no heap record and a changed order before dispatch is possible. See R2-SESSION-356.
+
+EN, High for writer order under Objects. Selection comes first, then nonempty Group0 through Group9 in digit order. Medium for the same order on disk because the observed sort stops outside Objects and insertion order is assumed. See R2-SESSION-900.
+
+EN, Medium assuming no separate relink. No replacements after 240 passes even if the countdown expires. A surviving group can block respawn and its later death supplies no template to the empty lists. RU agrees on the latch, countdown and constant slot 14. The initial countdown is unspecified. See R2-SESSION-502, R2-SESSION-503, R2-SESSION-635.
+
+EN, Medium. For unadjusted award X, a fresh cold LOAD predicts X. A hero continuing in the same instance across missions predicts integer 10X / 12 since the three calls leave count 2. A replacement hero with a new list gets X. The identity at next entry and indirect resets are unproved. See R2-SESSION-410.
+
+EN, High on the ordinary successful catalogue path. A change to the saved place rectangle alone is discarded. The next save writes the selected catalogue object's rectangle. This test concerns the counted list, separate from the sixteen grid cells. See R2-SESSION-595.
+
+EN, High for the record distinction. Ordinary potion counts survive, including 64. Effect records restore quantity one and skip the stored price. Tag 1 is omitted. Medium for the final loadout because worn items are equipped again. An unchanged round trip for all fields is ruled out. See R2-SESSION-671.
+
+EN, Medium assuming no intervening append. The first effect pass queues the point and does zero damage from it. The earliest hit is pass two, conditional on target eligibility. The saved target key does not establish HP loss then. See R2-SESSION-235, R2-SESSION-260.
+
+EN, Medium for resumed scheduling. SAVE retains the remaining +42 word in the high half of effect +40, mask 0x40000 in unit +144 and the actual command. The hold sets byte +9 to 4 only from idle. After that many admitted actor steps expiry clears the bit. A held command clears at the next hold test and a later dispatch can act. Exact remaining time needs the draw and save tick. See R2-SESSION-328.
+
+EN, Medium for a living group member returning alive. Its owner link can survive but the saved summon no longer counts for the old caster. With one new summon that caster has one counted creature even if several old ones remain. This gives no immunity from unrelated deaths. See R2-SESSION-326.
+
+EN, High for the compared pairs. No saved address differs within either equal document pair. Medium for unchanged live addresses on immediate saves. After LOAD self and owner keys follow the new allocations. The exact changed fields are Unknown without that allocator trace. See R2-SESSION-287.
+
+EN, Medium for termination. On a normally unmapped low page the equal index gives an access violation reading address 8. There is no normal resume or chooser result at the read. The archive exception handler cannot recover this as error 5, 6 or 7. A process-wide handler remains unverified. See R2-SESSION-576.
+
+EN, High for the menu caller. Errors 5 to 7 return 1 into a path that proceeds to join with partially read state. No chooser, rollback or exit is selected by that catch. Medium for later play because failure depends on what was read before the error. See R2-SESSION-941.
+
+EN, Medium for a restored active Wall of Fire with valid links. Each pulse tests the radius-two square for nonzero kind-0 slots at cell +14 and applies to the walking occupant at +4, without restored caster credit. With s positive ticks saved, decrement first and pulse at multiples of 16 including zero. End on pass s+1. Exact cells and s require a particular save. The wall's payload serializer is EN L2.07730 (L2.00356 is RU, a reference writer): it calls L2.07731 and writes 24 bytes at +0x48, not the caster copy +0x44, which the constructor leaves 0. Cell records are saved in a separate map transfer (L2.03176, L2.04173, L2.04172, L2.04222), whose slots L2.03627 turns back. See R2-SESSION-330.
+
+EN, Medium for the first update. LOAD and key repair restore the already modified block without another equip. A later recompute can fold those modifiers into live statistics. It does not by itself add a second weapon to the modifier block. The ordinary tick has no demonstrated unconditional re-equip. See R2-SESSION-358.
+
+EN, Medium for other screens assuming continued rendering. No immediate in-mission removal on the traced path. The hero can remain through a blocked send or retry until removal with 0x97 after the clock passes the mark. Winsock adds 300 clock steps. DirectPlay TCP/IP stops a client over 65536 queued bytes; equality alone passes. Delay depends on link and scheduling. See R2-ENGINE-5992.
+
+
+- Second game: with an open quest of the Inn its page has no offer: About quest opens nothing, sends nothing and makes no direct sound, the first plaque reads `Cancel quest` and the second is empty (EN) (R2-ENGINE-3930, R2-ENGINE-3931, High).
+- Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
+- Second game: Guard and Stand Ground leave the old destination in the command block, and a SAVE writes it (R2-ENGINE-6148, High).

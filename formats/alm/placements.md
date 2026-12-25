@@ -222,7 +222,7 @@ key in 1..4. The id is shown read-only and the position is not in the dialog. Wi
 drag moves the unit under the pressed cell to the cursor's cell, with the structure tool a
 structure. Neither tests bounds or other objects; id and owner stay, and a kind-4 caster entry
 of a moved building keeps its old cell (`ALM-367`).
-The map view shows a unit's id and group, never its name in the texts read (Medium, `ALM-365`).
+The map view shows a unit's id and group, never its name in the texts read (Medium, `ALM-365`). Two units on one cell both survive a save and a reopening with that cell.
 
 **Who ever reads a placed-unit record.** The loader stores the record's *pointer* into a
 4-byte-element `CObArray` at `mapObj+0x318`, and exactly three routines can hold one: the
@@ -391,7 +391,7 @@ for its check-22 completed-movement implication.
 | Check 8 | Player pointer +0x38 selects nested lists; counts returned payloads, with zero for empty lists (`TRIG-LISTREAD-131`, `AI-351`). |
 | Check 20 | Counts matching payload +0x14 dwords whose signed word +0x42 is positive; payload class remains Unknown (`TRIG-CHECKCOUNT-132`). |
 | Check 22 | Source key is 16-bit shifted addition of p0/p1; destination p2/p3 are bytes. Result 1 means a found object, including relocation refusal (`TRIG-CELLRESULT-133`). |
-| Action 1 | Increments two session dwords; their game meaning remains Unknown (`TRIG-ACTIONWRITE-135`). |
+| Action 1 | Increments two session dwords. `+0xbcb0` is not saved and has no reader that runs (Medium). `+0xbe9c` is the result of check 90, which no installed map has (`TRIG-ACTIONWRITE-135`). |
 | Action 27 | Unit pointer +0x30 and byte p0/p1 feed relocation; owner-gated order writes follow without checking its result (`AI-SCRIPTGUARD-625`, `AI-STANCE-098`). |
 | Action 31 | Each Outpost whose Group number +0x80 equals p0 gets dword p1 as its countdown +0x88 (`TRIG-ACTIONWRITE-135`, `UNIT-759`). The former Mind-word classification is partially retracted (`AI-341`). |
 | Action 6 | Dword p0 selects a subcommand; coordinate/range arguments are bytes. The empty-group path of subcommand 17 has no null guard (`TRIG-GROUPBOUNDS-136`, `TRIG-GROUP-005`). Subcommand 3 retains a Medium transitive setter-exclusion clause (`AI-370`). |
@@ -649,7 +649,7 @@ sub-ticks 5 to 7 (AI-1534).
 
 In a campaign mission the human's Player takes record 1 and `Player+0x28` = 0; records 2 to n make new Players with 1. All 28 campaign maps of each root author 0 for record 1 and 1 for the others. (ALM-408, High)
 
-On a hosted map every record makes its own Player and a joined human gets another one. The 16 installed loose maps hold no type-6 record of owner 1. By the code such a unit goes to the first Player in the list with ordinal 1. (ALM-410, High / Medium)
+On a hosted map every record makes its own Player and a joined human gets another one. The 16 installed loose maps hold no type-6 record of owner 1. By the code such a unit goes to the first Player in the list with ordinal 1. (ALM-410, High / Medium). With a playing host an owner-1 unit is the host's; on a server without a player it is the map player's.
 
 - First game: row 0 is an empty row that no file fills. A creature with an unknown class is logged and skipped. A person with an unknown class or definition id makes the loader read a null array, which ends the program (Medium) (UNIT-795, High / Medium, amending UNIT-LOAD-159).
 - First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).

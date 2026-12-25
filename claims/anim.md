@@ -28,7 +28,7 @@ hierarchies are disjoint and only the actor is serialized.
 | ANIM-RUN-004 | A run's length comes from the ART, not from the duration the simulation ships — and the two disagree on 143 of 262 shipped pairs. | High / Medium | ● active | [EXP-0071](../experiments/EXP-0071-animation-driver/) |
 | ANIM-MSG-005 | Eleven message opcodes fill the action block, and the mapping is read out of the dispatcher's own two tables. | High / Medium / Unknown | ● active (partially retracted) | [EXP-0071](../experiments/EXP-0071-animation-driver/) |
 | ANIM-DIR-006 | The facing is sixteen-way, it is client state, and a turn is the standing frame at a moving facing. | High | ● active | [EXP-0071](../experiments/EXP-0071-animation-driver/) |
-| ANIM-DEATH-007 | The whole death animation is driven by one byte the server ships, and `REG-UNITS-050`'s "what advances `unit+0x15a`" is answered: nothing on the client does. | High / Medium | ● active (amended, partially retracted) | [EXP-0071](../experiments/EXP-0071-animation-driver/), **[EXP-0405](../experiments/EXP-0405-hurt-voice-bank/)** |
+| ANIM-DEATH-007 | The whole death animation is driven by one byte the server ships, and `REG-UNITS-050`'s "what advances `unit+0x15a`" is answered: nothing on the client does. | High / Medium | ● active (amended, partially retracted) | [EXP-0071](../experiments/EXP-0071-animation-driver/), **[EXP-0405](../experiments/EXP-0405-hurt-voice-bank/)**, [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 
 ### ANIM-CLOCK-001
 
@@ -258,6 +258,8 @@ stage: it clears the action and, on a hero-shaped drawable, calls
 `R0551`; **0 → 0** does nothing (`claims/retracted.md`). Both stage-1 arms also fire the hurt hook, 3 on
 **0 → 1** and 2 on **1 → 1**, and the switch runs on every state sync that
 reaches it, whether or not its mask carries bit 3 (`ANIM-095`).
+
+**Amended.** `ANIM-765` gives the replay of the 1 → 1 arm frame by frame for a body that is struck, bleeds or is healed.
 
 ## Objects, idle and the animation tick
 
@@ -663,7 +665,7 @@ attributed)
 | ANIM-STATE-023 | Which arm fires which hook: `ANIM-PHASE-003`'s four hooks are not two arms firing two each, they are three arms firing one or two apiece — and the delay keys are shared, not owned. | High | ● active | [EXP-0111](../experiments/EXP-0111-blow-display/) |
 | ANIM-CLOCK-024 | The swing's sound and the swing's damage are timed by two different files, and on the shipped data the sound comes FIRST on 153 of the 157 pairs that answer. | High / Medium | ● active | [EXP-0111](../experiments/EXP-0111-blow-display/) |
 | ANIM-094 | The hurt hook's voice-bank field is fixed by the event index alone — k=1 `+0x24` easy.wav, k=2 `+0x28` hard.wav, k=3 `+0x2c` die.wav — whenever `unit+0x18c & 0x11` is non-zero, and k=0 always plays class `Sound[1]`. | High | ✔ promoted | [EXP-0405](../experiments/EXP-0405-hurt-voice-bank/) |
-| ANIM-095 | Five `vt+0x68` calls in the client dispatcher emit the hurt event: the `0x73` arm passes 0, 1 or 2 from the drawable's health before the message, and the state-sync stage switch passes 3 on stage 0→1 and 2 on 1→1. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0405](../experiments/EXP-0405-hurt-voice-bank/) |
+| ANIM-095 | Five `vt+0x68` calls in the client dispatcher emit the hurt event: the `0x73` arm passes 0, 1 or 2 from the drawable's health before the message, and the state-sync stage switch passes 3 on stage 0→1 and 2 on 1→1. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0405](../experiments/EXP-0405-hurt-voice-bank/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | ANIM-096 | For a hero-shaped drawable each hurt branch has one source: the bank follows `+0x18c` bits 0x2 (mage) and 0x4 (sex), the field follows k, and equipment and the drawn class change only the no-damage cue. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0405](../experiments/EXP-0405-hurt-voice-bank/) |
 | ANIM-119 | The five voice readers `vt+0x6c`..`+0x7c` each read one bank slot, except `+0x6c` (`command1..3` or `defend`) and `+0x78` (`select1` or `select2`), which draw once from `rand()`; they write only the stamp `unit+0x190`. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
 | ANIM-120 | The default drawable constructor sets the voice stamp `+0x190` to 0, so a first command or selection reply is admitted once `timeGetTime` reaches 3000 ms (2000 ms for the selection reply); the copy constructor carries the source's stamp. | High / Medium / Unknown | ● active (amended) | [EXP-0445](../experiments/EXP-0445-command-voices/) |
@@ -1051,6 +1053,8 @@ with stack stores only, and `R0544` copies 12 bytes into
 drawable offsets `0xe4..0xef`, outside stage `+0x15a`.
 
 **Amended.** `EXP-0463`: the voice call of the stage switch is made when the message is handled, after the action stores and before `R0551`, not after the action's ticks (`ANIM-126`). The senders of the stage-1 syncs are the death arm, the negative-health bleed and the session-entry projection (`ANIM-126`); the zero-change `0x73` of event 0 comes from a zero-damage strike (`ANIM-125`). ANIM-133 resolves the three-helper Unknown for native receiver bindings.
+
+**Amended.** `ANIM-765`: the `0x73` arm changes no frame of a body; two stage-1 syncs in one tick make one replay.
 
 ### ANIM-096
 
@@ -2015,7 +2019,7 @@ do not establish that aliases or bulk writes cannot change its object.
 | ANIM-123 | The Fire_Ball burst message carries picture 13, the cell, and a segment word of 22, and the client builds a 0x14c-byte record from them with no size field: its footprint registration is a constant 3 x 3. | High / Medium | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | ANIM-124 | Client arm 0x73 applies the damage message when it is dispatched: it sets the target's hit points from the message and reads no burst or projectile state, so a pending burst does not delay or queue it. | High / Medium | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | ANIM-125 | The server builds damage message 0x73 only for an actor target; of its five senders, only the unit strike sends it for zero damage, so hurt event 0 comes only from a zero-damage unit strike leaving the target above -10. | High / Medium | ● active | [EXP-0463](../experiments/EXP-0463-hurt-voice-event/) |
-| ANIM-126 | Three routines were identified as sending state syncs that resolve to hurt event 3 or 2: the death arm, the negative-health bleed and the session-entry projection; the other 48 projector sites were classified by mask only. | High / Medium | ● active (amended) | [EXP-0463](../experiments/EXP-0463-hurt-voice-event/) |
+| ANIM-126 | Identified senders of state syncs giving hurt event 3 or 2: the death arm, the negative-health bleed, the session-entry projection and a heal leaving a body at 0 or below; other projector sites were classified by mask only. | High / Medium | ● active (amended) | [EXP-0463](../experiments/EXP-0463-hurt-voice-event/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | ANIM-127 | For a person class below 0x1a, the setter's stack value is server actor+0x4b: spawner bytes when the placement's secondary key word is non-zero, otherwise the Humans-row constructor value; its bit 0x80 is the sex bit. | High / Medium | ● active (amended) | [EXP-0463](../experiments/EXP-0463-hurt-voice-event/) |
 | ANIM-128 | [L02739] is the speech volume attenuation of the sound configuration object (default -700, saved as SoundSpeechPos); it does not combine with the effects attenuation [L02733], and each is added once to the distance term. | High / Medium | ● active | [EXP-0463](../experiments/EXP-0463-hurt-voice-event/) |
 
@@ -2235,6 +2239,8 @@ transition away from stage 1, not a repeated-stage source.
 
 **Amended.** `ANIM-095`: the voice call is immediate; the "then" in its table is an order of stores, not a delay. ANIM-129 narrows the omitted-stage-mask clause to admitted ordinary state syncs; ANIM-130..133 add bounded remaining caller predicates and client helper bindings. The named death, bleed and entry routes and Medium completeness stand.
 
+**Amended.** `ANIM-765`: a heal that leaves a body at 0 or below is one more sender of the stage-1 sync, to every human player and the owner.
+
 ### ANIM-127
 
 - Setter. `R0590` (sole caller `L03117`, in the state-sync arm) takes the stack value P, the second byte of the mask-`0x4000` field, which is server `actor+0x4b` (`HERO-APPEAR-040`). For a class `T` below `0x1a` it stores `+0x24 = P & 0x7f`, sets `+0x18c = (old & 0x80) | 0x18`, ORs `4` when `P & 0x80` (the sex bit) and `2` for `T` `0x17` and `0x18`. For `T` in `[0x20, 0x40)` the sex bit comes from `(T - 0x21) & 1` instead (`ANIM-096`).
@@ -2417,7 +2423,7 @@ Corrects the entry numbering and the length in `HERO-APPEAR-052` and the first o
 |---|---|---|---|---|
 | ANIM-129 | The 51 direct projector sites do not all emit state sync: the ordinary send requires the effective mask, masked with 0xff7fff7f, to be nonzero, while 0x80 and 0x800000 have separate sends. | High / Medium | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
 | ANIM-130 | Token 6 sends dirty after restoration: health remaining nonpositive keeps stage, crossing zero adds mask 0x428 and stage 0; token 11's caster instead sends literal mask 1, omitting that stage reset. | High / Medium | ✔ promoted (amended) | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
-| ANIM-131 | Four attachment projector sites send callback-produced dirty masks; a zero effective ordinary mask emits no state sync, and stage-1 native callback reachability remains unresolved. | High / Medium / Unknown | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
+| ANIM-131 | Four attachment sites send callback-made dirty masks; an empty mask sends no state sync. A mage dying at stage 1 can still be sent armour while selected: order `0x22` tests no health or stage (Medium). How long he stays selected is Unknown. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | ANIM-132 | The finite direct-site table separates command, projection, placement, award, stock and shop predicates from client stage; full-mask stage-zero and decay sends move old stage 1 away rather than repeat it. | High / Medium | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
 | ANIM-133 | The three intervening client calls do not clear corpse stage at native bindings: campaign-record scalar getter, scalar price helper and a 12-byte copy into drawable+0xe4..0xef. | High / Medium | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
 
@@ -2513,6 +2519,10 @@ an ordinary state sync is sent at all.
 provenance. Medium for finite path classification beyond the callbacks.
 Unknown for their native repeated-stage reachability; indirect callbacks and
 their dirty/stage contribution are not exhaustively enumerated here.
+
+**Unknown.** How long a mage at stage 1 stays selected. The refresh is at `L27898` in the message arm `R0509`; the time needs a run.
+
+**Amended.** EXP-0808 Q11. The stage-1 arms do not remove the selection, later stages do. The equip panel `R0240` tests selection and owner before the `0x22` sender. The sender `R0238` has no health or stage test. Medium for the sending: indirect deselection was not excluded.
 
 ### ANIM-132
 
@@ -3660,7 +3670,7 @@ the body's drawn class before and after.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-259 | ROM1 server sends a participant its primary hero `Player+0x34` first: `R0823` sends (hero, Player, -1) at creation, entry `R0131` at `L03739` and first again in `L03114`, before the world list; as client's first drawable: Medium. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| ANIM-259 | ROM1 server sends a participant its primary hero `Player+0x34` first: `R0823` sends (hero, Player, -1) at creation, entry `R0131` at `L03739` and first again in `L03114`, before the world list; as client's first drawable: Medium. | High / Medium | ● active (amended) | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | ANIM-260 | ROM1 message post `R0588` wraps via `R0726`; each fit test of `R0727` compares the measure with W = right - left strictly, a word wider than W stays whole; by MENU-238, MENU-241 (not re-read) lines paint before map view children. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
 
 ### ANIM-259
@@ -3686,10 +3696,9 @@ and `evidence/nav/r2-rom1/q1-callers-hero.txt`.
 the first drawable on an empty client map: the client arm `L02530` drops a message by owner and class tests
 (`SAV-1118`), and the client map load from tag 6 (`SAV-1644`) was not placed against the creation send.
 
-**Unknown.** Settle with the original: on New Game, break on the client's `0x1b0` drawable allocations in `L02530`
-and on the tag 6 map load, logging the runtime id and the position of each.
-
 **Extends.** `SAV-1118`, `ANIM-126`.
+
+**Amended.** EXP-0810. The first drawable of a new game is the participant's own primary hero. The create arm `R0823` calls `R0059` with (hero, Player, -1) at `L03848`; the recipient argument is the Player who joins. The client loop `R0821` waits until `view+0x3f54` is not 0 (`L27899`) before it sends entry. The store `L03713` runs only when the map holds one drawable. After a clear (`R1301`) entry sends the hero first again (`R0131`, `L03114`). High for the chain, Medium in play.
 
 ### ANIM-260
 
@@ -5018,7 +5027,7 @@ Windows `evidence/nav/r2-rom1/q18-*.txt`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-561 | ROM1: z moves by (aim z - z) / steps left and lifts the picture. The end does not test z. The producers read start z at 0, except picture 60's second record. Aim z is the target's or caster's height (Medium for "every producer"). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| ANIM-561 | ROM1: z moves by (aim z - z) / steps left and lifts the picture. Start z is 0 but for picture 60's second record, aim z the target's or caster's height ("every producer": Medium). A flyer is made at 16; its state message sets 0 (High). | High / Medium | ✔ promoted (amended) | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### ANIM-561
 
@@ -5036,12 +5045,13 @@ Windows `evidence/nav/r3/q13-*.txt`, `r3/q14-ctor.txt`, `r6/q13-draw.txt`.
   stands. The cast maker takes aim z from the caster or the target. The second record of picture 60 takes z from its own aim z.
 - So z is not 0 only when a drawable's height `+0x10` is not 0.
 
-**Confidence.** High for the step, the aim, the end, the draw and the producers in the windows. Medium for "every producer": a record made through a pointer is outside
-the search.
+**Confidence.** High for the step, the aim, the end, the draw, the producers in the windows, the 16 of the flyer's constructor and the 0 of the state arm. Medium for "every producer" and for no message with a height above 0: a call or a record through a pointer is outside the search.
 
-**Unknown.** Which units have a height other than 0. The writers of `+0x10` in the movement messages were not read.
+**Unknown.** A height above 0 given through an indirect call of slot `+0x54` of the tables `L02468` and `L02585`; none was found.
 
 **Extends.** `MAGIC-713`, `ANIM-144`, `ANIM-149`, `SAV-1857`, `SAV-1823`.
+
+**Amended.** EXP-0808 Q22. The flyer's constructor `R0594` stores height 16 (`L17132`); the state arm, which makes it, stores 0 for every unit whether or not the mask has a point (`L16034`). The placement call at `L04897`, also 0, is that of a sack. The two calls of slot `+0x54` for a unit (`HERO-329`: `L25199`, `L25200`) pass 0 as height. So no movement message was found that lifts a target, a flyer included.
 
 ## When the place of an area effect is worked out (EXP-0773)
 
@@ -5150,7 +5160,7 @@ Windows `q4-*` of `evidence/windows.tsv`.
 |---|---|---|---|---|
 | ANIM-607 | ROM1: the host takes 2 connections on serial and modem, 16 otherwise. Over DirectPlay without guaranteed delivery each packet is resent until confirmed; a peer whose oldest packet waits over 3 s (modem 10 s) is dropped. No count limit. | High / Medium | ● active (amended, branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 | ANIM-608 | ROM1's byte coder, which play does not use (SESSION-373, Medium), gives every byte value a code. With equal tables on both sides a block of up to 2024 bytes comes back exact; codes longer than 32 bits were not examined. | High / Unknown | ● active (branch candidate, amended) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
-| ANIM-609 | ROM1: a text record holds its length in one byte. 255 characters arrive whole. Of 256 + k characters the first k + 1 arrive, with no end mark, before old bytes of the buffer. If the chat line admits so many is Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| ANIM-609 | ROM1: a text record holds its length in one byte: of 256 + k characters the first k + 1 arrive. The chat line is three rows wrapped by pixel width, no byte count; narrow letters give 465 at 640x480 (High), so it can lose its end (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 | ANIM-610 | ROM1: no network record carries its total length. The kind byte fixes it, 1 to 45 bytes, or names a record that counts its own list. An unknown kind is taken as one byte, and the bytes after it are read as the next record. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 
 ### ANIM-607
@@ -5202,11 +5212,13 @@ Windows `q8-*` of `evidence/windows.tsv`. A network answer in this ledger becaus
 - **The stream stays in step**: sender and reader agree on the count, so the next record is read right.
 - **Users.** The kinds are 0x06, 0x07, 0x08, 0x0c, 0x49, 0x91 (chat and notices), 0x96 (player), 0xae. The fillers read copy the text without a bound into 1024 bytes of space.
 
-**Confidence.** High for both routines and the lengths.
+**Confidence.** High for both routines, the lengths and the width rule with the shipped font. Medium for a real chat line: nothing was run.
 
-**Unknown.** The longest line the chat entry takes. Run: EN original as host with one client; type 300 characters into the chat line, Enter; read the line on the client.
+**Unknown.** Nothing the question asks.
 
 **Extends.** `SESS-349`, `MENU-099`, `MENU-087`.
+
+**Amended.** EXP-0808 Q25. The in-play edit takes a byte while the current row plus an underscore is narrower than the screen less 160 pixels. It holds two stored rows and a current row; Enter joins them. In font 1 of both installs a full stop is 3 pixels with its gap, an `e` 8, a `W` 16. Repeated, they fill 465, 174 and 87 bytes at 640x480 and 849, 318 and 159 at 1024x768 (`evidence/chatline.tsv`). So ordinary text can pass 255 bytes only on a wide screen. A single tilde before a different byte costs no width.
 
 ### ANIM-610
 
@@ -5537,3 +5549,32 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** The import entries identify DeleteObject and CreatePalette. No branch tests the returned handle before the constant return.
 
 **Unknown.** The displayed result after failure.
+
+## Frames of a body that is struck, bleeds or is healed (EXP-0811)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-765 | ROM1: a blow at a body plays no frame. The message of bleeding or of healing replays the last two dying frames, two ticks each, and the last one stays. Two in one tick give one replay of 4 ticks; a later one starts it anew. | High / Medium | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+
+### ANIM-765
+
+D is `DyingPhases` of the class that draws the corpse; the installed classes that set it hold 2 to 9.
+
+| Event at health 0 to −9 | Message | Frames |
+|---|---|---|
+| struck | health `0x73` only | none; the running fall or replay goes on, else frame D−1 stays |
+| bleeds | state, health bit | D−2, D−2, D−1, D−1, then D−1 stays |
+| healed, still at 0 or below | state, health bit | the same 4 ticks |
+
+- **Blow.** The arm `L02661` makes the number and the voice and writes no action, clock or count.
+- **Bleeding** (`R0654`). Only below 0 health; a body at exactly 0 does not bleed. It loses 1 in every fourth full tick, 64 sub-ticks. The message goes to the owner alone.
+- **Healing.** The message goes to every human player and to the owner.
+- **State message at stage 1.** It sets action 6, the count to 4 and the clock to 2D−4 (`L27900`). The step `R0548` advances the clock once a tick; the drawn frame is half the clock (`R0552`).
+- **Two at once.** Every state message sets the same three values again. Two taken before one step make one replay. One taken two ticks into a replay shows D−2 for 4 ticks in all. A blow with either
+  adds nothing. A state message during the first fall cuts it to its last 4 ticks.
+- The second voice within 1500 ms is silent (`ANIM-095`).
+
+**Confidence.** High for the frames, counts and senders. Medium that a body of a computer player bleeds without any replay: the sender finds no connection for that player
+(`L08057`), and the contents of the connection list were taken from its use.
+
+**Amends.** `ANIM-DEATH-007`, `ANIM-095`, `ANIM-126`.

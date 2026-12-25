@@ -153,7 +153,7 @@ recomputed before the distance decision (`MAGIC-REACH-178`). The admitted
 manual setters clear order+0x60 from the register their heads zero. Parent
 states 0x0d/0x0e reissue kind 8/9 and reload reach from the saved Spell+9 on
 each evaluation, preserving the progress byte and the zero flag. This is a stored-value reload, not a power
-recalculation (`MAGIC-253`).
+recalculation (`MAGIC-253`). After LOAD that byte belongs to the current power.
 
 In the EN LOADs measured, the stored byte did not reach an order. These were
 LOADs of a hero with a Spell book on the path where the resume sends the
@@ -165,12 +165,12 @@ with frontend `+6bc` = 3, which skips the sender, and a town LOAD remain
 Unknown (`MAGIC-420`). Between LOAD and a book order, Spell+9 is written by the
 derive and skill-raise book walks and by the application. The application
 writes after the reach test, so its value first serves the next order. The
-walk treats every spell id alike (`MAGIC-422`). In five EN Teleport
+walk has one arm for id 26 and one for every other id (`MAGIC-422`). In five EN Teleport
 casts after LOAD, including the first, order+0x14 held 3 during the approach,
 where the reach is tested. The power was 6 or 7 and the SAV byte was 1
 (`MAGIC-421`, `SAV-1361`). Whether another spell's reach follows the same
 rule live is Medium: no non-Teleport order separated a refreshed byte from a
-stale one (`MAGIC-422`).
+stale one (`MAGIC-422`). A skill raise before the first cast gives that cast the new range.
 
 For child order8, a non-self target must first match the mover's current
 facing. The typed actor predicate then uses Position cell bytes+0/+1,
@@ -186,6 +186,9 @@ The low byte of distance must be <= order+0x14. This is a maximum-axis
 footprint-gap comparison; it differs from the melee strike distance formula.
 Self-target bypasses facing and distance. Success installs action0x0d with
 Spell/target; failure reaches the unit approach entry (`MAGIC-REACH-179`).
+
+Every cast ordered at a unit uses this measure: player, scroll, computer player, automatic heal and creature. A cast at a cell
+and a cast of a building count whole cells. Script instants 21 and 24 and the spell of a map cell measure nothing (`MAGIC-1109`, High).
 
 For child order9, facing comes from current Position+0/+1 to the point, but
 the distance is max(abs(dx),abs(dy)) from Position+2/+3. It does not use
@@ -320,7 +323,7 @@ empty or found route, are in `MAGIC-569`. The five callees of the approach are r
 casts it, any other returns 0 (`MAGIC-568`). None of the nine callees of the computer cast chain that `AI-862` lists as
 unread counts units on a cell (`AI-1162`, Medium).
 
-In one EN run four book Fire Ball casts by click reached `R0003` with a null target and the clicked cell; the area record was that cell with fine 128, and the stored facing matched the sector rule (`MAGIC-723`, High / Medium). A weapon-borne release and a size-2 target were not observed. Fire Ball transports started at 2, 3, 5 and 9 with client flight lengths equal to them, and Lightning transports at 10, each falling by 1 per hit, no tick number read (`MAGIC-724`, High / Medium). In one EN run a Fire Ball order on a cell beyond range gave on its first approach sub-tick `ord+8` 9, `ord+0x14` 13 and `ord+0x3c` the cell, with mover `+0x6c` 1 and `+9` 13 (`MAGIC-725`, High / Medium); the distant creature stays Unknown.
+In one EN run four book Fire Ball casts by click reached `R0003` with a null target and the clicked cell; the area record was that cell with fine 128, and the stored facing matched the sector rule (`MAGIC-723`, High / Medium). A weapon-borne release and a size-2 target were not observed. Fire Ball transports started at 2, 3, 5 and 9 with client flight lengths equal to them, and Lightning transports at 10, each falling by 1 per hit, no tick number read (`MAGIC-724`, High / Medium). In one EN run a Fire Ball order on a cell beyond range gave on its first approach sub-tick `ord+8` 9, `ord+0x14` 13 and `ord+0x3c` the cell, with mover `+0x6c` 1 and `+9` 13 (`MAGIC-725`, High / Medium); the distant creature stays Unknown. For a two-cell creature the record is in MAGIC-449.
 
 A player's book cast zeroes `mover+0x7c` and stores none of the four words the first approach pass writes (`MAGIC-658`, Medium). A Teleport scroll used in melee stops the strike action at the use and leaves phase 7 after relocation (`MAGIC-659`, Medium).
 
@@ -476,7 +479,7 @@ visibility gates. Mind contributes to the stored-range producer. An order
 receives the power of the slot's last refresh: the LOAD derive, a skill
 raise or the previous application (`MAGIC-REACH-178`, `MAGIC-REACH-179`,
 `MAGIC-REACH-180`, `MAGIC-REACH-181`, `MAGIC-420`, `MAGIC-422`). Whether code
-outside the listed writers also writes Spell+9 remains Unknown (`MAGIC-422`).
+outside the listed writers also writes Spell+9 remains Unknown (`MAGIC-422`). A LOAD always sends the record that refreshes the reach. The first order after LOAD takes the reach of the current power. Each group pass copies the byte again.
 
 The separate spellbook result remains: **the book's capacity is not bounded
 by a stat, what may be learned is not chosen by one, and learning is not
@@ -507,7 +510,7 @@ payload, not the popup aggregate. Fire Sacrifice 4, Poison 8 and Heal 6 have
 separate HP arms. The whole release-to-target timing join is Medium.
 — MAGIC-300, MAGIC-302
 
-Heal's arm gates on health above −10 and a nonzero regeneration period `+0x98`. — MAGIC-485
+Heal's arm gates on health above −10 and a nonzero regeneration period `+0x98`, which only Catapult and Ballista lack. — MAGIC-485
 
 For a PointEffect target whose `vt+0x2c` is true (a unit), the tick jumps from `L18629` or
 `L18631` to `L18628`, past the child's `vt+0x3c`, so a unit whose owner is 0 takes no damage.
@@ -571,7 +574,7 @@ Phase 5 decrements the byte countdown; exactly zero calls R0002 for
 actor aim or R0003 for cell aim. This local branch repeats no mana,
 reach, facing, visibility or sight gate and has no approach/retry arm.
 The actor wrapper skips Spell ID 14; other IDs forward to application.
-High local calls do not promise a delivered payload. — MAGIC-403
+High local calls do not promise a delivered payload. — MAGIC-403. The cases of a removed target are in MAGIC-949.
 
 Admission and its retry contract retain their earlier scope. — MAGIC-340
 
@@ -609,7 +612,7 @@ The application's Position for a target is a copy of the Position record that th
 (the low byte of `vt+0x1c`) is 2 or more, each axis word becomes cell*256 + fine + (n-1)*128 - 1 modulo
 65536 and is split back into cell and fine; sizes 0 and 1 are not adjusted. A unit at rest has fine 128 (`MOVE-087`, Medium: 13 writer bodies unread),
 so a size-2 target gives its anchor cell at fine 255 and a size-3 target the next cell at fine 127 for such a unit.
-The release point of a spell at a unit wider than one cell was not observed in the original. — MAGIC-449
+The release point of a spell at a unit wider than one cell was not observed in the original. — MAGIC-449. For a creature of side 2 at rest the record is its anchor cell with fine 255 on both axes, and a SAVE in the flight holds it.
 
 The application has three callers: the actor tick's cast release, the weapon rider, and the loop that
 applies each Prismatic Spray list entry. Each target passes the same adjustment. Only the area spells
@@ -687,10 +690,10 @@ In one EN run four Heal casts whose target read 380 at the apply (one cast after
 - A cast at a body is sent, shown and applied as at a living unit (Medium). Heal does nothing at health -10 or less; Drain Life takes at most health + 10;
   Control Spirit uses the first stage 2 body on the cell (MAGIC-872, High / Medium).
 - The installed maps hold 206 EN and 60 RU such entries with 25 and 14 spells. 33 EN and 4 RU entries hold a Defensive spell, which goes to the owner's
-  own side, allies and neutrals; the rest go to units the owner holds hostile (MAGIC-863, High / Medium; AI-1578).
+  own side, allies and neutrals; the rest go to units the owner holds hostile (MAGIC-863, High / Medium; AI-1578). The three Prismatic Spray casters of the EN Horror.alm end the program when a hostile unit comes into range.
 - Three EN entries of `Horror.alm` hold Prismatic Spray. Its cast by an ownerless caster reads address 4 and ends the program (MAGIC-241, Medium;
-  seen once on mission 120 with the spell written in memory).
-- One EN entry of `Cross.ALM` holds Control Spirit. Its cast is predicted to read address 0x20 when it raises a corpse on the target's cell (MAGIC-862, Medium).
+  seen once on mission 120 with the spell written in memory). The structure casters of the EN Horror.alm take this path when a hostile unit enters their range.
+- One EN entry of `Cross.ALM` holds Control Spirit. Its cast is predicted to read address 0x20 when it raises a corpse on the target's cell (MAGIC-862, Medium). A living ground unit on the body refuses the raised unit, so nothing is raised and the null owner is not read.
 
 ## Mana refusal and a scroll in a staff blow (first game)
 
@@ -699,7 +702,7 @@ In one EN run four Heal casts whose target read 380 at the apply (one cast after
   the mage pays its mana, since `+0x68` is then 0 (MAGIC-896, High / Medium).
 
 ROM1: Raise Spirit on a body with health maximum 1 makes a Ghost of maximum 0; the heal search of a mage near it divides by that maximum at `L00068` and the
-program ends. The 1 was a write (Medium). — MAGIC-916 (High / Medium)
+program ends. The 1 was a write (Medium). — MAGIC-916 (High / Medium). With no healer near it enters stage 1, then 5; a blow can reach it, and an enemy chooses it only when he has no other victim in reach.
 
 EN run: a Teleport asks for one sound through `L13062`, at the cell the mage stands on after the apply, within 120 ms of it, from the book and from a scroll
 whose effect was written. Off the screen it was asked at volume -10544 and nothing was heard. — MAGIC-914 (High / Medium)
@@ -707,5 +710,9 @@ whose effect was written. Off the screen it was asked at volume -10544 and nothi
 EN run: a warrior's double click on a scroll that carries no effect uses it up: the scroll goes to body slot 0x0e by command 0x22, leaves the pack, and nothing
 is cast. — MAGIC-917 (Medium)
 
-- First game: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium) (MAGIC-949, High / Medium, amending MAGIC-541).
+- First game: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium) (MAGIC-949, High / Medium, amending MAGIC-541). The target object is not freed (MAGIC-949).
 - First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).
+
+## ROM1 program paths
+
+For pickup refusal, see the [related rule](../sav/world.md#rom1-program-paths) (ITEM-250).

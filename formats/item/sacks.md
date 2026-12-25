@@ -268,6 +268,7 @@ ITEM-315
 
 A sent cell that refuses the sack needs a primary that stands on blocked ground. The one way found is a raised Ghost selected
 alone while gold is in hand (Medium: read statically, not seen). — MENU-438
+The Ghost loses the gold on Water only when his id lies in the first hash bucket (2..15, 272..287); otherwise the hero stays primary and the second key returns the gold. (MENU-438)
 
 In one EN run bit 0 was written into the plane byte of the hero's cell: 1000 gold released there left the purse and made no
 sack; with the byte put back the same drop made one (ITEM-311, MENU-438). A cell that refuses by itself was not used.

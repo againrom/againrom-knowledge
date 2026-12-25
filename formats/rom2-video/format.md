@@ -244,3 +244,17 @@ EN for W 488 (Medium), OK, Delete and Cancel x edges are 73/170, 195/292 and 317
 EN inventory drag distinguishes Shift for gold (R2-ENGINE-5557, R2-ENGINE-5586). A completed ground drop of a buckler remains Unknown. (R2-SESSION-228)
 
 EN Victory and Exit to Windows dispatch 0x41d and 0x10. No explicit save or confirmation in the inspected dispatch. Later handlers remain Unknown. (R2-SESSION-227)
+
+## Client observations
+
+EN frees the pointer on release by putting the saved system rectangle back. Alt+Tab alone has no demonstrated game-side release. Actual escape depends on desktop focus and capture. (Medium / Unknown, R2-ENGINE-6030)
+
+EN requests an error box on failed capture. Whether it is visible and accepts input over fullscreen depends on display and focus. (Medium / Unknown, R2-ENGINE-6915)
+
+
+## Static findings and limits
+
+EN, High for continuation after the per-file pixel format warning and the seen bit. Visible pixels remain Unknown. Whether the logo is blank or coloured needs the external decoder and the actual display surface. See R2-ENGINE-6117.
+
+
+- Second game: with an open quest of the Inn its page has no offer: About quest opens nothing, sends nothing and makes no direct sound, the first plaque reads `Cancel quest` and the second is empty (EN) (R2-ENGINE-3930, R2-ENGINE-3931, High).
