@@ -306,3 +306,8 @@ the target recomputes, live field when it does not. `itemLore`, `magicLore`, `cr
 The `+10` of step 5 goes to mounted people. 16 of the 215 Humans rows have typeID 0x13 or 0x15, among them the lancers of map 71
 and the hired squads 8 and 9. (`TAVERN-090`; `HERO-SPEED-008` is partially
 retracted: its clause that no human has such a type is withdrawn)
+
+## Recompute at the start of a mission
+
+- First game: the start order of a mission computes every hero and man of the player anew with his whole experience (UNIT-1005, UNIT-351, High; that it comes before the first turn: Medium). Second game: no recompute was found on the entry (Medium); the old maximum stays until the next recompute, which uses the whole experience (R2-ENGINE-7618, High / Medium).
+- Second game, one run: a hero's experience sum raised by a memory write moved his largest health and mana only at the next recompute; none was logged through a victory, the town and the next mission's entry (R2-ENGINE-7618, Medium).

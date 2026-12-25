@@ -64,3 +64,7 @@ Owner-transfer instant 19 gives its actor a fresh Group in the destination
 Player. Instant 22 repeats that operation per member and creates separate Groups.
 A successful town AddHero grant also creates a separate Group for its new actor.
 These insertion paths do not choose an existing destination Group. — PARTY-039
+
+## A hired man as the one selected unit
+
+- First game: a hired man becomes the one selected unit by a click, a frame, his digit key, key E when alone, the loss of the others selected, or a LOAD; the strip then shows No hero selected (PARTY-102, PARTY-072, High / Medium). Two ways keep a thing in the hand meanwhile; the server then moves nothing (PARTY-103, Medium).

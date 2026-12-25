@@ -4079,3 +4079,23 @@ Windows by address in `windows.tsv` of EXP-0816, question 6; `evidence/census.tx
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SHOP-SCREEN-030`, `SHOP-FIGURE-041`, `SHOP-248`, `SHOP-107`.
+
+## A thing let go in the pack strip off its cells (EXP-0819)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-522 | ROM1 town shop: a thing let go in the pack strip off its cells or on the gold gets index -1. It joins an equal stack, else goes to the end, before gold if gold is last. Same for pack and figure things; a shop good returns to the table. | High / Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+
+### SHOP-522
+
+Pack grid of the shop, code 2, class table `L09923`. RU and EN are one file.
+
+- **No cell, index -1.** The release `L09946` asks `R1734` for the cell. It gives -1 when no cell with a thing other than gold holds the point (`L28025`, `INV-016`)
+- **Where off the cells is.** 32 pixels at the left edge, the strip from left + 432 on, 5 pixels above and below the cells, and each empty cell (`R1746`). The cell of the gold counts as none
+- **The index** comes from the insert `R1783`, called with -1: an equal stack takes it, and the index is that stack's; else, if the last entry is gold, it goes before the gold; else behind the last
+- **The order.** Command 0x22 names the source (2 pack, 1 figure, 4 table), its old place, the target 2 and this index (`R0242`). The source plays no part in the index
+- **Which thing is taken.** The motion over the strip (`L13925`) accepts the marks 1 and 2, the player's own things, also one of his that lay on the table. It refuses 3 to 8, the marks of shop goods; such a thing goes back to its old place (`R1781`). The motion asks no cell, so any motion inside the strip counts
+
+**Confidence.** High for the index, the order and the marks. Medium for the picture on the screen: no run was made.
+
+**Extends.** `INV-016`, `SHOP-204`, `SHOP-264`.

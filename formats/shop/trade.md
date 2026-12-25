@@ -690,3 +690,7 @@ High / Medium)
 ## ROM1 program paths
 
 For release over the Escape menu, see the [related rule](../menu/format.md#rom1-program-paths) (MENU-460).
+
+## Release in the pack strip off its cells
+
+- A thing let go in the pack strip off its cells or on the gold joins an equal stack, else goes to the end, before gold if gold is last. The same for things of the pack and of the figure; a shop good returns to the table. — SHOP-522, High / Medium

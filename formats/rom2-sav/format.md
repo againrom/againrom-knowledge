@@ -3271,3 +3271,10 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 - Second game: only the hero has a name at +0x80 in the saves, hired persons have none (EN) (R2-ENGINE-2460, Medium).
 - Second game: a campaign save of a map with dword 0x84 above 1 stands in the load list as "Server Multiplayer save file." and both loads tried of such a save ended the program (EN) (R2-SESSION-1223, High / Medium).
 - Second game: after LOAD of a town the server sends the hero first, then every member of the player's groups, the hero once more among them, all with the full mask (EN) (R2-ENGINE-2460, High).
+- Second game, seen in play: the item of a death is the entry of the sorted list at the drawn index (the drop forced by a memory write) (R2-ENGINE-940, Medium).
+- Second game, seen in play: a death on a closed ground cell leaves no sack; its item and gold are lost (the drop forced by a memory write) (R2-ENGINE-2910, Medium).
+- Second game: Group dword +0x24 is x and y in 16 bits each, in 1/256 cell from the map build and in whole cells after the group's first turn; +0x26 is its upper half (R2-ENGINE-5851, Medium).
+- Second game, seen in play: Group words +0, +0x24 to +0x28 and every unit's command post are the same after a SAVE and its LOAD (R2-ENGINE-823, Medium).
+- Second game, seen in play: at a mission start every unit's command post is its own cell; none is zero (R2-ENGINE-824, Medium).
+- Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).
+- Second game, seen in play: a won mission ends the hero's Shield, and that recomputes his largest health and mana (R2-ENGINE-5404, Medium).

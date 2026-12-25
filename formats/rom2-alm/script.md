@@ -1375,3 +1375,9 @@ RU Valley2 trigger 0 requests one Stone Curse on 556 and increments register 74.
 - Second game: seen in play, a save made between the edge and the centre of an event cell keeps the word +0xb0, and the move goes on after LOAD (EN) (R2-ENGINE-6291, Medium).
 - Second game: seen in play in mission 53, cell (15, 121) moves a ground unit and a flier to (13, 22) without message or change of the view; a unit standing on (13, 22) stops ground units, not a flier (EN) (R2-ENGINE-1778, Medium).
 - Second game: seen in play, a mage ordered to cast at a unit keeps order, target and spell when the target leaves by Teleport out of sight, and walks to its new cell (EN) (R2-ENGINE-1923, Medium).
+- Second game, seen in play: a petrified hero takes his greys from shared palette entry 16, row 3 by day and row 4 at dusk (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-5310, Medium).
+- Second game, seen in play: shade row 3 by day, row 4 at dusk, row 0 under the pointer (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-7568, Medium).
+- Second game: a failure page whose text address cannot be read has an empty body; the program does not fault (R2-ENGINE-5435, High for the length call, Medium for the outcome).
+- Second game, mission 10: after the death of unit 32 the failure page has its title and an empty body, seen twice (R2-ENGINE-6264, Medium).
+- Second game, seen in play: the death of unit 32 on map 10 opens the failure page with reason 1 (R2-ENGINE-6267, Medium).
+- Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).

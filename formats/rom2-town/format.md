@@ -2156,3 +2156,6 @@ EN, Medium for file lookup and the installed error handler. With no unit for spe
 - Second game: seen in play at the Dragon's goods, the stale word that stands for the key of a book or potion is 0 or a positive address, never below 0 (EN) (R2-ENGINE-5019, Medium).
 - Second game: an item's key and +0x47 stay the same through SAVE and LOAD; a traded piece may hold a key other than 0 (EN) (R2-ENGINE-2458, High / Medium).
 - Second game: 164 of 353 items of the players in 36 saves hold a key other than 0, and several share one (EN) (R2-ENGINE-6150, Medium).
+- Second game, seen in play: the Dragon of mission 10, his drop forced by a memory write (as shipped he drops nothing), had lists with no book and no potion in the three read; the stale slot was 0 or above; all four draws gave a costly staff (R2-ENGINE-5019, Medium).
+- Second game, seen in play: a death on a closed ground cell leaves no sack; its item and gold are lost (the drop forced by a memory write) (R2-ENGINE-2910, Medium).
+- Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).

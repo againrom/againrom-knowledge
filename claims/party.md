@@ -1353,7 +1353,7 @@ instead of the three words).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| PARTY-072 | In a mission a selected hired unit has no inventory: with class bit 0 clear the pack is empty and doll use, ground pickup and the shop list pass it by (bit never set later, Medium). A doll drop lacks the test. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| PARTY-072 | In a mission a selected hired unit has no inventory: with class bit 0 clear the pack is empty and doll use, ground pickup and the shop list pass it by (bit never set later, Medium). A doll drop lacks the test. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
 
 ### PARTY-072
 
@@ -1384,6 +1384,8 @@ stores, none in the client dispatcher (`ANIM-117`), and its receivers are classi
 
 **Amended.** EXP-0809. An item held at the moment of the group key never reaches the figure. The key first clears the selection flag of the holder, and `L13346` puts the item into the holder's pack: in front of the first visible cell or into an equal stack (`R0242`), with command 0x22 from the origin to the pack. No test of the kind of item stands there. A worn item ends in the pack too, and gold goes back to the purse. The release over the figure then finds an empty hand (`ITEM-366`).
 
+**Amended.** [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) question 6 (Medium): two ways to hold a thing while the hired man is the one selected unit are read (`PARTY-103`), and the ways to select him are listed (`PARTY-102`). Neither was run.
+
 ## Placement of a joining character
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1407,3 +1409,47 @@ Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n18` (`w01`, `w02`), `n19`
 **Unknown.** The two unread callers `L06590` and `L13863` and the body of `L20402`. Join a hosted two-player map in the original and record the joiner's start cell against the `.alm` drop list.
 
 **Extends.** `HERO-244`, `MOVE-120`, `AI-453`, `MISSION-START-001`, `FAME-027`, `MISSION-DROP-002`, `MISSION-DROP-011`, `TRIG-DROP-013` (the walk's Unknowns on `Player+0x60`, `server+0x6c`, `server+0xc` and the range of `R0861` are answered by those claims; not re-derived here).
+
+## A hired man as the one selected unit (EXP-0819)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-102 | ROM1: a hired man is the one selected unit after a click, a frame or his digit key, by key E when he is the only own unit, when the others selected with him die or vanish, and after a LOAD. His pack strip is empty and says No hero selected. | High / Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+| PARTY-103 | ROM1, by reading only: two ways keep a thing in the hand while a hired man becomes the one selected unit: Shift and his digit, then the digit; or the hero hidden from view. The figure takes the thing on the screen, the server moves nothing. | Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+
+### PARTY-102
+
+RU and EN are one file. Selection is flag `+0x7c`; its setter is class slot `+0x14`, `L13346`. Evidence `census.txt`: the callers that set the flag.
+
+| Way in a mission | Routine | Note |
+|---|---|---|
+| click on him, frame round him alone | `R0212` | Shift adds or takes away |
+| digit key, digit key twice | `R1682`, `R1681` | every unit with that digit; no test of class |
+| key E | `L24129` | all own units, so he must be the only one |
+| the others selected with him die or are taken off | `L24336` | the selection shrinks to him |
+| the others selected with him are hidden | `R1505` | the flag is stored without the setter |
+| LOAD | `L22662` | the saved selection |
+
+- A new mission selects nobody (`UNIT-685`). The pickers of the shop, the inn and the school take heroes only
+- **What shows.** The strip has no list and shows No hero selected (`MENU-478`). His figure and card are drawn
+- **What it accepts.** Nothing can be taken off him, by drag or by double click: both ask bit 0 of `+0x18c`, which a hired man lacks (`PARTY-072`). The release over the figure does not ask it; see `PARTY-103`
+
+**Confidence.** High for the routines and the gates. Medium that the table is complete: the census finds calls that push the constant 1 and the direct stores named here.
+
+**Extends.** `PARTY-072`, `MENU-270`, `UNIT-603`.
+
+### PARTY-103
+
+RU and EN are one file.
+
+- **The usual way.** When the flag of the first selected unit is cleared, the setter `L13346` returns the held thing to the pack. So a digit key or a frame leaves the hand empty. A click with a thing in hand is a release, not a plain selection (`ITEM-366`); in the one run it selected the hired man and the thing fell to the ground (`MENU-524`)
+- **Gap 1.** Shift and his digit add him. If he comes first in the walk of the map's units, he is now the first selected. The plain digit then clears the hero, who is no longer the first, and the thing stays in the hand. `MENU-438` has this gap for gold
+- **Gap 2.** The hiding of a unit `R1505` stores 0 in the flag itself and never comes to the setter
+- **The release over the figure** `R0240` asks the class of the thing, the owner and the unit's state, not bit 0. If they pass, it puts the thing on the figure and sends command 0x22 with the hired man as the unit, the old source and place, target 1 (`L17203`)
+- **The server** looks for that place in the hired man's own pack or on his body (`ITEM-438`). His pack is empty, so for a thing of the hero's pack the order does nothing. The thing stays the hero's
+
+**Confidence.** Medium: read in parts, never seen in play.
+
+**Unknown.** What the screen shows after the next record of the two units, and what a worn thing of the hero does here, since its place may name a worn thing of the hired man. Run: a hired man with digit 1, a hero with a sword in the hand from the pack; Shift+1, 1, release over the figure; repeat with other hired men until one comes first.
+
+**Extends.** `ITEM-366`, `MENU-524`, `PARTY-072`, `MENU-438`, `UNIT-440`.

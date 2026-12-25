@@ -2048,7 +2048,7 @@ double-click rectangle; note which item is used. Double click a worn piece with 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-351 | ROM1 placed Human is derived again (`vt+0x50`) by load change `R0451`, weapon attach and removal, revive `R0672`, training `R0838`, effect tail `L06977`, walks over its Player's units; class 0x21..0x3f also by skill gain. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+| UNIT-351 | ROM1 placed Human is derived again (`vt+0x50`) by load change `R0451`, weapon attach and removal, revive `R0672`, training `R0838`, effect tail `L06977`, walks over its Player's units; class 0x21..0x3f also by skill gain. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
 | UNIT-352 | ROM1 spawner stores each nonzero skill byte 1..5, with no test of the others, only in `+0xa8+2i`; the next Human derive, or for class 0x21..0x3f an experience call `R0810`, copies the base words `+0x116+2i` over all five. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### UNIT-351
@@ -2089,6 +2089,8 @@ read one by one, and a jump through the slot or a computed offset is outside the
 **Unknown.** Which of these runs first for a given placed Human after mission start.
 
 **Extends.** `HERO-HP-072`, `UNIT-313`.
+
+**Amended.** [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) question 5: for the party the order of the mission start computes every unit of the player (High), with the first step (Medium; `UNIT-1005`). `MOVE-142` had read this arm (subtype 3, gate `[L00004]`); the words "the arm's own gate is not read" in the table no longer hold.
 
 ### UNIT-352
 
@@ -5660,3 +5662,25 @@ and their only check is a constant that is true.
 **Unknown.** The sub-ticks between the first SAVE and the first reading.
 
 **Extends.** `UNIT-786`, `UNIT-389`, `UNIT-321`, `MAGIC-908`, `SAV-1813`.
+
+## Recompute at the start of a mission (EXP-0819)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-1005 | ROM1: the mission start order computes every hero and man of the player anew with his whole experience, so his maximum of health and mana may rise. That it comes before the first turn is Medium. | High / Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+
+### UNIT-1005
+
+RU and EN are one file.
+
+- **Where.** The client's order 0x46, kind 3, at the start of a mission calls the recompute (class slot `+0x50`, `R0280`) for each unit in the player's list (`L07740..L14420`, the call at `L08636`). The arm returns when `[L00004]` is 0 (`L00565`). It comes with the first step, before the restart save (Medium, `MOVE-142`)
+- **Which total.** The sum at `+0x130`. An award adds to it at once (`L03945`, `L03948`), but calls the recompute only when a level rises (`L04468`)
+- **Before it.** The join of the mission `R0065` recomputes a member only when he is newly made, or when the server's flag `+0x134` gives him six full values (`L09276`). At the victory `R0826` a member under a spell is recomputed when the spell is ended (`L09066`)
+- **Current points.** The victory fills health and mana to the old maximum. The recompute only cuts them to the new one (`L22047`), so a member may start a few points short of the full bar and regenerate them (Medium)
+- **The second game differs**: `R2-ENGINE-7618`
+
+**Confidence.** High for the call, its list and the total (`MOVE-142` read the call first). Medium for its time and for the few points short: no store of the current health was found on the way, and no run or save was compared.
+
+**Unknown.** The stored maxima in a restart save beside the last save of the mission before. `MOVE-142`'s 22 carried records of restart saves hold the derived speed; their maxima were not compared.
+
+**Extends.** `MOVE-142`, `MOVE-122`, `UNIT-351`, `HERO-264`, `PARTY-ENDCULL-026`.
