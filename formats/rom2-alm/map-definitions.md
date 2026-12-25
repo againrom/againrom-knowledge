@@ -579,3 +579,5 @@ when the sum of their low bytes is above 0 (R2-ENGINE-1289).
 | 12 | 3 |  | 1 | R2-ASSET-318 |
 | 16 | 2 |  | 1 | R2-ASSET-318 |
 | 17 | 4 |  | 1 | R2-ASSET-318 |
+
+Beyond wells and outposts, state 15 toggles +0x42 for kinds 76 and 77 (R2-ENGINE-1695). Generic checks and damage prevent treating two as an exhaustive count. (R2-ASSET-318)

@@ -118,6 +118,8 @@ whether either unconditional site can actually fault, is Unknown. —
 MAGIC-TARGETID-182, MAGIC-TICKGATE-183 (partially retracted for the Position
 registration gloss and delivery-admission wording; the target gate remains valid)
 
+The writer takes the target key without checking membership. Retirement adds the actor to the dead list and leaving the map alone does not remove group membership. Neither establishes an orphan key (MAGIC-TARGETID-182).
+
 In one EN run 61 Lightning casts gave 61 `R1046` hits and 61 ticks whose `+0x44` named the target; a tick 18 sub-ticks after the target's death still named it; body removal was not reached (`MAGIC-728`, High / Medium, extending `MAGIC-TARGETID-182`).
 
 ### Direct cast-admission field sources
@@ -818,7 +820,7 @@ A hero mage's book Heal at a hostile unit has paid its mana at admission and, un
 
 ## Weapon spell on a Building and the kill byte
 
-A mage with a castSpell weapon that attacks a Building converts action 3 to a cast with no mana charged. The wrapper `R0002` returns without a cast for spell id 14, which the admission `R0268` applies over the collector list (what that list holds for a Building target is unread), and otherwise calls `R0003(attacker, victim, 0, 0)`. A direct-damage payload that reaches a Building takes the Building rule of `R0653`. The four Building constructors install vtable `R0492`; slots `+0x2c` and `+0x34` of it are read as false and true (UNIT-STRUCTREACH-063), and three further Building-lineage vtables hold the same slot targets (MAGIC-528, High / Medium). Fire Arrow (id 1) and Lightning (id 13) reach the Building rule through the PointEffect, and the rule changes the state words when its result is positive (MAGIC-531, Medium); whether the PointEffect tail stores at the Building's `+0x40` and `+0x48` is unread (MAGIC-517). Prismatic Spray (id 14) loads a pointer at `[primary+0x158]` and stores through it (MAGIC-529, Medium), and the Stone Curse (id 20) child builds before any target test and its slot `+0x3c` writes at `+0x144` and `+0x150` of its argument (MAGIC-530, Medium); a Building from the allocation at `L19151` is 0x6c bytes, so those offsets lie past it, and the target of the stores and whether a Building is delivered the child are Unknown (MAGIC-516, Medium).
+A mage with a castSpell weapon that attacks a Building converts action 3 to a cast with no mana charged. The wrapper `R0002` returns without a cast for spell id 14, which the admission `R0268` applies over the collector list (what that list holds for a Building target is unread), and otherwise calls `R0003(attacker, victim, 0, 0)`. A direct-damage payload that reaches a Building takes the Building rule of `R0653`. The four Building constructors install vtable `R0492`; slots `+0x2c` and `+0x34` of it are read as false and true (UNIT-STRUCTREACH-063), and three further Building-lineage vtables hold the same slot targets (MAGIC-528, High / Medium). Fire Arrow (id 1) and Lightning (id 13) reach the Building rule through the PointEffect, and the rule changes the state words when its result is positive (MAGIC-531, Medium); whether the PointEffect tail stores at the Building's `+0x40` and `+0x48` is unread (MAGIC-517). Prismatic Spray (id 14) loads a pointer at `[primary+0x158]` and stores through it (MAGIC-529, Medium), and the Stone Curse (id 20) child builds before any target test and its slot `+0x3c` writes at `+0x144` and `+0x150` of its argument (MAGIC-530, Medium); a Building from the allocation at `L19151` is 0x6c bytes, so those offsets lie past it, and the runtime consequences remain Unknown. The queued Stone Curse child receives the Building itself on the second PointEffect branch (Medium).
 
 At a Building the PointEffect tick's `vt+0x34` arm calls the DirectDamage child and then stores only the effect's own byte `+0x40`; the child applies the Building rule max(B+r-5, 0) with the payload's B and S. Over the cells of the Humans table with the mage bit (EN = RU) 11 of the 22 Fire Arrow cells and 1 of 14 Lightning cells can take 0 (the Generator table holds 4 more Fire Arrow cells, 2 with minimum 0) (Medium, `MAGIC-617`).
 
@@ -866,7 +868,7 @@ load; only the modifier word `+0x104` took the 50; damage was not measured (MAGI
 
 ## Mage support casts, scrolls, sight below zero and the dead hero
 
-- A sight byte that wrapped below 0 gives the server stamp a budget for all 19 rings, while the owner's client reads the word as negative and uncovers nothing on level ground (Medium for the outcome in play) (AI-1560, High / Medium).
+- A sight byte that wrapped below 0 gives the server stamp a budget for all 19 rings, while the owner's client reads the word as negative and uncovers nothing on level ground (Medium for the outcome in play) (AI-1560, High / Medium). The center gets no exception for a negative seed. A previously explored tile can keep bit 15.
 
 ## Escort end, distances, swing counter and map rows (first game)
 
@@ -876,7 +878,7 @@ load; only the modifier word `+0x104` took the 50; damage was not measured (MAGI
 
 The teardown, the retire pass and the walkers of the World effect list do not clear a PointEffect's target when it dies (Medium; writers of the word were not
 counted). The tick applies the payload if the body still has an owner, skips it if not, and ends the effect in
-both cases (MAGIC-901, High / Medium).
+both cases (MAGIC-901, High / Medium). Ordinary retirement between effect passes moves the target to the dead list (Medium for survival).
 
 A Ghost of maximum 0 ends the program when a mage with Heal is near: the heal search divides by the maximum. — MAGIC-570, MAGIC-916
 
@@ -895,5 +897,5 @@ the part the bound hid. A second timed effect with the same id replaces the firs
 
 ## Ten named questions about the first game
 
-- First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130).
+- First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130). Body armour above slot 1 bypasses the pack action checks. Continued selection at stage 1 is unverified.
 - First game: a bare SpellEffect would do nothing and never end by itself; a bare Token has no end byte, and the pass reads past its object (what then happens is Unknown). Play makes neither (Medium); only the makers by class name do, which a LOAD uses. (MAGIC-992, High / Medium)

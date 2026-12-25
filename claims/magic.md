@@ -1517,7 +1517,7 @@ on this code read is not independent corroboration.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-TARGETID-182 | PointEffect::Tick's attribution tail (`R0266`) reads its own `+44` (target) six times across its branches; two of those reads feed an unconditional dereference with no null check anywhere between function entry and the dereferencing ... | High | ● active | [EXP-0371](../experiments/EXP-0371-saved-effect-identity/) |
+| MAGIC-TARGETID-182 | ROM1 PointEffect stores its target key without checking membership. A LOAD miss leaves null for the unchecked tick. An ordinary SAVE with such a miss remains Unknown. | High / Unknown | ● active (amended) | [EXP-0371](../experiments/EXP-0371-saved-effect-identity/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | MAGIC-TICKGATE-183 | Within the graph this experiment traced, cast-time construction is the only target-specific gate on the population PointEffect::Tick reaches; a separate, target-blind exclusion also exists, and one caller of the registrar ... | High | ● active (partially retracted) | [EXP-0371](../experiments/EXP-0371-saved-effect-identity/); [EXP-0388](../experiments/EXP-0388-effect-construction/EXP-0388.md) |
 | MAGIC-SIBLINGREF-184 | AreaEffect's own `+44` and SpellTransport's own `+44`/`+48` are read by different functions than PointEffect's raw target dword, through the standard typed-reference mechanism rather than a raw identity dword — but the guard contrast ... | High / Medium | ● active | [EXP-0371](../experiments/EXP-0371-saved-effect-identity/) |
 | MAGIC-187 | `R0641` walks a container whose `+0x4`/`+0x8` hold head/tail node pointers and whose nodes hold next/payload at `+0x0`/`+0x8`, through the standard GetHeadPosition/GetNext idiom that advances the walk's position before it reads ... | High / Medium / Unknown | ● active (amended) | [EXP-0374](../experiments/EXP-0374-ticked-effect-population/) |
@@ -1542,6 +1542,8 @@ on this code read is not independent corroboration.
 **Original status.** ● active
 
 **Evidence.** [EXP-0371](../experiments/EXP-0371-saved-effect-identity/)
+
+**Amended.** EXP-0807. High for the field path. L08388 stores the target key directly without checking list membership. A LOAD miss at R1108 yields zero. Neither retirement nor departure alone establishes an orphan key. Q17 gives the missing SAVE witness.
 
 ### MAGIC-TICKGATE-183
 
@@ -2968,7 +2970,7 @@ when the service's stop call runs.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-287 | Spell apply sends a cast through the target sender when Spell Target is 1 and the cell sender otherwise; Prismatic Spray sends 0x8a or 0x8c, and 0x8b is stored only by those two senders, so spell 14 never sends 0x8b. | High | ✔ promoted | [EXP-0509](../experiments/EXP-0509-flight-records/) |
-| MAGIC-288 | The client picks a cast's target word or aim cell by the picture's Homing key: Shield's cell bytes are read as a unit ID; a 0x8b of a picture with no row reads a null or out-of-array slot; a null target leaves the segment word stale. | High / Unknown | ✔ promoted | [EXP-0509](../experiments/EXP-0509-flight-records/) |
+| MAGIC-288 | The client picks a cast's target word or aim cell by the picture's Homing key: Shield's cell bytes are read as a unit ID; a 0x8b of a picture with no row reads a null or out-of-array slot; a null target leaves the segment word stale. | High / Unknown | ✔ promoted (amended) | [EXP-0509](../experiments/EXP-0509-flight-records/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | MAGIC-289 | Fire Ball's area and burst retain one target point; the burst sits at its cell centre without the fine byte, and AreaEffect +0x49 stores spell Radius rather than target size. | High | ✔ promoted (partially retracted) | [EXP-0509](../experiments/EXP-0509-flight-records/); [EXP-0527](../experiments/EXP-0527-projectile-flight/) |
 
 ### MAGIC-287
@@ -3039,14 +3041,13 @@ relay.
 shipped sources lack a client ID, so whether play reaches the null read or
 the stale segment word.
 
-**Unknown.** What a Shield caster does with a unit ID made of cell bytes
-beyond the cast producer's missing-target return. The registry array count,
-which the loader's allocation sets. Which shipped sources lack a client ID:
-an owner save taken while such a source casts would show it.
+**Unknown.** Registry array count, sources without client IDs and independent status rendering.
 
 **Evidence.** [EXP-0509](../experiments/EXP-0509-flight-records/),
 `evidence/q1-listings.txt`, `evidence/q1-projectile-rows.tsv`,
 `evidence/q1-spell-routes.tsv`.
+
+**Amended.** EXP-0807. High for a nonzero Shield word with no matching ID. The normal producer exits before allocation. In the separate 0x8b route zero segments end the record, otherwise picture 44 selects L05687 where a null target skips the mark. No new caster mark on either path.
 
 ### MAGIC-289
 
@@ -4358,7 +4359,7 @@ at `L00049` and `L15277` run only for an actor with the mage bit clear.
 |---|---|---|---|---|
 | MAGIC-528 | The four Building constructors `R1834`, `L14461`, `L14463` and `R0485` install vtable `R0492`; it and `L17267`, `L10143`, `R0491` hold the same slot `+0x2c` and `+0x34` targets. | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
 | MAGIC-529 | Prismatic Spray (id 14) at a Building reaches the selector, which loads `[primary+0x158]` as a pointer and stores through it; the Building allocation at `L19151` is 0x6c bytes, so that word lies past the object. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
-| MAGIC-530 | The Stone Curse (id 20) child is a 0x48-byte object of class `L02981`; its slot `+0x3c` (`R0612`) writes `+0x150` and `+0x144` of its argument, past a 0x6c-byte Building; delivery to a Building is Unknown. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| MAGIC-530 | ROM1 Stone Curse by weapon on a Building (Medium) queues a PointEffect whose child receives the Building itself and writes +0x150, beyond the 0x6c allocation. | Medium | ● active (amended) | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | MAGIC-531 | Fire Arrow and Lightning reach the Building rule through the PointEffect, which changes the state words only when its result is positive; ids 14 and 20 take the arms of `MAGIC-529` and `MAGIC-530`. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
 
 ### MAGIC-528
@@ -4401,9 +4402,11 @@ Listings `evidence/p4/listings/w-R1047.txt`, `evidence/p5/listings/w-R0612.txt`,
 
 **Extends.** `MAGIC-ACTKEY-080`, `MAGIC-323`, `MAGIC-ATTACH-016`, `MAGIC-AREAAPPLY-038`, `MAGIC-442`: those cards read the arm `L05759..L05760` whole, the attach `R0612` and the base Effect slot `+0x3c` of `L02981`; this card adds the Building allocation size.
 
-**Confidence.** Medium. The arm builds the child before any test of the target; the test at `L14925` guards only the later resist scaling and the call through `[this+0x64]` (`MAGIC-323`). Whether the child is delivered to a Building depends on the wrapper that carries it (the PointEffect tick of `MAGIC-483` calls the child's slot `+0x3c` for a `vt+0x2c` false, `vt+0x34` true target), which is not read for id 20.
+**Confidence.** Medium. The arm builds the child before any test of the target; the test at `L14925` guards only the later resist scaling and the call through `[this+0x64]` (`MAGIC-323`). The delivery inference uses the shipped spell row and the PointEffect tick of `MAGIC-483`.
 
-**Unknown.** Settle with the original: cast Stone Curse by weapon at a Building and record the process for a fault or a changed neighbouring object.
+**Unknown.** Runtime consequences of the out-of-range write.
+
+**Amended.** EXP-0807. The Distribution 1 and Delivery 1 suffix queues the child on the original target (MAGIC-645). The Building predicates on R0492 take the second branch of R0266. It passes the Building itself to R0612, which writes +0x150 before the first helper call. Medium for the composed weapon path.
 
 ### MAGIC-531
 
@@ -5898,7 +5901,7 @@ Composed from published claims and the tick lines `MAGIC-540` cites; no window o
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-660 | `R1388` deletes an actor through slot `+4` with flag 1, which reaches `HeapFree` or an unread branch; the death and departure bodies read free nothing (Medium: no call census). | High / Medium | ● active | [EXP-0699](../experiments/EXP-0699-rom1-div-fresh3-b/) |
+| MAGIC-660 | ROM1 Outpost conversion deletes group members in the binder. Its two direct call paths are map creation and LOAD (Medium for timing). The deleting wrapper reaches heap or small-block release. | High / Medium | ● active (amended) | [EXP-0699](../experiments/EXP-0699-rom1-div-fresh3-b/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### MAGIC-660
 
@@ -5920,7 +5923,7 @@ target addresses) and `evidence/n3/iat.tsv`. Older claims used (`older-claims.ts
   `L11036` (`AI-573`). `L11036` returns at once for a null block (`test esi, esi` / `je L21481`, `L21482`,
   `L21483`). Otherwise, after `L11040(9)` (`L11041`), it calls `L21484` (`L21485`): a nonzero result passes
   the block to `L21486` (`L21487`); zero calls the import slot `[L21488]` with `([L21489], 0, block)`
-  (`L21490..L21491`), which `iat.tsv` names `KERNEL32.dll` `HeapFree`. `L21484`, `L21486`, `L11040` and
+  (`L21490..L21491`), which `iat.tsv` names `KERNEL32.dll` `HeapFree`. `L11040` and
   `L21492` are not read.
 - Composition. The death path stores action 0x10 at the teardown, and the reap appends the actor to the dead list
   without calling `R1388` (`AI-640`); its stay there until a SAVE is `SAV-1238` (Medium / Unknown). The departure
@@ -5930,23 +5933,21 @@ target addresses) and `evidence/n3/iat.tsv`. Older claims used (`older-claims.ts
   reads `actor+0x5c` as it stands (`MAGIC-569`, `MAGIC-540`), and no read routine sweeps either (`AI-1291`). In the
   bodies read, a target that dies or departs is therefore not freed while the caster holds it, and the armed cast
   proceeds at it as `MAGIC-541` composes (Medium: no call census; the reap's other callees are not followed); a target
-  deleted through `R1388` reaches `HeapFree` or an unread branch (`L21484`, `L21486`) while the caster's pointer
-  stays.
+  deleted through `R1388` reaches `HeapFree` or a small-block release (`L21484`, `L21486`).
 
 **Confidence.** High (bodies, import) for the instructions of the six bodies, the three slot targets and the import
-name. Medium (composition): the branch through `L21484` and `L21486` is unread; deletions outside `R1388` (the
+name. Medium (composition): deletions outside `R1388` (the
 Group destructor `R2061`, `AI-1111`; the session teardown, `SAV-1387`) and calls of slot `+4` not through `R1388` are not
 censused; the dead-list stay is `SAV-1238`'s Medium / Unknown.
 
-**Unknown.** What the caster does on a pass after its target's block is freed. Settle with the original: a computer
-mage casting a kind-8 spell at a unit of a group that a script converts (`R0067`), and separately at a unit killed
-during the approach and at one a script takes off the map; log `ord+0x08`, `ord+0x28`, `actor+0x54` and `actor+0x5c`
-per tick from the order to the first pass after the event.
+**Unknown.** Survival of a queued victim across conversion at LOAD and subsequent use. Q7 gives the test.
 
 **Amends.** `MAGIC-541` and `AI-1291`: their Unknown on whether the target object is freed while the caster holds its
 pointer is narrowed: the death and departure routines they cite free nothing, and the deleting wrapper frees the
 object through slot `+4` with flag 1. **Extends.** `PARTY-038`, `AI-573`, `AI-1114`, `PARTY-ENDCULL-026`,
 `PARTY-042`, `SAV-1387`, `AI-1111`; the dead-list stay is `SAV-1238` (with `HERO-DEATH-026`, `HERO-DECAY-069`).
+
+**Amended.** EXP-0807. High for the small-block branch. L21486 credits the page and clears the block marker. The Outpost conversion is in the script binder, whose two direct sites are map creation and LOAD. Medium for timing. No interleaving with an ordinary cast follows from these sites.
 
 ## Staged stage timing, poison on a body and Heal at a hostile unit
 
@@ -8321,7 +8322,7 @@ Arm `L24174..L05229` of `R0003` (EXP-0163 `evidence/listing-spell-arms.txt`), wi
 |---|---|---|---|---|
 | MAGIC-884 | ROM1: a second read of `UNIT-167` agrees: classes 0x47 and 0x48 get their books from constants in the code. For 0x47 the tier byte `+0x4b` picks one of four lists; for 0x48 the list is always 2, 8, 11, 14, 17, 20. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | MAGIC-885 | ROM1: the arrival arm of Spell 0x1a (Teleport) relocates the caster at once: it calls `R1055` with the target cell and tests no movement kind itself. The relocation asks the actor's slot `+0x1c` (size) and its pass mask, never `+0x20`. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
-| MAGIC-886 | ROM1: a scroll cast with several units selected sends one record that lists every selected unit. The server takes the scroll from the pack of the last unit listed, by the item index of the record; if its pack lacks it nothing is cast. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| MAGIC-886 | ROM1 uses the scroll index in the last listed unit's pack. Completing a mouse selection disarms a scroll chosen before grouping. Other ways of preserving a group scroll order remain uncertain (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### MAGIC-884
 
@@ -8378,12 +8379,13 @@ Windows `evidence/nav/r2-rom1/q11-*.txt`, `r3-rom1/q11-actor.txt`, `r2-rom1/q20-
 - The list order is the walk order of the map objects, the first is the primary (`UNIT-440`). So the holder of the shown pack is first,
   not last.
 
-**Confidence.** High for the record, the loop and the arm. Medium for a game: whether a scroll can stay chosen while three units are selected was
-not read, and a wrong item at the same index of the last pack would be used only if it is a scroll (`ITEM-365`).
+**Confidence.** High for the record, the loop and the arm. Medium for a game: the multi-unit record requires a still armed scroll, and a wrong item at the same index of the last pack would be used only if it is a scroll (`ITEM-365`).
 
-**Unknown.** The run: EN, three units selected, a scroll chosen in the pack before the group is made; look which pack loses it.
+**Unknown.** Other ways of forming the group or arming the scroll after grouping.
 
 **Extends.** `MAGIC-TELEPORT-365`.
+
+**Amended.** EXP-0807. High on normal return from the mouse selection tail. R0212 clears mode and calls L00204. That clears +0x74 to -1, so a retained +0x78 cannot select the scroll even with matching items in the other packs.
 
 ## Scroll lost in a staff blow, silent mana refusal, shape column, effect kinds, marks, dead targets, book slots (EXP-0763)
 
@@ -8394,7 +8396,7 @@ not read, and a wrong item at the same index of the last pack would be used only
 | MAGIC-898 | ROM1: the area paint tests `Distribution system` for 4 only: 4 is the wall, any other value the diamond. A row with 5 never comes there. With an id other than 4, 9 or 21 its staged step uses an unset cell list once and ends. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
 | MAGIC-899 | ROM1: 15 spells attach a unit Effect: 5, 10, 15, 16, 18, 20, 22, 23, 24, 27, 28, by cloud 7, 8, 12, 17. Type 2 x id + 8. Kind `+0x3c` is from the row's effect name, 0 for 15, 23, 27 (Medium for spell 20 and the clouds). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
 | MAGIC-900 | ROM1: only Wall of Fire makes a lasting area whose cells are marked. Fire Ball marks its square by the blast. The staged spells Acid Stream, Meteor Storm and Fire Sacrifice reach neither routine and leave no mark (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
-| MAGIC-901 | ROM1: the teardown, retire pass and World effect list walkers do not clear a PointEffect's target `+0x44` at its death (Medium; writers not counted). The next tick applies the effect if the body has an owner, and ends it. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| MAGIC-901 | ROM1: the teardown, retire pass and World effect list walkers do not clear a PointEffect's target `+0x44` at its death (Medium; writers not counted). The next tick applies the effect if the body has an owner, and ends it. | High / Medium | ✔ promoted (amended) | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | MAGIC-902 | ROM1: every route that fills a Spellbook slot in play makes its own Spell object (Medium). A LOAD shares an object only if the file names one twice. No route puts a weapon's or another book's Spell there (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
 
 ### MAGIC-896
@@ -8523,9 +8525,11 @@ Windows `evidence/nav/r3/q12-*.txt`, `r5/q12-vt-b.txt`; census `r4/c-q12-list.tx
 
 **Confidence.** High for the tick and the pass. Medium for the absence of a clearing routine and for the deletion case: the search went by the callers of the list routines.
 
-**Unknown.** Whether an effect can wait across a deletion. It lives one sub-tick after its transport ends, so the case is narrow.
+**Unknown.** Separate deletion through a callback or LOAD before the child ticks. Q16 gives the trace.
 
 **Extends.** `SAV-1844`, `MAGIC-728`, `MAGIC-TARGETID-182`.
+
+**Amended.** EXP-0807. On a last-node transport the iterator has already cached a null next link. The following actor pass moves an action-0x10 victim to the dead list. Medium for continued allocation through the next effect pass.
 
 ### MAGIC-902
 
@@ -8916,7 +8920,7 @@ Windows `q12-mask`, `q12-table`; census `q12-mask-callers`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-968 | ROM1 Drain Life: the caster has health above 0, tested in the same slot; release and effect are one call. He can be at stage 1 after a raise without the revive (one found: an item or effect, Medium); he stays there, sound event 2. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| MAGIC-968 | ROM1 Drain Life: the caster has health above 0, tested in the same slot; release and effect are one call. He can be at stage 1 after a raise without the revive (one found: an item or effect, Medium); he stays there, sound event 2. | High / Medium | ● active (amended, branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### MAGIC-968
 
@@ -8937,11 +8941,13 @@ Windows `q9-*` of `evidence/windows.tsv`; censuses of the callers of `R0002`, `R
 
 **Client.** The caster's message has the literal mask 1: health, no stage. Stage 0 stays 0: no sound. Stage 1 stays 1: event 2, the "hard" voice, with its 1500 ms gate (`ANIM-126`), and action 6 for 4 ticks (`ANIM-095`).
 
-**Confidence.** High for the tests, the one call and the stores. Medium for the way to stage 1: it is read in the server only; whether the page of the client lets a dying hero put a piece on was not read. The first game's data has two texts of the kind healthMax per root.
+**Confidence.** High for the tests, the one call and the stores. Medium for the way to stage 1: the server path assumes command admission. The first game's data has two texts of the kind healthMax per root.
 
-**Unknown.** Other writers of the health, script and regeneration among them, were not listed. Run: EN, a mage with 3 health below 0 in stage 1 and an armour with healthMax 20 in his pack; put it on him, read `+0x94` and `+0x13c`, then cast Drain Life and listen.
+**Unknown.** Selection and timing through the two commands in play, and other health writers. Q10 gives the run.
 
 **Amends.** `ANIM-130`: the reset its literal mask 1 leaves out cannot happen for a caster who drains another. **Extends.** `AI-826`, `AI-666`, `AI-1658`, `ANIM-126`.
+
+**Amended.** EXP-0807. Medium for a selected local mage. On pack double click, compatible body armour above slot 1 bypasses the weapon action gates in R1264 and R0240. If the command raises health above zero the actor tick skips the dying branch.
 
 ## Unread routines of the client, third part (EXP-0785)
 

@@ -599,8 +599,8 @@ MAGIC-660); a repeat at an object deleted through the deleting wrapper is Unknow
 
 The deleting wrapper `R1388` deletes an actor through its vtable slot `+4` with flag 1: slot `+4` of each of the
 three vtables `L00001`, `L00003`, `L00002` runs a destructor body and, for bit 0 of its argument, the free, which
-reaches `HeapFree` or an unread branch (`L21484`, `L21486`). Its two rel32 sites are the mission-end discard and the
-group conversion; the Group destructor (AI-1111) and the session teardown (SAV-1387) also delete actors and are not
+reaches `HeapFree` or an internal small-block release (`L21484`, `L21486`). Its two rel32 sites are the mission-end discard and the
+binder's Outpost conversion; the Group destructor (AI-1111) and the session teardown (SAV-1387) also delete actors and are not
 censused. In the bodies read, the death and departure routines free nothing, so a kind-8 target that dies or leaves the
 map is still an allocated object when the armed cast proceeds at it (Medium), and a deleted target's pointer stays with
 the caster. High (bodies, import) / Medium (composition). — MAGIC-660

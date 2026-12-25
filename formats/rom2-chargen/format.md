@@ -252,7 +252,7 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 - Second game: the pictures of the Inn's and the shops' panels, arrows, buttons and keeper are read at each visit and freed at the close. While a shop is open the ground of its page is filled black from y 388 down, before the controls are painted (what stays visible of it: Medium) (EN; RU bodies compared) (R2-ENGINE-6497, High / Medium).
 - Second game: the main window has two menu commands (close; the options box with speed and kick), but their menu 101 is loaded only by the hidden second form, and the program has no accelerator table; in play neither can come (Medium). The application itself has only the message table of the library (EN; RU bodies compared) (R2-ENGINE-6501, High / Medium).
 - Second game: on the first generator page the hover marks follow the pointer at each motion; the chosen difficulty and the chosen hero stay until another of their kind is pressed (R2-ENGINE-6469, High).
-- Second game: on the second generator page plus costs F(v + 1) - F(v) and minus gives F(v) - F(v - 1); the steps 16 to 17 and 18 to 19 cost 0 and work with an empty pool (EN; the RU step routines were not read) (R2-ENGINE-6470, High / Medium).
+- Second game: on the second generator page plus costs F(v + 1) - F(v) and minus gives F(v) - F(v - 1); the steps 16 to 17 and 18 to 19 cost 0 and work with an empty pool (EN; the RU step routines are equal but for the form of one compare) (R2-ENGINE-6470, High / Medium).
 
 - Second game: the generator's detail page and the network character list read their pictures and sounds anew at each opening; a missing picture ends the program with a message (Medium) (R2-ENGINE-6620, High / Medium).
 - Second game: the ground under a hint is kept in a picture of 640 x 117 pixels, 8 lines. No test limits a hint; a ninth line, or a hint over 640 wide, writes outside the picture (damage Medium). The 50 shipped map texts stay far below (EN) (R2-ENGINE-6621, High / Medium, amending R2-ENGINE-385).
@@ -268,3 +268,6 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 - Second game (EN): the flash of the generator's first page jumps among five places, three levels, Cancel and OK; 3 of 32768 draws take a sixth record that is not there (outcome Unknown) (R2-ENGINE-6921, High / Medium).
 - In ROM2 EN the picture buttons and skills ignore the second press of a fast pair on the generator's second page and the character page. They store nothing and ignore its release. Plus, minus and the character list accept the second press (R2-ENGINE-7000, High).
 - Second game (EN): under a box over the generator's pages or the character page no ground is kept, and the next idle step paints the page again; no trace of the box and no motion under it (Medium: parts cover the page, every box uses one loop) (R2-ENGINE-7010, High / Medium).
+EN L2.00160 copies maximum health into current health after recomputation. Its role in the change from 139 to 142 is Medium. (R2-SESSION-202)
+
+- Second game: the generator's detail page shows the `default` pointer on opening and after its first painting (R2-ENGINE-289, High).

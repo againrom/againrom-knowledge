@@ -770,7 +770,7 @@ EN `allods2.exe`; `L2.02683` has no equal RU body as a whole (R2-ENGINE-2657 com
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-995 | ROM2 (EN) save: only units, groups and the cell planes hand lists to a list's own save slot, and those are other lists. None of 46 more list, table and array routines of that kind runs in a SAVE or LOAD (Medium: calls scanned). | High / Medium | ● active (amended, branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
-| R2-SESSION-996 | ROM2 (EN = RU) LOAD empties the lists of effects, casters, buildings, sacks and spell effects, then adds one entry per count: an empty reference or an object named twice becomes an entry, a count of 0 or below adds none. | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
+| R2-SESSION-996 | ROM2 (EN = RU) LOAD empties the lists of effects, casters, buildings, sacks and spell effects, then adds one entry per count: an empty reference or an object named twice becomes an entry, a count of 0 or below adds none. | High / Medium | ● active (branch candidate, amended) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
 | R2-SESSION-997 | ROM2 (EN) `passbase.txt` is read again only when its time is later than at the last login; an older file is passed over. A login while it is missing shuts out all until the server restarts (Medium: no other setter of the name). | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
 
 ### R2-SESSION-995
@@ -821,11 +821,13 @@ EN `allods2.exe`. Five transfers of one shape: casters `L2.06950`, a unit's effe
 
 **Confidence.** High for the five transfers, the readers and the append. Medium that the objects of an emptied list are never freed: other holders were not looked for, and a LOAD into a list that holds something was not found.
 
-**Unknown.** What play does with an empty entry in the lists of sacks, buildings and casters. Run: EN original, a copy of an original save in which the count of the sack list is one higher and a null reference is added; load it and note a fault or its absence at the first tick.
+**Unknown.** Whether an empty entry survives load fixups. In an EN mission 10 save variant insert a null between two sacks, increment the count, load and inspect the list before its first update.
 
 **Builds on.** R2-SESSION-941, R2-ENGINE-5290, R2-ENGINE-2395.
 
 **Evidence.** [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) question 4; `evidence/reads.tsv` 401 to 404; `evidence/twins.tsv`.
+
+**Amended.** In EN the building, sack and caster update loops each end traversal at a null element. Later elements wait even if the iterator has another node. [EXP-2404 Q18](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q18).
 
 ### R2-SESSION-997
 
@@ -2278,7 +2280,7 @@ items.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-107 | On the published fresh ordinary-departure path, bank768 progresses10→20→30→40 for IDs10/20/30; town2 is added at 30 and an admitted revisit after mission30 uses 40, independently of its catalog ID2. | High / Medium | ✔ promoted | [EXP-2027](../experiments/EXP-2027-rom2-inn-entries/) |
-| R2-SESSION-108 | In the published EN/RU action populations for maps 10/20/30, only map20 has instant35, targeting772=1; their instant36 targets753..756, with no fixed inn completion-family target in those nodes. | High | ✔ promoted | [EXP-2027](../experiments/EXP-2027-rom2-inn-entries/) |
+| R2-SESSION-108 | In the published EN/RU action populations for maps 10/20/30, only map20 has instant35, targeting772=1; their instant36 targets753..756, with no fixed inn completion-family target in those nodes. | High | ✔ promoted (amended) | [EXP-2027](../experiments/EXP-2027-rom2-inn-entries/) |
 | R2-SESSION-109 | The named NewGame/Leave10/Leave20 and early-map35/36 writer path enables none of the 15 fixed EnterInn continuation stores at stages20/30; this bounded result does not establish all live bank states or exclude the dynamic tail. | Medium | ✔ promoted | [EXP-2027](../experiments/EXP-2027-rom2-inn-entries/) |
 | R2-SESSION-110 | The selected initial kind3/topic10 TalkTo stores bank769=1 as well as admitting mission10; R2-SESSION-023's availability-rather-than-bank clause is partially retracted while its NewGame and Leave facts stand. | High | ✔ promoted | [EXP-2027](../experiments/EXP-2027-rom2-inn-entries/) |
 
@@ -2326,6 +2328,8 @@ bank writers. EN/RU matching data is not two native-code witnesses.
 
 **Unknown.** Whether map20 trigger3 must pass before victory and whether
 unreferenced map20 instant36 nodes execute by another route.
+
+**Amended.** Both editions of mission 20 put the victory node on trigger 8 and the 772 write on trigger 3 (R2-ENGINE-041). Check 12 measures from unit 10001 to (42,10), check 3 to unit 62 (R2-ENGINE-1315, R2-ENGINE-4150). Bypassing the latter trigger in play remains Unknown. [EXP-2404 Q4](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q4).
 
 ### R2-SESSION-109
 
@@ -2707,7 +2711,7 @@ gold position.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-135 | The ROM2 cheat flag, Player byte +0xa78, is absent from the SAV Player body and zeroed by the constructor; a campaign load recreates the server in mode 2, so the unlock must be typed again. | High / Medium | ● active (branch candidate) | [EXP-2036](../experiments/EXP-2036-rom2-cheats/) |
+| R2-SESSION-135 | The ROM2 cheat flag, Player byte +0xa78, is absent from the SAV Player body and zeroed by the constructor; a campaign load recreates the server in mode 2, so the unlock must be typed again. | High / Medium | ● active (branch candidate, amended) | [EXP-2036](../experiments/EXP-2036-rom2-cheats/) |
 | R2-SESSION-136 | ROM2 cheat money (Player +0x3c) is saved and loaded; +god, inventory and spellbook fields are in unit serializer L2.01090; the map-reveal global is not saved and is reset at application message 0x421. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-2036](../experiments/EXP-2036-rom2-cheats/) |
 
 ### R2-SESSION-135
@@ -2723,9 +2727,11 @@ application +0x248, the save file name (R2-ENGINE-271), to the server's
 
 **Confidence.** High that a SAV does not carry the flag. Medium that LOAD
 builds the Player through that constructor, so that a loaded Player starts
-locked: the load-time object creation path was not read. Medium that
+locked on the inherited campaign path. Medium that
 `L2.00826` is the LOAD path: it rests on the save-name hand-off and
 R2-ENGINE-271.
+
+**Amended.** EN LOAD of a new Player record follows class +0xc to L2.00193 and constructor R2.0079. Store L2.01039 clears +0xa78 before deserialization. Existing references reuse their object. [EXP-2404 Q6](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q6).
 
 ### R2-SESSION-136
 
@@ -3080,7 +3086,7 @@ cold LOAD. No original game was launched.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-156 | Selected EN/RU ScenarioSave/ScenarioLoad transfer town-2 shop parameters at relative prefix 0x10a0..0x10ef and town-3 parameters at 0x10f0..0x113f. | High | ● active (branch candidate) | [EXP-2046](../experiments/EXP-2046-rom2-town-shops/) |
-| R2-SESSION-157 | Current shop-stock persistence and SAV bytes remain Unknown after the selected owner/base serializers and Scenario record transfers; cold LOAD was not run. | Unknown | ● active (branch candidate) | [EXP-2046](../experiments/EXP-2046-rom2-town-shops/) |
+| R2-SESSION-157 | Current shop-stock persistence and SAV bytes remain Unknown after the selected owner/base serializers and Scenario record transfers; cold LOAD was not run. | Unknown | ● active (branch candidate, amended) | [EXP-2046](../experiments/EXP-2046-rom2-town-shops/) |
 
 ### R2-SESSION-156
 
@@ -3101,6 +3107,8 @@ Scenario transfers in R2-SESSION-156 preserve parameters and do not identify cur
 **Confidence.** Unknown for current list preservation, omission, rebuilding and cold-load delivery. A local missing pointer access does not rule out referenced objects, raw payloads, callbacks, indirect or bulk transfers elsewhere.
 
 **Unknown.** No SAV byte range is identified as current shop stock. Close all writer/reader and post-load stock producers, or have the owner record stock quantities and item keys, SAVE, terminate the original, cold LOAD and compare before a mission or refill event. Static parameter transfer alone cannot settle that observation.
+
+**Amended.** EN the +0x6c transfer in L2.01660 belongs to Pointer (R2-ENGINE-2757). Membership of the static shop owner in the saved graph remains Unknown. [EXP-2404 Q19](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q19).
 
 ## Campaign party bank and actor persistence boundary
 
@@ -3125,7 +3133,7 @@ The acquired paired DLL SAVE/LOAD body ranges have equal hashes. R2-ENGINE-209 s
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-161 | Both ROM2 AreaEffect serializers keep a six-byte suffix with the pulse count and countdown; ordinary saves reach them (row 14, R2-ENGINE-5407); an EN run resumed a Blizzard at its saved count, LOAD in the same process (R2-ENGINE-5526). | Medium / Unknown | ● active (amended) | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md), [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
-| R2-SESSION-162 | The selected EN/RU Blizzard loops agree locally; all 46 campaign maps per root parse, but Blizzard caster counts and complete locale parity remain Unknown. | High / Medium / Unknown | ● active | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md) |
+| R2-SESSION-162 | The selected EN/RU Blizzard loops agree locally; all 46 campaign maps per root parse, but Blizzard caster counts and complete locale parity remain Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md) |
 
 ### R2-SESSION-161
 
@@ -3221,6 +3229,8 @@ A native placement/template/item binding plus an original named cast would
 settle eligibility and player-visible locale behavior.
 
 **Evidence.** [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md); committed derived listings and tables named in that result.
+
+**Amended.** Blizzard is eligible for offensive book choice at mana 100 or above (R2-ENGINE-1247, R2-ENGINE-1248). Campaign counts including weapon sources remain Unknown. [EXP-2404 Q2](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q2).
 
 ## Human support scheduling
 
@@ -3377,7 +3387,7 @@ and one magic item would settle count, item and effect records.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-173 | Each ROM2 inn mission option whose body tests a completion flag is withheld once slot 896+topic is nonzero; options 30, 40, 90, 100 and 110 carry no such test; 62, 74..77, 84..87, 93..96 and 103 open on another mission's flag. | High | ● active | [EXP-2053](../experiments/EXP-2053-rom2-campaign-graph/) |
-| R2-SESSION-174 | The exact-stage inn options (High) are 31 at 30; 41..43 at 40; 51, 53 at 50; 61, 63 at 60; 72, 73 at 70; 81 or 82 and 83 at 80; 91, 92 at 90; 101..103 at 100; that each is offered only until the next decade departure is Medium. | High / Medium | ● active | [EXP-2053](../experiments/EXP-2053-rom2-campaign-graph/) |
+| R2-SESSION-174 | The exact-stage inn options (High) are 31 at 30; 41..43 at 40; 51, 53 at 50; 61, 63 at 60; 72, 73 at 70; 81 or 82 and 83 at 80; 91, 92 at 90; 101..103 at 100; that each is offered only until the next decade departure is Medium. | High / Medium | ● active (amended) | [EXP-2053](../experiments/EXP-2053-rom2-campaign-graph/) |
 
 ### R2-SESSION-173
 
@@ -3428,6 +3438,8 @@ Medium (R2-ENGINE-424).
 original warns the player before a window closes.
 
 **Evidence.** [EXP-2053](../experiments/EXP-2053-rom2-campaign-graph/)
+
+**Amended.** EN inn dialogue uses indirect text calls. Stage admission does not resolve whether a warning precedes expiry. [EXP-2404 Q25](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q25).
 
 ## Global map party point
 
@@ -3545,7 +3557,7 @@ window per root each).
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-179 | ROM2 save and load pages list game*.sav files that start with Bsg& from a directory an unread call returns; a new save is gameNNNN.sav with the smallest unused number (Medium), where game9998 and game9999 count as unused. | High / Medium | ● active | [EXP-2055](../experiments/EXP-2055-rom2-menu-load/) |
+| R2-SESSION-179 | ROM2 EN `game*.sav` names with valid headers sort as signed slots even with non-digits (Medium). Empty Slot takes the first mismatched index, else last + 1. `game000-.sav` and `game0000.sav` give an existing slot 0 (Medium, untested). | High / Medium | ● active (amended) | [EXP-2055](../experiments/EXP-2055-rom2-menu-load/) |
 
 ### R2-SESSION-179
 
@@ -3555,13 +3567,12 @@ current directory) and list a file only when its first four bytes are
 `Bsg&` (R2-SESSION-017), by the 256-byte label at its blob end, newest
 last-write time first in EN; the RU order is Medium (R2-ENGINE-438). The load page lists
 every such file. The save page skips `game9999.sav` and
-`game9998.sav` by two calls of EN `L2.02024` (unread), the names
+`game9998.sav` by two calls of EN `L2.02024`, the names
 message 0x442 writes (R2-ENGINE-271); the load page lists them like any
 other save.
 
 The save page converts name characters 4..7 of each listed file to a
-number (R2-ENGINE-440) and names its Empty Slot `gameNNNN.sav` with the smallest unused
-number from 0. Because 9998 and 9999 are not listed
+number (R2-ENGINE-440) and names its Empty Slot `gameNNNN.sav` with the smallest unused number from 0 for distinct numeric slots. Because 9998 and 9999 are not listed
 there, the search returns either only when 0..9997 are all used. A
 save chosen over a listed row keeps that row's file name. In
 application mode 2 (Medium, R2-ENGINE-271) the driver appends the typed
@@ -3573,25 +3584,19 @@ no label, and the driver was not read here. The Main menu Load button is disable
 **Confidence.** High for the name pattern, the Bsg& filter, the Find
 calls and the EN order (RU bodies equal after masking). Medium for the
 directory, the RU order (its comparator is unread), the exclusion of
-9998 and 9999 (compare unread), the smallest-unused rule (the sort
-comparator EN `L2.02047` is unread) and the label write (mode 2).
+9998 and 9999 in RU and the label write (mode 2).
 
-**Unknown.** A name whose characters 4..7 are not digits: the inline
-arithmetic (EN `L2.02045` .. `L2.02046`) adds `(c - 0x30) * weight`
-for each character, weights 1000, 100, 10 and 1, with no digit test in
-that window, so a non-digit adds a value that is negative below `0`.
-Whether another test precedes it, and how the unread comparator orders
-such a number, are Unknown. Reads that would settle the Medium
-clauses: EN `L2.02014`, `L2.02015`, `L2.02024`, `L2.02047`, `L2.02044`,
-the RU comparator and the driver `L2.00860`.
+**Unknown.** RU sort comparator, directory source and the outer driver. To test replacement, use copies of two valid EN mission 10 saves with those filenames and distinct labels. Save to Empty Slot with a third label and compare both files and labels.
 
 **Evidence.** [EXP-2055](../experiments/EXP-2055-rom2-menu-load/)
+
+**Amended.** EN nonnumeric game*.sav names can enter the signed sort after the normal file filters. The new slot is the first index differing from its sorted value, else last + 1, or zero for an empty list. With `game0000.sav` and `game000-.sav` the Empty Slot is named `game0000.sav` again. Saving there with a new label would replace that file (Medium, inferred from code without a run, R2-ENGINE-6802 and R2-ENGINE-5351). [EXP-2404 Q17](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q17).
 
 ## Shop stock across SAVE, LOAD and New Game
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-187 | A ROM2 load through the load entry does not keep the shop stock: in a town it sends refill 0x3f and redraws all four categories; in a mission the next town arrival draws. Serializer L2.01660 is unclosed. | High / Medium | ● active (amended) | [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/) |
+| R2-SESSION-187 | A ROM2 load through the load entry redraws all four stock categories on town refill 0x3f or on the next arrival after a mission load. EN `L2.01660` is Pointer Serialize. Whether the shop owner is saved remains Unknown. | High / Medium | ● active (amended) | [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/) |
 | R2-SESSION-188 | ROM2 New Game sends no shop refill; the static shop lives for the whole process, so the first town-1 entry draws only when category 0 is empty; whether a stock from an earlier game in the same process is emptied first is Unknown. | Medium / Unknown | ● active | [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/) |
 
 ### R2-SESSION-187
@@ -3612,17 +3617,15 @@ counter by any route these passes see: the static owner (EN `L2.00822`, RU
 `L2.02205`) has four `.text` references per root (initializer, exit
 routine, owner lookup, 0x3f case); the shop vtable's slots 2..4 (EN
 `L2.02231..68`) are the no-op stubs `L2.02232`, `L2.02233`, `L2.02234`;
-the selected owner serializers write no +0x6c (R2-SESSION-157); the
-alternate serializer `L2.01660` does transfer `+0x6c` as a value, and its
-callers and relation are unread. The shop holds no town field
+the selected owner serializers write no +0x6c (R2-SESSION-157).
+EN `L2.01660` transfers `+0x6c` on Pointer (R2-ENGINE-2757). The shop holds no town field
 (R2-ENGINE-472).
 
 **Confidence.** High for the load-entry order in both roots and the
 ScenarioLoad restore (committed EXP-2032 and EXP-2052 listings). High for
 the four direct references per root and the EN vtable stubs. Medium that no
 SAV byte holds the lists: the passes do not see a save reaching the owner
-through the server's owner list or a bulk copy, the owner list's contents
-were not read, and `L2.01660` is unclosed. The four references per root are
+through the server's owner list or a bulk copy. Membership of the static owner is unresolved. The four references per root are
 `.text` dword scans (EN and RU); the RU owner-global scan covered `.text`
 only. The stub finding reads vtable slots 2..4 as serialize slots by
 analogy to the owner table's slot 2; shop vtable slots 7 and 8 (`L2.02235`,
@@ -3633,8 +3636,8 @@ from the saved one: the draws are random, and equality would need the same
 **Unknown.** Whether the static owner sits in the server's owner list that
 a save walks; reading the save walk, or an owner SAVE, cold LOAD and stock
 comparison in a town, would settle it. The fill does not depend on it.
-The callers and delivered SAVE graph of the alternate serializer
-`L2.01660` (EN slot 2 of the Pointer table `L2.02578`, R2-ENGINE-2757), and shop vtable slots 7 and 8, are unread. The callers of the
+Whether a SAVE includes Pointer objects remains Unknown (R2-ENGINE-2757).
+Shop vtable slots 7 and 8 remain unread. The callers of the
 session load `L2.00289` were not scanned; a call-target scan of each `.text`
 would settle whether a load route bypasses the load entry and so sends no
 0x3f (R2-ENGINE-411 bounds LOAD callers to the bodies read).
@@ -3644,6 +3647,8 @@ The fill skips while the in-process shop still counts an open deal
 **Amended.** R2-ENGINE-2757: the alternate serializer `L2.01660` is the EN Pointer class Serialize (slot 2 of `L2.02578`), not a Shop serializer.
 
 **Evidence.** [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/)
+
+**Amended.** EN the +0x6c transfer in L2.01660 belongs to Pointer (R2-ENGINE-2757). Membership of the static shop owner in the saved graph remains Unknown. [EXP-2404 Q19](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q19).
 
 ### R2-SESSION-188
 
@@ -3905,7 +3910,7 @@ plaques are R2-ENGINE-563, R2-ENGINE-564 and R2-ENGINE-568.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-201 | EN New Game opens the pre-create page with MALE FIGHTER, name Aldor and MEDIUM lit; each of four hero windows sets the pedestal figure and a name; difficulty clicks light one icon; RETURN TO MAIN MENU leaves. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
-| R2-SESSION-202 | The EN detail page opens MALE FIGHTER Aldor at Body 40, Agility 36, Mind 25, Spirit 17, pool 0, BLADE 20, HEALTH 139/142; the inn's hero stats later show HEALTH 142/142 with the other values equal. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
+| R2-SESSION-202 | The EN detail page opens MALE FIGHTER Aldor at Body 40, Agility 36, Mind 25, Spirit 17, pool 0, BLADE 20, HEALTH 139/142; the inn's hero stats later show HEALTH 142/142 with the other values equal. | High / Medium | ● active (amended) | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
 | R2-SESSION-203 | At the first EN town-1 inn visit three patrons sit on equal green seats, crossbowman, peasant and mage; for each the first button stays blank, so no Hire shows; the left card gives name, stats and portrait. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
 | R2-SESSION-204 | The EN inn hero panel shows the hero portrait with PREVIOUS HERO and NEXT HERO icons below and an eye icon above; the eye swaps the portrait for the hero stats and its caption to SWITCH TO PICTURE <TAB>. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
 | R2-SESSION-205 | EN inn Talk opens a modal box with the speaker's face and one page with Ok; the mage's talk ran 8 pages, mage and hero faces in turn, the peasant's 2 pages; clicks outside the box changed nothing. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
@@ -3995,6 +4000,8 @@ actor's health regenerating between the two is one reading, not tested);
 the SHOOTING weapon the tip's five classes imply (four icons shown).
 
 **Evidence.** [EXP-2071](../experiments/EXP-2071-rom2-route/)
+
+**Amended.** EN character creation sets current health to the recomputed maximum at L2.26485. The default fighter maximum is 142 (R2-ENGINE-290). The full write sequence from the preview remains Unknown. [EXP-2404 Q23](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q23).
 
 ### R2-SESSION-203
 
@@ -4209,7 +4216,7 @@ R2-ENGINE-576.
 | R2-SESSION-213 | At the first EN town-1 inn visit the crossbowman's Talk is one page with his face and Ok; the blank first button shows no caption, and a click on it changes nothing with any of the three patrons selected. | High / Medium | ● active | [EXP-2072](../experiments/EXP-2072-rom2-route-rest/) |
 | R2-SESSION-214 | The EN inn hero panel's eye and the Tab key each swap the portrait and the stats sheet on every press; PREVIOUS HERO and NEXT HERO keep the one hero; a portrait click shows the cuirass text, a right-click nothing. | High / Medium | ● active | [EXP-2072](../experiments/EXP-2072-rom2-route-rest/) |
 | R2-SESSION-215 | In the EN town-1 shop clicks on room objects pick one of four shelves, ARMOR, WEAPONS, SCROLLS, BOOKS & POTIONS and MAGIC ITEMS; the first ARMOR page differed between new games. | High / Medium | ● active | [EXP-2072](../experiments/EXP-2072-rom2-route-rest/) |
-| R2-SESSION-216 | On the EN town-1 square a school (rotunda) click showed no screen, box or caption at 3 s and 13 s; a statue click opens the game menu of R2-ENGINE-569 over the square. | High / Medium | ● active | [EXP-2072](../experiments/EXP-2072-rom2-route-rest/) |
+| R2-SESSION-216 | On the EN town-1 square a school (rotunda) click showed no screen, box or caption at 3 s and 13 s; a statue click opens the game menu of R2-ENGINE-569 over the square. | High / Medium | ● active (amended) | [EXP-2072](../experiments/EXP-2072-rom2-route-rest/) |
 | R2-SESSION-217 | In the EN first mission the portrait frame's icons are OPEN SPELLBOOK <Q>,<B>, SWITCH TO STATS <TAB>, OPEN INVENTORY <~>,<I> and MAIN MENU <ESC>; spellbook, stats and inventory open and close on clicks. | High / Medium | ● active | [EXP-2072](../experiments/EXP-2072-rom2-route-rest/) |
 | R2-SESSION-218 | The EN generator detail page draws no eye on the portrait frame; hovers at its top corners show no caption, and two clicks at 622,253 and Tab presses leave the page unchanged; the stats sheet always shows. | High / Medium | ● active | [EXP-2072](../experiments/EXP-2072-rom2-route-rest/) |
 
@@ -4320,10 +4327,11 @@ R2-ENGINE-565.
 the statue opens the menu (states waiting for input). Medium that nothing
 shows at all after the school click: a screen under 3 s is not excluded.
 
-**Unknown.** The school at a later stage or town. The post-mission town
-run would settle it.
+**Unknown.** The later appearance of the rotunda in play. Compare the same town square after mission 20.
 
 **Evidence.** [EXP-2072](../experiments/EXP-2072-rom2-route-rest/)
+
+**Amended.** The EN school selector in town 1 returns without opening at any stage (R2-ENGINE-241). The druid square has no arm for 4. Kaarg uses 4 for dialogue. [EXP-2404 Q29](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q29).
 
 ### R2-SESSION-217
 
@@ -4448,8 +4456,8 @@ the pixel measurements.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-227 | In the EN first mission at 1024x768 each game-menu button opens its own box; a typed save name and Ok write a new save, Delete asks Yes/No; End Quest and the town's Abort Game reach the main menu with no question. | High / Medium | ● active | [EXP-2075](../experiments/EXP-2075-rom2-screens/) |
-| R2-SESSION-228 | At 1024x768 the EN shop hero row and mission backpack show item captions on hover; eight drag and click inputs, named by step, moved no item between cells; I and ~ toggle the backpack; a portrait right-click deselects the hero. | High / Medium | ● active | [EXP-2075](../experiments/EXP-2075-rom2-screens/) |
+| R2-SESSION-227 | In the EN first mission at 1024x768 each game-menu button opens its own box; a typed save name and Ok write a new save, Delete asks Yes/No; End Quest and the town's Abort Game reach the main menu with no question. | High / Medium | ● active (amended) | [EXP-2075](../experiments/EXP-2075-rom2-screens/) |
+| R2-SESSION-228 | At 1024x768 the EN shop hero row and mission backpack show item captions on hover; eight drag and click inputs, named by step, moved no item between cells; I and ~ toggle the backpack; a portrait right-click deselects the hero. | High / Medium | ● active (amended) | [EXP-2075](../experiments/EXP-2075-rom2-screens/) |
 | R2-SESSION-229 | At 1024x768 the EN mission spellbook toggles on its icon, Q and B, stands above an open backpack, draws no page control (one spell, hero without a caster), and shows a bought scroll as one spell icon with no hover caption. | High / Medium | ● active | [EXP-2075](../experiments/EXP-2075-rom2-screens/) |
 | R2-SESSION-230 | In the EN first mission at 1024x768 no message appeared in 2 minutes idle after the dialogue nor on the first walk and fight; a signpost click opens a box that pauses the game until Ok. | High / Medium | ● active | [EXP-2075](../experiments/EXP-2075-rom2-screens/) |
 | R2-SESSION-231 | At 1024x768 the EN inn behaves as at 640x480 at (192,144): the crossbowman's one-page talk, no hire, the eye and Tab swaps, PREVIOUS and NEXT HERO keeping Aldor; the eye caption reaches x 948 and NEXT HERO x 871, past the 640 picture. | High / Medium | ● active | [EXP-2075](../experiments/EXP-2075-rom2-screens/) |
@@ -4494,6 +4502,8 @@ and Sound Options controls.
 
 **Evidence.** [EXP-2075](../experiments/EXP-2075-rom2-screens/)
 
+**Amended.** EN Victory sends 0x41d and, with the campaign flag set, enters the transition (R2-ENGINE-5436). Exit to Windows sends 0x10. Final close and file effects remain Unknown. [EXP-2404 Q12](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q12).
+
 ### R2-SESSION-228
 
 Steps m2.01-m2.29, m3.14, n4.06; measures "region equality".
@@ -4523,6 +4533,8 @@ deselection. Medium for each caption (one hover shot).
 item.
 
 **Evidence.** [EXP-2075](../experiments/EXP-2075-rom2-screens/)
+
+**Amended.** EN mission strip motion with Shift takes all gold into the hand (R2-ENGINE-5557, R2-ENGINE-5586). A completed ground drop remains Unknown. [EXP-2404 Q1](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q1).
 
 ### R2-SESSION-229
 
@@ -4593,7 +4605,7 @@ Medium for each caption.
 | R2-SESSION-234 | Four frozen EN ROM2 town-like documents contain one Player, an empty dead list, worldPresent 0, two sentinels and a 400-byte trailer; no world half is stored. | High / Medium | ✔ promoted (branch candidate) | [EXP-2076](../experiments/EXP-2076-rom2-save-load/) |
 | R2-SESSION-235 | Five frozen EN ROM2 mission-like documents hold eight Players and a complete world half; game0006 alone has a dead Unit and two world-effect records; all Sack and extra counts are zero. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2076](../experiments/EXP-2076-rom2-save-load/) |
 | R2-SESSION-236 | Nine frozen EN ROM2 Player-1 records each hold one Group Human with matching controlled/owner saved keys; measured Human state includes attributes, skills, experience, HP, mana, positions, equipment and bag. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2076](../experiments/EXP-2076-rom2-save-load/) |
-| R2-SESSION-237 | The Player-1 Human books in frozen EN game0005 and game0006 hold all spell IDs 1..29; 0002/0003/0004/9998/9999 hold24, 27; 0000/0001 have no book. Item spells are separate. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2076](../experiments/EXP-2076-rom2-save-load/) |
+| R2-SESSION-237 | The Player-1 Human books in frozen EN game0005 and game0006 hold all spell IDs 1..29; 0002/0003/0004/9998/9999 hold24, 27; 0000/0001 have no book. Item spells are separate. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-2076](../experiments/EXP-2076-rom2-save-load/) |
 | R2-SESSION-238 | All nine frozen EN ROM2 physical tails tile to EOF as inline REG, one pair, Scenario state and nine empty buffers; incoming current keys distinguish four town-like and five mission-like files. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2076](../experiments/EXP-2076-rom2-save-load/) |
 
 ### R2-SESSION-233
@@ -4715,10 +4727,12 @@ All 14 Humans are measured separately; Player 8's book is not Player 1's.
 equality with the inherited1..29 domain. Medium for ordinary native LOAD
 delivery under the conditional archive model. Unknown for final UI/castability.
 
-**Unknown.** The meaning of book DWORD+0x18, the cause of the full books,
+**Unknown.** The cause of outliers in the book index at +0x18, the cause of the full books,
 which file the owner meant and post-load refilling/overrides. Cold LOAD of
 0005/0006 followed by book inspection and controlled casts would settle
 delivery; no original was run.
+
+**Amended.** EN L2.14603 reads book +0x18 and L2.26486 copies it. Getter L2.04377 cannot generate either positive outlier from these book sizes. The first writer and survival across live resave remain Unknown. [EXP-2404 Q3](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q3).
 
 ### R2-SESSION-238
 
@@ -5213,6 +5227,8 @@ which members follow that input.
 **Evidence.** [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/RESULTS.md), question 2.
 
 **Amended.** R2-ENGINE-3090 reads the EN LOAD arm of the head: `+0xd4` is read back raw, `+0xd8` only when it is 1 to 3; otherwise the server keeps its constructor value 2 (when LOAD built a new server; Medium).
+
+**Amended.** The EN server constructor zeros all eleven saved header dwords and the 400-byte trailer. Later draw-dependent writes remain Unknown. [EXP-2404 Q16](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q16).
 
 ### R2-SESSION-285
 
@@ -5793,7 +5809,7 @@ value stored for it stays Unknown. R2-ENGINE-893 already stated find-or-insert f
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-304 | On a modeled ROM2 new-game route run through the native EnterLocation, EnterInn, TalkTo and departure bodies, all 46 inn options and hires 1..7 are emitted; the card gives each first stage and town. | Medium | ✔ promoted (branch candidate) | [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/) |
+| R2-SESSION-304 | On a modeled ROM2 new-game route run through the native EnterLocation, EnterInn, TalkTo and departure bodies, all 46 inn options and hires 1..7 are emitted; the card gives each first stage and town. | Medium | ✔ promoted (branch candidate, amended) | [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/) |
 | R2-SESSION-305 | ROM2 mission 52 (record D2.00015) enters availability in the windows read through Leave50 (bank 780 nonzero), the 775 list or Load; no inn option or departure request carries 52; map 50 action 34 is the one instant-35 node targeting 780. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/) |
 | R2-SESSION-306 | EnterInn evaluated on the stored bank and current of the 22 ROM2 owner saves of 2026-10-30 yields the stage-10 options, none (stage 20) or the stage-30 options with hire 1, hires 1 and 2, or no hire; EN and RU agree. | High | ✔ promoted (branch candidate) | [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/) |
 
@@ -5837,6 +5853,8 @@ saves at each inn visit would settle it.
 
 **Evidence.** [EXP-2097](../experiments/EXP-2097-rom2-inn-offer-gates/RESULTS.md), question 2;
 the order: [route-visits.tsv](../experiments/EXP-2097-rom2-inn-offer-gates/generated/derived/route-visits.tsv).
+
+**Amended.** Before TalkTo 30 the modeled route has 2 EnterInn and 3 LeaveLocation calls. Before TalkTo 79 it has 9 and 27 respectively. Live order remains Unknown. [EXP-2404 Q11](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q11).
 
 ### R2-SESSION-305
 
@@ -5988,16 +6006,17 @@ before and after one LOAD of the same town, read with the EXP-2102 generator, wo
 **Amended.** R2-SESSION-325 narrows the Unknown on the unread bodies: the RU serializers
 `L2.02981`, `L2.04276`, `L2.04277`, `L2.04278`, `L2.04279` and `L2.04280` request 0xc, 0x18, 0x16,
 0x40, 0xb4 and 0xb8 raw bytes through two unread helpers and also call routines that were not
-read; `L2.04280` rebuilds its sub-object at `+0xb4` through `L2.00350` and the sub-object's slot
-`+8`, both unread; `L2.00338` sets one bit of the table at `L2.00340`. The hero's raw blocks are
+read; `L2.04280` rebuilds its sub-object at `+0xb4` through `L2.00350` and the sub-object's slot +8; `L2.00338` sets one bit of the table at `L2.00340`. The hero's raw blocks are
 restored as stored (Medium while the two helpers and the other callees are unread), except the
-sub-object at `+0xb4`, which stays Unknown.
+sub-object at +0xb4, rebuilt as a list.
+
+**Amended.** RU command +0xb4 is rebuilt as a list. Slot +8 restores the encoded count of 16-bit values in order at node +8. List +0xc counts them. Constructor argument 10 is the allocation step. [EXP-2404 Q21](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q21).
 
 ## Book state in owner saves
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-318 | In 25 ROM2 owner saves, 38 book records at 11 positions hold 176 nonnull elements, each with ID equal to its index; book +0x18 is 0 or an own ID in 34 and unexplained in 4; the SAVE body stores no mask. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2101](../experiments/EXP-2101-rom2-spellbook-slots/) |
+| R2-SESSION-318 | In 25 ROM2 owner saves, 38 book records at 11 positions hold 176 nonnull elements, each with ID equal to its index; book +0x18 is 0 or an own ID in 34 and unexplained in 4; the SAVE body stores no mask. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-2101](../experiments/EXP-2101-rom2-spellbook-slots/) |
 
 ### R2-SESSION-318
 
@@ -6033,15 +6052,15 @@ of the mask builder `L2.04288` (EN `L2.04290`, `L2.04292`, `L2.04293`) were not 
 meaning of +0x18 in the 4 books outside 0..29: neither value is an index, which fits a field that
 is not always initialized, but that is a reading, not a result.
 
-**Unknown.** The writer of the 4 out-of-range +0x18 values. The static read that would settle it:
-the book constructor EN `L2.02977` and the book LOAD body (R2-ENGINE-602, whose Unknown names book
-+0x18).
+**Unknown.** The writer of the 4 out-of-range +0x18 values.
 A run: LOAD a save, cast one book spell, SAVE, and compare +0x18 with the cast's row (this confirms
 the getter's store and whether LOAD keeps a value; it does not explain a value such as
 `0x6c617274`); then LOAD and SAVE the copy-3 game0027 hero unchanged and compare whether 24621
 survives.
 
 **Evidence.** [EXP-2101](../experiments/EXP-2101-rom2-spellbook-slots/RESULTS.md), question 4.
+
+**Amended.** EN L2.14603 reads book +0x18 and L2.26486 copies it. Getter L2.04377 cannot generate either positive outlier from these book sizes. The first writer and survival across live resave remain Unknown. [EXP-2404 Q3](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q3).
 
 ## Stored values of the original town files
 
@@ -6260,7 +6279,7 @@ example town1/10), or the established root of copy3, read with the same generato
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-324 | ROM2 town file stage values against the read writers: counters (+0xa48, +0x44 bytes, tail DWORDs) accept any value, so the fit is consistency; +0xa44 = 2 is unexplained; event counts are unread; no field fits one to one. | Medium | ● active (branch candidate) | [EXP-2103](../experiments/EXP-2103-rom2-town-field-writers/RESULTS.md) |
-| R2-SESSION-325 | ROM2 RU bodies L2.02981, L2.04276, L2.04277, L2.04278, L2.04279, L2.04280 request 0xc, 0x18, 0x16, 0x40, 0xb4, 0xb8 raw bytes via two unread helpers (L2.04280 also rebuilds a sub-object); L2.00338 sets one bit. | High / Medium | ● active (branch candidate) | [EXP-2103](../experiments/EXP-2103-rom2-town-field-writers/RESULTS.md) |
+| R2-SESSION-325 | ROM2 RU bodies L2.02981, L2.04276, L2.04277, L2.04278, L2.04279, L2.04280 request 0xc, 0x18, 0x16, 0x40, 0xb4, 0xb8 raw bytes via two unread helpers (L2.04280 also rebuilds a sub-object); L2.00338 sets one bit. | High / Medium | ● active (branch candidate, amended) | [EXP-2103](../experiments/EXP-2103-rom2-town-field-writers/RESULTS.md) |
 
 ### R2-SESSION-324
 
@@ -6318,8 +6337,7 @@ RU addresses, `out/q4/code/listings/`, each read to its first `ret`; not compare
 - `L2.04280` (`[+0x1c4]`): the same with 0xb8 bytes, which include the pointer at `+0xb4`; on one
   direction it calls slot `+4` of the sub-object at `+0xb4`, allocates 0x1c bytes, constructs them
   with `L2.00350(0xa)` and stores the pointer at `+0xb4`; both directions then call the
-  sub-object's slot `+8` with the archive. `L2.00350` and slot `+8` are unread; slot `+8`
-  serializes whatever the sub-object holds.
+  sub-object's slot `+8` with the archive.
 - `L2.00338` (base `+4` when nonzero): when the value is below 0x6000 it sets bit `value & 0x1f`
   of the DWORD at `L2.00340 + (value >> 5) · 4`.
 
@@ -6332,14 +6350,15 @@ field is not shown.
 **Confidence.** High for the call sequences in the bodies to their first `ret` (RU only). Medium
 that the two helpers transfer without transforming (unread), that the other callees compute no
 stored value, and for the field each body serves, taken from R2-SESSION-314. The sub-object of
-`L2.04280`: Medium for the call sequence, Unknown for what it holds after LOAD.
+`L2.04280`: Medium for the call sequence, Unknown for the count in a particular town file.
 
-**Unknown.** What `L2.00350` and the sub-object's slot `+8` do, and what the other callees listed
-above and the two transfer helpers do: reading those bodies settles it.
+**Unknown.** What the other callees and the two transfer helpers do to the transferred values.
 
 **Format surface.** `formats/rom2-sav/format.md`, Town SAVE writer.
 
 **Evidence.** [EXP-2103](../experiments/EXP-2103-rom2-town-field-writers/RESULTS.md), question 4.
+
+**Amended.** RU command +0xb4 is rebuilt as a list. Slot +8 restores the encoded count of 16-bit values in order at node +8. List +0xc counts them. Constructor argument 10 is the allocation step. [EXP-2404 Q21](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q21).
 
 ## Summoned creatures in a mission save
 
@@ -7133,7 +7152,7 @@ questions 4 and 5; `out/units.tsv`, `out/groups.tsv`, `out/census.tsv`,
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-360 | In the 16 original-made ROM2 saves of 2026-10-30, 475 of 496 Unit and Human records store +4 = +8 + 0x6000 (all of players.1..7 and the dead list); the 21 of players.0, the hero's player, store 1, 2 or 3. | High | ✔ promoted (branch candidate) | [EXP-2133](../experiments/EXP-2133-rom2-client-unit-key/RESULTS.md) |
+| R2-SESSION-360 | In the 16 original-made ROM2 saves of 2026-10-30, 475 of 496 Unit and Human records store +4 = +8 + 0x6000 (all of players.1..7 and the dead list); the 21 of players.0, the hero's player, store 1, 2 or 3. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2133](../experiments/EXP-2133-rom2-client-unit-key/RESULTS.md) |
 
 ### R2-SESSION-360
 
@@ -7161,16 +7180,13 @@ So the population holds no unit of the hero's player with a map key; that it
 holds no map-built unit of that player is Medium: by R2-ENGINE-950 such a unit
 would store +4 = +8 + 0x6000, and that LOAD keeps +4 is Medium there.
 
-**Confidence.** High for the values as generated and reproduced. That no
-such unit exists in these missions' maps is not claimed: the ALM unit
-entries owned by the hero's player were not read.
+**Confidence.** High for the reproduced SAV values and ALM counts. The link between the two numbering systems is Medium.
 
-**Unknown.** Whether the ALM files of missions 10, 20 and 30 place a unit
-for the hero's player, and whether the map build's skip test (Session +0x174
-and owner +0x2c, R2-ENGINE-950) drops it; a read of the `scenario.res` ALM
-unit lists and of the two fields' writers settles it.
+**Unknown.** Player mapping under alternate campaign ownership and the effect on later spawns.
 
 **Evidence.** [EXP-2133](../experiments/EXP-2133-rom2-client-unit-key/RESULTS.md)
+
+**Amended.** Missions 10, 20 and 30 in both editions have 29, 41 and 124 type-6 entries, and none has owner 1 (High). Identifying the hero's player as owner 1 by campaign numbering is Medium. On that premise no placement passes as that player. Later spawns are outside the count. [EXP-2404 Q13](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q13).
 
 ## Route-failure fields in original saves
 
@@ -7875,8 +7891,7 @@ with a verifying checksum.
 +0x3c is money by R2-ENGINE-299; +0x84..+0x8a are Body, Reaction, Mind and Spirit by R2-ENGINE-483, read in RU;
 +0x240..+0x250 is skill experience by R2-ENGINE-489.
 
-**Unknown.** What Player +0xa48, +0xa4c, +0xa54 and +0xa58 and unit +0x1c4 byte +0x78 hold. Static run: read their
-readers in EN `allods2.exe` (R2-ENGINE-762 lists the +0xa44..+0xa5f operands).
+**Unknown.** What Player +0xa58 holds. The other three counters have labels in R2-ENGINE-5858.
 
 The record whose dwords +0x20..+0x30 the loaders read (R2-ENGINE-489) is section E, and the load sources of Player
 +0xa48, +0xa4c, +0xa54 and +0xa58 (R2-ENGINE-762) are E +0, +4, +0xc and +8.
@@ -7891,6 +7906,8 @@ committed `out/code/listings/en-charfile-client.txt`, `en-charfile-server.txt` (
 `evidence/generated/listings/en-chr-writer-L2.08323.txt` (EXP-2209).
 
 **Amended.** R2-ENGINE-5858: the page's labels name section E +0, +4 and +0xc: monsters killed, players killed, deaths.
+
+**Amended.** Section E +0x1c is the selected spell. Message 0x46 selector 4 toggles it. Party placement preserves it and the range routine reads it (R2-ENGINE-2042, R2-ENGINE-2995, R2-ENGINE-2692). [EXP-2404 Q5](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q5).
 
 ## ROM2 session messages after the record header (EXP-2222)
 
@@ -8570,7 +8587,7 @@ So after a load through the paths read, the draw sequence depends on the time of
 
 **Confidence.** Medium. High for the call chain, the constructor and the accessor census in both roots; Medium for "no saved field is derived from a draw" (head sources unread) and for the path completeness (indirect calls, `L2.11981`, the block's initial state and the unread callees of the load entry).
 
-**Unknown.** The sources of the eleven head dwords and whether any is a draw. Run: EN original, save once, load the same file twice and issue the same first order, comparing an effect that draws a random number (a Summon cast, R2-ENGINE-790) in both loads.
+**Unknown.** Later writes to the eleven head dwords and any dependence on draws. Run: EN original, save once, load the same file twice and issue the same first order, comparing an effect that draws a random number (a Summon cast, R2-ENGINE-790) in both loads.
 
 **Builds on.** R2-ENGINE-296, R2-ENGINE-411, R2-ENGINE-613, R2-ENGINE-790, R2-ENGINE-960, R2-ENGINE-2564, R2-ENGINE-2568, R2-SESSION-283, R2-SESSION-284, R2-SESSION-329.
 
@@ -8579,6 +8596,8 @@ So after a load through the paths read, the draw sequence depends on the time of
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 7; passes 16 to 20.
 
 **Amended.** R2-ENGINE-4987: LOAD builds the AI machine at `L2.06948`, which calls srand(time(0)); the stream after LOAD starts from UNIX seconds, not from the timeGetTime seed.
+
+**Amended.** The EN server constructor zeros all eleven saved header dwords and the 400-byte trailer. Later draw-dependent writes remain Unknown. [EXP-2404 Q16](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q16).
 
 ## ROM2 mission save with casters and the Hall document rows (EXP-2247)
 

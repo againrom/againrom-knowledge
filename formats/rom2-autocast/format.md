@@ -3,8 +3,7 @@
 The selected RU human support routine reads the owning Player's preference
 byte. Three cumulative masks select Minimum, Average and Maximum; the
 command's selected offensive spell is separate. Local order routes, attack
-range and primary dispatch have static evidence. Update cadence, physical
-cycle modifier, final lifecycle values and whole-policy EN/RU parity remain
+range and primary dispatch have static evidence. The cycle modifier is Ctrl. Update cadence, final lifecycle values and whole-policy EN/RU parity remain
 Unknown.
 — R2-ENGINE-345, R2-ENGINE-350, R2-ENGINE-361, R2-ENGINE-366,
 R2-SESSION-152, R2-SESSION-153, R2-ENGINE-396, R2-ENGINE-397,
@@ -28,8 +27,9 @@ glyphs remain Unknown. — R2-ENGINE-345, R2-ENGINE-360, R2-ASSET-085,
 R2-ASSET-088
 
 The selected EN/RU third key maps route input 0x55 (U) to the cycle arm.
-That arm cycles only when an unnamed global flag is nonzero. Its physical
-modifier/state and complete writer population are not joined. The local cycle
+That arm cycles only while Ctrl is held
+(R2-ENGINE-1181).
+The local cycle
 preserves target bits 0..2 and changes 8 -> 24 -> 56 -> 8. This is a bounded
 numeric input route, with Medium physical-control confidence. The separate
 object+0x54 storage clause of R2-ENGINE-359 is partially retracted.
@@ -40,8 +40,7 @@ The acquired EN/RU key bodies require application DWORD+0x404 (EN) or
 forwards input through another object's virtual+0x6c before the key arms.
 Paired options fragments form the same level masks 8/24/56 and add target
 choices 1/2/4. These local tests and writes are High; complete physical input
-and transport composition remain Medium. Direct flag and reduced adjacent-base
-scans do not establish a complete indexed or overlapping writer census.
+and transport composition remain Medium. The flag that gates the cycle is the state of Ctrl (R2-ENGINE-1181).
 — R2-ENGINE-400
 
 After cycling, the selected RU arm requests patch-pool indices 115..117
@@ -559,3 +558,7 @@ The cast message of a casting building's temporary unit is sent only for Deliver
 - Second game: cell event 23: a flier tries once at each arrival at the cell's centre and stores no word. A ground unit tries at the centre and once more from command +0xb0; the word is then 0, moved or not. A SAVE between entry and centre keeps the word and LOAD brings it back (R2-ENGINE-6291, High / Medium, amending R2-ENGINE-3834).
 - Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
 - Second game: the client's 144 start and exit routines of fixed objects make empty lists and texts. Only the options (+0x10, +0x18, +0x1c, +0x20, +0x34 = 1, +0x24 = 25), the sound settings (three pairs 5000 and -700, two flags 1) and "No Name" start with values. By direct calls no exit writes the registry, a file or a message; 27 indirect calls were not followed (Medium) (EN; RU bodies equal) (R2-ENGINE-6492, High / Medium).
+Blizzard is eligible for offensive book choice at mana 100 or above (R2-ENGINE-1247, R2-ENGINE-1248). Campaign counts including weapon sources remain Unknown. (R2-SESSION-162)
+
+- Second game: the level cycle on key U needs Ctrl held: the flag `L2.01559` (RU `L2.01558`) is the state of key 0x11 (R2-ENGINE-359, partially retracted in its storage clause only; R2-ENGINE-400; High).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).

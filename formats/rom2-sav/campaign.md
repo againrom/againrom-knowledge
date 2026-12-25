@@ -469,14 +469,16 @@ load page) does not keep the stock. In a town the load entry sends shop
 refill 0x3f before the town entry, so all four categories are drawn again
 from the restored current location's restored record; in a mission the next
 town arrival draws. The `.text` references to the static shop owner are
-four per root; the alternate owner serializer `L2.01660` transfers `+0x6c`
-and is unclosed. The shop vtable's slots 2..4 are no-op stubs, read as
+four per root. EN `L2.01660` transfers `+0x6c` for Pointer (R2-ENGINE-2757).
+Whether the static shop owner is saved remains Unknown. The shop vtable's slots 2..4 are no-op stubs, read as
 serialize slots by analogy to the owner table, so no SAV byte is expected to
 hold the lists (`R2-SESSION-187`, High for the load order, Medium for the
 absence). Callers of the session load that bypass the load entry were not
 scanned.
 
 ## Conditional party producers
+
+Missions 10, 20 and 30 in both editions have 29, 41 and 124 type-6 entries, and none has owner 1 (High). Identifying the hero's player as owner 1 by campaign numbering is Medium. On that premise no placement passes as that player. Later spawns are outside the count. (R2-SESSION-360)
 
 Mission-ID40 writes bank773=23. The selected EN location-leave consumer
 passes the request and stage768 to the addition producer; an existing
@@ -517,8 +519,8 @@ or the registry. — R2-ENGINE-1229, R2-ENGINE-635
 
 The send carries field 0x80, so the client builds an object with
 +0x1dc = the low word before the selector's pump returns (Medium). No read
-body sends the delete message 0x6a for these actors; whether the client
-object outlives the server actor, and when it goes, is Unknown.
+body sends the delete message 0x6a for these actors; the client
+object outlives the server actor and goes when the Inn is left.
 — R2-ENGINE-1230
 
 Identity 23 has two requests and two stores. LeaveLocation of mission ID 40
@@ -723,11 +725,10 @@ Every speaker of the inn talks is the talk's own NPC (46 EN rows, 45 RU),
 another NPC offered at that stage and town (2 EN, 3 RU) or identity 21, 22
 or 23 (60 EN, 58 RU); RU lacks `npc2006talk110`. The inn NPCs 680, 681, 677,
 675, 5, 2006 and 2109 therefore get a producer-built client object before
-the inn page (Medium); whether it lasts until their talk opens is Unknown.
+the inn page (Medium); it stays until the Inn is left (R2-ENGINE-7145).
 Hero 21 has no inn word; 21, and 22 or 23 where no word for them is
 admitted, need party members (Medium).
-NPC word 2 shares +0x1dc 2 with hire 2; which object the lookup returns is
-Unknown. — R2-ENGINE-1231, R2-ENGINE-733
+NPC word 2 shares +0x1dc 2 with hire 2; the lookup returns the first in the table's order, within one bucket the newer (Medium). — R2-ENGINE-1231, R2-ENGINE-7145, R2-ENGINE-733
 
 A party member meets the same lookup through world WORD+0x14c, which field
 0x80 carries into client +0x1dc: 21 for the hero, 22 and 23 for the
@@ -1070,8 +1071,21 @@ R2-ENGINE-660
 - Second game: at a victory a scroll in a kept actor's hand, with its spell object, goes back to the bag; when its reading has begun (state 0xd or 0xe, +0x136 = 0), scroll and spell are deleted. One held with no spell is deleted or lost (occurrence Medium). All timed and continuous effects of the kept units end (R2-ENGINE-6178, High / Medium).
 
 - Second game: a player who leaves by the menu and one who loses his link get the same mark, Player +0xa50; no leave record was found (Medium). The hero is gone 14 to 29 ticks after the server sees the end of the link (Medium); over Winsock the mark is the clock + 300, about 4800 ticks more (EN) (R2-ENGINE-6142, High / Medium, amending R2-ENGINE-5992, R2-ENGINE-3083, R2-ENGINE-5613).
-- Second game: units and structures of the map have id 0x6000 + their number; heroes, hired and later made units and every ground sack, of the map too, get the lowest free id from 1; items and effects were not traced; the units and structures of 14 original mission saves agree (R2-ENGINE-6150, High / Medium, amending R2-ENGINE-950, R2-ENGINE-857).
+- Second game: units and structures of the map have id 0x6000 + their number; heroes, hired and later made units and every ground sack, of the map too, get the lowest free id from 1; items and effects get no number of their own, 0 when made and unset memory when copied (Medium); the units and structures of 14 original mission saves agree (R2-ENGINE-6150, High / Medium, amending R2-ENGINE-950, R2-ENGINE-857).
 - Second game: the road net of the global map is made anew from its picture at each opening of the map and freed at the close. The table is N by N for the N nodes found, without a limit test. Each search resets the best path and empties the shown route before filling it (EN; RU bodies equal) (R2-ENGINE-6496, High / Medium).
 
 - Second game: `-latency` (50 to 10000 ms) is told to the server at a join; `-timeout` (1 to 120 s, else 15) limits the waits for the join, a mission's entry and the upload. Without the word a DirectPlay link's limit for a record without an answer is 3 s, raised to 16 s on modem and TCP/IP (R2-ENGINE-6555, High / Medium).
 - Second game: the ground pictures are read again for each map and let go at its end (Medium). `graphics.res` holds rows 0 to 12 of the 32 a map can mark; a marked row without files ends the program, by the code's shape with a box (Medium). The lens table stays to the end of the program (R2-ENGINE-6556, High / Medium).
+Before TalkTo 30 the modeled route has 2 EnterInn and 3 LeaveLocation calls. Before TalkTo 79 it has 9 and 27 respectively. Live order remains Unknown. (R2-SESSION-304)
+
+EN if hero loss and instant 5 are both visible at the result test, reason 2 precedes the script reason (R2-ENGINE-624). Same-tick visibility remains Unknown. (R2-ENGINE-1591)
+
+Both editions of mission 20 put the victory node on trigger 8 and the 772 write on trigger 3 (R2-ENGINE-041). Bypassing the latter in play remains Unknown. (R2-SESSION-108)
+
+EN the +0x6c transfer in L2.01660 belongs to Pointer (R2-ENGINE-2757). Membership of the static shop owner in the saved graph remains Unknown. (R2-SESSION-157, R2-SESSION-187)
+
+EN inn dialogue uses indirect text calls. Stage admission does not resolve whether a warning precedes expiry. (R2-SESSION-174)
+
+- Second game: no server record replaces the key that the client gave a structure from the map (EN; a unit record with a structure's number: Medium) (R2-ENGINE-857, High / Medium).
+- Second game: a talk takes the first unit with the speaker's number in the client's table; an Inn's NPCs are deleted when the Inn is left (R2-ENGINE-7145, R2-ENGINE-1230, R2-ENGINE-1231, R2-ENGINE-1232, High / Medium).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).

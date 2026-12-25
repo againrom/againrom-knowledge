@@ -1345,3 +1345,7 @@ An action number whose node was not built is appended to the trigger as subscrip
 - Second game: the growing lists of the client have no limit but memory; by default they grow by an eighth of the count, 4 to 1024 entries. Refused memory raises an exception. Reads and plain stores test no number; only the growing store lengthens the list (R2-ENGINE-6559, High / Medium). In EN, the four-byte and eight-byte growth paths both zero new entries.
 
 - Second game: closing the program inside a town writes famehall.dat and the settings, log lines only in the server-only mode, and makes no save and no character file (Medium: indirect calls were not followed); goods on the deal table or in the hand, a typed text and all since the last save are lost (R2-ENGINE-6732, High / Medium).
+RU Valley2 trigger 0 requests one Stone Curse on 556 and increments register 74. Repetition is blocked while check 1 stays zero. Trigger 1 can reset the register when both checks are nonzero. (R2-ASSET-379)
+
+- Second game: the objectives window draws an open row grey, a completed one white and a failed one red (R2-ENGINE-889, High).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).

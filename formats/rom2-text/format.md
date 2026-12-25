@@ -669,6 +669,9 @@ The client reads `scenario\npc.reg` at one site, for four multiplayer face keys.
 - Second game (EN): the pointer is seen while its count +0x20 is not 0; its flag +0xa0 only allows hints. Fifteen openings switch hints off while they run; the credits, the Hall of Fame and the main menu have none for their whole stay (Medium) (R2-ENGINE-7001, High / Medium).
 - Second game (EN): server texts with a number reach a log window and a log file in the server-only mode alone, never a player (Medium); eight other texts are thrown away in every mode (R2-ENGINE-7007, High / Medium).
 - Second game (EN): the credits with an empty file close at once; a last row without a line end is not shown; a missing picture ends the program and too wide a row loses both ends (both: Medium) (R2-ENGINE-7009, High / Medium).
+- Second game: the wait between two shouts, `ShoutDelay`, falls by 1 once in 16 session ticks (R2-ENGINE-6053, High).
+- Second game: Ctrl and A in the spell book makes Summon or Wall of Earth the automatic spell in EN only; RU ignores the key for these two (R2-ENGINE-449, High).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
 
 - ROM2 EN save button L2.25646 requires slot +0x20 to accept 4 before the Enter handler can send the control message. (R2-ENGINE-6912)
 

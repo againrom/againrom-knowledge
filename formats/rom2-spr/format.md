@@ -494,7 +494,11 @@ creation time or the owner's ordinal; the draw call was not trapped (R2-ENGINE-5
 - Second game (EN): `.16` letters, `.256` and `.16a` sprites become three classes chosen by the caller, not by the file (endings: Medium); `.16a` is read like `.256`, and only its drawing differs, with a brightness in each pixel; flags, some missiles and town life use it (R2-ASSET-674, High / Medium).
 - Second game (EN): an empty 16-bit picture of the client holds what the memory held, an empty 8-bit one is all 0; no size and no refused memory is tested. No followed user shows one before it is painted whole (Medium) (R2-ENGINE-7002, High / Medium).
 - Second game (EN): no click, drawing or list asks an object for one of the eight picture classes or for CPlayer (Medium); units and structures are asked for (R2-ENGINE-7008, High / Medium).
+- Second game: choosing units by a digit key or a portrait gives no voice; all 13 gesture calls of the order and selection code stand behind the speaker picker (R2-ENGINE-720, High / Medium).
+- Second game: Ctrl and A in the spell book makes Summon or Wall of Earth the automatic spell in EN only; RU ignores the key for these two (R2-ENGINE-449, High).
 
 - ROM2 EN CSprite256 cleanup passes directly to the base end, which processes +0xc and +0x10 before +0x14. (R2-ASSET-674)
 
 - ROM2 EN map and unit picture ends run distinct cleanup calls before releasing the +0xc string and ending the base. (R2-ENGINE-6975)
+
+EN weapon row 27 reads unused_value_0 from stats.txt (R2-ENGINE-6973, R2-ASSET-638). Neither graphics archive has this folder. RU selector join Medium. (R2-ENGINE-4912)

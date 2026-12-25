@@ -295,7 +295,7 @@ built later by the table above. The simulation's value is used only when the sou
 client-side runtime id, which rewrites the opcode to `0x8b`. Spell 14 never reaches that sender:
 it sends `0x8a`, or `0x8c` with its own 13 calls, so the value 5 reaches a record for spell 13
 only. With a null target the target sender leaves `msg+0xf` holding the shared buffer's previous
-value. — MAGIC-287, MAGIC-288
+value. — MAGIC-287, MAGIC-288. An unmatched nonzero Shield ID produces no caster mark on the first projectile pass.
 
 `Delivery System == 2` holds for exactly `fire_arrow`, `fire_ball`, `lightning` and
 `prismatic_spray`, which are exactly the four spells the client's own table gives a travelling or

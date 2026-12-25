@@ -166,7 +166,7 @@ EN `allods2.exe`, static reads.
 
 - Second game: the search for network games lasts 1500 ms, 300 ms or 60 s by the connection kind, or the time-out of the connection's caps; the page works on, Escape or Cancel ends the search, and when the chosen game is gone row 0 is chosen (EN) (R2-ENGINE-6110, High / Medium).
 - Second game: talk on the map choice is record 0x91 with channel 4; the server sends it to all clients, the sender too, who sees it only then; the field's width limits it, and message 0xae moves a client's row to the host's map only when the client's search finds it (EN) (R2-ENGINE-6112, High, partially retracted: the move of the row).
-- Second game: login record 0x0f carries a name and a password for the server's `passbase.txt`; no sender of its trigger was found in EN (Medium), RU posts it (its handler was not read), and the window "Enter your name" is never opened (R2-ENGINE-6113, High / Medium).
+- Second game: login record 0x0f carries a name and a password for the server's `passbase.txt`; no sender of its trigger was found in EN (Medium), RU posts it and answers with record 0xd0 in place of the login record, and the window "Enter your name" is never opened (R2-ENGINE-6113, High / Medium).
 - Second game: the server-only page shows a table of players, a line of counts and the log; a typed line reaches all players without a name, and `#disconnect N` and `#curse N` select the two arms of `L2.12665` (R2-ENGINE-6114, High, amending R2-ENGINE-2716).
 - Second game: message 0x3b asks the server for 4096 bytes of the map file from an offset and record 0xc0 answers; message 0x3e would add the return of LeaveLocation to the player's gold, but that return is always 0, so it is never sent (R2-ENGINE-143); message 5 has no sender found (EN) (R2-ENGINE-6115, High / Medium).
 - Second game: a text record (kinds 0x91, 0x06, 0xbf) is kind, dword, length, text and zero. In EN the length is one byte, so a text of 256 or more characters arrives cut to its length modulo 256 plus 1, without the zero (what follows: Medium); in RU it is a word (R2-ENGINE-6121, High / Medium).
@@ -243,6 +243,8 @@ EN `allods2.exe`, static reads.
 - Second game: a second press of Sell or Buy before the answer sends a second order, which names the unit and no goods; the server finds the goods gone and pays or takes nothing twice (R2-ENGINE-6916, High).
 - Second game (EN): the client's table of units is emptied at once at a join, at Back on the character page and at the opening of the main menu; that frees no unit, the one shown there is freed next. A number met again finds the same unit (R2-ENGINE-7004, High / Medium).
 - Second game EN: a field that a sender leaves unset is 0 in the first message of its class in a run, sent or received; only later ones carry old bytes. Ends and copies of message objects do nothing in play (Medium: copies) (R2-SESSION-1115, High / Medium).
+- Second game, RU: message 0x441 connects to the address of the web box and sends record 0xd0 with two numbers in place of the login record (R2-ENGINE-7147, R2-ENGINE-6113, High).
+- Second game, RU: the level test of a server row falls away for the page's kind of address, a game type other than the first and a web box closed with Ok (R2-ENGINE-7149, R2-ENGINE-6797, High / Medium).
 
 - ROM2 EN static messages in the 21 pairs examined use the same object for creation and the registered end. (R2-SESSION-981)
 

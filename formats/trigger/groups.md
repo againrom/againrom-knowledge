@@ -256,4 +256,4 @@ Triggers of nine campaign maps take 125 units off the field: 60, 70, 80, 90, 120
 
 ## Ten named questions about the first game
 
-- First game: structures stand in the list the script binder walks in the order of the type-4 records of the map file, each new one at the end. So at the load of the map, with two records of one number, the script uses the last in the file. Structures of a mission `.ini` and outposts are appended after the walk and do not enter the binder's table at a map load. The order after a LOAD was not read (TRIG-315, High / Medium, amending TRIG-309).
+- First game: structures stand in the list the script binder walks in the order of the type-4 records of the map file, each new one at the end. So at the load of the map, with two records of one number, the script uses the last in the file. Structures of a mission `.ini` and outposts are appended after the walk and do not enter the binder's table at a map load. SAVE and LOAD keep list order. With unchanged numbers the last duplicate in the saved list wins, including later additions (TRIG-315, High / Medium, amending TRIG-309).

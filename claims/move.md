@@ -72,7 +72,7 @@ plane that carries occupancy. Each produces its own route list on the actor.
 | MOVE-STEP-040 | (rom.exe) The refusal begins on a cell centre, so a step already in flight completes. | High | ● active | [EXP-0179](../experiments/EXP-0179-effect-action/) |
 | MOVE-EFFLIST-041 | (rom.exe) No routine in the movement path reads the drawable's effect list, so the list is not a second immobilisation mechanism. | High | ● active | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
 | MOVE-072 | Movement rule recorded under MOVE-072. | High / Medium | ● active (amended) | [EXP-0386](../experiments/EXP-0386-engagement-under-occupancy/EXP-0386.md) |
-| MOVE-073 | Movement rule recorded under MOVE-073. | High / Medium / Unknown | ● active | [EXP-0386](../experiments/EXP-0386-engagement-under-occupancy/EXP-0386.md) |
+| MOVE-073 | ROM1 pursuit can step toward a labeled intermediate goal with a surrounded victim (Medium). On a static route of at most 5 nodes (shipped), no goal or contact label and an empty dynamic list raise refusal. | High / Medium / Unknown | ● active (amended) | [EXP-0386](../experiments/EXP-0386-engagement-under-occupancy/EXP-0386.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### MOVE-216
 
@@ -622,13 +622,15 @@ an order arm" is Medium until those callers are found.
 
 ### MOVE-073
 
-**`R0043`, the pursuit order's own walk/search routine, has no `MOVE-WAIT-008`-style wait-and-turn branch anywhere in its 247 instructions — but it is not a universal "every path reaches the stepper" either: three named exits return without calling it, and one of the routines it calls can raise `mover+0x98` against an occupied approach through a mechanism this row did not previously read.** The three exits: not centred (`L06959`/`L06960` false, `L06961` calls `R0039` and returns at `L01891`); already within stop distance (`L00583 ja L06116` taken, turns via `R0051`/`R0056` and returns at `L06962`); and the routine's own reused-route match, where the current cell already equals both `mover+0x76` and `mover+0x8c` (`L06963`/`L06964`, both `jne` not taken), which increments the progress counter `mover+0x09`, clears `mover+0x7c`, and returns at `L06965` without calling the stepper. Every other path — a refreshed dynamic route, or the static search running at all — does reach the stepper `R0054` unconditionally, at `L01907`. The static search this routine runs is at `L01894`, not `L06802` as this row first had it (`L06802` is `R0178`'s own call to the same search); `MOVE-PLANE-005`'s own unit-blind static plane means a destination cell occupied only by another actor does not fail that search — it still returns a route ending at the literal requested cell — and this routine's own direct setter (`L00161`) fires only on a **total** static-search failure (`[esi+0x168] == 0` after the call at `L01894`). But this routine also calls `R0055` at `L01901`, passing the target actor as `altTarget` — Picker B's own contact-ring search (`MOVE-ALT-018`/`MOVE-ALT-020`), read whole this round for `AI-335`'s own correction — and that routine's own `mover+0x98 = 1` store at `L00162` (`MOVE-GATE-039`'s third setter) is reachable from here too, under the same two-part gate `AI-335` names: the inner dynamic-plane search against the goal comes back empty, and the branch that picked that goal aimed straight at the final destination. **So "never on mere occupancy" is unsupported**, and what an every-approach-occupied pursuit actually produces is Unknown — narrower than either "always waits like an ordinary walk" or a flat "fails" — because no reading traces Picker B's own contact-ring search for the specific case where every ring cell is itself occupied. `R0042`, the out-of-position wrapper `AI-PURSUE-040` already reads, confirms the wait-and-turn absence at its own call site: it calls `R0043` once (`L06113`), tests only whether the actor ended up centered (`R0040`, `L06966`), and on failure writes `ord+0x09 = 3` at `L00107` — entry into progress state 3, the in-transit step-along-the-path arm `MOVE-STEP-040`/`AI-ORDER-039` already name, not a retry marker — before unconditionally setting `actor+0x54 = 1` on every path
+**`R0043`, the pursuit order's own walk/search routine, has no `MOVE-WAIT-008`-style wait-and-turn branch anywhere in its 247 instructions — but it is not a universal "every path reaches the stepper" either: three named exits return without calling it, and one of the routines it calls can raise `mover+0x98` against an occupied approach through a mechanism this row did not previously read.** The three exits: not centred (`L06959`/`L06960` false, `L06961` calls `R0039` and returns at `L01891`); already within stop distance (`L00583 ja L06116` taken, turns via `R0051`/`R0056` and returns at `L06962`); and the routine's own reused-route match, where the current cell already equals both `mover+0x76` and `mover+0x8c` (`L06963`/`L06964`, both `jne` not taken), which increments the progress counter `mover+0x09`, clears `mover+0x7c`, and returns at `L06965` without calling the stepper. Every other path — a refreshed dynamic route, or the static search running at all — does reach the stepper `R0054` unconditionally, at `L01907`. The static search this routine runs is at `L01894`, not `L06802` as this row first had it (`L06802` is `R0178`'s own call to the same search); `MOVE-PLANE-005`'s own unit-blind static plane means a destination cell occupied only by another actor does not fail that search — it still returns a route ending at the literal requested cell — and this routine's own direct setter (`L00161`) fires only on a **total** static-search failure (`[esi+0x168] == 0` after the call at `L01894`). But this routine also calls `R0055` at `L01901`, passing the target actor as `altTarget` — Picker B's own contact-ring search (`MOVE-ALT-018`/`MOVE-ALT-020`), read whole this round for `AI-335`'s own correction — and that routine's own `mover+0x98 = 1` store at `L00162` (`MOVE-GATE-039`'s third setter) is reachable from here too, under the same two-part gate `AI-335` names: the inner dynamic-plane search against the goal comes back empty, and the branch that picked that goal aimed straight at the final destination. **So "never on mere occupancy" is unsupported**, and what an every-approach-occupied pursuit actually produces is Unknown — narrower than either "always waits like an ordinary walk" or a flat "fails" — because the occupied cells' labels depend on the relaxation path. `R0042`, the out-of-position wrapper `AI-PURSUE-040` already reads, confirms the wait-and-turn absence at its own call site: it calls `R0043` once (`L06113`), tests only whether the actor ended up centered (`R0040`, `L06966`), and on failure writes `ord+0x09 = 3` at `L00107` — entry into progress state 3, the in-transit step-along-the-path arm `MOVE-STEP-040`/`AI-ORDER-039` already name, not a retry marker — before unconditionally setting `actor+0x54 = 1` on every path
 
-**Confidence.** High for the structural exit enumeration (both routines read whole this round — 247 and 21 instructions, 0 unresolved — every exit from `R0043`'s tail traced by hand) and for the corrected static-call address and progress-state gloss / Medium for what an occupied-but-passable approach ordinarily produces through the unconditional stepper call, which composes `MOVE-PLANE-005`/`TERR-PASS-051`'s already-published occupancy-blindness with this round's caller rather than re-deriving the passability test itself / Unknown, explicitly, for the every-approach-occupied scenario specifically: it depends on Picker B's own contact-ring search, which this experiment did not trace for that case
+**Confidence.** High for the structural exit enumeration (both routines read whole this round — 247 and 21 instructions, 0 unresolved — every exit from `R0043`'s tail traced by hand) and for the corrected static-call address and progress-state gloss / Medium for what an occupied-but-passable approach ordinarily produces through the unconditional stepper call, which composes `MOVE-PLANE-005`/`TERR-PASS-051`'s already-published occupancy-blindness with this round's caller rather than re-deriving the passability test itself / Unknown, explicitly, for the every-approach-occupied scenario specifically: the distribution of labels on occupied cells remains open
 
 **Original status.** ● active
 
 **Evidence.** [EXP-0386](../experiments/EXP-0386-engagement-under-occupancy/EXP-0386.md)
+
+**Amended.** EXP-0807. A labeled intermediate near goal bypasses the contact picker and can give a step with refusal clear (Medium for a surrounded victim). At an unlabeled final goal with no ring label below 65535, the picker returns zero. An empty dynamic list in mode 1 then raises refusal. Occupancy alone does not specify the labels.
 
 
 ## Near-search sub-goal on a static route
@@ -878,7 +880,7 @@ quoted instruction is asserted byte for byte on both editions' `rom.exe`, which 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-084 | A selected transit start reads cell costs before crossing recompute; the former every-actor-before-every-area-effect clause is retracted. | High / Medium / Unknown | ● active (partially retracted) | [EXP-0434](../experiments/EXP-0434-area-cost-order/); [EXP-0528](../experiments/EXP-0528-death-lifecycle/) |
-| MOVE-085 | R1087 divides a layered cell's cost byte by four once per read, whatever the layer count, Wall of Earth included; two reads with no recompute between them divide twice, and no call-graph edge forbids that. | High / Medium / Unknown | ● active | [EXP-0434](../experiments/EXP-0434-area-cost-order/) |
+| MOVE-085 | R1087 divides a layered cell's cost byte by four once per read, whatever the layer count, Wall of Earth included; two reads with no recompute between them divide twice, and no call-graph edge forbids that. | High / Medium / Unknown | ● active (amended) | [EXP-0434](../experiments/EXP-0434-area-cost-order/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | MOVE-086 | The cost byte is restored from payload+0 or the CostCracked constant and no cost plane is saved, so a loaded layered cell keeps its ingest value until a recompute; two inline readers divide by it with no zero guard, and decay can zero it. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0434](../experiments/EXP-0434-area-cost-order/) |
 
 ### MOVE-084
@@ -984,8 +986,9 @@ R1088, R0047 and the closures of `MOVE-084`; the guards in R0178 and
 R0043 on a destination another actor has claimed were not read. The writer sweep misses word
 plus dword stores that overlap the byte and repeated-move record copies.
 
-**Unknown.** Whether two reads of one cell without a recompute happen in play. A runtime trace of
-R1087 and R0453 over one cloud confirms or refutes the decay.
+**Unknown.** Concurrent admission of those steps in play.
+
+**Amended.** EXP-0807. MOVE-354 distinguishes the reservation bit from the crossing refresh. Two admitted steps without refresh compound the shift (Medium).
 
 ### MOVE-086
 
@@ -1558,7 +1561,7 @@ See [EXP-0568](../experiments/EXP-0568-map-load-bounds/).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-125 | The listed turn driver uses a rate-scaled shortest arc, with an inactive snap for gaps at most 32 and positive rotation at the 128 tie. | High | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
+| MOVE-125 | The listed turn driver uses a rate-scaled shortest arc, with an inactive snap for gaps at most 32 and positive rotation at the 128 tie. | High | ✔ promoted (amended) | [EXP-0526](../experiments/EXP-0526-motion-executor/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | MOVE-126 | The listed crossing routine increments elapsed, adds signed fine-position strides, applies the direction-1/5 tie adjustment and recentres at duration. | High | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-127 | Successful crossing boundaries move actor slots to the new footprint and retain a source-plane reservation until centred cleanup; release and entry failures are partial. | High / Medium | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-128 | A centred crossing arrival clears duration, elapsed, magnitude, source claim and dynamic route while retaining next cell, source cell, direction and strides locally. | High | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
@@ -1591,9 +1594,9 @@ four initial facings, every relative heading, eleven positive rates and activity
 dwords 0, 1 and 256. Six completion traces also match. No callee is stubbed.
 The formula extends by the read integer branches, not by a runtime witness.
 
-**Unknown.** Rate zero on the nonsnap driver path reaches division by zero;
-its production in play is not established. Calendar duration and interruption
-by external producers remain separate from admitted-call arithmetic.
+**Unknown.** Ordinary equipment or speed effects producing that byte through the next large turn. Calendar duration and interruption remain open.
+
+**Amended.** EXP-0807. High for the conditional hazard. The Human derive copies the low speed byte after the modifier fold. An exact zero sum survives it and gives a zero divisor on a nonsnap turn.
 
 ### MOVE-126
 
@@ -2917,7 +2920,7 @@ Amended line there). **Extends.** `AI-373`, `AI-394`, `MOVE-ALT-018`, `MOVE-208`
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-304 | `R0059` (R0059) called as (actor, 0, -1) after the kind-0x1a relocation walks the player list, recursing per accepted player, and returns 0; its own stores reach only its frame and the record `L00126`. | High / Medium | ● active | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/) |
-| MOVE-305 | `R0402` waits only for an A of footprint side 1, Player word `+0x28` 0 and `Mover+0x80` not C, before a B with pending 1 or 4; its fallback list is the 3x3 block's bit-5 cells with a record; a refused walk waits for the Move reissue. | Medium | ● active | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/) |
+| MOVE-305 | `R0402` waits only for an A of footprint side 1, Player word `+0x28` 0 and `Mover+0x80` not C, before a B with pending 1 or 4; its fallback list is the 3x3 block's bit-5 cells with a record; a refused walk waits for the Move reissue. | Medium | ● active (amended) | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### MOVE-304
 
@@ -2995,12 +2998,12 @@ reissue and its cadence).
 **Confidence.** Medium: a composition of High / Medium cards. The bit-5 meaning rests on `R0034`, not read whole
 (`AI-336`); the Player word's meaning is taken from other cards; the reissue cadence is `AI-1092`'s Medium.
 
-**Unknown.** The number of reissues before a waiting Move is given up, if any. Settle with the original: EN `rom.exe`,
-map 1, a computer-owned unit and a human-owned unit each ordered onto a cell a centred unit with pending 1 is about to
-leave; log `ord+0x08`, `ord+0x0a`, the facing byte and the cell per tick for 64 ticks.
+**Unknown.** Other changes to the latch or group order during a prolonged block. Q2 specifies the trace.
 
 **Amends.** `MOVE-132`: its Unknown "every list admitted by the unread fallback tail" is answered by `AI-336` and
 `AI-571`, which read `R0020` whole (an Amended line there). **Extends.** `MOVE-130`.
+
+**Amended.** EXP-0807. Medium. No fixed wait count in the examined order-4 loop. With no arrival latch and the same order, R0154 writes pending 1 and the same goal again after the wait clears pending or requests a turn.
 
 ## Teardown callees after the footprint release (EXP-0704)
 
@@ -3391,8 +3394,8 @@ were not followed.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-354 | The quartering cost read `R1087` has two call sites by the rel32 census, both in step-speed routine `R1088`: one reads the step's start cell, one its neighbour; `R1088`'s one caller is `L06858` in `R0054`. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
-| MOVE-355 | At depth 1, removal callees `R0451`, `R0847` and `R0854` hold no cell, slot, claim or plane access: the first writes `this+0x8e`/`+0x90` and may call `this` vt+0x50, the second has no call, the third calls vt+0x44 per list entry. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| MOVE-354 | The quartering cost read `R1087` has two call sites by the rel32 census, both in step-speed routine `R1088`: one reads the step's start cell, one its neighbour; `R1088`'s one caller is `L06858` in `R0054`. | High / Medium | ● active (amended) | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
+| MOVE-355 | At depth 1, removal callees `R0451`, `R0847` and `R0854` hold no cell, slot, claim or plane access: the first writes `this+0x8e`/`+0x90` and may call `this` vt+0x50, the second has no call, the third calls vt+0x44 per list entry. | High / Medium | ● active (amended) | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### MOVE-354
 
@@ -3413,10 +3416,11 @@ Census `evidence/nav/p1/q4-callers-R1087.txt`, `evidence/nav/p2/q4-callers-R1088
 the call per tick and per mover: its callers were not read. Medium for the absence of other callers: the census does not
 search immediate operands naming `R1087` or `R1088`.
 
-**Unknown.** Whether two calls name one layered cell between recomputes in play. Settle with the original: two units
-walk across one cloud cell in turn; log `R1087`'s cell argument and the cost byte per call.
+**Unknown.** Whether two such steps are admitted before the first crossing. See the cloud trace in Q1.
 
 **Amends.** None. **Extends.** `MOVE-085`.
+
+**Amended.** EXP-0807. The claim and release of a reserved bit alone do not refresh cost. Two admitted same-cell reads before crossing would compound (Medium). A real cell change can refresh the layer through slot release or occupation.
 
 ### MOVE-355
 
@@ -3431,11 +3435,11 @@ Windows `evidence/nav/p1/q5-r0451-R0451.txt`, `evidence/nav/p5/q5-r0451-tail-L22
   each entry's virtual `+0x44` with the argument (`L22371`).
 - None of the three bodies names the cell manager or plane globals or a cell-record displacement.
 
-**Confidence.** High for the three bodies. Medium for depth 2: `this` vt+0x50, the entries' vt+0x44 targets and the list
-helpers `R2233`, `L08206`, `L08207` were not read.
+**Confidence.** High for the three bodies. Medium for nested callbacks. The list helpers remain unread.
 
-**Unknown.** Whether a vt+0x50 or vt+0x44 target reaches a cell record, and whether the list helpers reach a cell record. Settle by reading the slot `+0x50` of the unit
-vtables and slot `+0x44` of the effect vtables.
+**Unknown.** Indirect inventory and list callees, other effect classes and the final slot state.
+
+**Amended.** EXP-0807. The three actor tables in Q6 dispatch +0x50 to stat derives and +0x44 to a stub or inventory walk. The L02981 effect dispatches +0x44 to unapply. No direct release retry in these bodies. Medium for persistence past callbacks.
 
 ## Cell-entry callers, stored routes and the claim before a turn (rom1-ai-4)
 

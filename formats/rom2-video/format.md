@@ -236,3 +236,11 @@ The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its
 - ROM2 EN movie tick with argument bit 0 set calls a loop that reads the movie pointer anew on each SmackWait attempt. (R2-ENGINE-5256)
 
 - ROM2 EN movie plan cleanup frees the blocks at relative offsets 0, 0xc and 0x18 in that order. (R2-ENGINE-6500)
+
+EN victory Esc preserves app+3e4 on ordinary page close. Play resuming is Medium under mask 1 and mode 2. (R2-ENGINE-1305)
+
+EN for W 488 (Medium), OK, Delete and Cancel x edges are 73/170, 195/292 and 317/414. Load y edges 308/332, Save 296/320. Thumb 24 square at x 424, top 112..240 or 148..228 (R2-ENGINE-5826). (R2-ENGINE-2804)
+
+EN inventory drag distinguishes Shift for gold (R2-ENGINE-5557, R2-ENGINE-5586). A completed ground drop of a buckler remains Unknown. (R2-SESSION-228)
+
+EN Victory and Exit to Windows dispatch 0x41d and 0x10. No explicit save or confirmation in the inspected dispatch. Later handlers remain Unknown. (R2-SESSION-227)

@@ -60,4 +60,8 @@ pointers, unexpanded calls and other aliases prevent a global no-use claim.
 
 ## Readings of routines without a claim, part t (first game)
 
-- First game, LOAD: the script finds a dead unit still, because the list of dead is one source of its number table. A name that is gone drops the condition or instant, and later conditions move up a slot, off their saved values, which the next pass writes anew. The fired-once flags are kept by the trigger's place and do not move (TRIG-403, High / Medium).
+- First game, LOAD: the script finds a dead unit still, because the list of dead is one source of its number table. A name that is gone drops the condition or instant, and later conditions move up a slot, off their saved values, which the next pass writes anew. The fired-once flags are kept by the trigger's place and do not move (TRIG-403, High / Medium). The join moves the actor into a new group. A shipped loss of the named group by transfer remains unverified.
+
+In the EN trigger editor, OK copies the item data result on an enabled row. An unselected combo gives 0xffffffff under standard error behavior (Medium). (TRIG-EDITVAL-119)
+
+After a condition deletion, disabled rows store zero IDs. An empty trigger array skips the record copy. (TRIG-EDITDEL-120)

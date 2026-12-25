@@ -524,3 +524,7 @@ EN `allods2.exe`, static reads.
 - Second game (EN): the reader of the packed part of an `.a2c` file stops at the length of the part, not at the size the part states; more bytes run past the memory asked for, with fewer the rest is what the memory held (effects: Medium) (R2-SESSION-1107, High / Medium).
 
 - ROM2 EN the eight individual strings and the eight text tables have separate end callbacks. The table end guards each call with its own bit. (R2-ENGINE-6558)
+
+Section E +0x1c is the selected spell. Message 0x46 selector 4 toggles it. Party placement preserves it and the range routine reads it (R2-ENGINE-2042, R2-ENGINE-2995, R2-ENGINE-2692). (R2-SESSION-517)
+
+EN equip and removal can both reach Human +58 via generic effect children independently of a weight quotient change. An individual armour taking this path is Medium. (R2-ENGINE-2966)

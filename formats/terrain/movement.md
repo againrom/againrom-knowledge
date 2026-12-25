@@ -130,7 +130,7 @@ s = |mover[0xb0]| or |mover[0xb1]| if that is 0, or 1 ; mover[0xaa] = ceil(256 /
 at `record+0xe` in the `world+0x540b8` table it shifts the stored cost right by 2 and writes it
 back. The read happens once per transit start for each of the two cells, before any recompute of
 them (`MOVE-084`, whose every-actor-before-every-area-effect clause is retracted). Global effects before normal actors is a Medium inference joining two High procedure-local orders (`AI-474`, amended). Full-frame and pixel-paint order remain Unknown. Two reads with no recompute
-between them divide twice, for every layer slot including Wall of Earth (`MOVE-085`). No cost plane
+between them divide twice, for every layer slot including Wall of Earth (`MOVE-085`). The double read remains unobserved in play. No cost plane
 is saved, the recompute restores the byte from `+0x00` or from `CostCracked` (the sweep of other
 stores is partial), and two inline readers divide by the byte with no zero guard, which decay can
 produce (`MOVE-086`); no frame read resumes that error (`SESS-238`). With installed maps, v0=16 and SpeedMultiplier=8, the resulting

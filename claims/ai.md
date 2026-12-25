@@ -1427,7 +1427,7 @@ Existing-Player search `L00181..L00182` compares the incoming CString with Playe
 | AI-QUICKOWNER-280 | The reached quick-slot owner is the spellbook controller constructed by `R0083` and retained at `campaign+0xec`, not an actor/group-relative array. | High / Medium | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-QUICKSAVE-281 | Original writer `R0084` emits controller offsets `+0x64..+0x70` in order as `SpellBook/Shortcuts`, kind 6 and 16 payload bytes: F5, F6, F7, F8 signed zero-based spell indices, with `-1` unbound. | High | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-1282 | With the book open, the F5-F8 arm of `R0819` sends `0x417` to the popup and calls nothing else; `R0096` stores the slot's spell at `+0x60`, as book-cell click `R1209` stores its cell; neither body writes `view+0x99c` or `+0x74`. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
-| AI-1283 | A map click under the cast cursor builds order `0x1e`/`0x1f` (`0x25`/`0x26` with an item) for `+0x60`; the click's own tail closes the book only when `view+0x99c` is 5. Mode 0: book stays open is Medium. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
+| AI-1283 | A map click under the cast cursor builds order `0x1e`/`0x1f` (`0x25`/`0x26` with an item) for `+0x60`; the click's own tail closes the book only when `view+0x99c` is 5. Mode 0: book stays open is Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | AI-1284 | In the mission view's code, direct-displacement sweep of `.text`, the only nonzero store of `view+0x99c` is `R0097`; the `0x40f` toggle writes no mode. Block copies, computed addresses and the `0049xxxx` object are outside. | High / Medium | ● active (branch candidate, amended) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
 
 ### AI-STRUCTUSE-306
@@ -1523,16 +1523,18 @@ Population: windows `click-0` and `click-1` (`R0211` to its `ret 4` at `L21273`)
 - When the hit word `view+0x990` is nonzero, `IsKindOf(view+0x98c, L00620)` holds and `R0094` is nonzero, the arm calls `R0091(hit, spell+1)`. When there is no hit and `R0094` is nonzero, it emits nothing. In every other case it calls `R0090(view+0x994, view+0x998, spell+1)`.
 - `R0091` fills the record at `L00621` with command `0x1e` and the byte `spell+1` at `+0x10`. With `+0x74` nonnegative it uses `0x25` and the popup word `+0x78` instead. `R0090` does the same with `0x1f` or `0x26` and the cell words at `+0xa` and `+0xc`. All 18 stores of the two bodies outside their frames go to that record. Their calls are `R0347`, slot `+0x7c`, `R0092` and `R0217`.
 - Tail: if `view+0x99c` is 5 (`L21278`) and `R0317` finds the popup, the tail calls the close `R0335` (`L20638`). Then, only if `view+0x99c` is nonzero (`L00642`), it stores 0 (`L00643`), calls `L00204` and posts `0x40b` to `sess+0xdc`.
-- So with the book open in mode 5, the click builds one order, and its own tail closes the book and clears the mode. In mode 0 the click's own code neither closes the book nor writes `+0x60`; whether the submit `R0217`, the `0x40b` handler or an indirect call closes it is not read (Medium).
+- So with the book open in mode 5, the click builds one order, and its own tail closes the book and clears the mode. In mode 0 the click's own code neither closes the book nor writes `+0x60`; the submit and child dispatch contain indirect calls whose effects on it remain unresolved (Medium).
 - The cursor the click meets is the hover's (`AI-CURSOR-226`, `AI-CURSOR-229`, `MENU-CAST-153`, not re-read). Mode 5 gives cast through the armed table. Mode 0 with the popup present, a nonnegative current spell, `view+0x144` bit `0x200` set and `0x4` clear gives cast at `L01556`. In both modes the cursor is replaced by move under that claim's conditions. The cursor the click meets in mode 0 is the hover's (`MENU-CAST-153` High / Medium, `AI-CURSOR-229` High / Medium / Unknown, not re-read): a spell-capable cast in mode 0 is Medium at that link.
 
-**Confidence.** High for the Cast arm, the tail conditions and the builders' stores and opcodes. Medium that in mode 0 the book stays open and a second target click casts the same spell again: the builders' callees (`R0347`, slot `+0x7c`, `R0092`, the submit `R0217`), the `0x40b` handler and indirect calls of the close are not read. The cursor the click meets in mode 0 is the hover's (`MENU-CAST-153` High / Medium, `AI-CURSOR-229` High / Medium / Unknown, not re-read): a spell-capable cast in mode 0 is Medium at that link. Owner runtime observation, graded separately and Medium as a witness: with the book open, F5 highlights the bound spell and the next target click casts it. It does not record how the book was opened or whether it closed.
+**Confidence.** High for the Cast arm, the tail conditions and the builders' stores and opcodes. Medium that in mode 0 the book stays open and a second target click casts the same spell again: the child and connection targets of the indirect calls remain unresolved. The cursor the click meets in mode 0 is the hover's (`MENU-CAST-153` High / Medium, `AI-CURSOR-229` High / Medium / Unknown, not re-read): a spell-capable cast in mode 0 is Medium at that link. Owner runtime observation, graded separately and Medium as a witness: with the book open, F5 highlights the bound spell and the next target click casts it. It does not record how the book was opened or whether it closed.
 
-**Unknown.** Repeated casts while the book stays open. The run that settles it: the EN original, a mission with a mage who knows two spells, one bound to F5. Open the book with B and press F5, then click two targets in turn; record the casts and whether the book stays open. Repeat with C in place of B; mode 5 predicts one cast and the book closing. Static reads that would bound it: the submit `R0217`, the handler of `0x40b` and the indirect call forms of `R0335`.
+**Unknown.** Effects of dispatched children and connections on a second target. Q4 specifies the two-click test.
 
 **Builds on.** `AI-CLICK-050`, `AI-SPELLPOP-287`.
 
 **Amends.** `AI-QUICKINVOKE-279` (what follows the open-book selection).
+
+**Amended.** EXP-0807. The mode-zero hover can reuse +0x60 if the book remains attached. Mode 5 closes it and resets mode. L00204 clears a scroll override, leaving the book index alone. Medium for a repeated B cast because the router and submit have indirect calls.
 
 ### AI-1284
 
@@ -5777,7 +5779,7 @@ trace. No null-pointer fault was observed at runtime.
 | AI-844 | `R0184` stores `actor+0x3c`; its one call site (`R0185`) is reached by four named constructors, and the zero constructor alone skips it. One exact dword reference to `L06853` found; base-register stores unscanned. | Medium | ● active (amended) | [EXP-0655](../experiments/EXP-0655-rom1-orders/) |
 | AI-845 | Binder table `L12450` has eight entries for kinds 2 to 9 (5 to 7 default); the actor-tick tables `L01775`/`L01776` send actions 3, 13 and 14 to one case and 4 to 12 to the default. Dispatch sequences are Medium. | High / Medium | ● active | [EXP-0655](../experiments/EXP-0655-rom1-orders/) |
 | AI-846 | Table kind 3 reaches the case at `L00176` (Medium: dispatch read from an earlier listing); it calls `L00177` and stores the result at `+0x3c` or `+0x38` of a record. That `L00177` is the Player resolver is Medium. | High / Medium | ● active | [EXP-0655](../experiments/EXP-0655-rom1-orders/) |
-| AI-847 | `R0083` has one call site (`L06303`) in `R0315`, which has one (`L13470`) in a routine with no located entry; no other caller among rel32 call/jmp sites and exact dwords. Rebuild at mission entry or new campaign: Unknown. | Medium / Unknown | ● active | [EXP-0655](../experiments/EXP-0655-rom1-orders/) |
+| AI-847 | ROM1 builds the book in startup and restores its four choices on the saved-game paths. A separate reset on new campaign remains Unknown. | Medium / Unknown | ● active (amended) | [EXP-0655](../experiments/EXP-0655-rom1-orders/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | AI-848 | Relaxers `R1327` and `R1328` store no label for a cell whose footprint holds a plane `+0x20000` bit of the mover's mask. `R1329` and `R1330`, called before the relaxer loop, hold 16 label-plane stores and are read by `AI-882`. | High / Medium | ● active (amended) | [EXP-0655](../experiments/EXP-0655-rom1-orders/) |
 | AI-849 | `R0115`, `R0051`, `R0019` and `R0162` have no store in their own bodies (`R0051` calls `R0862`, `R0863`). `R0021` stores list-node words through its list argument and calls `R0036`, `R1355`. | High / Medium | ● active | [EXP-0655](../experiments/EXP-0655-rom1-orders/) |
 | AI-850 | A `.text` census (554,587 instructions; no indirect call or pushed address) and a dword scan find 5, 4 and 2 sites for the `+0x98` setters `R0178`, `R0043`, `R0055`, all in the executor chain or unreached state functions. | Medium | ● active | [EXP-0655](../experiments/EXP-0655-rom1-orders/) |
@@ -5865,13 +5867,15 @@ The case at `L00176` loads the parameter dword at `[node+4*i+0x48]`. A flag at `
 Listings `evidence/code-en/listings/builder-R0083.txt`, `campaign-ctor-multi.txt`, `screen-site-multi.txt`, `screen-fn-head-multi.txt`; tables `callers.tsv`, `dwordrefs.tsv`, `rets.tsv`.
 
 - `R0083` stores the vtable `L16050`, `+0x5c = 0`, and `-1` at `+0x60`, `+0x64`, `+0x68`, `+0x6c`, `+0x70` and `+0x74`. Its only call site in the `.text` sweep is `L06303`; the result is stored at `[esi+0xec]` at `L18117`.
-- That site lies in `R0315` (children at `+0xd0..+0xec`). `R0315` has one call site, `L13470`, and no dword reference. `L13470` follows stores of the globals `L10964` and `L18118`. The routine holding it begins after returns at `L18119`, `L18120` and `L18121`; its entry was not located. The startup routine `R0326` has no call site and one dword reference, in `.rdata` at `L01309`.
+- That site lies in `R0315` (children at `+0xd0..+0xec`). `R0315` has one call site, `L13470`, and no dword reference. `L13470` follows stores of the globals `L10964` and `L18118`. The enclosing listing starts at `R0326`. The startup routine `R0326` has no call site and one dword reference, in `.rdata` at `L01309`.
 - The routine around `L13470` sets `[esi+0x41c] = 1` and calls `R1659`, `R1985` and `R0499` on the same object, which is the setup of a screen object. How often it runs, and whether it runs at a mission entry or a new campaign, is not read.
 - The older statement that `campaign+0xec` is built once by `R0083` is `MENU-064`; this card does not establish a count of runs.
 
-**Confidence.** Medium. Population searched: rel32 `call` and `jmp` sites in `.text` and exact dword references; no other builder or caller of `R0083`, `R0315` or the startup routine exists in it. Indirect calls and computed pointers are outside it. Which routine contains `L13470` and how often it runs is not established. Unknown for mission entry, new-campaign reset and any other writer of the four slots: no store census of `+0x64..+0x70` was committed.
+**Confidence.** Medium. Population searched: rel32 `call` and `jmp` sites in `.text` and exact dword references; no other builder or caller of `R0083`, `R0315` or the startup routine exists in it. Indirect calls and computed pointers are outside it. Invocation count was not measured. Unknown for new-campaign reset and any other writer of the four slots: no store census of `+0x64..+0x70` was committed.
 
-**Unknown.** Run the original: in a mission, assign F5 to F8 slots, then load another mission and start a new campaign, and compare the slot popup labels and the cast keys' behaviour after each step.
+**Unknown.** An independent reset through another path before the first map. Q18 specifies the watch.
+
+**Amended.** EXP-0807. The startup body R0326 contains the call to the campaign screen builder (MENU-675). Mission restore R0099 and town restore R0098 copy the four saved choices. Medium for retention on a fresh campaign in the same process.
 
 ### AI-848
 
@@ -15692,7 +15696,7 @@ Dwords `evidence/nav/p1/q9-l01567.txt`, `q9-l00201.txt`, `q9-class-L00620.txt`; 
 |---|---|---|---|---|
 | AI-1558 | A ROM1 computer mage's support routine has no Shield arm: Shield comes from its draw at full mana, on itself only when it is the drawn unit; idle Group arms try once per full tick (Medium). A class spell slot can also aim it at the caster. | High / Medium | ✔ promoted | [EXP-0751](../experiments/EXP-0751-both-magic-1/) |
 | AI-1559 | In ROM1 multiplayer the client arms read show no message for the player's dead hero and have no return key: the stage arms animate and deselect the body, Space opens or closes the two side panels. That no other screen reacts is Medium. | High / Medium | ✔ promoted | [EXP-0751](../experiments/EXP-0751-both-magic-1/) |
-| AI-1560 | A ROM1 unit whose sight wraps below 0 sees up to 19 cells each way on the server (Medium), because the stamp reads the byte unsigned; its owner's client reads a negative word and uncovers nothing on level ground. | High / Medium | ✔ promoted | [EXP-0751](../experiments/EXP-0751-both-magic-1/) |
+| AI-1560 | A ROM1 unit whose sight wraps below 0 sees up to 19 cells each way on the server (Medium), because the stamp reads the byte unsigned; its owner's client reads a negative word and uncovers nothing on level ground. | High / Medium | ✔ promoted (amended) | [EXP-0751](../experiments/EXP-0751-both-magic-1/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | AI-1561 | With a ROM1 computer mage at full health beside a wounded allied Dragon and a wounded allied ground unit, the ground unit, if not invisible, is healed: the Heal list never holds a Dragon, whatever the distance or the wound. | High / Medium | ✔ promoted | [EXP-0751](../experiments/EXP-0751-both-magic-1/) |
 
 ### AI-1558
@@ -15769,12 +15773,13 @@ session ends or the hero is replaced.
 **Confidence.** High for both bodies, the unsigned and the signed read and the ring limit. Medium for the size of the window
 in play (costs and heights are `AI-LOS-089`'s) and for the equality of the client word and the server word.
 
-**Unknown.** Whether the owner's client still uncovers the unit's own cell by another path. Run: EN `rom.exe`, a unit of
-4 cells of sight under a Light of power 120 or more; read byte `+0xa5` and the marks at `+0x2a008`, and look at the fog.
+**Unknown.** Other writers outside the stamp and clear path. Q5 specifies a flat-ground trace.
 
 **Builds on.** `MAGIC-443`, `MAGIC-446`, `AI-SIGHT-094`, `AI-LOS-081`, `AI-LOS-089`, `TERR-FOG-275`.
 
 **Evidence.** [EXP-0751](../experiments/EXP-0751-both-magic-1/).
+
+**Amended.** EXP-0807. The center of the 41 by 41 stamp uses the same positive test as every other entry. Sight 0xff00 seeds -64. Clearing bit 14 can preserve explored bit 15.
 
 ### AI-1561
 
@@ -16747,8 +16752,8 @@ cast (`MAGIC-TELEPORT-370`).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-1638 | EN run: a mage with a standing attack order casts once at a cell (also his own cell) and goes back to his first victim with no new order; without an attack order, after one cast at a cell, he stands until an enemy comes near. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
-| AI-1639 | EN run: one hero mage of mission 141 without his staff took an attack order and stood 9 to 15 s, at a monster 22 cells off and a companion 4 cells off or adjacent. The order stayed; the attack began when the staff was put back on. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
-| AI-1640 | ROM1: a unit with a book but no Heal that defends a hurt unit faults at `L18495` and the program ends; while the defended unit is whole it follows normally. The Heal record was removed by a write (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1639 | EN run: one hero mage of mission 141 without his staff took an attack order and stood 9 to 15 s, at a monster 22 cells off and a companion 4 cells off or adjacent. The order stayed; the attack began when the staff was put back on. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
+| AI-1640 | ROM1: a unit with a book but no Heal that defends a hurt unit faults at `L18495` and the program ends; while the defended unit is whole it follows normally. The Heal record was removed by a write (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | AI-1641 | EN run: a summoned bat ordered to attack a companion exactly under it did not move: it turned to heading 0xE0, the direction byte for a zero offset, and struck from where it was; no pursuit cell was chosen. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | AI-1642 | EN run: one book order of Fire Arrow or Fireball is one cast (one mage); a living Fire Arrow target got no repeat. A Heal order gave three casts. A target written dead on the mage's walk into range gets one cast at its body. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | AI-1643 | EN run: a Move with cell `ord+0x0a` written to 0 on the walk goes on past the ordered cell (17,66 to 34,52 in 10 s); the word stayed 0. The aim cell 0,0 is read from AI-1473, not observed (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
@@ -16785,10 +16790,11 @@ loading a save of another program; party values are not facts of the original. T
 
 **Confidence.** Medium: one mage, one run.
 
-**Unknown.** The test that holds the order back was not read. Whether the book had a spell armed (not recorded). Another class of unit without a weapon. An
-adjacent monster.
+**Unknown.** Actual reach and book state in mission 141, an unarmed fighter run and an adjacent monster.
 
 **Extends.** `AI-1161`.
+
+**Amended.** EXP-0807. State 3 proves admission by the scorer (AI-1161). AI-377 gives a later diversion for a short-reach participant mage, bypassed with the mage bit clear. Medium for the cause in this run.
 
 ### AI-1640
 
@@ -16802,9 +16808,11 @@ Launch 6, mission 30. A new mage hero, his book record for spell 6 written to 0.
 **Confidence.** High that the null record faults at that instruction and ends the program: the static read and the run agree. Medium for play: the state was made by
 two writes.
 
-**Unknown.** Whether a unit with a book and no Heal can be given the order in play. A new mage hero has Heal in his book.
+**Unknown.** A selectable unit with a book lacking Heal from an unmodified map or hire. Q15 names the missing population.
 
 **Extends.** `AI-965`, `AI-969`.
+
+**Amended.** EXP-0807. R0308 installs state 8 on its other-target path without consulting the book. The missing-record hazard lies in the later Heal lookup.
 
 ### AI-1641
 
@@ -16952,7 +16960,7 @@ Windows `q5-reacquire`, `q2-exec-tail`; census `q5-disp98`; `evidence/saves/move
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1676 | ROM1: an order record holds at most 253 units (AI-FANOUT-064), and the sender read puts out one record, so marked units after the first 253 in the selection table's walk get no order (Medium: one of 12 senders read whole). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| AI-1676 | ROM1 sends at most one order record per invocation of each of the 12 selection senders examined. Eligible units after the first 253 in table order are dropped. | High | ● active (amended, branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### AI-1676
 
@@ -16965,11 +16973,11 @@ Windows `q9-*` of `evidence/windows.tsv`.
 - **Others.** Exactly 12 routines call the append, all of the same family of the map view.
 - **Which units stay.** The first 253 in the order of the selection's hash table, not in screen order.
 
-**Confidence.** High for the append, its bound and the sender read. Medium that the 11 others also send once: they were not read whole.
-
-**Unknown.** Nothing the question asks.
+**Confidence.** High for the append bound and the sender loops.
 
 **Extends.** `AI-FANOUT-064`, `AI-SELECT-065`, `ANIM-610`.
+
+**Amended.** EXP-0807. High for all 12 bodies in the sender table. Each has one append in its selection loop and one send outside it. None splits the selection. This counts order records per invocation, excluding transport fragments.
 
 ## Unread routines at L13259 to L15278 (EXP-0795)
 

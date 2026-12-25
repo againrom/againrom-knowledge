@@ -871,8 +871,8 @@ With the primary alone, the win counter therefore rises about two full ticks aft
 |---|---|---|---|---|
 | TRIG-EDITTRIG-117 | EN editor: the Trigger Manager dialog (resource 273) opens in the tool 0x8053 case (left click inferred) and edits the map's trigger array, condition list and action list in place; that Cancel undoes no Add or Delete is Medium. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
 | TRIG-EDITDEF-118 | EN editor Trigger Manager Add appends a copy of the dialog's working record with no id; the name edit handler writes the name up to its zero, and no handler read writes the tail after it or the span `+0x40`..`+0x7f`. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
-| TRIG-EDITVAL-119 | EN editor Trigger Manager accepts a name of up to 127 characters copied unbounded into the record's first 128 bytes, node ids only from the two node lists, one of six comparison codes per row, and the once flag. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
-| TRIG-EDITDEL-120 | EN editor Trigger Manager Delete closes the array slot of the selected trigger and, in the body read, changes no other trigger, node or list; later triggers move down one index; a node delete elsewhere does not touch triggers. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
+| TRIG-EDITVAL-119 | EN Trigger Manager copies up to 127 name characters and stores the raw item data for enabled condition rows. An unselected combo gives 0xffffffff under standard error behavior (Medium). | High / Medium | ● active (amended) | [EXP-0562](../experiments/EXP-0562-editor-triggers/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
+| TRIG-EDITDEL-120 | EN editor Trigger Manager Delete closes the array slot of the selected trigger and, in the body read, changes no other trigger, node or list; later triggers move down one index; a node delete elsewhere does not touch triggers. | High / Medium | ● active (amended) | [EXP-0562](../experiments/EXP-0562-editor-triggers/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### TRIG-EDITTRIG-117
 
@@ -913,7 +913,9 @@ Population: as `TRIG-EDITTRIG-117`; read whole: `OnInit` `L15786`, OK `L15783`, 
 
 **Confidence.** **High** for items 1, 2 (stored values) and 4 as read (instructions read, EN). **Medium** for item 3 (the `>>` and `X` buttons): five of the eight handlers were read by `grep` of stores and compares only. **Medium** for the result of an unselected combo (the control returns an error value; Windows behaviour, inferred), for the item 3 claim that no typed text reaches the record (the OK body was read for the stores; every other handler that could copy those strings was not searched for), and for the combo item sets (`r02` lists the comparison strings; the node combos are filled by `CB_ADDSTRING` calls in `OnInit`).
 
-**Unknown.** Which value the unselected condition combo stores; whether the running game accepts a comparison code on a disabled row (`ALM-TRIGREAD-233`).
+**Unknown.** Actual error return in the installed control and game acceptance of a comparison on a disabled row.
+
+**Amended.** EXP-0807. EN L15783 stores the raw 0x150 result for each enabled combo even for index -1. With standard combo error return this gives 0xffffffff (Medium, external control). Disabled rows explicitly store zero. The record copy requires a nonempty trigger array.
 
 ### TRIG-EDITDEL-120
 
@@ -925,7 +927,9 @@ Population: as `TRIG-EDITTRIG-117`; read in compressed form (the lines of `PUSH 
 
 **Confidence.** **High** for the slot move, count, combo line and cursor of item 1 and for item 2 as read (instructions read, EN). **Medium** that Delete changes no other trigger, node or list, because the exchange callees `L15573`, `L15799` and `L15752` are unread. **Medium** for item 3: the reload at selection change and the display of a condition id without a node are read from `OnInit`/`L15782`; whether the stale ids reach the file (the next OK or selection change stores the working record) follows from those bodies and was not traced end to end.
 
-**Unknown.** Whether the stale condition id is stored as 0 or the item data of a no-selection combo at the next OK; the exchange routine's behaviour at count 0; `L15573`, `L15799`, `L15752`.
+**Unknown.** Control return in play and behavior inside the exchange helpers.
+
+**Amended.** EXP-0807. For a surviving trigger the enabled row copies the item data result unchanged, hence 0xffffffff on a -1 error (Medium, TRIG-EDITVAL-119). When the trigger count is zero the copy is skipped.
 
 ## Script item parameter
 
@@ -1833,7 +1837,7 @@ Windows `q13-*`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TRIG-315 | ROM1, map load: the script binder walks structures in the order of the type-4 records; of two with one number the last wins. Those of an .ini and outposts are appended after the walk, outside its table. Order after a LOAD: not read. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| TRIG-315 | ROM1 binds the last structure with a number in list order. SAVE and LOAD preserve list order. Rebinding keeps the winner for unchanged keys and membership (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### TRIG-315
 
@@ -1845,13 +1849,15 @@ Windows `q1-*` of `evidence/windows.tsv`.
 - **Binder.** `R0067` is called later in the same load (`L00959`). It takes the head of that list, steps by the link to the next, finds or makes the key `+8` in its table and writes the object over what stood there.
 - **Result.** The walk is the order of the records. At the load of the map, of several records with one number the last wins. Shops and Buildings share the list and the rule.
 - **Later entries.** They are appended after the walk (`L25092` to `L25093`) and do not enter that table at a map load. The outposts the binder makes itself (`L17016`), those of a multiplayer map (`R1603`) and structures of a mission `.ini` (`L17018`) go to the same end after the records of the map.
-- **LOAD.** The restore of a SAVE calls the binder too (`L01841`), over the list the SAVE gives back. The order of the restored list was not read, so which of two equal numbers wins after a LOAD is Unknown; structures added after the map load can be among them.
+- **LOAD.** The restore of a SAVE calls the binder too (`L01841`), over the list the SAVE gives back. Structures added after the map load can be among them.
 
 **Confidence.** High for the order, the end and the overwrite. Medium that nothing takes a structure out of the list between the two calls: the routines between them were read for calls on this list only.
 
 **Unknown.** Whether a shipped map holds two structures with one number.
 
 **Amends.** `TRIG-309`: the order inside the list of structures.
+
+**Amended.** EXP-0807. High for list order through R1591. STORE follows next links from the head, LOAD appends in file order. Medium for rebinding with preserved numbers. The same last duplicate wins unless the list or keys changed. A later appended duplicate can enter the new walk.
 
 ## Unread routines at L02478 to L15278 (EXP-0787)
 
@@ -2023,7 +2029,7 @@ Windows `q9-*`; censuses `q9-callers-*`, `q9-abs-tables`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TRIG-403 | ROM1 LOAD: the script's number tables are made anew; a dead unit is still found in the list of dead. For a name that is gone the condition or instant is left out and later conditions move up a slot, off their saved values (Medium). | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+| TRIG-403 | ROM1 LOAD: the script's number tables are made anew; a dead unit is still found in the list of dead. For a name that is gone the condition or instant is left out and later conditions move up a slot, off their saved values (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### TRIG-403
 
@@ -2040,9 +2046,11 @@ Windows `q5-*` of `evidence/windows.tsv`.
 
 **Confidence.** High for the tables, their sources, the lookups and the left out record. Medium for the shifted slots in play: composed from the claims named, no save with such a miss was found or made.
 
-**Unknown.** Whether a shipped map can lose a name in play. Run: `rom.exe`, a map whose script names a human player's group; empty the group, save, LOAD; compare the slots of the later conditions before and after.
+**Unknown.** A shipped transition of the named group itself to human control before SAVE. See Q12.
 
 **Extends.** `TRIG-BIND-010`, `TRIG-BINDORDER-101`, `SAV-711`, `TRIG-276`, `TRIG-SAVE-008`, `TRIG-FIRE-007`, `TRIG-384`.
+
+**Amended.** EXP-0807. No group transfer by the join in R0064. It moves the actor into a fresh group. TRIG-151 and AI-633 leave no authored owner-1 example in the 169 scripted pairs per campaign root.
 
 ## Fixed record operations
 

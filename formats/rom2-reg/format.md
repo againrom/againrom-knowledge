@@ -387,6 +387,10 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 - Second game EN: with no registry values the first start runs on values set in the program: GameSpeed 4, FormationMode 1, WimpyMode 0, AutoCasting 0x19, three volumes -700, MusicEnabled 1, picture options on. A missing value keeps its start value (R2-ENGINE-6971, High / Medium).
 - Second game units.reg, objects.reg and structures.reg (the same files in EN and RU): every time list is as long as its picture list. One object, 7, names pictures past its phase number; its picture file is one of seven that the archive lacks (R2-ASSET-680, High).
 - Second game (EN; RU in part) units, objects, structures: time and picture lists are read side by side to the end of the shorter; the phase number is not asked. A unit's inherited idle pictures are read from the wrong key (R2-ENGINE-7036, High).
+- Second game: the pointer's step runs the music, so a missing next tune ends the program in the game loop (no outer catcher: Medium); inside a window message a box comes and the program goes on (R2-ENGINE-7146, R2-ENGINE-6914, High / Medium).
+- Second game: choosing units by a digit key or a portrait gives no voice; all 13 gesture calls of the order and selection code stand behind the speaker picker (R2-ENGINE-720, High / Medium).
+- Second game: `BaseDir` of win.ini is read into the server's state and used by nothing (EN; an indirect use Medium) (R2-ENGINE-6125, High / Medium).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
 
 - ROM2 EN registry row wrappers pass two strings and a table to L2.22009. Of the four here only L2.26020 supplies the member at +0x20. (R2-ENGINE-6124)
 
@@ -395,3 +399,5 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 - ROM2 EN registry cleanup: one path releases both buffers unconditionally before the exception call, another checks each pointer separately. (R2-ENGINE-7061)
 
 - ROM2 EN three script lookups choose a bucket with the key shifted right four bits, then compare the entire key at node +8. (R2-ENGINE-6035)
+
+Per edition 100 installed type-3 cells select five of the seven missing files outside the copied rectangle. No copied cell selects any of the seven (R2-ENGINE-5587). Other effect producers remain Unknown. (R2-ASSET-680)

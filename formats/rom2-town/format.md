@@ -1268,10 +1268,9 @@ only at the next fill while town 3 is current (`R2-ENGINE-473`, Medium).
 A sold item stays through entries and leaves until the next fill
 (`R2-ENGINE-474`, High / Medium for EN bodies; the RU entry, leave, tick
 and pending-refill bodies equal EN after masking hexadecimal numbers of five or more digits, and the RU fill
-has the same three callers: `R2-ENGINE-1383`, High / Medium). A SAVE and
-a load through the load entry do not keep the stock; the `.text` references
-to the static shop owner are four per root and the alternate owner
-serializer `L2.01660` is unclosed (`R2-SESSION-187`, High / Medium). Whether a New Game after an earlier game in the same process
+has the same three callers: `R2-ENGINE-1383`, High / Medium). A load through the load entry redraws stock at the town refill.
+The static shop owner has four `.text` references per root. Its presence in the
+saved graph remains Unknown (R2-SESSION-187). EN `L2.01660` serializes Pointer (R2-ENGINE-2757). Whether a New Game after an earlier game in the same process
 shows the earlier stock is Unknown (`R2-SESSION-188`). EN and RU agree in
 the bodies read in both roots (`R2-ENGINE-475`, High / Unknown).
 
@@ -2038,6 +2037,9 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game (EN): a full deal table takes an item only beside one of the same item word and source without flag 0x20; effects and price are not compared. A worn item is refused beside the hero's own equal one (in play: Medium) (R2-ENGINE-7006, High / Medium).
 - Second game (EN = RU) shop page: ground, shelf, heroes' row, deal table, keeper, buttons, painted so. Arrows come after the goods and beside them. Only the buttons lie over another part: 16 columns of the keeper's (repaints of one part: Medium) (R2-ENGINE-7032, High / Medium).
 - Second game (EN = RU) shop: Buy and Sell take a thing out of the table by the thing itself, not by kind or name. The search would pay for a thing it does not find, but both take each thing from the same list they search, so it is always there (R2-ENGINE-7034, High).
+- Second game: an empty line sent from the server page adds no row to the chat of a client (R2-ENGINE-6983, High).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
+- Second game: the generator's detail page shows the `default` pointer on opening and after its first painting (R2-ENGINE-289, High).
 
 - ROM2 EN diplomacy constructs an empty 20-byte row container. Each entry takes four bytes. (R2-ENGINE-6981)
 
@@ -2056,3 +2058,9 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - ROM2 EN three shop deleting wrappers run the type end before testing flag bit 0 for release of the receiver. (R2-ENGINE-6381)
 
 - ROM2 EN wrapper L2.18632 forwards three arguments through +0x6c to the shop path that first searches for the customer. (R2-ENGINE-5971)
+
+EN the gate opens the map without a place count. Skip with +12c zero and clearing the map bit on close do not establish a return without travel. (R2-ENGINE-5738)
+
+EN the +0x6c transfer in L2.01660 belongs to Pointer (R2-ENGINE-2757). Membership of the static shop owner in the saved graph remains Unknown. (R2-SESSION-157, R2-SESSION-187)
+
+EN selector 4 opens no school in the three square handlers. Kaarg uses a dialogue branch (R2-ENGINE-234, R2-ENGINE-241). (R2-SESSION-216)

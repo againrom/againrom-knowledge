@@ -341,8 +341,8 @@ the identifier (R2-ENGINE-2060; R2-ENGINE-267 states the same join). EN also shi
 In the data, the inventory picture of an identifier is `graphics.res` `inventory/<name>.16a`, with the name formatted from the identifier: material
 (2 digits), kind (2 digits), class (1 digit) and row (2 digits), except that kind 14 uses material, kind and the low byte (3 digits). The
 491 identifiers name the 491 members one to one, byte-equal in EN and RU (R2-ASSET-422). The EN name routine reads the identifier alone
-(R2-ENGINE-2061, High for that routine); that every call site follows it (Medium) and that the program appends `.16a` and the folder as
-the data match does (not traced) are open (R2-ENGINE-2061, R2-ENGINE-2062).
+(R2-ENGINE-2061, High). Six direct EN sites, including the shop loader (R2-ENGINE-2062), join the inventory prefix and `.16a` suffix (High).
+Coverage of all displayed item pictures remains Medium because the scan excludes computed calls.
 
 A protection spell adds its magnitude to a protection word, `+0x102` to `+0x10c` (fire `+0x104` through astral `+0x10c`), on any unit, with no class test. The Human recompute, which the Human class and the class of the vtable  x L2.06391 run as slot `+0x58`, rebuilds each resistance word from Spirit/2, adds the protection word to it through the modifier fold and then clamps it to 0..min(Spirit/2 + 70, 100). The Unit class (non-humanoid monsters, Medium) runs a slot `+0x58` that writes neither, so on the paths read its resistance words do not change (Medium: the readers of +0x102 to +0x10c were not censused; R2-ENGINE-2234, High / Medium; RU, EN for the fold and the add).
 
@@ -519,3 +519,13 @@ candidate, copied by the base copy, and still takes the [min, max] price test (R
 
 - Second game: in the text tables of the rules a row is numbered by its place among the lines not passed over; Materials and Shapes have room for 16 and 7 rows and a longer file runs past it; the column titles are saved in data.bin, and only those of Humans are used afterwards (R2-ASSET-620, High / Medium).
 - Second game EN: an item number without a record is read as 3 bytes; only a counted piece in a list with no extra byte is that long, else the next item starts inside it (what shows: Medium). A shop drops the piece; a card has empty text (R2-ENGINE-6972, High / Medium).
+
+Equipment class comes from ID bits 5..7. EN L2.01054 tests material in descriptor word +0x1c + 2 times class. The seven raw mask offsets 0 through 12 by twos match the data. Direct loader provenance remains Unknown. (R2-ASSET-297, R2-ASSET-420)
+
+Orc_Sword.4 and Orc_Sword.5 both start with manaMax 0 in EN and RU. Neither can pay the Teleport cost of 60 at that maximum. (R2-ASSET-293)
+
+Six of eleven direct EN calls to L2.03708 build `graphics/inventory/<name>.16a`. Kind 14 changes the name, with the same directory and suffix as other kinds at these sites. (R2-ASSET-422)
+
+The EN item lookup reads the ID map built from BIN and TXT (R2-ENGINE-2060). Neither mapped client contains a literal itemname.pat in ASCII or UTF-16LE. Constructed paths remain Unknown. (R2-ASSET-423)
+
+Every type-8 item ID matches itemname.bin. There are zero misses among 139 EN and 327 RU occurrences. (R2-ASSET-254, R2-ASSET-419)

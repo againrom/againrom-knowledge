@@ -544,5 +544,7 @@ relative dwords or EN `Scenario.dll` calls (completeness Medium) (R2-ENGINE-5251
 
 - Second game: a tune missing in `music.res` raises a file exception; in a window message that gives a box without text, cuts the page's opening short, and the program goes on (both: Medium); in the step of the game loop it ends. A missing effect is silent and tried at each play (R2-ENGINE-6914, High / Medium).
 - Second game EN sound page: a moved volume counts at once, even mid-drag; stopped music takes it at its next start. Ok and Escape keep volumes, random mark and a melody started by Play, not one only marked. Only Ok stores the Acknowledgments box (R2-ENGINE-6984, High / Medium, amending R2-ENGINE-572 and R2-ENGINE-720).
+- Second game: the pointer's step runs the music, so a missing next tune ends the program in the game loop (no outer catcher: Medium); inside a window message a box comes and the program goes on (R2-ENGINE-7146, R2-ENGINE-6914, High / Medium).
+- Second game: choosing units by a digit key or a portrait gives no voice; all 13 gesture calls of the order and selection code stand behind the speaker picker (R2-ENGINE-720, High / Medium).
 
 - ROM2 EN music list entries occupy four bytes and the list count is read at player +0x48. (R2-ENGINE-6984)

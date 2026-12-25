@@ -533,7 +533,7 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 - No record carries its total length: the kind byte fixes it, 1 to 45 bytes, or names a record that counts its own list. An unknown kind is taken as one byte, and the next bytes are read as the next record. The table of kinds is in the
   claim. (ANIM-610, High)
 - Text record: one length byte. 255 characters arrive whole; of 256 + k characters the first k + 1 arrive without an end mark. The longest typed chat line is Unknown. (ANIM-609)
-- Order record: 253 units at most; marked units past the first 253 in the selection table's walk get no order and no message appears (Medium that every sender sends one record).
+- Order record: 253 units at most; marked units past the first 253 in the selection table's walk get no order and no message appears (High for the 12 selection senders, at most one record per invocation).
   (AI-FANOUT-064, AI-1676)
 - Item list record: 7 bytes or more per item in a field of 16384 bytes, with no test of the length on either side. With a count word of 0 the reader takes no item bytes. That play reaches the end is Unknown. (ITEM-398)
 - State record of a unit: [state projector](../anim/state-projector.md). (UNIT-802)

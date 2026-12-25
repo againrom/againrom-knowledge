@@ -99,7 +99,7 @@ re-marked by the head serializer `R0950`). A consumer reproducing contention mus
 Position is `*(actor+0x10)`, Mover is `*(actor+0x154)` and the order block is
 `*(actor+0x158)`. Centred means both Position fractions are `0x80`; it does
 not mean the turn flag is clear. Motion state and order progress are separate.
-— MOVE-125, MOVE-126, AI-417
+— MOVE-125, MOVE-126, AI-417. An exact zero after the Human modifier fold survives the byte copy. Ordinary inputs producing it remain Unknown.
 
 | Owner and field | Width | Meaning |
 |---|---|---|
@@ -323,7 +323,7 @@ is at `L00117`. — MOVE-149
 
 The relocation of a type 0x1a cell record needs a free footprint at the target. It releases the old cells' occupancy
 slots, stores the target cell with a centred sub-cell and takes the slots of the new cells. The cell-record hash is the
-only registry these bodies change (Medium for others in unread callees). — UNIT-374
+only registry these bodies change (Medium for others in unread callees). — UNIT-374. With normal occupancy bits even one overlapping cell blocks relocation before release.
 
 At the cell centre the step clears its stride counters, releases the claim of the old cell and empties the dynamic route list; the
 executor clears the order's progress. When the unit does not yet face the next cell, the step start only turns it: the next cell, the
@@ -583,7 +583,7 @@ At a cast release the stored target `actor+0x5c` is passed as is; the prelude of
 
 After the kind-0x1a relocation the call `R0059(actor, 0, -1)` (the arguments as MOVE-129 reads the caller) walks the player list, recursing per accepted player (the walk SAV-1390 reads), and returns 0 at its only return; its own stores reach its frame and the record `L00126`; the relocation does not test it, and the unit ends on the payload's destination cell when both footprint checks pass (MOVE-304, High / Medium; amends MOVE-129).
 
-The wait verdict `R0402` is nonzero only for an actor of footprint side 1 whose Player word `+0x28` is 0 (a participant made by the factory or a map-authored 0, AI-633 Medium) and whose `Mover+0x80` is not the cell, before a centred occupant with pending 1 or 4 or an off-centre listed actor leaving the cell; its fallback list is the bit-5 cells with a record of the 3x3 block at the cell, centre first; a refused walk waits for the Move reissue: the group pass runs once per 16 counter values (AI-1092); the actor's AI call is at its slot in that pass (AI-1114); both Medium (MOVE-305, Medium; amends MOVE-132).
+The wait verdict `R0402` is nonzero only for an actor of footprint side 1 whose Player word `+0x28` is 0 (a participant made by the factory or a map-authored 0, AI-633 Medium) and whose `Mover+0x80` is not the cell, before a centred occupant with pending 1 or 4 or an off-centre listed actor leaving the cell; its fallback list is the bit-5 cells with a record of the 3x3 block at the cell, centre first; a refused walk waits for the Move reissue: the group pass runs once per 16 counter values (AI-1092); the actor's AI call is at its slot in that pass (AI-1114); both Medium (MOVE-305, Medium; amends MOVE-132). With the arrival latch clear the group arm reissues without counting waits.
 
 The install `R0005` (progress 1, `ord+0x15` 0, action 3, `actor+0x5c` from `ord+0x0c`, no phase store) has one rel32 site, in `R0004`, whose one site is the executor tail; a cycle in progress reaches it, on the paths found, only with a nonzero entry `mover+0x98`, as after a LOAD (AI-1303, Medium).
 
@@ -617,9 +617,9 @@ at sub-ticks 5 to 7 of missions 10, 60 and 151 (MOVE-437).
 
 ## A wide unit placed on a taken cell (first game)
 
-The occupy walks the n by n cells row by row and ends at the first taken one. The cells before it keep the unit and the occupy undoes nothing; what its callers do on the refusal was not read. The next cell crossing or the removal
+The occupy walks the n by n cells row by row and ends at the first taken one. The cells before it keep the unit and the occupy undoes nothing. The next cell crossing or the removal
 walks the same order, clears each slot without comparing the holder, and ends at the first empty slot. It therefore also clears the slot of the unit that held the taken cell.
-(UNIT-740, High / Medium)
+(UNIT-740, High / Medium). None of the six direct call sites rolls back the occupied prefix.
 
 - Between the area pass and the actor walk of a sub-tick nothing touches a unit's health or place (MOVE-473, High).
 - One slot of a unit runs its attached effects, tests health, runs the order (a step moves the unit there), then one arm: a blow or a cast. A fallen unit gets no order;
@@ -629,3 +629,7 @@ walks the same order, clears each slot without comparing the holder, and ends at
 ## Unread routines of the client, seventh part (first game)
 
 - Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).
+
+A reservation alone does not reset layered cost. Two admitted steps reading one cell before refresh would compound the shift (Medium). (MOVE-354)
+
+After a release stops early, the examined actor and effect callbacks do not directly retry it. Later cleanup remains open. (MOVE-355)

@@ -1878,5 +1878,19 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 - Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).
 - Second game: in the 142 installed maps no two units, buildings, checks or actions share a number and no group has two owners, so "the last wins" decides nothing. Unit numbers over 10,000 aside, one is missing: a check in map 42 (R2-ASSET-681, High).
 - Second game (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 trigger conditions, in campaign maps only. 48 ask for nearness and stay false with nobody there; three ask for distance and come true (maps 21, 63, 85; in play: Medium) (R2-ASSET-682, High / Medium).
+- Second game: of two buildings that overlap the second holds only its cells before the first common one; the end of the second frees cells of the first too (in play: Medium) (R2-ENGINE-7141, R2-ENGINE-2287, High / Medium).
+- Second game: notice 0x92 with code 1 adds a text line and plays no sound or voice (EN) (R2-ENGINE-2316, High).
+- Second game: over a signpost the pointer is the `town` picture with exactly one hero chosen, `select` with nothing, with several units or with another unit (EN) (R2-ENGINE-606, High).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
 
 - ROM2 EN item generator comparator orders signed prices at +0x1c ascending and returns zero on a tie. Use in play remains unconfirmed. (R2-ENGINE-6094)
+
+EN placement writes unit +4, +6, +0xa and structure +4, +6, +0xa, +0x102. Sack +0x48 starts at zero. The amount after OK remains Unknown. (R2-ASSET-257)
+
+EN editor command 0x8064 sets L2.07295 around L2.26344, choosing terrain output. Command 0xe104 calls L2.26344 directly. Its identification as ordinary Save As is Medium. (R2-ASSET-232)
+
+EN editor loads the type-0 group mask into map +0x94. The argument-zero pre-save transform clears tile bit 0x4000 and leaves that header field intact. (R2-ASSET-233)
+
+EN type-6 bit index 4 (0x10) also suppresses equal non-default health overrides after construction. The mask 4 feeding actor +0x198 comes from file +0x10. Mask 4 of file +0x0c remains unresolved. (R2-ASSET-314)
+
+Every type-8 item ID matches itemname.bin. There are zero misses among 139 EN and 327 RU occurrences. (R2-ASSET-254, R2-ASSET-419)

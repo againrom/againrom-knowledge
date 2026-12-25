@@ -141,7 +141,7 @@ bytes as an aim cell. Shield's cell sender meets picture 44's Homing 1, so
 its cell bytes are read as a unit ID. A 0x8b of a picture with no row reads
 the registry slot without a bound or null test: a null slot below the array
 count, past the array for picture 64 unless the array is larger; the count
-was not measured. — MAGIC-288
+was not measured. — MAGIC-288. An unmatched nonzero Shield ID produces no caster mark on the first projectile pass.
 
 Odd pictures come only from Fire Ball's blast (13, 22 segments) and the
 staged arm of spells 4, 9 and 21 (17, 27, 51; 16, 18, 16 segments). The

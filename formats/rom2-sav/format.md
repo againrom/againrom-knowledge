@@ -173,9 +173,9 @@ is Unknown. — R2-ENGINE-1215
 
 By a reference scan of `allods2.exe` in both roots (direct call, jump and
 address forms; Medium), the placement, the removal and the refresh have no
-caller outside the terrain code; whether LOAD reaches a caller of the ground
-place, the footprint pass or the building init is Unknown beyond the load
-bodies of R2-ENGINE-1221 and R2-ENGINE-1222. — R2-ENGINE-1216
+caller outside the terrain code; the makers of a unit reach none of them by direct calls
+(EN); whether a building made at LOAD does is Unknown. — R2-ENGINE-1221,
+R2-ENGINE-1222, R2-ENGINE-1216
 
 The EN load calls the Players reader (the unit records, Medium), then the
 Buildings reader, then makes a new terrain object and reads the per-cell
@@ -895,11 +895,10 @@ loaded from the page. The load page lists `game9998.sav` and `game9999.sav`;
 the save page does not (Medium: the name compare is an unread call).
 — R2-SESSION-179, R2-ENGINE-438, R2-ENGINE-439
 
-The save page's first row is `<<< Empty Slot >>>`. Saving there writes
-`gameNNNN.sav`, four digits, with the smallest number not used by a listed
-file (Medium: the sort comparator is unread). Saving over a listed row, or
-typing a name equal to a listed label (the compare rule is unread), rewrites
-that row's file with no confirmation. In application mode 2 the save driver
+The save page's first row is `<<< Empty Slot >>>`. For distinct nonnegative slot numbers it uses
+the smallest unused number. A duplicate or negative number can cause a collision
+(R2-ENGINE-6802). A matching label takes precedence over the selected row.
+The first byte-for-byte match wins (R2-ENGINE-5351). In application mode 2 the save driver
 appends the typed label after the blob (Medium); in other modes the name
 travels in a type-7 record and no label is appended. The save page runs in
 any mode. Delete asks for confirmation and removes the file. The main menu
@@ -910,7 +909,9 @@ In EN F2 and message 0x41a do not open the save page while the failure report
 of a mission stands. Load Game and Escape lead to the load page. Cancel
 there leads to the main menu, because a defeat stores 255 as the number of the
 last event. So a lost mission is offered no save (Medium: one run tried F2, one
-click and Escape).
+click and Escape). If a script event still waited at the defeat, Cancel gives the
+lost mission back; a save from there was not read (Medium that a shipped map does
+it).
 — R2-ENGINE-6200
 
 Over the immediate stores of the displacement in the EN and RU `.text` (22
@@ -1214,8 +1215,8 @@ load page) does not keep the stock. In a town the load entry sends shop
 refill 0x3f before the town entry, so all four categories are drawn again
 from the restored current location's restored record; in a mission the next
 town arrival draws. The `.text` references to the static shop owner are
-four per root; the alternate owner serializer `L2.01660` transfers `+0x6c`
-and is unclosed. The shop vtable's slots 2..4 are no-op stubs, read as
+four per root. EN `L2.01660` transfers `+0x6c` for Pointer (R2-ENGINE-2757).
+Whether the static shop owner is saved remains Unknown. The shop vtable's slots 2..4 are no-op stubs, read as
 serialize slots by analogy to the owner table, so no SAV byte is expected to
 hold the lists (`R2-SESSION-187`, High for the load order, Medium for the
 absence). Callers of the session load that bypass the load entry were not
@@ -1423,8 +1424,7 @@ object, separately from archive indices. Later placement remains Unknown.
 A present book at Unit gate +0x140 has DWORD +0x18, DWORD size n and references
 for slots 1..n-1; slot 0 is omitted. Each new Spell payload is nine bytes:
 u8 ID, u8 range, u8 defensive, u16 cost and u32 self key. LOAD rebuilds the
-row pointer from ID. Damage/duration are outside this payload. Book DWORD
-+0x18 and later cache precedence remain Unknown. — R2-ENGINE-602
+row pointer from ID. Damage/duration are outside this payload. Book DWORD +0x18 is a note of the last index asked for; later cache precedence remains Unknown. — R2-ENGINE-602
 
 | Player-1 saves | Book | Size | Nonnull book IDs |
 |---|---|---:|---|
@@ -1540,7 +1540,7 @@ The inn's addition producer gives an actor for a low word outside 21..30 a
 new key, sends it with mask -1 (field 0x80, so the client object gets
 +0x1dc = WORD+0x14c, Medium), then releases the key and deletes the actor
 before it returns. No read body sends the delete message 0x6a for it; the
-client object's removal is Unknown; while it is present, a later unit with
+client object goes when the Inn is left; while it is present, a later unit with
 the released key updates it instead of creating one. Party members carry their speaker number in the same
 WORD+0x14c (Medium). — R2-ENGINE-1229, R2-ENGINE-1230, R2-ENGINE-1232
 
@@ -3005,7 +3005,7 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: the 24-byte attack block uses 22 bytes: Human +0xbc and +0x12a and Weapon +0x6c, +0x6d are spare; a save holds leftover memory there (Medium), and nothing was found to use it except raw copies (R2-ENGINE-6147, High / Medium, amending R2-ENGINE-210).
 - Second game: a stopped unit keeps in its movement block the last goal +0x74, destination +0x76, counts +0x78 and +0x09, step direction +0xae and claimed cell +0x80; +0xa8, +0xaa, +0xac and +0x7c are 0. The prepared byte is command block +8, with 54 stores found; the walk itself stores 0xa when the unit at its goal has to turn (EN) (R2-ENGINE-6148, High / Medium, amending R2-ENGINE-1924, R2-ENGINE-3080).
 - Second game: a numbered group is a bit of client unit +0x88. After a won campaign mission the party units (bit 0 of +0x1b8 as the party: Medium) stay with their numbers, and the town file lists their ids; after a loss or at the main menu the numbers are gone. Ctrl+digit takes a unit's other number away (R2-ENGINE-6149, High / Medium, amending R2-SESSION-577, R2-ENGINE-3087, R2-ENGINE-6021).
-- Second game: units and structures of the map have id 0x6000 + their number; heroes, hired and later made units and every ground sack, of the map too, get the lowest free id from 1; items and effects were not traced; the units and structures of 14 original mission saves agree (R2-ENGINE-6150, High / Medium, amending R2-ENGINE-950, R2-ENGINE-857).
+- Second game: units and structures of the map have id 0x6000 + their number; heroes, hired and later made units and every ground sack, of the map too, get the lowest free id from 1; items and effects get no number of their own, 0 when made and unset memory when copied (Medium); the units and structures of 14 original mission saves agree (R2-ENGINE-6150, High / Medium, amending R2-ENGINE-950, R2-ENGINE-857).
 - Second game: all three constructors of a ground sack take the lowest free id for +4 and leave +8 unset; LOAD writes the saved id over it and marks it used; the one sack in 25 original saves holds id 7 and items with id 0 (R2-ENGINE-6151, High / Medium, amending R2-ENGINE-5227).
 - Second game: at a mission start the actor list holds the map's units in file order, then the party in the order of its player's unit list: the order of joining, or after a LOAD the order by group and member. After LOAD the order is by player, then by group, then by member; that the party's player is the first is Medium (R2-ENGINE-6234, High / Medium, amending R2-ENGINE-2176).
 - Second game: the victory routine stores no command or movement byte of a kept member. The town save carries his cast or step under way in command `+9`; the unit's own action words are cleared (R2-ENGINE-6253, High / Medium).
@@ -3071,7 +3071,33 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game (EN): the program's window keeps the label and the file name of the save last chosen, 256 bytes each, both empty at the start; no copy tests a length (a longer label in play: not reached, Medium) (R2-ENGINE-7012, High / Medium).
 - Second game EN: a LOAD does not enter a map's Inns in the quest table (High). In a fresh program that loads a hosted save, no bring, escort or unit quest could then be met at an Inn (Medium: that such a save loads was not followed; no run) (R2-ENGINE-7031, High / Medium).
 - Second game EN LOAD, damaged client part, opened after the world is in: a wrong signature, or a number or list key of another kind, ends the program (Medium: no catcher); a cut is not tested; no battle mark counts as a mission (R2-ENGINE-7039, High / Medium).
+- Second game, network play: a sight bit that a unit or a sack gains sends the update saved for that player and clears it; a lost bit sends nothing; the campaign does not compare the bits (R2-ENGINE-7140, R2-ENGINE-951, R2-ENGINE-952, High).
+- Second game: book +0x18 is a note of the last index asked for; of the book's routines only the copy and the save read it, so a wrong value changes no spell (no outside reader: Medium) (R2-ENGINE-602, High / Medium).
+- Second game: no server record replaces the key that the client gave a structure from the map (EN; a unit record with a structure's number: Medium) (R2-ENGINE-857, High / Medium).
+- Second game: making a unit at LOAD writes no cell of the map; the direct calls of the three makers reach no cell writer (EN; calls through slots Medium) (R2-ENGINE-1216, R2-ENGINE-1222, High / Medium).
+- Second game: the reader of a `data.bin` row fills the number list from element 0 on; a table's row 0 stays unread (R2-ENGINE-1013, High).
+- Second game: a campaign victory writes no movement word of a hero inside a shop or inn; a network game puts him back on the map and writes them (R2-ENGINE-7144, R2-ENGINE-6253, High).
+- Second game: a talk takes the first unit with the speaker's number in the client's table; an Inn's NPCs are deleted when the Inn is left (R2-ENGINE-7145, R2-ENGINE-1230, R2-ENGINE-1232, High / Medium).
+- Second game: Retreat Mode has the choices 0 "Never", 1 "Low Health", 2 "Medium Health"; the mission entry sends the value held before the LOAD and stores the saved one after that (R2-ENGINE-2022, High / Medium).
+- Second game: notice 0x92 with code 1 adds a text line and plays no sound or voice (EN) (R2-ENGINE-2316, High).
+- Second game (EN; RU but the client record arm): a turn sends one record with the final heading and the number of steps; the client eases the picture, and a spell keeps the direction reached (R2-ENGINE-7151, R2-ENGINE-929, High).
 
 - ROM2 EN archive arrays: two handlers transfer a count followed by one block, with four bytes or one byte per entry according to the handler. (R2-SESSION-1123)
 
 - ROM2 EN list method L2.05978 transfers a count and one dword per node. The read arm appends at the tail using 12-byte nodes. (R2-SESSION-995)
+
+EN L2.14603 reads book +0x18 and L2.26486 copies it. Getter L2.04377 cannot generate either positive outlier from these book sizes. The first writer and survival across live resave remain Unknown. (R2-SESSION-237, R2-SESSION-318)
+
+EN LOAD of a new Player record follows class +0xc to L2.00193 and constructor R2.0079. Store L2.01039 clears +0xa78 before deserialization. Existing references reuse their object. (R2-SESSION-135)
+
+Missions 10, 20 and 30 in both editions have 29, 41 and 124 type-6 entries, and none has owner 1 (High). Identifying the hero's player as owner 1 by campaign numbering is Medium. On that premise no placement passes as that player. Later spawns are outside the count. (R2-SESSION-360)
+
+The EN server constructor zeros all eleven saved header dwords and the 400-byte trailer. Later draw-dependent writes remain Unknown. (R2-SESSION-284, R2-SESSION-664)
+
+EN nonnumeric game*.sav names can enter the signed sort after the normal file filters. The new slot is the first index differing from its sorted value, else last + 1, or zero for an empty list. With `game0000.sav` and `game000-.sav` the Empty Slot is named `game0000.sav` again. Saving there with a new label would replace that file (Medium, inferred from code without a run, R2-ENGINE-6802 and R2-ENGINE-5351). (R2-SESSION-179)
+
+In EN the building, sack and caster update loops each end traversal at a null element. Later elements wait even if the iterator has another node. (R2-SESSION-996)
+
+RU command +0xb4 is rebuilt as a list. Slot +8 restores the encoded count of 16-bit values in order at node +8. List +0xc counts them. Constructor argument 10 is the allocation step. (R2-SESSION-314, R2-SESSION-325)
+
+EN the +0x6c transfer in L2.01660 belongs to Pointer (R2-ENGINE-2757). Membership of the static shop owner in the saved graph remains Unknown. (R2-SESSION-157, R2-SESSION-187)

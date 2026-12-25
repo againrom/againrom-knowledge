@@ -2739,7 +2739,7 @@ facing away; log the claim plane and both positions per sub-tick.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-373 | No test ends a ROM1 book cast's hold on the Spell in +0x64: after the release the tick clears it only with a nonzero item +0x68; it stays past recovery until a cast install, a mage's weapon cast or the cut R1380 (others: Medium). | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
-| UNIT-374 | A ROM1 actor arriving centred on a cell whose record has type 0x1a moves to the record's target cell when its footprint is free there; only the cell occupancy records change slots in the bodies read (no other registry: Medium). | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+| UNIT-374 | A ROM1 actor arriving centred on a cell whose record has type 0x1a moves to the record's target cell when its footprint is free there; only the cell occupancy records change slots in the bodies read (no other registry: Medium). | High / Medium | ● active (amended) | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | UNIT-375 | A ROM1 dead record below stage 5 with health under -10000 never advances: the stage routine returns at once; its own path writes -10001 only with stage 5; that the client keeps drawing its corpse or bone frame is Medium. | High / Medium / Unknown | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
 | UNIT-376 | A saved ROM1 Building's +0x46 is a word no code found sets (nonzero in 62 of 601 records), +0x48 is scanRange, read only by the serializer (Medium), +0x60/+0x61 size, +0x64/+0x68 masks; subclasses change tick, Serialize and one test. | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
 
@@ -2796,9 +2796,11 @@ Listings `evidence/nav/r1-rom1/q8-arrival.txt`, `q8-lookup.txt`, `evidence/nav/r
 **Confidence.** High for the order of steps and the stores. Medium for the absence of another registry: `R0059` and the
 claim routine `R0046` were not read whole. Medium that 0x1a is the map's relocation operation 26 (`MOVE-149`).
 
-**Unknown.** Whether an actor of a size above 1 can pass both tests when old and new footprints overlap.
+**Unknown.** Damage to the dynamic plane could remove this veto.
 
 **Amends.** None. **Extends.** `MOVE-149`, `MOVE-156`.
+
+**Amended.** EXP-0807. High with intact plane bits. Before release, R0048 rejects any target cell sharing a mask bit. For domains 1, 2 and 3, R0471 sets masks 0x41, 0x44 and 0x82. At R0453 the occupied ground slot sets dynamic bit 0x40 and air sets 0x80. Even one shared cell blocks a size-two shift.
 
 ### UNIT-375
 
@@ -3845,7 +3847,7 @@ not see computed addresses, and the writers of `Building+0x14` were not searched
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-637 | EN run, targets and barred cells written in memory: a 2x2 troll left a written victim it could not get to and was back on the unit beside it within 13 sub-ticks; with no unit in reach it kept its victim and stood for 650 sub-ticks. | Medium | ✔ promoted | [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
+| UNIT-637 | EN run, targets and barred cells written in memory: a 2x2 troll left a written victim it could not get to and was back on the unit beside it within 13 sub-ticks; with no unit in reach it kept its victim and stood for 650 sub-ticks. | Medium | ✔ promoted (amended) | [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### UNIT-637
 
@@ -3872,10 +3874,11 @@ EN `rom.exe`, mission 121, run by `tools/origrun`; launches 2 and 4. Table `evid
 and troll, order target, plane bytes), and one map was used. No reachable, distant victim was written as a control. The
 alternatives of the question, dropping the order and walking away, were not seen.
 
-**Unknown.** Which rule decides between keeping an unreached victim and taking another. A victim closed in by units
-alone, with no written cell. A wait longer than 650 sub-ticks.
+**Unknown.** Candidate order at first refusal, a victim surrounded by units alone and waits beyond 650 sub-ticks.
 
 **Extends.** `AI-864`, `UNIT-625`, `TERR-PASS-073`.
+
+**Amended.** EXP-0807. Reach alone is insufficient. R0004 keeps candidates within the running distance cutoff before filtering, then picks by facing before the footprint test (AI-327, AI-360). Medium for this mechanism in the run.
 
 ## Structure victims and the life of a body (EXP-0759)
 
@@ -4515,7 +4518,7 @@ the join.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-740 | ROM1 wide unit placed on a taken cell: the cells before it in row order keep the unit; the taken cell and all later ones never get it. The occupy undoes nothing. The next cell crossing or removal clears them, up to the first empty slot. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| UNIT-740 | ROM1 wide unit placed on a taken cell: the cells before it in row order keep the unit; the taken cell and all later ones never get it. The occupy undoes nothing. The next cell crossing or removal clears them, up to the first empty slot. | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 | UNIT-741 | ROM1 `#summon hero <name>`: the creature of that name, else a Human in hero mode: class 0x21 or 0x22, for a mage 0x23 or 0x24, with his row's equipment. He belongs to the caller's Player and passes the end-of-mission cull. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
 
 ### UNIT-740
@@ -4530,9 +4533,11 @@ Windows `evidence/nav/r2-rom1/q7-*.txt`.
 
 **Confidence.** High for the order, the refusal and the releases. Medium for the stale pointer, a composition of read branches with no run.
 
-**Unknown.** What the six callers of `R0050` do on a 0 return was not read here; the "next crossing or removal" clearing holds where the unit stays at that position.
+**Unknown.** Later cleanup by callers farther up the stack.
 
 **Extends.** `AI-1298`, `MOVE-156`, `MOVE-088`, `MOVE-089`, `AI-387`.
+
+**Amended.** EXP-0807. High for local failure handling at all six direct call sites. R1145 and the tail at L07127 return the result. L07101, R0047 and R0039 continue without testing it. R1055 records failure and still runs its standing and notification calls. Zero sites directly undo the prefix.
 
 ### UNIT-741
 
@@ -5130,7 +5135,7 @@ Class routines read (the slot that gives the class, the registration at the star
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-881 | ROM1: at health 0 a map shop still sells and an outpost still sends out units: no health test stops them. A map inn has no use at any health; hiring is the town inn's. A map object is deleted only with the world (Medium: none other found). | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| UNIT-881 | ROM1: at health 0 a map shop still sells and an outpost still sends out units: no health test stops them. A map inn has no use at any health; hiring is the town inn's. A map object is deleted only with the world (Medium: none other found). | High / Medium | ● active (amended, branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
 
 ### UNIT-881
 
@@ -5145,9 +5150,11 @@ Windows `q8-*` of `evidence/windows.tsv`; census `q8-callers`.
 
 **Confidence.** High for the arms, the steps and the ends named. Medium that nothing else deletes a structure: a call through the class table is not in a census of direct calls. `SAV-1163` agrees, since destroyed structures stay in the saves.
 
-**Unknown.** Whether the client lets a player point at a destroyed shop. Run: `rom.exe`, a network map with a shop; destroy the shop, send a hero in, buy one thing, and read whether the shop page opens.
+**Unknown.** Whether a destroyed network shop still supplies that drawable hit. Q8 separates hit from send.
 
 **Extends.** `UNIT-547`, `SAV-1163`, `SAV-1370`, `UNIT-616`, `UNIT-STRUCTZERO-080`, `SHOP-213`.
+
+**Amended.** EXP-0807. Medium. For a visible usable shop hit the cursor and click path through R0218, R0219 and R0211 can issue 0x24 without a health check (UNIT-STRUCTHIT-138).
 
 ## Unread routines at L26095 to L26096 (EXP-0797)
 

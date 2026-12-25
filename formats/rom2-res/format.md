@@ -125,3 +125,5 @@ actual failed requests. — R2-ASSET-212
 
 - Second game: a loose file is opened without sharing and closed before its reader returns, except the current tune and a map refused for its mark, version or number of records, which stays open and shut to everybody until the program ends; a loose file held by another program counts as missing; that a refused map breaks the next map choice is Medium (R2-ENGINE-6731, High / Medium).
 - Second game: the data of an effect or voice is read whole at its first play and kept until its page closes or, for the common effect and voice tables, until the program ends; neither volume 0 nor switching the music off gives it back; each first play leaves 4096 bytes unfreed (R2-ENGINE-6733, High / Medium).
+- Second game: the pointer's step runs the music, so a missing next tune ends the program in the game loop (no outer catcher: Medium); inside a window message a box comes and the program goes on (R2-ENGINE-7146, R2-ENGINE-6914, High / Medium).
+- Second game: RU searches loose files in the same order as EN; it enters a missing disc folder into the list without an error (R2-ENGINE-6322, High / Medium).
