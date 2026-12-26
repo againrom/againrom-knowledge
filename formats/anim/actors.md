@@ -345,7 +345,7 @@ meets `+0xa0` nonzero is dropped, and a weapon change neither tests nor clears `
 the running clock and its Projectile. A bow changed for a melee weapon before tick 21 shows no arrow (Medium: delivery).
 In play a drag is refused while the blow or shot is drawn (Medium). With that test passed by a write, a pike changed for a crossbow in the
 blow gave no bolt, and a crossbow changed for a pike at countdown 11 gave none. A mage's staff changed in the wind-up decides at the release: a Lightning staff changed for one of Stone Curse gives both
-spells, the reverse gives none. No mana is spent. — ANIM-313, ANIM-775, ANIM-789
+spells, the reverse gives none. No mana is spent. A cast from the book is not changed by a new staff: the book's spell comes and its mana is paid. — ANIM-313, ANIM-775, ANIM-789
 
 First-game start and end of the walking state: draw state `+0x74` becomes 1 on the first driver pass after message 0x6b of
 the first position step, not when the order is accepted. It lasts `mover+0xaa` passes per crossing, and the pass that finds

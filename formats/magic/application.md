@@ -709,6 +709,7 @@ cursor/click bodies narrow the admission Unknown, but arming, reception,
 actual-map bounds and lower route/install/runtime effects remain open.
 Mana and presentation precede the later arm on the established cast path;
 the point gate and shared payment body do not establish global acceptance.
+In play a Teleport clicked on an explored cell that no unit of the party sees is a walk to it (Medium: seen twice).
 — MAGIC-TELEPORT-360, MAGIC-TELEPORT-174, MAGIC-TELEPORT-366
 
 Relocation, the arm and the stand helper make no direct store into another actor. In

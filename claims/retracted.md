@@ -2059,3 +2059,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `R2-ENGINE-5823` (what replaces the arrow at the window's edge only; the edges, the order and the table stand) | Verbatim: "Only an item in the hand wins over the arrow." | High | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), R2-ENGINE-7616 | Over the open pack and the open spell book the default pointer replaces the arrow, in EN and RU. A thing in the hand then replaces that. | REFUTED (partial) |
+
+## EXP-0818: a thing let go on a hired man's figure
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `PARTY-103` (the outcome for a taken place and for a hired man after the hero in the walk only; the two ways, the order 0x22 and the server's part stand) | Verbatim: "The figure takes the thing on the screen, the server moves nothing." | Medium | [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md), PARTY-100 | That holds for an empty place of the figure. With a taken place the program ends at `L28029` before an order is sent; with the hired man after the hero it ends at `L28030` at the digit. | **NARROWED** |

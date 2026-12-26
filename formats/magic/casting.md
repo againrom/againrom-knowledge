@@ -323,7 +323,7 @@ empty or found route, are in `MAGIC-569`. The five callees of the approach are r
 casts it, any other returns 0 (`MAGIC-568`). None of the nine callees of the computer cast chain that `AI-862` lists as
 unread counts units on a cell (`AI-1162`, Medium).
 
-In one EN run four book Fire Ball casts by click reached `R0003` with a null target and the clicked cell; the area record was that cell with fine 128, and the stored facing matched the sector rule (`MAGIC-723`, High / Medium). A weapon-borne release and a size-2 target were not observed. Fire Ball transports started at 2, 3, 5 and 9 with client flight lengths equal to them, and Lightning transports at 10, each falling by 1 per hit, no tick number read (`MAGIC-724`, High / Medium). In one EN run a Fire Ball order on a cell beyond range gave on its first approach sub-tick `ord+8` 9, `ord+0x14` 13 and `ord+0x3c` the cell, with mover `+0x6c` 1 and `+9` 13 (`MAGIC-725`, High / Medium); the distant creature stays Unknown. For a two-cell creature the record is in MAGIC-449.
+In one EN run four book Fire Ball casts by click reached `R0003` with a null target and the clicked cell; the area record was that cell with fine 128, and the stored facing matched the sector rule (`MAGIC-723`, High / Medium). A click on an ogre, a creature of size 2, also gave a cast on its anchor cell (seen once, MAGIC-245). A weapon-borne release was not observed. Fire Ball transports started at 2, 3, 5 and 9 with client flight lengths equal to them, and Lightning transports at 10, each falling by 1 per hit, no tick number read (`MAGIC-724`, High / Medium). In one EN run a Fire Ball order on a cell beyond range gave on its first approach sub-tick `ord+8` 9, `ord+0x14` 13 and `ord+0x3c` the cell, with mover `+0x6c` 1 and `+9` 13 (`MAGIC-725`, High / Medium); the distant creature stays Unknown. For a two-cell creature the record is in MAGIC-449.
 
 A player's book cast zeroes `mover+0x7c` and stores none of the four words the first approach pass writes (`MAGIC-658`, Medium). A Teleport scroll used in melee stops the strike action at the use and leaves phase 7 after relocation (`MAGIC-659`, Medium).
 
@@ -712,7 +712,7 @@ is cast. — MAGIC-917 (Medium)
 
 - First game: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium) (MAGIC-949, High / Medium, amending MAGIC-541). The target object is not freed (MAGIC-949).
 - First game, seen once each: a target that dies on the walk is cast at as a body; one that teleports within reach is cast at in its new cell (MAGIC-1138, High / Medium).
-- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).
+- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast, seen in play for both with made scrolls (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113). A scroll for units clicked on empty ground sends nothing, yet leaves the strip while the server keeps it; the next drag then moves the wrong thing (the drag seen once, with made scrolls; ITEM-567, High / Medium).
 
 ## ROM1 program paths
 

@@ -10703,7 +10703,7 @@ the remaining overlap/address-formation population and computed write routes.
 |---|---|---|---|---|
 | AI-750 | After a pursued unit's Teleport, each Guard pursuer's order record keeps its kind (5 in B1 and B2), the actor as target, its post cell and assigned target; no field takes a cell for the target (EN original, three relocations). | High / Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
 | AI-751 | Of four Guard pursuers that still saw the teleported unit, three walked on and one held the target without a step; the three Mover goals took the new cell 17 to 51 sub-ticks later (EN, hops of 2 and 3 cells). | Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
-| AI-752 | A Guard group drops the hero on a pass where no member sees it: kind 1 to each post, target 0, `ord+0x0c` kept. A far teleport did the same to a mage once (`AI-1843`, Medium); what the members saw was not logged. | Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+| AI-752 | A Guard group drops the hero on a pass where no member sees it: kind 1 to each post, target 0, `ord+0x0c` kept. A far teleport did the same three times; in two the sight was logged and nobody saw him (`AI-1843`, Medium). | Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 | AI-753 | A pursuer struck before the target teleports keeps the pre-teleport cell in `ord+0x58` until the next blow, its stamp count continuing; sight at a pass is not a function of the offset alone (EN, Guard). | Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
 | AI-754 | After a teleport from out of sight into a Guard group's sight, the group engaged at the first group pass, 6 sub-ticks after the relocation (EN, one observation). | Medium | ✔ promoted (amended, branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
@@ -10768,7 +10768,9 @@ teleport (`AI-1843`); the three drops here each came 3 to 20 sub-ticks before th
 
 **Amended.** EXP-0814: a mage who teleported 14 cells away was dropped at the pass of the same sub-tick (`AI-1843`; one case; sight not logged).
 
-**Unknown.** Whether the members saw the mage at that pass in `AI-1843`.
+**Amended.** EXP-0818 answers the Unknown for two more jumps: no member saw the cell the hero had come to at the pass that dropped him (`AI-1843`). Mission 121; the start cell and the health of the party and of the foes were written.
+
+**Unknown.** Whether the members saw the mage at that pass in the case of EXP-0814.
 
 ### AI-753
 
@@ -17100,7 +17102,7 @@ Retreat `R0103`, Guard `R0125`, Stand Ground `R0060`. Units of the old Group tha
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1843 | ROM1, seen once: a mage teleports 14 cells from a guard group fighting him; at that pass all five drop him and walk to their posts. After another hop, with the party's hero 7 cells from one of them, they took the hero. | Medium | ● active | [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+| AI-1843 | ROM1, mission 121, one guard group of five: after three jumps of 12 to 15 cells all five drop the hero at the next pass and walk to their posts. After a fourth, with a man of the party 7 cells from one of them, they took that man. | Medium | ● active (amended) | [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 ### AI-1843
 
@@ -17112,9 +17114,12 @@ Tables `evidence/runs/q20-far.tsv`, `q20-near.tsv`; readings `evidence/runs/read
 - No post taken at the drop was the cell the mage had left. After the mage left it, members stepped onto that cell: one in the far case, three in the near one, the first of them a sub-tick before the pass.
 - The health of the party and of the group was written high before and during the fight.
 
-**Confidence.** Medium: one relocation of each kind, one group. What the members saw at the pass was not logged; the drop is that of `AI-740`.
+**Confidence.** Medium: one group; three drops with no man near and one retarget. The sight was logged in the two jumps of EXP-0818; the drop is that of `AI-740`.
 
 **Unknown.** Groups under orders other than 1.
+
+**Amended.** EXP-0818: seen twice more in the same place, a warrior with a scroll and a mage with his book, 12 cells from 47,66 to 35,67, the party 18 cells or more from the group. At the first pass after the jump, 15 and 14 sub-ticks
+later, all five drop him and take order 1 to their posts, where they stand 48 to 128 sub-ticks after the drop. The sight of all five was read at that pass: none sees the new cell; the mage's old cell is seen by all. The start cell was written; the health of the party was written to 9000 and of the foes to 3000.
 
 **Amends.** `AI-752`. **Extends.** `AI-750`, `AI-740`.
 

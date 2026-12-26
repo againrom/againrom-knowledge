@@ -6070,7 +6070,7 @@ routines that hold a pack, and a store through another base would be missed.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-394 | ROM1: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| ITEM-394 | ROM1: a scroll with no spell effect goes by command 0x22 and is used up, warrior and mage alike. One whose spell is not its first effect arms a cast; the server then takes the scroll and casts nothing (seen with made scrolls: Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 ### ITEM-394
 
@@ -6092,11 +6092,14 @@ Windows `q4-*` of `evidence/windows.tsv`.
 - **Health.** `R0935` returns the item to the pack when the user's health is not positive.
 - **A price of -1** gives the flags 1 alone; both class bits are clear, the class test refuses, and the item goes back to its place.
 
-**Confidence.** High for the record, the panel routine, the two server arms and the class bits. Medium for the outcome in play of the third row: no run met such a scroll.
+**Confidence.** High for the record, the panel routine, the two server arms and the class bits. Medium for the outcome in play of the third row: one mage and one warrior, a squirrel of their own side, command 0x25.
 
-**Unknown.** The third row in play. Run: a hand-built save with a scroll that holds a statistic effect and then kind 0x29; use it, click a target, and look at the pack.
+**Unknown.** The third row with a click on a cell (0x26). Whether any scroll that the shipped game gives, drops or sells has its spell behind another effect: not surveyed.
 
 **Amends.** `MAGIC-917`, `ITEM-USE-113`. **Extends.** `ITEM-259`, `ITEM-329`, `AI-617`, `ITEM-USE-112`, `AI-1625`.
+
+**Amended.** EXP-0818: the third row was seen in play, once with a mage and once with a warrior (body effect first, Fire Arrow second); the scrolls were made by a typed `#create`, and the squirrel's health was written to 3000. The pointer became the cast sign and the scroll stayed in the pack. The click on a unit sent
+0x25; the server took the scroll and stopped at `L18701`. No cast was admitted and the user stood. With the spell first the same scroll was cast (one control).
 
 ## Item lists on the network (EXP-0780)
 
@@ -6436,3 +6439,27 @@ The ROM1 list with table L27062 appends a dword at node +8, updates both ends wh
 **Confidence.** High for the makers, the refusal and the tables. Medium that the client shows no such item in the pack: `ITEM-NAMEMISS-039` drops a type without a name.
 
 **Amends.** `ITEM-HUMEQ-030`. **Extends.** `DAT-141`, `ITEM-NAMEMISS-039`.
+
+## A scroll for units clicked on the ground (EXP-0818)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-567 | ROM1: an armed scroll of a spell for units, clicked on empty ground, sends nothing but leaves the strip; the server keeps it. The next drag of a later cell then moves the wrong thing (seen once: Medium). | High / Medium | ● active | [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
+
+### ITEM-567
+
+Readings `evidence/runs/readings.md`, "An armed scroll of a spell for units, clicked on the ground". EN; `rom.exe` is one file in EN and RU.
+
+- **Read.** The click arm `L28026..L28027`: with no unit under the pointer the cell order `R0090` is sent only when `R0094` returns 0. For a spell that needs a unit it returns 1 and no order is made. The arm then goes on
+  to `L28028`, which calls `L00204` in every case. That routine takes one of the armed scroll out of the client's pack list (slot `+0x84` of the strip) and clears the arming.
+- **Seen.** Four clicks, two with a mage and two with a warrior; the scroll held Fire Arrow, three times behind another effect and once alone. Each time the strip showed one scroll less, no command 0x25 or 0x26 left the client, and the server's list was unchanged (24 things
+  before and after in one case, 2 in another).
+- **The next drag.** The strip is now one place short after the lost cell. The player dragged strip cell 2, a Teleport scroll, to the ground. Command 0x22 carries the index, and the server put its own thing 2, the scroll the strip had lost, on the
+  ground. The strip then showed the Teleport scroll again.
+- **What repairs it.** Choosing another man and then the hero again does not bring the scroll back. A SAVE and its LOAD do; so did the record that the server sent after the drag. The scrolls were made by a typed `#create`. A scroll of the game with such a spell was not used; the click arm asks only the spell.
+
+**Confidence.** High for the two calls in the click arm. Medium for the shift and the repair: one drag, one LOAD, stacks of one.
+
+**Unknown.** The same with a stack of several scrolls.
+
+**Extends.** `ITEM-394`, `AI-1286`, `MENU-CAST-153`.

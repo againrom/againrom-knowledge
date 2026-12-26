@@ -1990,7 +1990,7 @@ The stores of the literal 1 at displacement `0x60` over the whole image (`eviden
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-245 | Fire_Ball's transport target point is the footprint centre minus one sub-unit per axis for a target of size above 1 (`L06144`), and the cell centre of the cast's x and y bytes for a null target (`R0289`). | High / Medium | ● active (amended) | [EXP-0453](../experiments/EXP-0453-shot-burst/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| MAGIC-245 | Fire_Ball's transport target point is the footprint centre minus one sub-unit per axis for a target of size above 1 (`L06144`), and the cell centre of the cast's x and y bytes for a null target (`R0289`). | High / Medium | ● active (amended) | [EXP-0453](../experiments/EXP-0453-shot-burst/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 | MAGIC-246 | The area effect's size byte `+0x49` is spell parameter 9 (1 for Fire_Ball), so the blast arm `R0630` applies the blast to cells -size to +size on both axes: a 3 x 3 area for Fire_Ball. | High / Medium | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | MAGIC-247 | The Ballista's weapon spell in the EN data is Fire_Ball with value 40 (Catapult: 70), taking the weapon-spell path and not a cast divert. | High / Medium | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 
@@ -2004,6 +2004,9 @@ The stores of the literal 1 at displacement `0x60` over the whole image (`eviden
 **Amended.** `MAGIC-449` narrows the footprint-centre wording to a unit at rest (fine 128): the word is P + (n-1)*128 - 1 with the unit's own fine, it wraps mod 65536 per axis, and a size of 0 is not adjusted. The point is handed to the AreaEffect of an area spell (`MAGIC-450`), not to a transport as a destination (`MAGIC-293`).
 
 EXP-0809. The saved record follows from the arithmetic: side 2 at rest gives the anchor cell and fine 255, 255; a null target gives the cell and fine 128, 128.
+
+**Amended.** EXP-0818, seen once in play: the player clicks his Fire Ball on an ogre, body size 2. The order is a cast on a cell, so the null-target branch runs: the ball in flight carries the ogre's anchor cell 33,40 and fine
+128, 128, not the centre of the 2 x 2 square. The ogre's health was written to 3000. The null target is inferred from the cell order (action 0xe) and the saved fine 128, 128; side 2 as a target would give 255, 255.
 
 ### MAGIC-246
 
@@ -4151,7 +4154,7 @@ question, transitive checks and runtime outcomes remain Unknown.
 | MAGIC-TELEPORT-357 | The relocation's read stand helper resets command state and pending kind, but retains open movement effects. | High / Medium | ● active (branch candidate) | [EXP-0569](../experiments/EXP-0569-teleport/) |
 | MAGIC-TELEPORT-358 | The read normal producer builds two Teleport records; the copy's raw point changes while its source cache stays. | High / Medium | ● active (branch candidate) | [EXP-0569](../experiments/EXP-0569-teleport/) |
 | MAGIC-TELEPORT-359 | The read Teleport cast cue hook uses bank entry 60 and the caster's raw point at the class AttackDelay. | High / Medium | ● active (branch candidate, amended) | [EXP-0569](../experiments/EXP-0569-teleport/) |
-| MAGIC-TELEPORT-360 | Teleport's read relocation checks two footprint masks; exploration, fog and full click admission stay Unknown. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0569](../experiments/EXP-0569-teleport/) |
+| MAGIC-TELEPORT-360 | Teleport's read relocation checks two footprint masks. A click on an explored cell that no unit of the party sees is a walk, not a cast (seen twice, Medium). Unexplored cells and the full click admission stay Unknown. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0569](../experiments/EXP-0569-teleport/), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 
 ### MAGIC-TELEPORT-356
@@ -4208,9 +4211,12 @@ The complete R0086 requires mover current facing +0 to equal R0089's returned he
 
 **Confidence.** High for the two local mask predicates and point-distance arithmetic. Medium for the composed destination and payment outcome. No direct exploration, current-fog, actual-map-size or connected-area predicate was found in relocation and preflight; no section scans or complete caller/callee census were run. Unknown for the player-click-to-arm admission table.
 
-**Unknown.** An in-range unexplored cell, an explored cell under fog, cells outside actual map dimensions and a different connected area remain unsettled for a player cast. Occupancy is refused when its dynamic bit meets the mover mask; every class/bit population was not reread. Read the Teleport click/cursor arm and its predecessors in R0509, the executor R0016 and named helper population to settle the full table. MAGIC-REACH-181's Fire Ball aggregate visibility clause is not evidence of Teleport equivalence.
+**Unknown.** An in-range unexplored cell, cells outside actual map dimensions and a different connected area remain unsettled for a player cast. Occupancy is refused when its dynamic bit meets the mover mask; every class/bit population was not reread. Read the Teleport click/cursor arm and its predecessors in R0509, the executor R0016 and named helper population to settle the full table. MAGIC-REACH-181's Fire Ball aggregate visibility clause is not evidence of Teleport equivalence.
 
 **Amended.** MAGIC-TELEPORT-364 and MENU-CAST-153 read the client cast/cursor bodies; TERR-CLICK-262 establishes their four-corner visibility guard and TERR-CLICK-263 the coordinate conversion. MAGIC-TELEPORT-366 reads the point executor gate. The full admission Unknown is narrowed to unread arming, reception, lower route/heading/install and runtime edges. The existing footprint and grade clauses stand.
+
+**Amended.** EXP-0818, seen once with a scroll and once from the book: a Teleport clicked on a cell that is explored but seen by no unit of the party is a walk to that cell. No cast is applied. With the scroll the strip
+loses it and the server's pack keeps it (`ITEM-567` has the same for a click on the ground).
 
 ## Player point-cast admission
 
@@ -7419,7 +7425,7 @@ between the adds and the store in the listing (the bodies of `R0051`, `R0299` an
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-723 | EN run: 4 book Fire Ball clicks reach `R0003` with a null target and the clicked cell; record = that cell; `+0x4a` 6, 6, 2, 0. | High / Medium | ● active (amended) | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| MAGIC-723 | EN run: 4 book Fire Ball clicks reach `R0003` with a null target and the clicked cell; record = that cell; `+0x4a` 6, 6, 2, 0. | High / Medium | ● active (amended) | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 | MAGIC-724 | EN run: transport `+0x4c` starts 2, 3, 5, 9 for Fire Ball (client length equal) and 10 for 45 Lightning casts; falls 1 per hit. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
 | MAGIC-725 | EN run: Fire Ball at a cell 22 cells off: first approach sub-tick ord+8 9, ord+0x14 13, ord+0x3c the cell; mover `+0x6c` 1, `+9` 13. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
 
@@ -7449,14 +7455,15 @@ change. Derived tables `evidence/derived/l3/apply.tsv`, `area.tsv`, `counts.tsv`
 instruction addresses (`R0003` entry, `L03047`, `L05428`). Medium as a rule for every book point cast: one
 caster, one spell, four cells, all targets on fine 128.
 
-**Unknown.** A weapon-borne release of Fire Ball (no party unit wore a staff that casts it) and a target of body size 2
-(no such unit within reach): the points `MAGIC-571` and `MAGIC-449` derive for a non-null victim stay unobserved. Whether
+**Unknown.** A weapon-borne release of Fire Ball (no party unit wore a staff that casts it) and any cast with a non-null victim of body size 2: the points `MAGIC-571` and `MAGIC-449` derive for it stay unobserved. Whether
 a Fire Ball click on an enemy unit also passes a null target was not run.
 
 **Amends.** None. **Extends.** `MAGIC-571` (its facing rule observed on point casts), `MAGIC-540` (the action 0xe call
 of `R0003` with the cell bytes, return `L06168`).
 
 **Amended.** EXP-0809. The target branch is read: MAGIC-449 gives the record for a two-cell creature.
+
+**Amended.** EXP-0818: a player's Fire Ball from the book clicked on an ogre, body size 2, gave a cast on the anchor cell 33,40 and the saved point fine 128, 128 (`MAGIC-245`; one cast). The arguments of `R0003` were not logged; a null target follows from that record.
 
 ### MAGIC-724
 

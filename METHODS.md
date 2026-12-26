@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9101. Observation: 99. Static analysis: 8128. Mixed: 874.
+Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 
 ## Ledger ai
 
@@ -768,7 +768,7 @@ Claims labelled: 9101. Observation: 99. Static analysis: 8128. Mixed: 874.
 | AI-1828 | static analysis | ✔ promoted |
 | AI-1829 | static analysis | ✔ promoted |
 | AI-1838 | static analysis | ✔ promoted |
-| AI-1843 | mixed | ● active |
+| AI-1843 | mixed | ● active (amended) |
 | AI-1853 | mixed | ● active |
 
 ## Ledger alm
@@ -1222,7 +1222,7 @@ Claims labelled: 9101. Observation: 99. Static analysis: 8128. Mixed: 874.
 | ANIM-765 | static analysis | ✔ promoted |
 | ANIM-775 | static analysis | ✔ promoted (amended) |
 | ANIM-770 | static analysis | ● active (amended) |
-| ANIM-789 | static analysis | ● active |
+| ANIM-789 | static analysis | ● active (amended) |
 
 ## Ledger databin
 
@@ -1758,7 +1758,7 @@ Claims labelled: 9101. Observation: 99. Static analysis: 8128. Mixed: 874.
 | ITEM-374 | static analysis | ✔ promoted |
 | ITEM-386 | static analysis | ✔ promoted |
 | ITEM-387 | static analysis | ✔ promoted |
-| ITEM-394 | static analysis | ✔ promoted (branch candidate) |
+| ITEM-394 | static analysis | ✔ promoted (amended, branch candidate) |
 | ITEM-398 | static analysis | ● active (branch candidate) |
 | ITEM-404 | static analysis | ● active (branch candidate) |
 | ITEM-405 | static analysis | ● active (branch candidate, amended) |
@@ -1774,6 +1774,7 @@ Claims labelled: 9101. Observation: 99. Static analysis: 8128. Mixed: 874.
 | ITEM-518 | static analysis | ● active (branch candidate) |
 | ITEM-519 | static analysis | ● active (branch candidate) |
 | ITEM-546 | static analysis | ✔ promoted |
+| ITEM-567 | static analysis | ● active |
 
 ## Ledger magic
 
@@ -2876,7 +2877,8 @@ Claims labelled: 9101. Observation: 99. Static analysis: 8128. Mixed: 874.
 | PARTY-072 | static analysis | ✔ promoted (amended) |
 | PARTY-056 | static analysis | ✔ promoted |
 | PARTY-102 | static analysis | ● active (branch candidate) |
-| PARTY-103 | static analysis | ● active (branch candidate) |
+| PARTY-103 | static analysis | ● active (amended, branch candidate) |
+| PARTY-100 | static analysis | ● active |
 
 ## Ledger reg
 
@@ -9164,9 +9166,10 @@ Claims labelled: 9101. Observation: 99. Static analysis: 8128. Mixed: 874.
 | UNIT-932 | static analysis | ● active |
 | UNIT-933 | static analysis | ● active |
 | UNIT-953 | static analysis | ✔ promoted |
-| UNIT-987 | static analysis | ● active |
+| UNIT-987 | static analysis | ● active (amended) |
 | UNIT-997 | mixed | ● active |
-| UNIT-1005 | static analysis | ● active (branch candidate) |
+| UNIT-1005 | static analysis | ● active (amended, branch candidate) |
+| UNIT-1001 | static analysis | ● active |
 
 ## Ledger video
 

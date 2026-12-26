@@ -266,7 +266,7 @@ length while `+0x78` is 0 (UNIT-700, High / Medium).
 
 - First game: an outpost's stock has no upper limit. Entries are added at the end only and none is taken out, so each return builds every entry again; when no cell is found for a unit, the rest of its entry is left out (MISSION-266, High / Medium).
 
-- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).
+- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast, seen in play for both with made scrolls (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113). A scroll for units clicked on empty ground sends nothing, yet leaves the strip while the server keeps it; the next drag then moves the wrong thing (the drag seen once, with made scrolls; ITEM-567, High / Medium).
 
 ## Readings of routines without a claim (first game)
 

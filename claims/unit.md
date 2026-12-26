@@ -4178,7 +4178,7 @@ player; watch the program at `L17665`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-721 | ROM1 `#kill <name>` with a name that no Player has does nothing and sends no notice, neither 6 nor 7. When it kills, notice 7 carries the killed Player's number, not that of the Player who typed it. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array (past the block at 1, 5, 9, 13 and so on) and uses the word as a unit untested. With one unit it was 0 or an address near the list (Medium, `UNIT-987`). | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array (past the block at 1, 5, 9, 13 and so on) and uses the word as a unit untested. With one unit it was 0 or an address near the list (Medium, `UNIT-987`). | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 | UNIT-723 | ROM1 diplomacy bit 2 (value 4) mutes one player's chat: the client drops his text lines and their sound. No other reader of the bit alone was found; the server stores it and sends it back. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | UNIT-724 | ROM1 world-map route: the pixel list holds start node, corridor pixels and end node. The walk tries neighbours x-1, x, x+1, inside each y-1, y, y+1. Only a node pixel ends it; a side branch without a node leaves its pixels in the list. | High | ✔ promoted (amended, partially retracted) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 
@@ -4203,9 +4203,9 @@ Windows `evidence/nav/r2-rom1/q14-*.txt`. Chooser `R2089`, append `L24454`.
 - Append: the first element makes a block of 1 cell. A full block grows by size/8 cells, at least 4 and at most 1024. The capacities are 1, 5, 9, 13 and so on.
 - The new block is not cleared. Only the cells up to the new size are.
 
-**Confidence.** High for the allocation and the missing test. The value is what the heap held: with one unit selected see `UNIT-987` (Medium); other sizes Unknown.
+**Confidence.** High for the allocation and the missing test. The value is what the heap held: with one unit selected see `UNIT-987` (Medium); other sizes: `UNIT-1001` (Medium).
 
-**Unknown.** The word with 5, 9 or 13 units selected, in a long play, and in the RU edition.
+**Unknown.** The share of each kind of word in a long play, and the RU edition.
 
 **Extends.** `VIDEO-068`.
 
@@ -4215,6 +4215,8 @@ block. What it holds stays Unknown.
 EXP-0809. The command itself is safe in every case: the order record goes to the server before the speaker is chosen (`L21302`, `L12836`). Then a word of 0 gives no reply. Any other word is used as a unit with no test that it is one: its `+0x74` is read and, unless that is 1, its virtual slot `+0x6c` is called (`L27959..L27960`). A word that is no readable address ends the program; other leftovers can end it or pass without a reply (by reading; no run).
 
 **Amended.** EXP-0814: the word was read in ten answers and the draw was forced twice (`UNIT-987`).
+
+**Amended.** `UNIT-1001`: words read with 4 to 13 units selected; 0 in 13 of 32.
 
 ### UNIT-723
 
@@ -5615,7 +5617,7 @@ prevent a complete caller claim.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-987 | ROM1, one unit selected: the word past the speaker list was 0 in 7 of 10 answers, an address near the list in 3. One written draw of 32767 met 0 and play went on; another met base+0x10 and the program ended. | Medium | ● active | [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+| UNIT-987 | ROM1, one unit selected: the word past the speaker list was 0 in 7 of 10 answers, an address near the list in 3. One written draw of 32767 met 0 and play went on; another met base+0x10 and the program ended. | Medium | ● active (amended) | [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 ### UNIT-987
 
@@ -5628,9 +5630,11 @@ Readings `evidence/runs/readings.md`, "The word past the speaker list". EN, a ne
 
 **Confidence.** Medium: ten answers of one session, one forced draw of each kind. The draw of 32767 was written, not waited for: one draw in 32,768.
 
-**Unknown.** The share of 0 in a long play and with 5, 9 or 13 units selected.
+**Unknown.** The share of 0 in a long play. Other list sizes: `UNIT-1001`.
 
 **Amends.** `UNIT-722`. **Extends.** `UNIT-734`, `VIDEO-068`.
+
+**Amended.** `UNIT-1001`: 37 answers with 1 to 13 units selected; a written draw that met a unit of the server ended the program too.
 
 ## The guards of mission 151 whose protections the script renews (EXP-0817)
 
@@ -5667,7 +5671,7 @@ and their only check is a constant that is true.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-1005 | ROM1: the mission start order computes every hero and man of the player anew with his whole experience, so his maximum of health and mana may rise. That it comes before the first turn is Medium. | High / Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+| UNIT-1005 | ROM1: the mission start order computes every hero and man of the player anew with his whole experience, so his maximum of health and mana may rise. Seen once: old maxima in the town, new ones in the restart save of sub-tick 1. | High / Medium | ● active (amended, branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 ### UNIT-1005
 
@@ -5679,8 +5683,33 @@ RU and EN are one file.
 - **Current points.** The victory fills health and mana to the old maximum. The recompute only cuts them to the new one (`L22047`), so a member may start a few points short of the full bar and regenerate them (Medium)
 - **The second game differs**: `R2-ENGINE-7618`
 
-**Confidence.** High for the call, its list and the total (`MOVE-142` read the call first). Medium for its time and for the few points short: no store of the current health was found on the way, and no run or save was compared.
+**Confidence.** High for the call, its list and the total (`MOVE-142` read the call first). Medium for its time and for the few points short: no store of the current health was found on the way, and one member was compared once.
 
-**Unknown.** The stored maxima in a restart save beside the last save of the mission before. `MOVE-142`'s 22 carried records of restart saves hold the derived speed; their maxima were not compared.
+**Unknown.** The same for a warrior who earned experience, and for a member whose new level was reached in the same mission.
+
+**Amended.** EXP-0818 saw it once (EN, mission 31 to mission 30). A mage earned 78 points of experience; the last recompute was at 1596 of 1671. Her maxima stayed 22 and 137 at the last sub-tick, after the victory, in the town and in a town
+SAVE. The start order recomputed her, call `L08636`, with the clock at 0 when the step began; the call was logged at a second entry from the town SAVE, which then ended with the fault at `L28034`. The restart SAVE, sub-tick 1, holds health 22 of 23 and mana 137 of 139. So the maxima rise at the entry and the points stay as they were.
 
 **Extends.** `MOVE-142`, `MOVE-122`, `UNIT-351`, `HERO-264`, `PARTY-ENDCULL-026`.
+
+## The word past the speaker list with more units selected (EXP-0818)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-1001 | ROM1, 1 to 13 units selected, 37 answers: the word past the speaker list was 0 in 14, an address near the list in 10, else another word, four times a unit of the server. A written draw of 32767 met one and the program ended. | Medium | ● active | [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
+
+### UNIT-1001
+
+Table `evidence/runs/q2-speakers.tsv` (`speakers.py`); readings `evidence/runs/readings.md`, "The word past the speaker list". EN, mission 121, persons called by a typed code.
+
+- Lists of 1 (5 answers), 4 (6), 5 (2), 6 (4), 7 (2), 8 (2), 9 (4), 10 (4), 12 (5) and 13 (3) members. 0 stood in 14 answers, an address within 0x100 bytes of the list in 10, four printable bytes in 2.
+- The other 11 words were addresses of three server units (4 answers), `L00575`, other addresses in the heap and 0x8080.
+- The forced case. Six members, capacity 9, the draw written to 32767. The word was `0521d878`, the server's unit of a called person. It passed the test of the chooser, was called as a drawable, and the program ended with the fault
+  `c0000005` at `L28035`.
+- By `UNIT-722` a draw of 32767 is one in 32,768 answers.
+
+**Confidence.** Medium: one session; the draw was written.
+
+**Unknown.** The share of 0 in a long play, and the RU edition in play.
+
+**Amends.** `UNIT-987`, `UNIT-722`. **Extends.** `UNIT-734`.

@@ -14427,7 +14427,7 @@ Medium: five saves; the money mechanism is a hypothesis.
 | SAV-1152 | Of the 121 `.sav` files under the saves root, 80 have a Projectiles store and 5 of those hold a record (6 records, pictures 1, 2, 5, 10, 13); none holds picture 14 or more. | Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | SAV-1153 | A unit shot's first driver call is on its creation tick, and the three saved shots fit creation = swing start (inferred) + ShootDelay if the swing message is delivered in the start tick's own timer step. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | SAV-1154 | The code chain puts the Fire_Ball burst record 3 ticks after the rider tick if the transport is last in the effect list at its fire tick, else 2; the saved catapult case shows 4, so one to two ticks stay unexplained. | Medium / Unknown | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
-| SAV-1155 | For a target whose size byte is 1 or less, the Fire_Ball transport's target point is the target's cell and fine bytes; its countdown is the truncated Euclidean distance of those words divided by spell parameter 7. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
+| SAV-1155 | For a target whose size byte is 1 or less, the Fire_Ball transport's target point is the target's cell and fine bytes; its countdown is the truncated Euclidean distance of those words divided by spell parameter 7. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 | SAV-1156 | No saved SpellTransport exists at ticks 3098 to 3101 of the mission-150 battle, so the countdown and the effect list at the fire tick are not observed; whether the transport is last in the list stays Unknown. | Medium / Unknown | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | SAV-1157 | A unit shot's offset (damage tick minus creation tick) is charge - ShootDelay + floor((d * 256 + 128) / 200) for d above 1, else charge - ShootDelay; archer, crossbowman and catapult fit saved shots, the other five classes are unobserved. | Medium / Unknown | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | SAV-1159 | The terminal route and the new-game arm clear the campaign record identically and differ only in frame state: new game sets start-mode words; the terminal route clears the client map and score cache. | High / Medium / Unknown | ● active | [EXP-0461](../experiments/EXP-0461-ending-remainder/EXP-0461.md); FAME-033 |
@@ -14609,11 +14609,14 @@ Medium: five saves; the money mechanism is a hypothesis.
 - The local position reaches the inner effect through `R0652` (`L06148` to `L03047`), `L05979` and `R1009`, which copy it with `R1010` into the effect's `+0x10` (`L07895`, `L02083`); the transport constructor reads that field and the caster position (`L09268`). `R1144` reads cell * 256 + fine from both (`R0165`, `R0166`), so for a size-1 target the fine bytes enter the distance.
 - The saved case of `SAV-1149` has both endpoints at cell centres (fine 128), so it separates neither fine position nor cell centre, and says nothing about a target of size greater than 1.
 
-**Confidence.** High for the metric, and for the copy of the fine bytes in the size-1-or-less branch (instructions). Medium for the divisor's source, which `ANIM-111` states. Unknown for the null-target branch.
+**Confidence.** High for the metric, and for the copy of the fine bytes in the size-1-or-less branch (instructions). Medium for the divisor's source, which `ANIM-111` states. The null-target branch: see the amendments below.
 
-**Unknown.** The multi-cell target branch (`L06144`) and the null-target branch (`R0289`) in effect; a shot at a target between cell centres would show the countdown, and no such save was read.
+**Unknown.** The multi-cell branch (`L06144`) in effect, and a SAVE of a shot at a target between cell centres.
 
 **Amended.** `EXP-0453`: the multi-cell and null-target branches are read (`MAGIC-245`).
+
+**Amended.** EXP-0818: a SAVE made in the flight of a player's Fire Ball (`064b02fad80e24e3`, sub-tick 2259) holds the transport with count 5 and its effect at cell 33,40, fine 128, 128, though the click was on a creature of size 2.
+After the LOAD the count goes on, 5 to 1, and the ball bursts at sub-tick 2264. A player's click on that creature is a cell cast, so the null-target point was saved. The creature's health was written to 3000.
 
 ### SAV-1156
 

@@ -143,6 +143,8 @@ common bytes. A child and its transport therefore need not carry the same
 invariants: allocation/alias boundaries and later writes remain Unknown.
 — SAV-1069, MAGIC-ATTRGATE-118, MAGIC-225
 
+A SAVE made while a player's Fire Ball flies holds the ticks left at `+4c`. After the LOAD the count goes on and the ball bursts at its cell (Medium: one save). — SAV-1155
+
 A cast-built SpellTransport is allocated through `R1147`, `R0747` and
 `R0722`, with no zeroing in the windows read. Its Token `+08/+0c`, the
 PointEffect's Token `+08` and both Positions' `+06/+07` have no store on the

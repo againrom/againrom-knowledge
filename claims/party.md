@@ -1353,7 +1353,7 @@ instead of the three words).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| PARTY-072 | In a mission a selected hired unit has no inventory: with class bit 0 clear the pack is empty and doll use, ground pickup and the shop list pass it by (bit never set later, Medium). A doll drop lacks the test. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+| PARTY-072 | In a mission a selected hired unit has no inventory: with class bit 0 clear the pack is empty and doll use, ground pickup and the shop list pass it by (bit never set later, Medium). A doll drop lacks the test. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 ### PARTY-072
 
@@ -1386,6 +1386,8 @@ stores, none in the client dispatcher (`ANIM-117`), and its receivers are classi
 
 **Amended.** [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) question 6 (Medium): two ways to hold a thing while the hired man is the one selected unit are read (`PARTY-103`), and the ways to select him are listed (`PARTY-102`). Neither was run.
 
+**Amended.** `PARTY-100`: the release over the figure was run. An empty place takes the thing on the screen only; a taken place ends the program.
+
 ## Placement of a joining character
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1415,7 +1417,7 @@ Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n18` (`w01`, `w02`), `n19`
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | PARTY-102 | ROM1: a hired man is the one selected unit after a click, a frame or his digit key, by key E when he is the only own unit, when the others selected with him die or vanish, and after a LOAD. His pack strip is empty and says No hero selected. | High / Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
-| PARTY-103 | ROM1, by reading only: two ways keep a thing in the hand while a hired man becomes the one selected unit: Shift and his digit, then the digit; or the hero hidden from view. The figure takes the thing on the screen, the server moves nothing. | Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+| PARTY-103 | ROM1: two ways keep a thing in the hand while a hired man becomes the one selected unit: Shift and his digit, then the digit; or the hero hidden from view. An empty place of his figure takes it, the server moves nothing; else `PARTY-100`. | Medium | ● active (amended, branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 ### PARTY-102
 
@@ -1448,8 +1450,45 @@ RU and EN are one file.
 - **The release over the figure** `R0240` asks the class of the thing, the owner and the unit's state, not bit 0. If they pass, it puts the thing on the figure and sends command 0x22 with the hired man as the unit, the old source and place, target 1 (`L17203`)
 - **The server** looks for that place in the hired man's own pack or on his body (`ITEM-438`). His pack is empty, so for a thing of the hero's pack the order does nothing. The thing stays the hero's
 
-**Confidence.** Medium: read in parts, never seen in play.
+**Confidence.** Medium: the way through a hidden hero is read in parts and was not run; the digit-key way was run (`PARTY-100`).
 
-**Unknown.** What the screen shows after the next record of the two units, and what a worn thing of the hero does here, since its place may name a worn thing of the hired man. Run: a hired man with digit 1, a hero with a sword in the hand from the pack; Shift+1, 1, release over the figure; repeat with other hired men until one comes first.
+**Unknown.** The way through a hidden hero in play.
 
 **Extends.** `ITEM-366`, `MENU-524`, `PARTY-072`, `MENU-438`, `UNIT-440`.
+
+**Amended.** EXP-0818 ran the first way (`PARTY-100`). With an empty place the figure takes the thing and the server moves nothing, as read. With a taken place, and when the hired man comes after the hero in the walk, the program ends. The second
+way was not run.
+
+## A thing of the hero let go on a hired man's figure (EXP-0818)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-100 | ROM1, seen: with the hired man before the hero in the unit walk, an empty place of his figure shows the hero's thing, which the server keeps (Medium: one LOAD); a taken place ends the program. After the hero, the plain digit ends it. | High / Medium | ● active | [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
+
+### PARTY-100
+
+Readings `evidence/runs/readings.md`, "A thing in the hand and a hired man". EN, mission 31, four launches; `rom.exe` is one file in EN and RU. The hired man has digit 1. The
+button stays down from the lift to the release: the hero is chosen, his thing is lifted, Shift+1, 1, release over the figure.
+
+| The hired man in the walk of the units | Thing | His place | Seen |
+|---|---|---|---|
+| before the hero | amulet of the pack | empty | the figure takes it; order 0x22 goes out for the hired man; the server moves nothing |
+| before the hero | ring worn by the hero | empty | the same; the hero's figure loses it, his body on the server keeps it |
+| before the hero | sword of the pack | taken | fault `c0000005` at `L28029` at the release, the program ends |
+| before the hero | mail worn by the hero | taken | the same |
+| after the hero | sword of the pack | - | fault `c0000005` at `L28030` at the plain digit, the program ends |
+
+- **Read, a taken place.** `L28031..L28032`: with a thing in the place the routine first hands it to the pack strip, slot `+0x78`. For a hired man the strip has no list, `+0x84` is 0, and `R1783` reads through it at `L28029`. The order
+  0x22 stands after that (`L17203`), so nothing reaches the server.
+- **Read, an empty place.** The jump at `L28033` passes the strip by. The place gets the thing (`L04848`) and the order is sent.
+- **Read, the hired man after the hero.** The hero is still the first selected unit when the plain digit clears him. The setter gives the held thing back to the strip, `L24123..L28030`, and reads the strip's word `+0x90`. The strip already
+  shows the hired man's empty pack and the word is 0.
+- **After the empty place.** The amulet was gone from the hero's strip and stood on the hired man's figure, also after both were chosen again. The server's pack of the hero held it all the time. When the hero got one more thing, his strip was
+  sent anew and showed the amulet again; the hired man's place still held it. On his picture only a thin chain at the neck is seen, since his mail hides the rest.
+- **LOAD.** A SAVE was made after the ring case and loaded. The hero wore the ring again and the hired man's place was empty.
+
+**Confidence.** High for the two faults and the way past the strip: read, and each fault logged at its address. Medium for what the screen shows after the empty place: two cases, one LOAD.
+
+**Unknown.** A potion or a book over the figure, a release over the strip, and the way through a hidden hero (`PARTY-103`): not run.
+
+**Amends.** `PARTY-103`, `PARTY-072`. **Extends.** `UNIT-603`, `ITEM-366`, `MENU-524`.

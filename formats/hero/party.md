@@ -53,7 +53,7 @@ The class bit 0 of a drawable opens the inventory. The hero types `0x20..0x3f` h
 nothing sets it later). Selected alone, a hired Human is drawn on the doll and a hired siege unit has a flat portrait (Medium). The
 pack is empty, the doll gives nothing on a double click or a drag, ground items cannot be picked up or handed to him, and
 the shop's list leaves him out. The doll's drop tests the owner, the unit's state for the two hand slots and the item's
-class, and not this bit, so whether a held item can be put on him is Unknown. — PARTY-072. An item in the hand returns to the holder's pack at the group key, so the figure gets nothing.
+class, and not this bit. In play, with him before the hero in the unit walk, an empty place of his figure takes a held item on the screen only, and a taken place ends the program; with him after the hero, the plain digit ends it. — PARTY-072, PARTY-100. An item in the hand returns to the holder's pack at the group key, so the figure gets nothing.
 
 The pack strip then draws one centred text, `main.txt` row 51 (EN "No hero selected", RU "Герой не выбран"). It draws the same text for no
 selection and for two or more selected units. — MENU-478
@@ -67,4 +67,4 @@ These insertion paths do not choose an existing destination Group. — PARTY-039
 
 ## A hired man as the one selected unit
 
-- First game: a hired man becomes the one selected unit by a click, a frame, his digit key, key E when alone, the loss of the others selected, or a LOAD; the strip then shows No hero selected (PARTY-102, PARTY-072, High / Medium). Two ways keep a thing in the hand meanwhile; the server then moves nothing (PARTY-103, Medium).
+- First game: a hired man becomes the one selected unit by a click, a frame, his digit key, key E when alone, the loss of the others selected, or a LOAD; the strip then shows No hero selected (PARTY-102, PARTY-072, High / Medium). Two ways keep a thing in the hand meanwhile (PARTY-103, Medium). With him before the hero in the unit walk, a thing let go on his figure shows there if the place is empty, but the server leaves it with the hero and a LOAD shows it on him again (one LOAD); if the place is taken the program ends. With him after the hero, the plain digit ends it (PARTY-100, High / Medium).

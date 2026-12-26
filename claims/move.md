@@ -3968,7 +3968,7 @@ Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-618 | First game: two ground units can claim one cell, and both enter it. The one that needs no turn enters first. The later one steps in without a test, gets no cell slot there, and the two stand on the same cell. | High | ✔ promoted (amended) | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+| MOVE-618 | First game: two ground units can claim one cell, and both enter it. The one that needs no turn enters first. The later one steps in without a test, gets no cell slot there, and the two stand on the same cell. | High | ✔ promoted (amended) | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
 
 ### MOVE-618
 
@@ -3984,6 +3984,8 @@ Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
 **Unknown.** How often play leads there.
 
 **Amended.** `MOVE-645`: two orders to one cell given in one stop of the clock did not lead there in four cases; the second search met the first claim.
+
+**Amended.** EXP-0818: two groups of the player were ordered through each other on a bridge and a road, 34 rounds. The arm of a taken slot `L21425` was not reached. In the last 14 rounds 395 cells were entered.
 
 **Amends.** `MOVE-406`, `MOVE-438`, `UNIT-452`.
 
