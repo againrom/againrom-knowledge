@@ -1404,3 +1404,5 @@ ROM1 order 2, normal centred arrival at the goal with mover +0x98 clear and an a
 The read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either (ANIM-770). Cause Unknown. ROM2 EN draws none from stage 5. (ANIM-800) With the light angle written, the Ghost's shadow is clear and the Bee's is not (ANIM-803, Medium).
 
 Pack targeting requires both 0x01 and 0x10. A spell on a weapon alone does not arm a cast. (ITEM-570)
+- Second game: the shadow draw ran for Bee and Ghost standing and dead (stage 3; stage 4 Ghost only); walking not logged. Standing, the Ghost shows a narrow edge that touches the body (ANIM-800, High / Medium).
+- Second game: a mission saved while a Fire Ball bursts (phase 7) can end the program at the LOAD, by a read before the object plane; one of six LOADs did (R2-ENGINE-7664, High / Medium).

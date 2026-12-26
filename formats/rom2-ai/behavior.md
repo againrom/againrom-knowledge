@@ -3770,7 +3770,7 @@ ROM2 EN sloped fog uses 17 fractional bits normally and 14 with the reduced tabl
 
 ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading warning. Its map line has a 10000 ms head-of-queue duration, subject to eviction and inherited elapsed time. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (R2-ENGINE-2283)
 
-ROM2 EN death lists of 2 to 8 reuse one comparator slot. B starts as the first entry of each remaining prefix. A positive comparison replaces B with A. A comparison with B of type 1, 2 or 7 initializes the slot for later comparisons too. An initial B of another type can expose pre-sort residue. When the first entry of the list is of type 1, 2 or 7, the first comparison writes the slot and the input alone fixes the order. When B has another type, A's key is 0 even if A is keyed. A result of 0 or below keeps B. (R2-ENGINE-5019)
+ROM2 EN death lists of 2 to 8 reuse one comparator slot. B starts as the first entry of each remaining prefix. A positive comparison replaces B with A. A comparison with B of type 1, 2 or 7 initializes the slot for later comparisons too. An initial B of another type can expose pre-sort residue. When the first entry of the list is of type 1, 2 or 7, the first comparison writes the slot and the input alone fixes the order. When B has another type, A's key is 0 even if A is keyed. A result of 0 or below keeps B. (R2-ENGINE-5019, amended)
 
 ROM2 EN with an admitted order 2, matching centre, no cell event and clear movement +0x98, the lift and stop precede idle targeting for every arrival phase. Failed routing can instead call the target search before completion. (R2-ENGINE-7566)
 
@@ -3789,3 +3789,9 @@ The creation preview copies current and maximum health separately. A stat edit r
 ROM1: with the light angle written, the Ghost's shadow is clear and the Bee's is not; why two older pictures showed neither is Unknown. — ANIM-770, ANIM-800, ANIM-803 (Medium)
 
 ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack on that staff wore it and aimed no spell; ROM2 was not run. — ITEM-570, ITEM-572 (Medium)
+- Second game, seen in play: Body one lower shows 132/135, raised again 139/142; the page builds the hero anew at each change and nothing heals him there (R2-ENGINE-7643, High / Medium).
+- Second game, seen in play: a Fire Ball saved at phase 1 burns its own cells after the LOAD; saved at phase 7 it marks the cells round (0,0) and four words before the map, in five of six LOADs (R2-ENGINE-7641, High / Medium).
+- Second game: a mission saved while a Fire Ball bursts (phase 7) can end the program at the LOAD, by a read before the object plane; one of six LOADs did (R2-ENGINE-7664, High / Medium).
+- Second game, seen in play: in five mixed drop lists of 86 to 110 entries no comparison read a word from before the sort; a stale word was the last key or a pointer, never negative (R2-ENGINE-5019, amended, High / Medium / Unknown).
+- Second game: the shadow draw ran for Bee and Ghost standing and dead (stage 3; stage 4 Ghost only); walking not logged. Standing, the Ghost shows a narrow edge that touches the body (ANIM-800, High / Medium).
+- Second game, seen in play: a hero under Shield and a ghost beside him without it have the same palette row from day to dusk (MAGIC-1150, High / Medium).

@@ -9259,7 +9259,7 @@ Readings `evidence/runs/readings.md`, "A Heal on a man at or below -10" and "A H
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-1150 | ROM1 and ROM2 units take a 512-byte palette row from their cell: G/4; Light 0, Darkness 12; a cell with a corner byte below 255 takes min(G/4, corner sum/16). Hover gives row 0; stone another table; invisibility gates the draw. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+| MAGIC-1150 | ROM1 and ROM2 units take a 512-byte palette row from their cell: G/4; Light 0, Darkness 12; a cell with a corner byte below 255 takes min(G/4, corner sum/16). Hover gives row 0; stone another table; invisibility gates the draw. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md), [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) |
 
 ### MAGIC-1150
 
@@ -9274,3 +9274,8 @@ A corner is stamped when its byte is not 255. A cell is left alone only when all
 **Confidence.** High for the ordered tests in these body paths. Medium for Shield leaving the row unchanged across a whole frame.
 
 **Unknown.** Indirect lighting by another effect in a Shield scene. Run: both games, a stationary ally at dusk with the camera held; cast Shield alone, then Light and Darkness beside a Fire Ball, and compare +0xb0 and the row at L28080 or L28081.
+
+**Amended.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) question 5, EN, one run from day to dusk. The hero, on whom Shield stood, and a ghost in the next cell without it had the same row at each moment: 3 at light words 14 and 15, 4 from 15 to 19, 5 from 19 to 22, 6 at 22. The pointer on the hero gave row 0 for a second.
+Shield did not change the row (Medium). His Shield stood from the save on, so one unit before and after the cast was not read. The game's spell text marks Shield "Caster Only" (rom2-asset spell table); a cast on an ally was not tried.
+The light of his cell was not read. Of the run asked above, Light and Darkness beside a Fire Ball were not cast. Table `evidence/runs/e4-rows.tsv`.
+

@@ -4050,7 +4050,7 @@ plaques are R2-ENGINE-563, R2-ENGINE-564 and R2-ENGINE-568.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-201 | EN New Game opens the pre-create page with MALE FIGHTER, name Aldor and MEDIUM lit; each of four hero windows sets the pedestal figure and a name; difficulty clicks light one icon; RETURN TO MAIN MENU leaves. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
-| R2-SESSION-202 | The EN detail page opens MALE FIGHTER Aldor at Body 40, Agility 36, Mind 25, Spirit 17, pool 0, BLADE 20, HEALTH 139/142; the inn's hero stats later show HEALTH 142/142 with the other values equal. | High / Medium | ● active (amended) | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
+| R2-SESSION-202 | The EN detail page opens MALE FIGHTER Aldor at Body 40, Agility 36, Mind 25, Spirit 17, pool 0, BLADE 20, HEALTH 139/142; the inn's hero stats later show HEALTH 142/142 with the other values equal. | High / Medium | ● active (amended) | [EXP-2071](../experiments/EXP-2071-rom2-route/), [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) |
 | R2-SESSION-203 | At the first EN town-1 inn visit three patrons sit on equal green seats, crossbowman, peasant and mage; for each the first button stays blank, so no Hire shows; the left card gives name, stats and portrait. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
 | R2-SESSION-204 | The EN inn hero panel shows the hero portrait with PREVIOUS HERO and NEXT HERO icons below and an eye icon above; the eye swaps the portrait for the hero stats and its caption to SWITCH TO PICTURE <TAB>. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
 | R2-SESSION-205 | EN inn Talk opens a modal box with the speaker's face and one page with Ok; the mage's talk ran 8 pages, mage and hero faces in turn, the peasant's 2 pages; clicks outside the box changed nothing. | High / Medium | ● active | [EXP-2071](../experiments/EXP-2071-rom2-route/) |
@@ -4142,6 +4142,11 @@ the SHOOTING weapon the tip's five classes imply (four icons shown).
 **Evidence.** [EXP-2071](../experiments/EXP-2071-rom2-route/)
 
 **Amended.** EN character creation sets current health to the recomputed maximum at L2.26485. The default fighter maximum is 142 (R2-ENGINE-290). The full write sequence from the preview remains Unknown. [EXP-2404 Q23](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q23).
+
+**Amended.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) question 1 answers the Unknown (High for the writes, one run of EN). The page shows 139/142 because two steps set the two numbers. The template load `L2.26673` writes current = greatest = 139 while the experience
+is 1. The chosen skill of 20 (`L2.16131`) then raises the greatest value to 142; the recompute only bounds the current value from above (`L2.26675`), so 139 stays. Nothing grows with time: Body 39 shows 132/135, Body 40 again 139/142.
+Accept makes a new hero, and `L2.26485` fills him: 142/142 in the inn (only the male fighter was accepted). The other three heroes show the same gap: fighter woman 120/123; mage 41/42, mana 96/99; mage woman 28/29, mana 154/157. Table `evidence/runs/e1-health.tsv`.
+This closes that sentence.
 
 ### R2-SESSION-203
 

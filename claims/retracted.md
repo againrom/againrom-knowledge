@@ -1,5 +1,11 @@
 # Overturn history
 
+## EXP-2418: the keys of the death lists
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5019` (EXP-2416's words on the keys of its three lists only; the sort, the three results and the 129 slot values stand) | Verbatim: "In three lists read whole only types 2, 3 and 5 stood, so no entry had a key and every comparison that was logged used the stale slot" | Medium | [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md), R2-ENGINE-5019 | Type 2 has a key (`L2.03909` tests +0x44 against 2, 1 and 7). Which comparisons the 129 slot values were is not restated. | **REFUTED** — partially retracted |
+
 ## EXP-2414: the staff of a new network mage, the first repeat of a held button
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

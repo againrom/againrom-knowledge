@@ -22,6 +22,31 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## The second game in play: what the launches of EXP-2418 showed (EXP-2418)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7664 | ROM2 EN: loading a mission saved at Fire Ball burst phase 7 can end the program: the first update reads the object plane at -1-W unchecked. One fault in six LOADs of one save (Medium); a phase-1 save loaded once without it. | High / Medium | ● active (branch candidate) | [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) |
+
+### R2-ENGINE-7664
+
+The burst step of the Fire Ball picture 13 (`L2.26652`) runs over dx and dy from -1 to 1. For each cell it reads the tile word (`L2.26676`), then the object byte `[[world+0x80]]` at `L2.26677`, and only then writes the tile word (`L2.26655`).
+Neither read tests the index. The first update after a LOAD has the cell (0,0) in +0x38/+0x3c (R2-ENGINE-7641), so the first object byte is read at index -1-W.
+
+In play, EN, map width 80, one save made at phase 7:
+
+- Start E2, LOAD from the menu of the mission: one access violation c0000005 at `L2.26677` (reported at first and second chance), and the program ended. No tile word was written.
+- Start E4, five LOADs of the same file: no fault. All nine words were written, four of them before the tile plane.
+
+Whether the byte before the plane can be read depends on where the memory of that LOAD lies. The four writes go into memory that is not the map's.
+ROM1 loaded at phase 7 marked corner cells and no fault is reported (SAV-2221, MAGIC-909).
+
+**Confidence.** High for the order of the reads and the write and for the missing test. Medium for the outcome: six LOADs of one file, one fault.
+
+**Unknown.** What the four words belong to and whether their change is ever noticed later. The RU program was not run. Run: ROM2 EN, the same LOAD with the four words watched for later reads; ROM2 RU, a phase-7 save and its LOAD.
+
+**Evidence.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md), tables `evidence/runs/e2-burst.tsv` and `evidence/runs/e4-burst.tsv`. **Extends.** R2-ENGINE-7641.
+
 ## The second game in play: what the launches of EXP-2417 showed (EXP-2417)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -86674,7 +86699,7 @@ the Outpost, as R2-ENGINE-4871 reads), R2-ENGINE-1818.
 | R2-ENGINE-5016 | ROM2 EN application +0x5d8 holds 2 in every campaign town entry: New Game and LOAD store 2, and no store runs on the mission-leave, travel, inn-return or game-menu arms (Medium that no indirect store exists). | High / Medium | ● active (partially retracted, amended, branch candidate) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md) |
 | R2-ENGINE-5017 | ROM2 EN producer, number outside 21..30: Humans then Units by key 10000 + 10 x number, else Humans then Units by raw number, highest named row; inn 681 is Units Druid_Preacher (type 100, face 7). | High / Medium | ● active (branch candidate) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md) |
 | R2-ENGINE-5018 | ROM2 EN town talk pages have no name caption: a portrait, one text field and one button; speakers 90..94, 97 and 99 have no Humans or Units row, so absent a live unit they show fmage\10..14, 17 and 19 (Medium). | High / Medium | ● active (branch candidate) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md) |
-| R2-ENGINE-5019 | ROM2 EN death sort through eight entries reuses B's key across comparisons. Types 1, 2 and 7 refresh it. Other B types reuse the last bit or a pre-sort word. The input list alone need not fix the order. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md), [EXP-2406](../experiments/EXP-2406-runs-2b/EXP-2406.md), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md), [EXP-2416](../experiments/EXP-2416-rom2-runs-5/EXP-2416.md), [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+| R2-ENGINE-5019 | ROM2 EN death sort through eight entries reuses B's key across comparisons. Types 1, 2 and 7 refresh it. Other B types reuse the last bit or a pre-sort word. The input list alone need not fix the order. | High / Medium / Unknown | ● active (partially retracted, amended, branch candidate) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md), [EXP-2406](../experiments/EXP-2406-runs-2b/EXP-2406.md), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md), [EXP-2416](../experiments/EXP-2416-rom2-runs-5/EXP-2416.md), [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md), [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) |
 | R2-ENGINE-5020 | ROM2 EN shop enchant: L2.00819 turns a price budget into the largest effect value by two logarithm formulas, L2.00820 rolls the stored value from it, and items with effects (kinds 3, 4 aside) merge only when the effect lists match in order. | High / Medium | ● active (branch candidate, amended) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md) |
 | R2-ENGINE-5021 | ROM2 EN town-1 square: every idle pass requests a paint; a paint after more than 67 ms runs one step, drawing R(100) twice, plus once over the shop; the hover bits of BABA, DERVISH, fighter and mage change nothing visible. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md) |
 | R2-ENGINE-5022 | ROM2 EN town 2 and 3 gates: the square itself stores nothing in app +0x404; the gate's message 0x42d leaves the town and opens the global map, which ORs 0x10 until the map closes; the drawn result is Unknown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md) |
@@ -87005,6 +87030,14 @@ In comparisons whose B is not of type 1, 2 or 7, A's key is 0 and the slot of B'
 
 **Amended.** [EXP-2416](../experiments/EXP-2416-rom2-runs-5/EXP-2416.md) question 3 saw the sort in play on four lists of the Dragon of mission 10 (+0x1a0 written from 1 to 0, health to -40). In three lists read whole only types 2, 3 and 5 stood, so no entry had a key and every comparison that was logged used the stale slot: it held 0 in 58 of 129 comparisons, a number above 0 in 71, and never one below 0. All four items taken were of type 2, ID 13, at prices 801878, 757302, 1013813 and 657750; the fourth lay in the sack as a Magic Wood Staff.
 All four draws gave a costly staff. The lists read also hold 6 entries of type 3 and 1 of type 5, so another draw can give something else. What other creatures give stays Unknown. Medium: one launch, four deaths.
+
+**Amended.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) question 2, EN, ten generated lists of called creatures (health written to -40, +0x1a0 to 0): 24 to 110 entries, so none of them a list of at most 8. Five mixed lists (types 2, 3 and 5) made 162 comparisons whose B has no key.
+Each came after a keyed B at the same stack depth in the same sort, so none read a word from before the sort. In 104 the slot held that last key; in 58 it held another word: at depth 0x21c (50) the lower bound of a part, saved by `L2.26678` when the part goes to the short sort,
+at depth 0x240 (8) the object pointer that `L2.26679` stores under a comparison of the outer loop. Both are pointers, below 0x80000000 in every reading, and give the result 1. Five lists of types 1 and 2 have a key in every entry.
+So in these ten the order came from the list and the sort alone (Medium). No list occurred twice, and no list without a keyed entry occurred. The two writers: High from the stack arithmetic of `L2.03908`, `L2.03910` and `L2.03909`. Table `evidence/runs/e3-lists.tsv`.
+This withdraws EXP-2416's words that no entry of those lists had a key: type 2 has one. Its 129 slot values stand as read; which comparisons they were is not restated.
+Of the Unknown above, the slot of a mixed list was read (five lists of more than 8); M_Skeleton and Necro drops in play, the drawn item, and mixed lists of at most 8 stay open.
+Run: ROM2 EN, kill an M_Skeleton, a Necro unit and a unit with a mixed list of at most 8 by play; log the slot at `L2.26641` and the item taken.
 
 **Evidence.** [EXP-2334](../experiments/EXP-2334-rom2-town-1/EXP-2334.md) question Q10; `evidence/native/08`, `10`, `13`.
 
@@ -99001,7 +99034,7 @@ The EN graphics.res scan covers 63 unit, 194 object and 180 structure sections f
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-7641 | ROM2 EN: a Fire Ball 13 loaded at phase 7 with segments left marks, on its next update, tiles round map (0,0), not its target: 0, 1, W-1, W, W+1 and four before the map, bar bare kinds 8 to 11. In play Medium. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+| R2-ENGINE-7641 | ROM2 EN: a Fire Ball 13 loaded at phase 7 with segments left marks, on its next update, tiles round map (0,0), not its target: 0, 1, W-1, W, W+1 and four before the map, bar bare kinds 8 to 11. In play Medium. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md), [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) |
 
 ### R2-ENGINE-7641
 
@@ -99014,6 +99047,13 @@ L2.26647 and L2.26648 zero +0x2c/+0x30. LOAD L2.26649..L2.12962 restores +8/+0xc
 **Confidence.** High for the branch and index arithmetic. Medium for reaching W−1 in play.
 
 **Unknown.** Intervening updates, invalid reads and the exact schedule for an earlier in-flight save. Extends R2-ENGINE-447. Run: ROM2 EN, LOAD a mission save with picture 13 at phase 7 and segments left; watch +0x38/+0x3c at L2.26652 and the write at L2.26655.
+
+**Amended.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) question 4, EN, two saves of one mission (map width 80). Saved at phase 1, the ball burned its own nine cells (27,44): the first update after the LOAD refreshed the pair. Saved at phase 7, the first update of the LOAD used (0,0).
+Five LOADs in one start wrote all nine tile words, indices -81, -80, -79, -1, 0, 1, 79, 80, 81, so W-1 was reached and four words before the plane were changed. One more LOAD of the same file, in an earlier start, ended the program before any write (R2-ENGINE-7664).
+The view does not scroll as far as these cells, so nothing is seen there. Medium: two starts, one map. Table `evidence/runs/e4-burst.tsv`.
+That run is made. Open: the exact schedule of earlier saves beyond phase 1, and whether the nine target cells are black after the phase-7 LOAD (ROM1: yes, SAV-2221), which decides what the player sees.
+Run: ROM2 EN, SAVE at phases 2 to 6 and LOAD each; after the phase-7 LOAD take a picture of the target cells.
+
 
 ## Map effect counts and dialogue tune
 
@@ -99035,7 +99075,7 @@ From L2.01762 the charges, duration and continuous arms subtract 8, 9 and 11 byt
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-7643 | ROM2 EN character preview copies current and maximum health separately. A stat edit rebuilds the preview and clamps current to the recomputed maximum. The campaign producer refills it. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+| R2-ENGINE-7643 | ROM2 EN character preview copies current and maximum health separately. A stat edit rebuilds the preview and clamps current to the recomputed maximum. The campaign producer refills it. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md), [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) |
 
 ### R2-ENGINE-7643
 
@@ -99046,3 +99086,7 @@ Activation L2.26666..47 stores the result of L2.26667 (L2.04502, view +0x3f6c) a
 **Confidence.** High for field sources, template fill and clamp. Medium for the resulting preview after the skill step.
 
 **Unknown.** The origin of the exact 139/142 reading of R2-SESSION-202. Equipment callbacks and the screen values were not traced live. Run: ROM2 EN, a new male fighter; watch the temporary +0x94 from L2.26673 through L2.03388 and client +0x104/+0x108 at L2.26668 while Body is lowered and raised.
+
+**Amended.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) question 1, one run of EN, follows the words from the template to the picture. The gap of R2-SESSION-202 is the skill step: the template fills 139 = 139, the skill of 20 lifts the greatest value to 142 and nothing refills the current one.
+Each drawing at `L2.26668` read 139 and 142. An edit builds the hero again from the template: 132/135 at Body 39, 139/142 at Body 40. This raises the Medium part, the preview after the skill step, to High for the male fighter.
+This closes the origin of 139/142 and the live trace of the Unknown above; equipment callbacks stay open. Accept was made for the male fighter only.

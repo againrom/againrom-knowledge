@@ -1604,3 +1604,7 @@ The unit draw uses the cell shade unless hover selects row zero. Invisibility ca
 ROM2 EN: a Fire Ball 13 loaded at phase 7 with segments left marks, on its next update, tiles round map (0,0), not its target, except bare kinds 8 to 11. In play Medium. (R2-ENGINE-7641)
 
 ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack on that staff wore it and aimed no spell; ROM2 was not run. — ITEM-570, ITEM-572 (Medium)
+- Second game, seen in play: a Fire Ball saved at phase 1 burns its own cells after the LOAD; saved at phase 7 it marks the cells round (0,0) and four words before the map, in five of six LOADs (R2-ENGINE-7641, High / Medium).
+- Second game: a mission saved while a Fire Ball bursts (phase 7) can end the program at the LOAD, by a read before the object plane; one of six LOADs did (R2-ENGINE-7664, High / Medium).
+- Second game: the shadow draw ran for Bee and Ghost standing and dead (stage 3; stage 4 Ghost only); walking not logged. Standing, the Ghost shows a narrow edge that touches the body (ANIM-800, High / Medium).
+- Second game, seen in play: a hero under Shield and a ghost beside him without it have the same palette row from day to dusk (MAGIC-1150, High / Medium).

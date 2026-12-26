@@ -1743,7 +1743,7 @@ Medium / Unknown).
 from 1 to that maximum, raised to the effect row's minimum for most effects. Two items with effects, kinds 3 and 4 aside, merge only when their effect lists are equal in the same order
 (R2-ENGINE-5020, High / Medium). In a
 death drop whose list holds no item of type 1, 2 or 7 the sort compares a stale stack value, so the order of the list and the
-dropped item are Unknown (R2-ENGINE-5019, High / Unknown).
+dropped item are Unknown (R2-ENGINE-5019, amended, High / Unknown).
 
 ## Reward list, map travel, talk text, shop speech and button ink (additions)
 
@@ -2072,7 +2072,7 @@ EN selector 4 opens no school in the three square handlers. Kaarg uses a dialogu
 - EN (Medium) Interrupted scroll preparation can leave the old spell address in command +0x30 at town serialization if no intervening command rewrites it. (R2-ENGINE-6254)
 - EN (High for the body L2.01887, Medium that it is the double click) Normal double click returns the Fire Arrow book to both a fighter and a mage who knows it (R2-ENGINE-5672). Teardown requires reaching item use. (R2-ENGINE-3050, R2-ENGINE-3112, R2-ENGINE-3494, R2-ENGINE-4317, R2-ENGINE-4760)
 - EN (Medium) An offer is outside the saved pack. On a persistent server an older file can restore it only if still current. A successful write during absence excludes it (R2-ENGINE-7103, R2-ENGINE-5285). (R2-ENGINE-4105, R2-ENGINE-5077)
-- EN (Medium) The potion parser can leave a local address at comparator depth 0x240. Later calls and the thread draw leave the selected item Unknown. Literal Necromancer has no generated item roll. (R2-ENGINE-5019, R2-ENGINE-6294)
+- EN (Medium) The potion parser can leave a local address at comparator depth 0x240. Later calls and the thread draw leave the selected item Unknown. Literal Necromancer has no generated item roll. (R2-ENGINE-5019, amended, R2-ENGINE-6294)
 - RU (Medium) For the same unmerged piece expect the same key and +0x47 in pack, equipped and reloaded. Made key zero, copied key and initial +0x47 depend on memory (R2-ENGINE-6150). (R2-ENGINE-2437, R2-ENGINE-2458)
 - EN (Medium) Training omits the total feeding maximum health and mana. Equipment uses that old total. Character reconstruction sums the trained values before recomputing maxima. (R2-ENGINE-4471)
 
@@ -2162,8 +2162,9 @@ EN, Medium for file lookup and the installed error handler. With no unit for spe
 
 ## Additional branch conditions
 
-ROM2 EN death lists of 2 to 8 reuse one comparator slot. B starts as the first entry of each remaining prefix. A positive comparison replaces B with A. A comparison with B of type 1, 2 or 7 initializes the slot for later comparisons too. An initial B of another type can expose pre-sort residue. When the first entry of the list is of type 1, 2 or 7, the first comparison writes the slot and the input alone fixes the order. When B has another type, A's key is 0 even if A is keyed. A result of 0 or below keeps B. (R2-ENGINE-5019)
+ROM2 EN death lists of 2 to 8 reuse one comparator slot. B starts as the first entry of each remaining prefix. A positive comparison replaces B with A. A comparison with B of type 1, 2 or 7 initializes the slot for later comparisons too. An initial B of another type can expose pre-sort residue. When the first entry of the list is of type 1, 2 or 7, the first comparison writes the slot and the input alone fixes the order. When B has another type, A's key is 0 even if A is keyed. A result of 0 or below keeps B. (R2-ENGINE-5019, amended)
 
 In both games an admitted double click checks the client's flags at +8. Bits 1 and 0x10 together arm aiming. Bit 1 alone among those two sends one use by 0x22. With bit 1 clear the panel takes the equipment path, also 0x22. A spell first on a weapon does not by itself enable casting. (ITEM-570)
 
 ROM2 EN with an admitted order 2, matching centre, no cell event and clear movement +0x98, the lift and stop precede idle targeting for every arrival phase. Failed routing can instead call the target search before completion. (R2-ENGINE-7566)
+- Second game, seen in play: in five mixed drop lists of 86 to 110 entries no comparison read a word from before the sort; a stale word was the last key or a pointer, never negative (R2-ENGINE-5019, amended, High / Medium / Unknown).

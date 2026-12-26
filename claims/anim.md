@@ -5750,7 +5750,7 @@ Readings `evidence/runs/readings.md`, "The first frame of mission 100". The miss
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-800 | ROM1 and ROM2 EN: the read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either, though men had one. Cause Unknown. ROM2 draws none from stage 5. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+| ANIM-800 | ROM1 and ROM2 EN: Bee and Ghost reach the walkers' shadow draw. ROM2 EN pictures show a narrow edge at the Ghost (Medium); ROM1 showed the Ghost's clearly only at a written light angle. ROM2 draws none from stage 5. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md), [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) |
 
 ### ANIM-800
 
@@ -5767,6 +5767,13 @@ The reading and the pictures of ANIM-770 disagree. Not excluded: empty or very t
 **Unknown.** Occlusion, empty frames and pixel coverage. The observed absence of a separate silhouette does not identify a suppression test. Run: ROM1 mission 121 and a ROM2 test map with Bee and Ghost on bright ground; toggle Shadows at rest, walking and after death, and watch R0553, L28064, L10790 and L28062.
 
 **Amended.** EXP-0823, `ANIM-803`: in ROM1 (EN) both reached the draw `L10790` in every logged entry. With the light angle written to 1.0 or 1.2 the Ghost's shadow is clear, the Bee's not (Medium). The Shadows option was not toggled, and the cause of the two older pictures stays Unknown.
+
+**Amended.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) question 3, EN, creatures called by a typed code on bare ground by day. The blit `L28062` ran for a Bee (class 73) and a Ghost (69) standing, and dead: stage 3 for both, stage 4 for the Ghost (health written to -40). Walking was not logged; a second after the death no body lies there.
+Two pictures of one place, shadow setting 1 and written to 0, differ beside both: 28 darker pixels along the right edge of the ghost and 38 in and round the bee, against 142 for the hero and his staff. A box of open ground gives 17. The filter also marks the animated spell ring, so for the Bee the count does not separate shadow from animation; the Ghost's right edge is the better reading (Medium).
+At the Ghost the shadow is a narrow edge that touches the body.
+The cause of the two ROM1 pictures stays Unknown (ANIM-803). The death has no picture pair without shadow; walking stays Unknown. Table `evidence/runs/e2-shadow-pixels.tsv`.
+The ROM2 run of the Unknown above was made for standing and death; walking, and a clear Bee reading, stay open. Run: ROM2 EN, a Bee and a Ghost ordered to walk; log `L28062` and take pictures with the shadow setting 1 and 0.
+
 
 ## The shadow of a Bee and a Ghost (EXP-0823)
 

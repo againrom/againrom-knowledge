@@ -296,3 +296,5 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 ## Additional branch conditions
 
 ROM2 EN preview displays signed words +0x104 and +0x108 copied from +0x94 and +0x96. Each successful stat edit rebuilds a template. Recompute caps current at the new maximum. Raising the cap alone does not refill health. (R2-ENGINE-7643)
+- Second game, seen in play: a new hero's page shows less health than the greatest value (139/142, 120/123, 41/42, 28/29) because the chosen skill raises the greatest value after the template has filled both; Accept fills him (R2-SESSION-202, High / Medium).
+- Second game, seen in play: Body one lower shows 132/135, raised again 139/142; the page builds the hero anew at each change and nothing heals him there (R2-ENGINE-7643, High / Medium).
