@@ -200,6 +200,7 @@ the Fog OR on the acquired path. A pointer replacement or another writer of view
 ShowTimeFlow value from before the LOAD (SAV-1809). Its bit-13 final-unmarked clause remains
 Medium because messages and indirect callbacks can write later; exact marks
 at LOAD completion and the first drawn frame remain Unknown. — SAV-1246, SAV-1150
+For the cells of a Fire Ball that has burst the first drawn frame is known: they are black, because the server's plane bit `0x10` is saved in the cell block array and sent at the join. — SAV-2221 (High / Medium), SAV-1150
 
 The SAVE root writes Fog from the live plane masked with `0x8000`; inside the
 root no plane bit changes before the store, and its callees were not read.

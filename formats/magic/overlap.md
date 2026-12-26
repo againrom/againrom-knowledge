@@ -72,6 +72,7 @@ the call that ORs bit `0x10` into the two cell planes on every cell of the blast
 blast of spread 0 writes no such bit through either caller (`MAGIC-573`, `TERR-PASS-148`). The bit is
 saved and sent through the `0x9b` message when `R0131` runs (`SAV-948`), and the client draws its copy in tile bit
 `0x2000`; no draw routine reading the bit itself was found in the searched operand census (`MAGIC-629`, Medium).
+In play a LOAD shows the nine cells of a saved burst black from the first picture (`SAV-2221`, High / Medium).
 
 Light laid on a cell holding Darkness, or Darkness on Light, removes both layers from that cell;
 with no opposite layer present nothing is removed, and no other layer is touched (`MAGIC-488`).

@@ -488,7 +488,8 @@ Mission Failed after a second Continue in mission 10 is the script's guard on un
 
 In one EN run the open pack, the open spell book, the open tip box and the selected hero were carried from mission 10
 into mission 20 (SESS-308, Medium).
-Through a town the pack strip stays, a visit to shop or inn closes the book, one hero is selected, and the tip box is replaced by the next mission's. (SESS-308)
+Through a town the pack strip stays, a visit to shop or inn closes the book, one hero is selected, and the tip box stays, unseen
+in the rooms, until the next tip of a mission replaces it (SESS-308). Mission 30 has no opening speech, so the box of mission 20 stood there on. The first Close pressed in a room of the town deletes it (MENU-770, High / Medium).
 
 In EN runs a mission tip left open stayed in place over the mission menu, the End Quest panel, a SAVE and a
 LOAD of one process, even one of another mission; a new process showed no tip (SESS-309, Medium).

@@ -14422,7 +14422,7 @@ Medium: five saves; the money mechanism is a hypothesis.
 | SAV-1146 | In the same three saves FreeIndex (28, 29, 31) equals max(IDs) + 1 and ids 27 and 28 were free when 29 and 30 were built, so one shared counter allocates and no id is reused; the pair 29, 30 is saved newest first. | High / Medium | ● active | [EXP-0430](../experiments/EXP-0430-physical-projectiles/) |
 | SAV-1147 | A unit shot starts with actionphase 0, so its built segment count is actionphase plus actionsegments; a record built by client arm 0x86 or 0x8b starts at -1, so that count is actionphase plus actionsegments plus 1. | High | ● active | [EXP-0430](../experiments/EXP-0430-physical-projectiles/) |
 | SAV-1149 | In `game0024` the catapult shot starts a SpellTransport countdown of 1448/384 = 3 ticks before the Fire_Ball blast; the observed 4-tick gap to the burst record is that countdown plus one tick whose cause was not read. | Medium / Unknown | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
-| SAV-1150 | A SAV does not carry tile-word bit 0x2000: the Fog store writes bit 15 only and no other tile-plane store was found; the clear at `L02344` is the view-plane parser's loop, so that a load starts unmarked is Medium. | High / Medium | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/), [EXP-0539](../experiments/EXP-0539-fog-after-load/) |
+| SAV-1150 | A SAV holds no tile bit 0x2000 (the Fog store writes bit 15 only). The burnt cells of a Fire Ball still load marked, from the server's cell plane (SAV-2221); that other marks load clean is Medium. | High / Medium | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/), [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 | SAV-1151 | No instruction of the SAV store or load routines addresses the view hash at +0xa7c; 13 instructions in 8 other routines do (the driver and view code), so the hash is not saved. | Medium | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | SAV-1152 | Of the 121 `.sav` files under the saves root, 80 have a Projectiles store and 5 of those hold a record (6 records, pictures 1, 2, 5, 10, 13); none holds picture 14 or more. | Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | SAV-1153 | A unit shot's first driver call is on its creation tick, and the three saved shots fit creation = swing start (inferred) + ShootDelay if the swing message is delivered in the start tick's own timer step. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
@@ -14545,12 +14545,14 @@ Medium: five saves; the money mechanism is a hypothesis.
 - The player-join routine `R0131` sends the 0x9b resync (`L09244`).
 - Method step 3 (compare saved terrain words around the burst cell) did not apply: a SAV carries no tile plane except the Fog runs.
 
-**Confidence.** High that the Fog runs hold bit 15 only. Medium that no other producer writes the plane into a SAV, the scope `SAV-FOG-061` already states, and Medium that a load starts without the mark. `SAV-1246` narrows the parser/Fog field-ownership gap: the parser and Fog use the same field path, and on the acquired path parse precedes the Fog OR. The remainder stays open: a pointer replacement or another writer of view `+0x80` through unread callbacks, and the unread dispatch from the wait loop's message to `R0514` (its only direct caller `L14403` lies in `R0509`, outside every committed window). No census of other stores to view `+0x80` was run. The root's message and callback ordering also leaves final marks open.
+**Confidence.** High that the Fog runs hold bit 15 only. Medium that no other producer writes the plane into a SAV, the scope `SAV-FOG-061` already states, and Medium that a load starts without a mark the server does not hold. `SAV-1246` narrows the parser/Fog field-ownership gap: the parser and Fog use the same field path, and on the acquired path parse precedes the Fog OR. The remainder stays open: a pointer replacement or another writer of view `+0x80` through unread callbacks, and the unread dispatch from the wait loop's message to `R0514` (its only direct caller `L14403` lies in `R0509`, outside every committed window). No census of other stores to view `+0x80` was run. The root's message and callback ordering also leaves final marks open for marks the server does not hold.
 
-**Unknown.** Whether a SAV taken between the burst's call 4 and call 8 resumes with the cells unmarked: no corpus save was taken in that window. A save held after the 0x86 burst's call 8 (tick 3103 or later in the mission-150 battle) would test it directly.
+**Unknown.** Closed by `SAV-2221`: a SAVE between call 4 and call 8 loads with the cells marked.
 
 **Amended.** `SAV-1246` narrows the parser/Fog field-ownership gap; the remainder above stays open. It does not promote the final-unmarked clause or retract the Fog-only-bit-15 clause.
 
+**Amended.** EXP-0823, `SAV-2221`: the bit itself is not in the file, but the mark is. The server's cell plane holds bit `0x10` for the cells of the burst, the SAVE keeps it in the cell block array, and the LOAD sets tile bit `0x2000` again before the first picture. So a
+load does not start unmarked for cells of a Fire Ball. Only marks that the client alone made start clean, as those at the map corner (`MAGIC-909`).
 
 ### SAV-1151
 
@@ -23444,3 +23446,37 @@ Readings `evidence/runs/readings.md`, "A SAVE in the middle of a turn, then an o
 **Unknown.** A man of another rate; an order that needs a longer turn the same way.
 
 **Extends.** `SAV-1879`, `ANIM-134`.
+
+## A Fire Ball that has burst, in a SAVE (EXP-0823)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2221 | ROM1: a SAVE at or after a Fire Ball burst keeps the burnt ground; the LOAD shows it black from the first picture, also if not yet black. No new flame starts; flames already lit go on only in the same run of the program (Medium). | High / Medium | ● active (branch candidate) | [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
+
+### SAV-2221
+
+Readings `evidence/runs/readings.md`, "The burst"; `evidence/runs/block.tsv`, made by `block.py`.
+
+- Server. The burst ORs `0x10` into both cell planes for each cell of its square (`MAGIC-573`) at its first tick, sub-tick n. The client blackens the ground at phase 8, 7 sub-ticks after phase 1 (`ANIM-103`).
+- File. The cell block array (`SAV-BLOCK-011`) holds every cell whose dynamic byte is above 0x0f. The nine cells of the burst are in it with `10, 10`, and with `15, 15` where a tree or a bush stands; before the burst the array had none of them.
+  The leaf `actionphase` of the record held 1, 5 and 7 in the three saves.
+- LOAD. The join sends the plane as message 0x9b, and the client sets tile bit `0x2000` from it (`MAGIC-629`).
+- No flame. Phase 4 passes over a cell whose tile word has `0x2000` (`MAGIC-948`), so a burst loaded at phase 1 marks no burning cell.
+
+| SAVE at phase | Ground in play at the SAVE | First picture after the LOAD | Flame after the LOAD |
+|---|---|---|---|
+| 1 | clean | nine cells black | none, in the run that made it and in a new one |
+| 7 | clean, flames | nine cells black | in the run that made it: the old flames, to the end of their 22 passes (`MAGIC-972`); in a new run: none |
+| 10 | black | black, read some 150 sub-ticks after the LOAD | none |
+
+- The words were read at each paint. At the first one, before any driver call of the loaded record, the bit stood in all nine cells.
+- After the LOAD the trees and bushes of those cells are drawn burnt, black and bare; before the cast they were green.
+- A burst saved at phase 7 also marks the map corner at its first driver call, as `MAGIC-909` reads: cells (0,0), (1,0), (W-1,0), (0,1) and (1,1) had the bit after it.
+
+**Confidence.** High for the server's mark, the file and the LOAD: read by the cards named, and the words read at the first paint of four LOADs of two saves (phases 1 and 7, ground clean before). Medium that no flame starts for every burst: the SAVE at phase 1 of one burst was loaded in two runs, and the skip of marked cells at phase 4 (`L28090`) is read.
+Medium, read only: phase 8 leaves a cell of kind 8 to 11 without an object unmarked (`MAGIC-948`), while the server marks all cells of the square, so after a LOAD such a cell is marked too. Not met.
+
+**Unknown.** A burst whose square reaches the outer ring of 8 cells: message 0x9b does not cover the ring. Run: a Fire Ball at column 8, SAVE, LOAD.
+A cell of kind 8 to 11 without an object in play. Run: a Fire Ball over such ground, SAVE at phase 8, LOAD, read the tile words and the table `+0xa7c`.
+
+**Amends.** `SAV-1150`, `MAGIC-909`. **Extends.** `MAGIC-629`, `MAGIC-573`, `MAGIC-972`, `SAV-BLOCK-011`.

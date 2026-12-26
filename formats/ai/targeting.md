@@ -1588,14 +1588,19 @@ RU Player +0x34 points to a separate 0x24-byte preference object: L28019 fills i
 In the first game the units of an order stand in the order of the client's walk: at a mission start of a party of numbers 1 to 15 never reordered by a LOAD the companion who joined last is first and the hero last (UNIT-1011). The new Group keeps that order, and a LOAD
 sends the units by Group, so the walk after it can differ (UNIT-1012). A hidden unit keeps its place in the walk (UNIT-1013). See [input](input.md).
 
+First game, a Fire Ball over a SAVE: the burnt cells are black from the first picture after the LOAD, also when the SAVE came before the ground turned black (SAV-2221, High / Medium).
+No new flame starts; flames already lit go on after a LOAD only in the same run of the program (Medium). — SAV-2221, MAGIC-972
+
 ## Additional branch conditions
 
 ROM1 order 2, normal centred arrival at the goal with mover +0x98 clear and an active group. In phases 0 through 15 the lift and stop precede idle acquisition. A centred walk to the same cell preserves +0x98. A failed search can set it before arrival. The earlier phase exception is withdrawn If the walk step is still prepared after the centre is reached at counter T, the group pass that prepares the lift comes (6 - T) mod 16 ticks later, 16 when that is 0. (AI-1092 as amended, AI-645 as amended, Medium).
 
-The read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either (ANIM-770). Cause Unknown. ROM2 EN draws none from stage 5. (ANIM-800)
+The read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either (ANIM-770). Cause Unknown. ROM2 EN draws none from stage 5. (ANIM-800) With the light angle written, the Ghost's shadow is clear and the Bee's is not (ANIM-803, Medium).
 
 Pack targeting requires both 0x01 and 0x10. A spell on a weapon alone does not arm a cast. (ITEM-570)
 
 The unit draw uses the cell shade unless hover selects row zero. Invisibility can hide the body or blend the selected row. (MAGIC-1150)
 
 ROM2 EN: a Fire Ball 13 loaded at phase 7 with segments left marks, on its next update, tiles round map (0,0), not its target, except bare kinds 8 to 11. In play Medium. (R2-ENGINE-7641)
+
+ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack on that staff wore it and aimed no spell; ROM2 was not run. — ITEM-570, ITEM-572 (Medium)

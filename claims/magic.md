@@ -6401,7 +6401,7 @@ between the reads and the source of the three releases were not read.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-629 | Cell-plane bit 0x10 is read by the encoder R1655 (message 0x9b, client tile bit 0x2000), the save serializer R1360 and three recompute preservers; no other reader appears in the searched operand census (Medium for every reader). | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+| MAGIC-629 | Cell-plane bit 0x10 is read by the encoder R1655 (message 0x9b, client tile bit 0x2000), the save serializer R1360 and three recompute preservers; no other reader appears in the searched operand census (Medium for every reader). | High / Medium | ● active (amended) | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 
 ### MAGIC-629
 
@@ -6463,6 +6463,8 @@ also stores and restores the bit, read through `+0x20807` and `-0x10000`, which 
 see, and the encoder's output is the `0x9b` message of `R0131`. `MAGIC-573`: its Unknown on a drawn mark is
 answered as above (Medium). **Extends.** `TERR-PASS-053`, `SAV-BLOCK-011`, `SAV-1150`, `TERR-RLEBIT-168`,
 `TERR-TILE-044`, `ANIM-103`, `SAV-948`, `PARTY-GATE-013`, `MAGIC-489`.
+
+**Amended.** EXP-0823 settles the case of spread above 0: a book Fire Ball, SAVE and LOAD, the nine cells are in the block array and have tile bit `0x2000` at the first paint (`SAV-2221`). Spread 0 was not run; no shipped Fire Ball has it (`MAGIC-490`).
 
 ## The school a hero mage's kill trains, per killing path (EXP-0693)
 
@@ -8588,7 +8590,7 @@ Windows `evidence/nav/r4/q18-*.txt`, `r6/q18-*.txt`; census `r4/c-q18-book.txt`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-908 | ROM1 protection of a Human: derive stores Spirit/2 plus the modifier, held between 0 and min(100, Spirit/2+70). The end of one of two effects takes only its amount off the modifier and derives again, so the other counts in full. | High | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
-| MAGIC-909 | ROM1 Fire Ball burst after a LOAD: the cached point is not saved, so the record's cell is (0,0) at the first driver call. If that call is number 4 or 8, the burst marks the map corner instead. A paint after that call restores the cell. | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| MAGIC-909 | ROM1 Fire Ball burst after a LOAD: the cached point is not saved, so the record's cell is (0,0) at the first driver call. If that call is number 4 or 8, the burst marks the map corner instead. A paint after that call restores the cell. | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 
 ### MAGIC-908
 
@@ -8621,6 +8623,9 @@ Windows `evidence/nav/r2-rom1/q12-*.txt`. The record's cell is `+0x34`, `+0x38`;
 **Extends.** `ANIM-103`, `SAV-1202`, `SAV-1150`, `ANIM-177`.
 
 **Amended.** EXP-0809. The write is closed by SAV-1203 and SAV-1150. On a map of width W the first step ORs 0x2000 into the tile words 0, 1, W-1, W and W+1, that is the cells (0,0), (1,0), (W-1,0), (0,1) and (1,1), unless the word's type is 8 to 11 and the cell has no object. The four other words, -W-1, -W, -W+1 and -1, lie before the allocation of the tile plane (`R0480`); what stands there is the heap of the process. A SAVE stores bit 15 of the tile words only, so none of the marks survives another LOAD.
+
+**Amended.** EXP-0823, `SAV-2221`: "a SAVE at 7 loses the 0x2000 marks" holds for the record's own act only. The server's plane brings the marks of the nine cells back at the LOAD, before the first picture. Seen with a SAVE at phase 7 in two runs of the program: the first
+driver call, number 8, had cell (0,0) and marked the five corner cells; the later calls had the right cell.
 
 ## A spell's damage on a body and the bound of spell lifetimes (EXP-0773)
 
@@ -8989,7 +8994,7 @@ Windows `q9-*` of `evidence/windows.tsv`; censuses of the callers of `R0002`, `R
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-972 | ROM1: no map view reset empties the burning cell table. Entries left at a map's end keep their cells and run out the rest of 22 passes on the next map or after a LOAD in the same run (picture, light only; no other emptying: Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| MAGIC-972 | ROM1: no map view reset empties the burning cell table. Entries left at a map's end keep their cells and run out the rest of 22 passes on the next map or after a LOAD in the same run (picture, light only; no other emptying: Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0785](../experiments/EXP-0785-unread-c/), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 
 ### MAGIC-972
 
@@ -9018,6 +9023,9 @@ steps. Medium for what the player sees; nothing was run.
 **Unknown.** The sight on the next map. Run: EN original, save a mission; near its end cast Wall of Fire, and within 22 passes load that save; look at the same cells for flames.
 
 **Amends.** `MAGIC-948`, `SAV-1151`: the table is empty after a LOAD only when the run of the program has left no entry in it.
+
+**Amended.** EXP-0823, seen for a LOAD in the same run: a SAVE at phase 7 of a Fire Ball, loaded 4 sub-ticks later, showed the old flames on the four cells that burned, from age 7 to their end at 22, over ground already black. The same SAVE in a new run showed no flame.
+The next map was not run.
 
 ## Unread routines at L02478 to L15278, second part (EXP-0789)
 

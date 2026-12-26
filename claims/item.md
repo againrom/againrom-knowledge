@@ -6468,7 +6468,7 @@ Readings `evidence/runs/readings.md`, "An armed scroll of a spell for units, cli
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-570 | ROM1 and ROM2 EN pack actions require both usable and spell flags to aim. Ordinary spell weapons equip. A ROM2 scroll template can arm even with no cast tag, leaving the book index to choose the target test. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+| ITEM-570 | ROM1 and ROM2 EN pack actions require both usable and spell flags to aim. Ordinary spell weapons equip. A ROM2 scroll template can arm even with no cast tag, leaving the book index to choose the target test. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
 
 ### ITEM-570
 
@@ -6481,3 +6481,25 @@ ROM2 L2.04805 masks a long packet by 0x60 before merging the template at L28066.
 **Confidence.** High for these flags and branches. Medium for the click on a synthetic scroll.
 
 **Unknown.** Which book index survives and the outcome of an invalid equipment slot. Run: both games, double-click a spell weapon, a non-spell scroll and a class-admitted scroll with bit 1 clear; watch +8 at L28065 or L28067, the outbound +9 and, for ROM2, panel +0x60.
+
+**Amended.** EXP-0823, `ITEM-572`: the spell weapon part of this run was done once in ROM1 (EN, one Fire Arrow staff; Medium): it went on the hand and no spell was aimed. Not run: a non-spell scroll, a class-admitted scroll with bit 1 clear, ROM2.
+
+## A weapon that carries a spell, used in the pack (EXP-0823)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-572 | ROM1: with flag bit 1 clear a double click in the pack goes the way of wearing. Seen once (EN, a mage, one Fire Arrow staff; Medium): it went on the hand, the old staff took its pack place, no spell was aimed. | High / Medium | ● active (branch candidate) | [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
+
+### ITEM-572
+
+Readings `evidence/runs/readings.md`, "The staff".
+
+- Client. The panel routine `R0240` tests bit 0x10 of the thing's flags and then bit 1 (`L28065`, `L28085`). With bit 1 clear it goes to `L28031`, the way of the equipment, whether bit 0x10 is set or not. A weapon has bit 1 clear
+  (Medium: the flag was not read, the way taken shows it).
+- Seen, EN, mission 10, a mage: a double click on a made staff with Fire Arrow as its first effect sent command 0x22. The figure held the staff, the old one lay in the same place of the pack, and the armed-spell words of the view were unchanged.
+
+**Confidence.** High for the branch. Medium for the rest: one run, one staff, one mage.
+
+**Unknown.** A weapon the unit's class may not use, a non-spell scroll, a class-admitted scroll with bit 1 clear, ROM2. Run: both games, double-click each of these in the pack; watch `+8` at `L28065` or `L28067` and the outbound `+9`.
+
+**Extends.** `ITEM-394`, `ITEM-365`, `ITEM-570`: of the run that claim asks for, the spell weapon was done once in ROM1.

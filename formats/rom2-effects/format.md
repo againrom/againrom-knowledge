@@ -3242,3 +3242,7 @@ The unit draw uses the cell shade unless hover selects row zero. Invisibility ca
 The integer array reader clears the array for type zero lengths 0 or 1. Lengths 2 and 5 raise. (R2-ENGINE-7640)
 
 The creation preview copies current and maximum health separately. A stat edit rebuilds the template and caps current at maximum. (R2-ENGINE-7643)
+
+ROM1: with the light angle written, the Ghost's shadow is clear and the Bee's is not; why two older pictures showed neither is Unknown. — ANIM-770, ANIM-800, ANIM-803 (Medium)
+
+ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack on that staff wore it and aimed no spell; ROM2 was not run. — ITEM-570, ITEM-572 (Medium)

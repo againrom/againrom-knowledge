@@ -2069,3 +2069,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `PARTY-103` (the outcome for a taken place and for a hired man after the hero in the walk only; the two ways, the order 0x22 and the server's part stand) | Verbatim: "The figure takes the thing on the screen, the server moves nothing." | Medium | [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md), PARTY-100 | That holds for an empty place of the figure. With a taken place the program ends at `L28029` before an order is sent; with the hired man after the hero it ends at `L28030` at the digit. | **NARROWED** |
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-1150` (that a load starts unmarked only; that the Fog store writes bit 15 alone stands) | Verbatim: "that a load starts unmarked is Medium" | Medium | [EXP-0823](../experiments/EXP-0823-rom1-runs-11/EXP-0823.md), SAV-2221 | The cells of a Fire Ball's burst have the bit at the first paint after a LOAD: the server's plane bit `0x10` is saved and sent. | **NARROWED** |
+| `MAGIC-909` (the loss of the marks by a SAVE at 7 only; the cell (0,0) and the corner stand) | Verbatim: "a SAVE at 7 loses the 0x2000 marks" | High / Medium | [EXP-0823](../experiments/EXP-0823-rom1-runs-11/EXP-0823.md), SAV-2221 | The record's own act is lost; the LOAD sets the marks from the server's plane. | **NARROWED** |
+| `MENU-525` (that mission 30 starts with none; the one box, its passage to mission 20 and the replacement by the next tip stand) | Verbatim: "mission 30 starts with none" | Medium | [EXP-0823](../experiments/EXP-0823-rom1-runs-11/EXP-0823.md), MENU-770 | It holds only after a Close pressed in a room; otherwise the box stands in mission 30. | **NARROWED** |

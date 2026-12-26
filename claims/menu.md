@@ -6572,7 +6572,7 @@ was looked at.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-524 | EN run: a click on a hired man with a scroll in hand selected him and the scroll fell to the ground; the read code keeps the holder selected (cause of the difference Unknown). A release over the statistics panel keeps the scroll. | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
-| MENU-525 | EN run: the mission tip is one box. An open one goes over from mission 10 to 20 with its last text; the next tip replaces the text; the town shows its own tip instead, and mission 30 starts with none. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MENU-525 | ROM1: the mission tip is one box. It passes from mission 10 to 20 with its last text. It also outlives the town and stands in mission 30, unless a Close pressed in a room has removed it (MENU-770). The next tip replaces the text. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 | MENU-526 | EN run: the last page of New Game shows the figure of the chosen hero in a framed oval in the lower right, 466..640 by 238..480 of the 640 by 480 page (the frame; 14 px left of x 480). | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### MENU-524
@@ -6605,6 +6605,9 @@ Launch 6. Rows Q17 of `evidence/runs/readings-a.tsv`.
 **Confidence.** Medium: one run.
 
 **Extends.** `SESS-308`.
+
+**Amended.** EXP-0823: the box of mission 20 is not lost in the town by itself. With no tip closed in the town and the inn it stood over mission 30 from the first drawn picture, with the text of mission 20, and still at sub-tick 334; mission 30 has no
+speech at its start that would bring another tip. In the older run Close had been pressed in the school and the inn, and the first press deleted the hidden mission tip (`MENU-770`). With the town tip closed by two presses mission 30 began with no box, as here.
 
 ### MENU-526
 
@@ -8349,3 +8352,26 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** High: the three releases, the mark's store and its clear are read whole. Nothing was run.
 
 **Extends.** `MENU-544`, `MENU-636`.
+
+## The Close button of a tip in the town (EXP-0823)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-770 | ROM1: Close on a tip in the town first deletes a mission tip that is still open and out of sight. The town tip stays; a second press closes it. | High / Medium | ● active (branch candidate) | [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
+
+### MENU-770
+
+Readings `evidence/runs/readings.md`, "The tip box".
+
+- Arm. Close posts 0x45a. The campaign arm `L12180` looks for child `0x10` of the map view `[campaign+0xd0]`. It deletes that child when there is one and is done (`L28086..L28087`). Only without one does it send the message on to
+  the root view `[campaign+0xcc]` (`L28088..L28089`), where the room deletes its own tip (`MENU-137`).
+- So with a mission tip left open at the win, the first Close in any room takes the mission tip, which the player does not see there.
+- Seen, EN, town after mission 20, tip of mission 20 left open: first press, child `0x10` gone, the town tip still on the screen; second press, the town tip gone.
+- A next mission that opens with a speech: from mission 10 to 20, with no town between, the old box stood behind the speech and the new tip replaced it at the speech's end (`MENU-525`). Through a town into such a mission was not run.
+- An older run agrees: the school tip stood after the first press on its Close and was gone after a later one (`MENU-525`).
+
+**Confidence.** High for the arm: read, and one run agrees. Medium for the shop, the inn and the school: the arm is one for all rooms (`TOWN-480`), the child was not read there.
+
+**Unknown.** A next mission with an opening speech reached through a town. Run: leave a mission tip open, pass the town into such a mission, read child `0x10` at the speech's end.
+
+**Extends.** `MENU-137`, `TOWN-480`, `SESS-259`.

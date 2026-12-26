@@ -5659,7 +5659,7 @@ staff's swing: the action is 3 again one sub-tick after the install, and the rel
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-770 | ROM1: flyers use the walker draw routines. They never rise or land (Medium; bats, a dragon, a bee, a ghost): height 0 in flight and in logged shot calls. A standing bat casts its shadow on the ground beside it. | High / Medium | ● active (amended) | [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
+| ANIM-770 | ROM1: flyers use the walker draw routines. They never rise or land (Medium; bats, a dragon, a bee, a ghost): height 0 in flight and in logged shot calls. A standing bat casts its shadow on the ground beside it. | High / Medium | ● active (amended) | [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 
 ### ANIM-770
 
@@ -5686,6 +5686,8 @@ walkers' table `L02468`. A bee and a ghost in motion were not seen.
 
 **Amended.** EXP-0818: a bee (class 0x49) and a ghost (0x45) called by a typed code walked 9 and 8 cells of mission 121. Both have the walkers' table `L02468`. Height and ground read 0 in 14 readings each, 2 and 4 of them between cells. In
 two pictures no shadow is seen beside either.
+
+**Amended.** EXP-0823, `ANIM-803`: with the light angle written to 1.0 and 1.2 the ghost casts a clear shadow; for the bee no clear shape was seen. In the pictures of EXP-0818 the men have a shadow and neither creature has a visible one; the cause stays Unknown.
 
 ## A mage's staff changed during his swing (EXP-0817)
 
@@ -5748,7 +5750,7 @@ Readings `evidence/runs/readings.md`, "The first frame of mission 100". The miss
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-800 | ROM1 and ROM2 EN: the read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either, though men had one. Cause Unknown. ROM2 draws none from stage 5. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+| ANIM-800 | ROM1 and ROM2 EN: the read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either, though men had one. Cause Unknown. ROM2 draws none from stage 5. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
 
 ### ANIM-800
 
@@ -5763,3 +5765,30 @@ The reading and the pictures of ANIM-770 disagree. Not excluded: empty or very t
 **Confidence.** High for the listed tests. Medium for mapping both species in all stages to these paths.
 
 **Unknown.** Occlusion, empty frames and pixel coverage. The observed absence of a separate silhouette does not identify a suppression test. Run: ROM1 mission 121 and a ROM2 test map with Bee and Ghost on bright ground; toggle Shadows at rest, walking and after death, and watch R0553, L28064, L10790 and L28062.
+
+**Amended.** EXP-0823, `ANIM-803`: in ROM1 (EN) both reached the draw `L10790` in every logged entry. With the light angle written to 1.0 or 1.2 the Ghost's shadow is clear, the Bee's not (Medium). The Shadows option was not toggled, and the cause of the two older pictures stays Unknown.
+
+## The shadow of a Bee and a Ghost (EXP-0823)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-803 | ROM1: a Bee and a Ghost reach the walkers' shadow draw. With the light angle written to 1.0 or 1.2 the Ghost's shadow is clear, the Bee's not (Medium). At 0.087, near noon, no unit showed a shadow. | High / Medium | ● active (branch candidate) | [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
+
+### ANIM-803
+
+Readings `evidence/runs/readings.md`, "Shadows".
+
+- Routine. Both have the table `L02468` and so the shadow routine `R0553` of the walkers (`ANIM-770`). It ran for both at every paint read, standing and walking, and reached the draw `L10790`, the arm of a unit that is no flyer (`TERR-193`).
+- Slant. The shift of the shadow is the tangent of an angle made from the double at `+0x20` of the client's landscape, `[view+0x80]` (`L28083..L28084`). It was 0.087 in the run, and the draw got a slant of 0.05: about 2 pixels at the top of a figure.
+  No unit in the picture showed a shadow, the men included.
+- With the angle written to 1.0 and 1.2 the men and the ghost show a clear shadow to the right. For the bee, which is three small thin figures, some ground beside it gets darker and no clear shape is seen.
+- Dead. At health -3 and at -60 both had no drawable at the next reading, 1 to 3 s later. No body and no bones stood in the picture.
+
+**Confidence.** High for the routine and the draw: read, and logged for both. Medium for the picture: the angle was written, and the light in play goes on from the clock of the day. Medium for the dead: one bee and one ghost each time, killed by a written health.
+
+**Unknown.** The first second after the death. Run: read the drawable of a killed bee and ghost at every paint for 1 s after the health write.
+Whether either shows a shadow at a low sun reached by the clock: the angle was written, and no natural low sun was seen. Why the pictures of EXP-0818 show the men's shadows and none for these two. The Shadows option was not toggled. Run: mission 121, a low sun reached by the clock, a bee, a ghost and a man on bright ground, pictures with Shadows on and off.
+
+**Writes.** The angle, the health of both; both were called by a typed code.
+
+**Amends.** `ANIM-770`. **Extends.** `TERR-191`, `TERR-193`, `ANIM-800`. It narrows `ANIM-800` in ROM1: the draw is reached, and the Ghost's shadow is seen at a written angle. The cause of the older pictures stays Unknown.

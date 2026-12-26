@@ -673,13 +673,16 @@ z moves like x and y, by (aim z - z) / steps left, and lifts the picture by z pi
 except the second record of picture 60, which takes its aim z. Aim z is a drawable's height `+0x10`: the target's, or the caster's in the cast maker (Medium for
 "every producer"). Pictures 0x14 and 0x1e and the bolts leave z alone (ANIM-561, High / Medium).
 A standing flyer has height 0 and is drawn at the ground point of its cell; the 16 of its constructor was never seen after the start (ANIM-561, seen for six bats).
-A flying unit is drawn by the routines of a walking unit. It never rises when it moves or lands when it stops (Medium; bats and one dragon): its height is 0 in flight and in every logged call of the shot driver. A standing bat casts its shadow on the ground beside it (ANIM-770, High / Medium). A dragon in flight reads height 0 too (one reading between cells). So do a bee and a ghost, and no shadow is seen beside them on the ground. (ANIM-770)
+A flying unit is drawn by the routines of a walking unit. It never rises when it moves or lands when it stops (Medium; bats and one dragon): its height is 0 in flight and in every logged call of the shot driver. A standing bat casts its shadow on the ground beside it (ANIM-770, High / Medium). A dragon in flight reads height 0 too (one reading between cells). So do a bee and a ghost (ANIM-770). Both reach the walkers' shadow draw. With the light angle written to 1.0 or 1.2 the Ghost's shadow is clear, the Bee's not (Medium). At 0.087, near noon, no unit showed a shadow. Dead, they leave no picture. (ANIM-803, High / Medium)
 
 ## The burst of picture 13 after a LOAD
 
 The burst enters its 3x3 cells into the view's table at action phase 4 and marks their tile words at phase 8. The cell comes from the cached point, which a SAVE does not
 carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved at phase 3 or 7 acts on the map corner. A paint after that call restores the cell.
 (MAGIC-909, High / Medium). The marks go to the cells (0,0), (1,0), (W-1,0), (0,1), (1,1) and to four words before the plane; no SAVE keeps them (SAV-1203, SAV-1150).
+
+The burst's own cells are not lost: the server marks them at the burst, the SAVE keeps that mark, and the LOAD shows them black from the first picture, also when the SAVE came before phase 8. No new flame starts after the LOAD (Medium) (SAV-2221, High / Medium; it amends MAGIC-909).
+Flames already lit go on only in the same run of the program (MAGIC-972, seen).
 
 - First game: the burst record of a catapult shot over 1448 units exists four steps after the release. The transport is first visited one step after the release, fires on the third and its inner effect, behind the last node, runs on the fourth (Medium) (SAV-1154 and SAV-1149, amended by the order of MAGIC-435).
 - First game: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium); an entry outlives a map change and a LOAD in the same run (MAGIC-972) (MAGIC-948, High / Medium, amending SAV-1151 and MAGIC-WALLFIRE-058).
@@ -690,7 +693,7 @@ carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved
 
 ## Unread routines of the client, third part (first game)
 
-- First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; the sight: not run) (MAGIC-972, High / Medium).
+- First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; seen after a LOAD in the same run, the next map not run) (MAGIC-972, High / Medium).
 - First game, tables of the map view: no limit but the 16-bit number. A record for a unit number already there updates that thing. A shot takes the next number untested, so after 65,536 shots a former one still there is replaced and not freed (Medium) (ANIM-710, High / Medium).
 
 ## ROM1 program paths

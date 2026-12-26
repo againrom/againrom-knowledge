@@ -509,4 +509,4 @@ The light-path selector word `L10964` has 12 direct references, all instruction 
 
 ## Unread routines of the client, third part (first game)
 
-- First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; the sight: not run) (MAGIC-972, High / Medium).
+- First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; seen after a LOAD in the same run, the next map not run) (MAGIC-972, High / Medium).

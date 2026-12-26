@@ -1916,7 +1916,7 @@ base would not show in the searches.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESS-307 | EN run: mission 10 won, Continue pressed, SAVE, then LOAD of that save: the server sends the success message again (`L23779` a second time) and the Mission Completed panel is on screen within 3 s of the LOAD. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
-| SESS-308 | EN run: from the win of mission 10 to the start of mission 20 the pack strip, the spell book, the open tip box and the selection of the hero all stay as they were. The permanent list `campaign+0x5f8` goes from 0 to 9 entries. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| SESS-308 | EN run: from the win of mission 10 to the start of mission 20 the pack strip, the spell book, the open tip box and the selection of the hero all stay as they were. The permanent list `campaign+0x5f8` goes from 0 to 9 entries. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 | SESS-309 | EN runs: a mission tip left open stays over the mission menu, the End Quest panel, a SAVE and a LOAD of one process, also over another mission. A new process shows none: the client keeps the box, the save does not hold it. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 
 ### SESS-307
@@ -1950,6 +1950,9 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, no shop, inn or school
 **Confidence.** Medium: one passage.
 
 **Amended.** EXP-0810. Through a town, by reading. The pack strip stays as it was. The spell book is closed when the player enters the shop or the inn (`MISSION-182`), else it stays. The selection becomes one hero: the primary hero at the end of the map, or the hero last shown in a room (`UNIT-685`). The tip box stays until the next mission's opening dialog closes; then, with tips on, it is replaced by a new one with that mission's text (message 0x45b, `L03630`). High for the routines, Medium in play.
+
+**Amended.** EXP-0823, seen: through the town, the inn, a talk there, a SAVE in the town and a LOAD of that save from mission 30 the box stays child `0x10` of the map view, not drawn while a room is on the screen. It is drawn again in mission 30, which has no opening speech, so there it stays until a
+later tip or Close. The first Close in a room deletes it unseen (`MENU-770`).
 
 ### SESS-309
 

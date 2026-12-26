@@ -168,7 +168,8 @@ Two readers lie outside that exact-displacement census (`MAGIC-629`): the save s
 restores both plane bytes of every cell whose dynamic byte is above `0x0f`, so bit 4 is saved; and the encoder's array
 leaves `R0131` as message `0x9b` when it runs (`SAV-948`), from which the client rewrites tile bit `0x2000`,
 the bit the terrain pass draws as dirt. No draw routine reading bit 4 itself was found in the searched operand census
-(Medium for every reader and for the drawn mark). — MAGIC-629, TERR-PASS-148
+(Medium for every reader). — MAGIC-629, TERR-PASS-148
+Seen: the nine cells of a Fire Ball are in the block array of a SAVE and black at the first paint after its LOAD. — SAV-2221 (High / Medium)
 Bit 4 has no timer: no body read clears it, so it lasts until the map is left (Medium), through a SAVE and LOAD too.
 Movers cross such cells as before. The border value `0x1f` also holds the bit. — SAV-1838
 

@@ -152,3 +152,5 @@ followed by the item's use; a worn piece went to the first visible slot of a scr
 
 - First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast, seen in play for both with made scrolls (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113). A scroll for units clicked on empty ground sends nothing, yet leaves the strip while the server keeps it; the next drag then moves the wrong thing (the drag seen once, with made scrolls; ITEM-567, High / Medium).
 - First game: the amount of an item move travels as one byte. A whole stack of more than 255 moves only its count modulo 256; 256 pieces count as 0. A failed test gets no answer. An unknown target code, or a trade with no Shop, loses the item (Medium in play) (ITEM-438, High / Medium).
+
+First game, seen once (EN, a mage, one Fire Arrow staff; Medium): a double click in the pack put that staff on the hand, the staff worn before took its place in the pack, and no spell was aimed (ITEM-572, High / Medium).

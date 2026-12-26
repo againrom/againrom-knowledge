@@ -731,6 +731,7 @@ for the places).
 
 In EN runs an open mission tip stayed on screen over a SAVE and a LOAD of one process and over a mission end; a LOAD
 in a new process showed none (SESS-309, Medium).
+With such a tip open and out of sight, the first press on Close in the town deletes it and leaves the town's tip; the second press closes that one (MENU-770, High / Medium).
 
 The town, tavern, school and shop build their popup at every room enter while
 the flag is set. No latch exists, so a closed tip returns at the next enter.

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
+Claims labelled: 9124. Observation: 99. Static analysis: 8150. Mixed: 875.
 
 ## Ledger ai
 
@@ -1224,7 +1224,8 @@ Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
 | ANIM-770 | static analysis | ● active (amended) |
 | ANIM-789 | static analysis | ● active (amended) |
 | ANIM-797 | static analysis | ● active (branch candidate) |
-| ANIM-800 | static analysis | ✔ promoted (branch candidate) |
+| ANIM-800 | static analysis | ✔ promoted (branch candidate, amended) |
+| ANIM-803 | static analysis | ● active (branch candidate) |
 
 ## Ledger databin
 
@@ -1777,7 +1778,8 @@ Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
 | ITEM-519 | static analysis | ● active (branch candidate) |
 | ITEM-546 | static analysis | ✔ promoted |
 | ITEM-567 | static analysis | ● active |
-| ITEM-570 | static analysis | ✔ promoted (branch candidate) |
+| ITEM-570 | static analysis | ✔ promoted (branch candidate, amended) |
+| ITEM-572 | static analysis | ● active (branch candidate) |
 
 ## Ledger magic
 
@@ -2082,7 +2084,7 @@ Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
 | MAGIC-616 | static analysis | ● active (branch candidate) |
 | MAGIC-617 | static analysis | ● active (branch candidate) |
 | MAGIC-622 | static analysis | ● active (branch candidate) |
-| MAGIC-629 | static analysis | ● active |
+| MAGIC-629 | static analysis | ● active (amended) |
 | MAGIC-637 | static analysis | ● active |
 | MAGIC-638 | static analysis | ● active |
 | MAGIC-639 | static analysis | ● active |
@@ -2158,7 +2160,7 @@ Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
 | MAGIC-949 | static analysis | ✔ promoted (amended, branch candidate) |
 | MAGIC-962 | static analysis | ● active (branch candidate) |
 | MAGIC-968 | static analysis | ● active (amended, branch candidate) |
-| MAGIC-972 | static analysis | ● active (branch candidate) |
+| MAGIC-972 | static analysis | ● active (branch candidate, amended) |
 | MAGIC-992 | static analysis | ● active (branch candidate) |
 | MAGIC-997 | static analysis | ● active (branch candidate) |
 | MAGIC-1077 | static analysis | ● active (branch candidate) |
@@ -2436,7 +2438,7 @@ Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
 | MENU-565 | static analysis | ✔ promoted (amended) |
 | MENU-566 | static analysis | ✔ promoted |
 | MENU-524 | mixed | ✔ promoted (amended) |
-| MENU-525 | mixed | ✔ promoted |
+| MENU-525 | mixed | ✔ promoted (amended) |
 | MENU-526 | mixed | ✔ promoted |
 | MENU-580 | static analysis | ● active (branch candidate) |
 | MENU-581 | static analysis | ● active (amended, branch candidate) |
@@ -2507,6 +2509,7 @@ Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
 | MENU-731 | static analysis | ✔ promoted (amended) |
 | MENU-748 | static analysis | ✔ promoted |
 | MENU-749 | static analysis | ✔ promoted |
+| MENU-770 | static analysis | ● active (branch candidate) |
 
 ## Ledger mission
 
@@ -7435,6 +7438,7 @@ Claims labelled: 9120. Observation: 99. Static analysis: 8146. Mixed: 875.
 | SAV-2203 | static analysis | ✔ promoted |
 | SAV-2207 | mixed | ● active |
 | SAV-2219 | mixed | ● active (branch candidate) |
+| SAV-2221 | static analysis | ● active (branch candidate) |
 
 ## Ledger session
 

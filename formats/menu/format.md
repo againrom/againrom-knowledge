@@ -918,7 +918,9 @@ EN run: a click on a hired man with a scroll in the hand selects him and lets th
 the hand after a release over the statistics panel. — MENU-524 (High / Medium)
 
 EN run: the mission tip is one box. An open one goes over from mission 10 to 20 with its last text; the next tip replaces the text; the town shows its own tip
-instead, and mission 30 starts with none. — MENU-525 (Medium)
+instead. The mission's box is kept out of sight meanwhile: with no tip closed in the town it stands over mission 30 from the first picture. — MENU-525 (Medium)
+
+First game: Close in a room of the town first deletes a mission tip still open out of sight; the room's own tip needs a second press. — MENU-770 (High / Medium)
 
 EN run: the last page of New Game shows the figure of the chosen hero in a framed oval in the lower right, 466..640 by 238..480 of the 640 by 480 page. —
 MENU-526 (Medium)
