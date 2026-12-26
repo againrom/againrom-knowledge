@@ -57,3 +57,7 @@ Of two copies of a new book one remains, one second apart or in quick succession
 - First game: loot that names a unit by a number no unit on the map has makes the loader read near address 0 when the record holds a valid item (crash Medium). Number 0 means a sack on the ground (ITEM-498, High / Medium).
 - First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers by code do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium). The makers of armour, shields and weapons by name refuse an unknown name before they read a number (ITEM-546).
 - First game: a pack joins two pieces when both stack and their codes are equal, without a look at effects. The shelf compares the effects of pieces that do not stack, in order. Counts are 16-bit and wrap at 65,536 (ITEM-499, High / Medium).
+
+## Additional branch conditions
+
+In both games an admitted double click checks the client's flags at +8. Bits 1 and 0x10 together arm aiming. Bit 1 alone among those two sends one use by 0x22. With bit 1 clear the panel takes the equipment path, also 0x22. A spell first on a weapon does not by itself enable casting. (ITEM-570)

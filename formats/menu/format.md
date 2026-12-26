@@ -1094,3 +1094,7 @@ A host who plays gets the same grey line "Your character is saved" as his guests
 falls, and nothing that names the death (Medium). He takes the join path too: admission sets
 Player+0x3e at L27914, only the making of a Player and the end of his line clear it, and the
 export tests it before sending 0xbe. (MENU-564)
+
+## Additional branch conditions
+
+ROM1 keeps equal write times in Windows enumeration order. At L28082 CompareFileTime(new, kept) must return at least 1 to stop the scan. Both name arrays use the resulting index. (MENU-555)

@@ -5743,3 +5743,23 @@ Readings `evidence/runs/readings.md`, "The first frame of mission 100". The miss
 **Unknown.** What a player sees who starts at the mission's own start cell: she is out of sight there.
 
 **Extends.** `ANIM-602`, `UNIT-140`, `ANIM-765`.
+
+## Creature shadow gates
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-800 | ROM1 and ROM2 EN: the read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either, though men had one. Cause Unknown. ROM2 draws none from stage 5. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+
+### ANIM-800
+
+For an admitted visible creature, ordinary standing and walking frames in both games can reach the same shadow draw. Air class changes projection. ROM2 EN rejects stage 5 or above. No Bee or Ghost number test occurs at the inspected gates. Earlier corpse stages can still reach a shadow slot.
+
+ROM1 L28053..16b tests +0x78 and invisible mark 0x26 with owner bit 8. L10893 gates slot +0x2c on Shadows. The other plane uses L28054..fc. In R0553 the +0x15a stage test at L24025 changes frame selection. The class query L11007 selects +0x1c or +0x3c (L10997, L10790). See ANIM-770 for Bee and Ghost sharing the walker table and TERR-191 for the invisible branch.
+
+ROM2 EN L2.26638..70d checks +0x7c through L28055 and mark 0x20 with shared sight. Stage 2 and above skips registration at L28056 but rejoins the Shadows test L28057. The other plane tests L28058. L28059..a5 exits for byte +0x184 at least 5. The query L28060 chooses between main draws L28061 and L28062. The class record at L28063 affects corpse frame selection. See R2-ENGINE-6700, R2-ENGINE-7542.
+
+The reading and the pictures of ANIM-770 disagree. Not excluded: empty or very thin shadow frames of these two sheets, and a silhouette hidden by the body. Height and ground read 0 in those readings.
+
+**Confidence.** High for the listed tests. Medium for mapping both species in all stages to these paths.
+
+**Unknown.** Occlusion, empty frames and pixel coverage. The observed absence of a separate silhouette does not identify a suppression test. Run: ROM1 mission 121 and a ROM2 test map with Bee and Ghost on bright ground; toggle Shadows at rest, walking and after death, and watch R0553, L28064, L10790 and L28062.

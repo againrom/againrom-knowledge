@@ -662,3 +662,7 @@ On a hosted map every record makes its own Player and a joined human gets anothe
 - First game: loot that names a unit by a number no unit on the map has makes the loader read near address 0 when the record holds a valid item (crash Medium). Number 0 means a sack on the ground (ITEM-498, High / Medium).
 
 The building lookup uses the shifted key for bucket selection and the complete dword for equality. The spell deletion slot tests its flag after base cleanup (ALM-T9ACTOR-176).
+
+## Additional branch conditions
+
+ROM1 single-player unit with zero type at L23587 sends a numbered invalid-unit loading warning. Its map entry expires after more than 10000 ms at the head of the queue or can be displaced by overflow. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (UNIT-773)

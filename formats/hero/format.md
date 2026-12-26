@@ -157,3 +157,7 @@ The name is `game%04d.chr`. A new character takes the lowest number from 0 that 
 - First game, map shop: without an open visit Buy and Sell do nothing and Undo logs a line. Leave on a network map seats the unit again though it never left, so that it stands in the list of units twice (Medium in play). A visit belongs to the Player, not to the unit (SHOP-462, High / Medium).
 
 The login file check reloads records when the new signed time value is greater than the saved value (SESSION-379).
+
+## Additional branch conditions
+
+ROM1 keeps equal write times in Windows enumeration order. At L28082 CompareFileTime(new, kept) must return at least 1 to stop the scan. Both name arrays use the resulting index. (MENU-555)

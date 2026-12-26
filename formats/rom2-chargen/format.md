@@ -251,7 +251,7 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 - Second game (RU client): a row of the arena's full list is "place. name" at the left and the score at the right edge; the panel has one line, "own place/number of names own name", and the own score apart at its right edge, or before the start patch.txt row 0xb7 or 0xb6 (R2-ENGINE-6439, High, amending R2-ENGINE-6144 [a button of the panel and the unit under the flag partially retracted]).
 - Second game: the pictures of the Inn's and the shops' panels, arrows, buttons and keeper are read at each visit and freed at the close. While a shop is open the ground of its page is filled black from y 388 down, before the controls are painted (what stays visible of it: Medium) (EN; RU bodies compared) (R2-ENGINE-6497, High / Medium).
 - Second game: the main window has two menu commands (close; the options box with speed and kick), but their menu 101 is loaded only by the hidden second form, and the program has no accelerator table; in play neither can come (Medium). The application itself has only the message table of the library (EN; RU bodies compared) (R2-ENGINE-6501, High / Medium).
-- Second game: on the first generator page the hover marks follow the pointer at each motion; the chosen difficulty and the chosen hero stay until another of their kind is pressed (R2-ENGINE-6469, High).
+- ROM2 EN motion with button bit 0 set selects the difficulty or hero under the pointer. The difficulty sound and tip dispatch remain on the press path. Motion alone neither replays the sound nor advances the tip. (R2-ENGINE-6469 as amended)
 - Second game: on the second generator page plus costs F(v + 1) - F(v) and minus gives F(v) - F(v - 1); the steps 16 to 17 and 18 to 19 cost 0 and work with an empty pool (EN; the RU step routines are equal but for the form of one compare) (R2-ENGINE-6470, High / Medium).
 
 - Second game: the generator's detail page and the network character list read their pictures and sounds anew at each opening; a missing picture ends the program with a message (Medium) (R2-ENGINE-6620, High / Medium).
@@ -292,3 +292,7 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 - Second game: seen in play, a new character always starts with the first face of the list for his class and sex; no face carries over from a listed or an earlier character (EN) (R2-ENGINE-5226 as amended, Medium).
 - Second game: the face arrows of the New Character page stand at y 445 to 477 of the 640 x 480 page, the panel's 205 to 237 counted from its top at 240 (EN) (R2-ENGINE-5900, Medium).
 - Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).
+
+## Additional branch conditions
+
+ROM2 EN preview displays signed words +0x104 and +0x108 copied from +0x94 and +0x96. Each successful stat edit rebuilds a template. Recompute caps current at the new maximum. Raising the cap alone does not refill health. (R2-ENGINE-7643)

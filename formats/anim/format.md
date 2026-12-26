@@ -101,3 +101,7 @@ With zero colours the DIB palette builder leaves the old handle alone and return
 ## ROM1 program paths
 
 For equipment during death, see the [related rule](state-projector.md#rom1-program-paths) (ANIM-131).
+
+## Additional branch conditions
+
+For an admitted visible creature, ordinary standing and walking frames in both games can reach the same shadow draw. Air class changes projection. ROM2 EN rejects stage 5 or above. No Bee or Ghost number test occurs at the inspected gates. Earlier corpse stages can still reach a shadow slot. The reading and the pictures of ANIM-770 disagree. Not excluded: empty or very thin shadow frames of these two sheets, and a silhouette hidden by the body. Height and ground read 0 in those readings. (ANIM-800)

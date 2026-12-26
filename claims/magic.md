@@ -9246,3 +9246,23 @@ Readings `evidence/runs/readings.md`, "A Heal on a man at or below -10" and "A H
 **Unknown.** An order of the player for a Heal on a man at or below -10.
 
 **Extends.** `MAGIC-682`, `MAGIC-465`, `HERO-256`, `MAGIC-284`.
+
+## Unit palette row selection
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1150 | ROM1 and ROM2 units take a 512-byte palette row from their cell: G/4; Light 0, Darkness 12; a cell with a corner byte below 255 takes min(G/4, corner sum/16). Hover gives row 0; stone another table; invisibility gates the draw. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+
+### MAGIC-1150
+
+In ROM1 and ROM2 EN start at floor(G/4), 3 by day and 8 by night. Light sets 0 then Darkness 12. A cell with any stamped corner replaces that result with min(floor(G/4), floor(sum/16)). Each corner contributes G at 255, otherwise max(0, byte−32). Stone at stage 0..2 selects a grey table. Hover without a held item then sets row 0. Invisibility can hide the body or select a blended draw using that row. Shield has a separate overlay.
+
+ROM1 R0608 and ROM2 L2.05879 fill +0xb0. G follows TERR-LIGHT-119 and R2-ENGINE-7568, including transitions over hours 2–3, 4–5, 18–19 and 20–21. Override masks are 0x1000 then 0x20000 and 0x8000 then 0x4000 respectively. Bit 8 requests a flickering radius-one stamp. Four adjusted 223s skip replacement at L10400 and L28076. The final minimum compares against ambient, so a stamp can even replace Darkness 12 with the day row or lower. See MAGIC-273 and R2-ENGINE-1517 for spell paths.
+
+Stone tests at L05793 and L28077 precede pointer gates L17457 and L28078. Invisibility 0x26 or 0x20 tests the owner bit or shared sight (L05827, L28079). The ordinary source pixel selects a word in the chosen row (TERR-LIGHT-059, R2-ENGINE-958, ROM2 L2.26639..63). Tint is already in the palette. Half mixing is a separate operation. Shield graphics have their own route (MAGIC-SHIELD-063 as amended, R2-ENGINE-693).
+
+A corner is stamped when its byte is not 255. A cell is left alone only when all four bytes are 255; a stamped cell whose corners are all 32 or less gets row 0. G/4 is an arithmetic shift with no clamp. A unit takes the byte of the cell it stands in (R2-ENGINE-7568).
+
+**Confidence.** High for the ordered tests in these body paths. Medium for Shield leaving the row unchanged across a whole frame.
+
+**Unknown.** Indirect lighting by another effect in a Shield scene. Run: both games, a stationary ally at dusk with the camera held; cast Shield alone, then Light and Darkness beside a Fire Ball, and compare +0xb0 and the row at L28080 or L28081.

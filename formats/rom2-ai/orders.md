@@ -2498,7 +2498,7 @@ The Drop Gold window reads its text as a decimal number with fraction and expone
 Alt+U sums dword unit +0x1c: a creature's experience value, a hundredth of a human's skill experience; one of its rows is blank (R2-ENGINE-5551, amending R2-ENGINE-5260).
 The title of the failure page starts at the left, (40,48), in light grey (R2-ENGINE-5552, amending R2-ENGINE-1303).
 The first scan for a bird or another animal is due at once; the delay of 5000 to 9681 ms follows only a sound, and a LOAD does not reset it (R2-ENGINE-5553, High / Medium).
-With Smoothing off, of the units only type 0x45, the Ghost (Medium), keeps its boundary picture; effects keep theirs (R2-ENGINE-5554).
+With Smoothing off, of the units only type 0x45, the Ghost (Medium), keeps its boundary picture. An effect can keep its boundary on the default arm (R2-ENGINE-5554 as amended).
 Matrix bit 0x10 gives sight: the receiver sees with the owner's units, sees its invisible units, also on the minimap, and gets card grade 7; no order test of it was found, and no installed action 10 sets it (R2-ENGINE-5555, High / Medium).
 Every well that is not full gains one charge per 960 session ticks, in sight or not (R2-ENGINE-5556, amending R2-ENGINE-1817).
 A gold drag starts at a purse of 0 or below too, with 0 or the negative sum in the hand; the amount window opens only on a double click (Medium) with a purse above 0, never by Shift (R2-ENGINE-5557).
@@ -2954,7 +2954,7 @@ ROM2: chat name completion folds A-Z and, in RU, code page 866 capitals but Yo; 
 - Second game: the music clock counts in the timer step only, stands while the music is paused and is shown nowhere (R2-ENGINE-6466, High / Medium).
 - Second game: the message log holds 14, 17 or 22 lines at 640x480, 800x600 or 1024x768 (Medium: the view is as high as the screen), in a network game 14, 24 or 38 (R2-ENGINE-6467, High / Medium, amending R2-ENGINE-5523).
 - Second game: a right click on the map deselects all or cancels an armed order; with the button held each motion scrolls by an eighth of its pixels in cells, and motions under 8 pixels are lost and leave it a click (EN) (R2-ENGINE-6468, High / Medium, amending R2-ENGINE-5372).
-- Second game: on the first generator page the hover marks follow the pointer at each motion; the chosen difficulty and the chosen hero stay until another of their kind is pressed (R2-ENGINE-6469, High).
+- ROM2 EN motion with button bit 0 set selects the difficulty or hero under the pointer. The difficulty sound and tip dispatch remain on the press path. Motion alone neither replays the sound nor advances the tip. (R2-ENGINE-6469 as amended)
 - Second game: on the second generator page plus costs F(v + 1) - F(v) and minus gives F(v) - F(v - 1); the steps 16 to 17 and 18 to 19 cost 0 and work with an empty pool (EN; the RU step routines are equal but for the form of one compare) (R2-ENGINE-6470, High / Medium).
 - Second game: the results of the Hall of Fame are read at the program's start and written by its close routine, so a new row is lost if that never runs; an opening loads only pictures and the sound anew (EN) (R2-ENGINE-6471, High / Medium).
 - Second game: Game Options, Drop Gold and the name window take their values at Ok only. In the sound window volumes act at once, the box Acknowledgments only at Ok, and Escape drops its change (EN) (R2-ENGINE-6472, High / Medium, amending R2-ENGINE-340).
@@ -3547,3 +3547,29 @@ Burning cells persist until tick 22. Remaining light depends on phase and transi
 - Second game, seen in play: a member less than 20 cells from cell 0 does not walk to the corner once the whole route grid is filled (R2-ENGINE-6293, Medium).
 - Second game: the page of a server alone (EN, DirectPlay) has no test for a missing connection; painted once with a player on the map, it ended the program (Medium: one start, the mode written) (R2-ENGINE-7630, High / Medium).
 - Second game: a size-1 unit's local search fills only the rows near him; on a new map the other rows hold 0, and a guard's failed way before a hit then gets the goal (255, 254) (R2-ENGINE-7631, High / Medium).
+
+## Additional branch conditions
+
+ROM2 EN draws only the base sheet on arms 28, 30, 23 and 54 and the three standing area paths. The base getter can itself load both sheets when +0x38 and +0x34 are zero. The default +0x28 nonzero path asks for and draws a present second sheet separately. (R2-ENGINE-5554 as amended)
+
+ROM2 EN retries a missing human recording at the next play reaching the sound object with a device. A failed open leaves +0xc clear. The unit voice cooldown still applies. (R2-ENGINE-6860)
+
+ROM2 EN sloped fog uses 17 fractional bits normally and 14 with the reduced table. The vertical step is signed division toward zero before clipping. It adds half a row before masking. (R2-ENGINE-5741)
+
+ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading warning. Its map line has a 10000 ms head-of-queue duration, subject to eviction and inherited elapsed time. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (R2-ENGINE-2283)
+
+ROM2 EN death lists of 2 to 8 reuse one comparator slot. B starts as the first entry of each remaining prefix. A positive comparison replaces B with A. A comparison with B of type 1, 2 or 7 initializes the slot for later comparisons too. An initial B of another type can expose pre-sort residue. When the first entry of the list is of type 1, 2 or 7, the first comparison writes the slot and the input alone fixes the order. When B has another type, A's key is 0 even if A is keyed. A result of 0 or below keeps B. (R2-ENGINE-5019)
+
+ROM2 EN with an admitted order 2, matching centre, no cell event and clear movement +0x98, the lift and stop precede idle targeting for every arrival phase. Failed routing can instead call the target search before completion. (R2-ENGINE-7566)
+
+The read gates let Bee and Ghost reach the walkers' shadow draw (Medium), yet two ROM1 pictures showed no shadow beside either (ANIM-770). Cause Unknown. ROM2 EN draws none from stage 5. (ANIM-800)
+
+Pack targeting requires both 0x01 and 0x10. A spell on a weapon alone does not arm a cast. (ITEM-570)
+
+The unit draw uses the cell shade unless hover selects row zero. Invisibility can hide the body or blend the selected row. (MAGIC-1150)
+
+The integer array reader clears the array for type zero lengths 0 or 1. Lengths 2 and 5 raise. (R2-ENGINE-7640)
+
+ROM2 EN: a Fire Ball 13 loaded at phase 7 with segments left marks, on its next update, tiles round map (0,0), not its target, except bare kinds 8 to 11. In play Medium. (R2-ENGINE-7641)
+
+The creation preview copies current and maximum health separately. A stat edit rebuilds the template and caps current at maximum. (R2-ENGINE-7643)

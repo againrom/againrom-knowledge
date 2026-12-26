@@ -126,3 +126,7 @@ With a Building victim the swing start runs as for a unit: an invisible attacker
 
 - First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).
 - First game: loot that names a unit by a number no unit on the map has makes the loader read near address 0 when the record holds a valid item (crash Medium). Number 0 means a sack on the ground (ITEM-498, High / Medium).
+
+## Additional branch conditions
+
+ROM1 single-player unit with zero type at L23587 sends a numbered invalid-unit loading warning. Its map entry expires after more than 10000 ms at the head of the queue or can be displaced by overflow. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (UNIT-773)

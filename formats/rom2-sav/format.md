@@ -3282,3 +3282,9 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 - Second game: such a save loads when it is written without the server's label (EN, one file, a word written) (R2-SESSION-1223, Medium).
 - Second game, seen in play: a server alone (EN) whose own character file has 70,286 bytes ends by a fault when that player joins; with 527 bytes he joins (R2-ENGINE-5612, Medium).
 - Second game, seen in play: a map-built Outpost starts with reload and count equal to the time of its entry, and +0xb8 equal to e3 less 1 when bit 0 of e2 is set, else -1 (R2-ENGINE-2484, Medium).
+
+## Additional branch conditions
+
+ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading warning. Its map line has a 10000 ms head-of-queue duration, subject to eviction and inherited elapsed time. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (R2-ENGINE-2283)
+
+ROM2 EN with an admitted order 2, matching centre, no cell event and clear movement +0x98, the lift and stop precede idle targeting for every arrival phase. Failed routing can instead call the target search before completion. (R2-ENGINE-7566)

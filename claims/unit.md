@@ -4726,7 +4726,7 @@ followed by the register that holds the list.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-772 | ROM1 EN and RU `data.bin` differ in 16 bytes, all in nine Humans rows: `typeID` in 8, `face` in 4, four skills of `M120_BrigandChief` (99 EN, 0 RU). By definition id they reach 5 units of mission 41 and 1 of mission 120. | High / Medium | ● active | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
-| UNIT-773 | ROM1: a map creature of class 200 matches no Units row, takes the empty row 0 and keeps type 0; the spawner reports it and deletes it, and the walk goes on (as UNIT-795). | High / Unknown | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md), [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md) |
+| UNIT-773 | ROM1 class 200 falls back to empty row 0. The type-zero unit is skipped with a numbered warning sent to the map for 10000 ms at the head of the queue. | High / Unknown | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md), [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md), [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
 
 ### UNIT-772
 
@@ -4763,12 +4763,14 @@ Windows `evidence/nav/q12-*.txt`; table `evidence/tables/class-200-en.txt`, the 
 
 **Confidence.** High for the data, the lookup and the three branches. The empty name of row 0 and the deletion of the creature are High in `UNIT-795`.
 
-**Unknown.** The RU program, and more than one run. How long the warning line stands (between 5 s and 15 s after the entry).
+**Unknown.** More than one run. The on-screen time beyond the one run (between 5 s and 15 s), which agrees with the 10000 ms read. Run: EN original, map 12 of EXP-0774, a second entry, timing the line until it leaves the screen.
 
 **Amended.** EXP-0812. Seen in play (EN, one run, map 12 of `EXP-0774`): the mission opens, the creature is not there (a member of the party that entered there stands on its cell), 46 units are there instead of 47, and a warning line at the top of the screen names the unit's number.
 The line stood 5 s after the entry and was gone 10 s later.
 
 **Amends.** `UNIT-LOAD-159`. **Extends.** `UNIT-795`.
+
+**Amended.** ROM1 single-player unit with zero type at L23587 sends a numbered invalid-unit loading warning. Its map entry expires after more than 10000 ms at the head of the queue or can be displaced by overflow. High for this reading. See EXP-0822, question 7b. The line is an English warning, in both programs read, that names the unit number as invalid during loading.
 
 ## Runs of the original, set 4 (EXP-0768)
 

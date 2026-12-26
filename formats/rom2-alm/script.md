@@ -1381,3 +1381,7 @@ RU Valley2 trigger 0 requests one Stone Curse on 556 and increments register 74.
 - Second game, mission 10: after the death of unit 32 the failure page has its title and an empty body, seen twice (R2-ENGINE-6264, Medium).
 - Second game, seen in play: the death of unit 32 on map 10 opens the failure page with reason 1 (R2-ENGINE-6267, Medium).
 - Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).
+
+## Additional branch conditions
+
+ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading warning. Its map line has a 10000 ms head-of-queue duration, subject to eviction and inherited elapsed time. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (R2-ENGINE-2283)

@@ -8591,7 +8591,7 @@ client) each window mode is. A read of the writers of window `+0x6bc`,
 | AI-642 | In the AI call that stands state 3 down for a victim at action 0x10, `ord+0x0c` changes only when `R0022` finds a candidate; that call runs the acquisition, and a dying victim is re-engaged. | High / Medium | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-643 | The join `R0064` detaches the actor, sets its owner to the new Player, puts it alone in a new Group, applies Stand Ground and clears two bits of `actor+0x18`; it stores no progress, phase or victim. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-644 | The script action `R0262` is the only caller of the join that `EnumRefs callto:` finds (direct calls, `.rdata` pointers), for one actor or a list; 14 other member-insert sites in 10 routines call the member insert without it. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
-| AI-645 | No routine before the action 2 arm tests the sack; with the sack gone and no candidate in reach the pickup ends as one with a sack, without the transfer, at command state 0xc, and the next AI call runs acquisition. | High / Medium | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
+| AI-645 | At the requested centre with +0x98 clear, a ROM1 pickup waits for pending 7 and ends at order 12 even if the sack is gone. Idle acquisition follows. | High / Medium | ● active (partially retracted, amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/), [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
 | AI-646 | On a melee strike the victim's virtual `+0x4c` is `R0265` and the attacker's `+0x64` is a no-op for a unit and the experience routine for the other two classes; the facing result of the five virtual calls is Medium. | High / Medium | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 
 ### AI-640
@@ -8824,33 +8824,13 @@ first read of the sack is the lookup `R0446` in the action 2 arm,
 which returns 0 when the cell has no record or sack, and the arm then does
 nothing (`AI-634`).
 
-At arrival, the AI call's state 2 arm turns pending 1 into 7. When row 1
-instead runs with the goal already reached and `R0178` sets
-`mover+0x98` (`MOVE-082`), the executor tail, for command state 2, stores
-pending 0 and calls `R0004` (`L16264`..`L00011`, `AI-375`), the
-reacquisition. When it finds a candidate it stores pending 6 and `ord+0x0c`
-(`AI-350`, `AI-328`), so the actor attacks and the completion below does
-not follow by this route; with no candidate command state 2 stays and the
-next AI call issues pending 7. The completion below therefore holds for the
-arm route and, for the tail route, when no candidate is found. Neither
-route reads the sack.
+The first subsequent group pass reaching command state 0xc can run acquisition at L14697 (AI-642).
 
-Next passes with the sack gone: row 7 stores action 2; the arm finds no
-sack; the next executor pass completes the pickup with the stores above;
-the next AI call reaches table entry 0xc, `L14697`, and runs the
-acquisition `R0022` (`AI-642`).
+**Confidence.** High for the listed stores and lookup. Medium for uninterrupted arrival and the scheduling of acquisition.
 
-**Confidence.** High that the read bodies of the setter, the state 2 arm,
-rows 1 and 7 and the tail call no sack lookup, and for their stores.
-Medium that `R0178`, not read here, reads no sack. Medium
-for the arrival route, which composes `MOVE-082`'s zero-count branch,
-`R0004`'s candidate branch (`AI-350`, `AI-328`) and the AI call
-cadence, whose order against the executor pass is unread.
+**Amended.** The clean arrival branch of AI-1092 supersedes the earlier possibility of immediate reacquisition here. At zero distance with radius zero the walk returns before the failed search that could set +0x98. A failure before arrival can still reach L00011. See EXP-0822, question 13.
 
-**Unknown.** Which of the two arrival routes runs first in play, and the
-AI call cadence against the executor pass.
-
-**Amended.** `AI-1092`: the Unknown on which arrival route runs first is answered by composition at Medium.
+**Unknown.** Which failure or interruption occurs in a contested cell. Run: ROM1, a walker with a visible hostile and an accepted sack order; remove the sack in transit, vary the departure over 16 phases, block the cell, and log +0x98 at L00027 and L00011.
 
 ### AI-646
 
@@ -12324,7 +12304,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-1091 | After a row 5 refusal an off-centre actor steps at progress 3; the next refused progress-0 pass calls R0043 with the same victim, which skips the victim-change block when mover+0x7c holds it. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
-| AI-1092 | The group pass runs once per 16 counter values on R0147 against one executor pass per actor tick; after arrival the executor tail route runs first unless the next tick is a group tick. | Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| AI-1092 | ROM1 pickup after ordinary centred arrival with mover +0x98 clear ends before idle acquisition in all 16 counter phases. A failed search is a different branch. | Medium | ● active (partially retracted, amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/), [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
 | AI-1093 | A cast in flight lives in actor +0x54, +0x58, +0x5c or +0x60/+0x61, +0x64, +0x68, +0x6c and +0x136; a draw during the creature's own cast writes only order fields, read after recovery. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 | AI-1094 | After R0393 hands back to R0009 the outer selector writes kind 5 and inner picks survive; in one tick the group pass runs before R0193, whose actor slots run the executor then the cast arm. | Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 
@@ -12350,16 +12330,16 @@ Committed listings: `EXP-0385` `order-machine-R0016-body.txt` (row 5) and `EXP-0
 
 ### AI-1092
 
-Composed from published claims; no window of this experiment.
-
 - Cadence. The executor `R0016` runs once per actor tick from the slot `R0037` (`L00086`), unless `R0416` returns nonzero (`AI-371`). On the counter route `R0147` the AI slot, which holds the group pass, runs when the pre-increment counter `& 0xf` equals 6 and before `R0193` walks the actor ticks (`AI-371`, `AI-1048`), so one group pass per 16 counter values. One run of the original saw the group dispatcher only at sub-ticks congruent to 6 modulo 16 (`AI-683`). The thread loop `R0075` runs the pass once per block of 16 ticks and is not excluded (`AI-1048`).
-- The two arrival routes of `AI-645`. Route a is the group-pass arm of command state 2 `L14699`, which stores pending 7 when `ord+0x0a` equals the own cell (`AI-645`, `AI-502`); it runs only on a group tick. Route b is executor row 1 at progress 0 with the goal reached: `R0178` sets `mover+0x98` = 1 on its zero-count tail (`MOVE-082`) and the executor tail `L00010` stores `ord+8` = 0 and calls `R0004` for `actor+0x50` other than 1, 0xa and 0x17 (`AI-649`, `AI-350`); it runs on the first progress-0 executor pass after the arrival. The AI slot precedes the executor passes of its tick (`AI-371`), so route a runs first only when the tick after the arrival is a group tick, one counter phase of 16 on the counter route; otherwise route b runs first.
+- Executor row 1 at L22593 passes radius zero. At the requested centre L07003 returns before L06802. The tail bypasses L00011 with +0x98 clear. The stand call at L00117 requires a separate event.
 
-**Confidence.** Medium: composed from `AI-1048` (Medium), `AI-683` (one run) and `MOVE-082` (Unknown for native continuation). The stepper's call of the stand `R0044` at `L00117` follows `R0048` returning nonzero (`L18309`..`L19317`, committed listing `EXP-0311` `raw-listings.txt`); when that branch is taken at an arrival this experiment did not read, and it would store `ord+8` = 0 before either route. `AI-683` observed the executor passes of a counter value before the dispatcher of that value in one run and did not observe the counter increment; this card orders by the wrapper call (`AI-371`), and which of the 16 phases follows an arrival is Unknown.
+**Confidence.** Medium for the composition on the counter route. The wrapper orders the group pass before the actor walk. AI-683 did not measure the increment.
 
-**Unknown.** Settle with the original: a sack pickup on the counter route; log the counter and each entry of `L14699`, `L00010` and `R0044` from the arrival step to the next order change, over 16 starting counter phases.
+**Unknown.** The observed phase in a particular run, interrupted arrivals and the outcome of an occupied destination. Run: ROM1, a walker with a visible hostile and an accepted sack order; remove the sack in transit, vary the departure over 16 phases, block the cell, and log +0x98 at L00027 and L00011.
 
-**Amends.** `AI-645`: its Unknown on which arrival route runs first is answered by composition at Medium. **Extends.** `AI-645`, `AI-371`, `AI-1048`, `AI-683`, `AI-649`, `MOVE-082`, `AI-502`.
+**Amends.** AI-645 for arrival with the movement flag clear.
+
+**Amended.** ROM1 order 2, normal centred arrival at the goal with mover +0x98 clear and an active group. In phases 0 through 15 the lift and stop precede idle acquisition. A centred walk to the same cell preserves +0x98. A failed search can set it before arrival. The earlier phase exception is withdrawn. Medium for this reading. See EXP-0822, question 13. If the walk step is still prepared after the centre is reached at counter T, the group pass that prepares the lift comes (6 - T) mod 16 ticks later, 16 when that is 0.
 
 ### AI-1093
 

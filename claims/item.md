@@ -6463,3 +6463,21 @@ Readings `evidence/runs/readings.md`, "An armed scroll of a spell for units, cli
 **Unknown.** The same with a stack of several scrolls.
 
 **Extends.** `ITEM-394`, `AI-1286`, `MENU-CAST-153`.
+
+## Mission pack double click
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-570 | ROM1 and ROM2 EN pack actions require both usable and spell flags to aim. Ordinary spell weapons equip. A ROM2 scroll template can arm even with no cast tag, leaving the book index to choose the target test. | High / Medium | ✔ promoted (branch candidate) | [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
+
+### ITEM-570
+
+In both games an admitted double click checks the client's flags at +8. Bits 1 and 0x10 together arm aiming. Bit 1 alone among those two sends one use by 0x22. With bit 1 clear the panel takes the equipment path, also 0x22. A spell first on a weapon does not by itself enable casting.
+
+ROM1 R1033 starts flags at zero, sets class bits, then clears 0x10 at L16557 after the effect append. The panel L28065..9d selects aim, use (L17202) or equip (L17203). A priced ordinary scroll without cast follows ITEM-394. With neither usable bit nor class permission the class gate rejects it. A class-admitted custom record with bit 1 clear takes the equip branch even if it is a scroll. No server result is inferred for an invalid slot.
+
+ROM2 L2.04805 masks a long packet by 0x60 before merging the template at L28066. EN itemname.pkt has 154 weapons (141 flag 2, 13 flag 4) and 58 kind-14 rows with 0x17. Thus a cast pair alone does not give a weapon either use bit. L28067..ad selects aim, use (L28068) or equip (L28069) after owner, class, action, quest and lesson gates. An admitted 0x17 scroll with no cast tag stores index +0x68 and −1 at +0x64 (L28070..97, R2-ENGINE-4707). Then L28071 reads the book table at L28072 using +0x60. At −1 the preceding mapped dword is zero. In sight a zero result sends 0x26 at the cell, nonzero sends 0x25 at a unit or nothing on empty ground (L28073..L28074, R2-ENGINE-7424). With a selected index the senders test +0x68 independently. The reset at L28075 skips clearing it when +0x64 is negative.
+
+**Confidence.** High for these flags and branches. Medium for the click on a synthetic scroll.
+
+**Unknown.** Which book index survives and the outcome of an invalid equipment slot. Run: both games, double-click a spell weapon, a non-spell scroll and a class-admitted scroll with bit 1 clear; watch +8 at L28065 or L28067, the outbound +9 and, for ROM2, panel +0x60.

@@ -5959,7 +5959,7 @@ Windows `evidence/nav/r1-rom1/q3-*.txt`.
 | MENU-552 | ROM1 character rename: only the Rename button opens the field. Enter writes the text into bytes 0x0c..0x2b of the same `.chr` file; Escape writes nothing; an empty name is accepted; the limit is pixel width, 11 to 49 characters (Medium). | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-553 | ROM1 character page buttons: Accept, Delete, Rename, Cancel. Delete removes the file at once, without a question. On New Character Delete and Rename do nothing and Accept starts a creation. A release outside the pressed button does nothing. | High | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-554 | ROM1 character page sounds: Accept, Delete and Cancel sound at the press, Rename only at the release. The press on Accept asks for `Click_Ok.wav` twice in a row; the second request is refused while the first plays, so one sound is started. | High | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
-| MENU-555 | ROM1 character page: files list newest first by write time; row 0 opens chosen. A stored character shows its figure and, once played, the unit card, gold, monsters killed, players killed and deaths; New Character no figure, an empty sheet. | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
+| MENU-555 | ROM1 character files appear newest first, ties in Windows find order. Row 0 opens chosen. Played characters show a figure, card, gold and three counters. New Character has an empty sheet. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md), [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
 | MENU-556 | ROM1 game list: rows hold the session name only, in byte order. A name "-COMPUTER-" would stand first, but no server start read adds the dashes (Medium). The second list holds the chosen game's players; the chosen name survives a search. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-557 | ROM1 Escape: in the game list it only stops a running search (Medium). The serial, address and phone pages return to Select Connection, which, like the map dialog, takes it as Cancel. The page with two fields has no caller found. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-558 | ROM1 remembers connection kind, address and serial settings in memory at each page's Ok, before the connection is tried, and asks the registry to store them at exit or a cutscene. Windows of the NT line refuses that write (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md), [EXP-0805](../experiments/EXP-0805-families-a/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
@@ -6120,6 +6120,8 @@ Read past the preregistered window limit (plans r26 to r30, `AMENDMENT.md`): the
 0x100 bytes, open the page, choose the newer row, then the older, read the figure and the four numbers.
 
 **Amends.** `MENU-168` (its Unknown on the rows), `HERO-247` (the three scalars).
+
+**Amended.** ROM1 keeps equal write times in Windows enumeration order. At L28082 CompareFileTime(new, kept) must return at least 1 to stop the scan. Both name arrays use the resulting index. High for this reading. See EXP-0822, question 1.
 
 ### MENU-556
 

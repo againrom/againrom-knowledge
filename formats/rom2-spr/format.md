@@ -446,7 +446,7 @@ ROM1, the hero branch tests no unit key first (slot semantics Medium). — R2-EN
 
 The option is dword L2.06474. The non-hero arm of the unit draw takes the boundary sheet when the option is set or the unit's type is 0x45,
 the Ghost (Medium). The hero arm, the second unit draw, sacks, structures and map objects have no such exception (EN). The effect draw has no test of
-the option. The equipment pictures of a hero are unread. — R2-ENGINE-5554
+the option. The equipment pictures of a hero are unread. — R2-ENGINE-5554 as amended
 
 The unit draw passes shared palette entry = owner's client +0x0c for a type whose +0x98 is 0, with no test of the unit's
 creation time or the owner's ordinal; the draw call was not trapped (R2-ENGINE-5102, High / Medium; amends R2-ENGINE-955).
@@ -533,3 +533,15 @@ EN, Medium assuming an attack reaches or remains on the client. A nonzero blow c
 - Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).
 - A smoke stamp behind a shot keeps its own map place and takes the shot's present ground height and flight height. — R2-ENGINE-7615, High
 - An invisible unit is not drawn without shared sight. With it the body is half through and the soft-edge sheet is still drawn over it, half mixed as on a visible unit: a hero's only with Smoothing on, others' also for type 0x45. — R2-ENGINE-7617, R2-ENGINE-7005, High
+
+## Additional branch conditions
+
+ROM2 EN draws only the base sheet on arms 28, 30, 23 and 54 and the three standing area paths. The base getter can itself load both sheets when +0x38 and +0x34 are zero. The default +0x28 nonzero path asks for and draws a present second sheet separately. (R2-ENGINE-5554 as amended)
+
+ROM2 EN retries a missing human recording at the next play reaching the sound object with a device. A failed open leaves +0xc clear. The unit voice cooldown still applies. (R2-ENGINE-6860)
+
+ROM2 EN sloped fog uses 17 fractional bits normally and 14 with the reduced table. The vertical step is signed division toward zero before clipping. It adds half a row before masking. (R2-ENGINE-5741)
+
+In ROM1 and ROM2 EN start at floor(G/4), 3 by day and 8 by night. Light sets 0 then Darkness 12. A cell with any stamped corner replaces that result with min(floor(G/4), floor(sum/16)). Each corner contributes G at 255, otherwise max(0, byte−32). Stone at stage 0..2 selects a grey table. Hover without a held item then sets row 0. Invisibility can hide the body or select a blended draw using that row. Shield has a separate overlay. A corner is stamped when its byte is not 255. A cell is left alone only when all four bytes are 255; a stamped cell whose corners are all 32 or less gets row 0. G/4 is an arithmetic shift with no clamp. A unit takes the byte of the cell it stands in (R2-ENGINE-7568). (MAGIC-1150)
+
+For an admitted visible creature, ordinary standing and walking frames in both games can reach the same shadow draw. Air class changes projection. ROM2 EN rejects stage 5 or above. No Bee or Ghost number test occurs at the inspected gates. Earlier corpse stages can still reach a shadow slot. The reading and the pictures of ANIM-770 disagree. Not excluded: empty or very thin shadow frames of these two sheets, and a silhouette hidden by the body. Height and ground read 0 in those readings. (ANIM-800)

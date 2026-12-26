@@ -421,3 +421,11 @@ EN, Medium assuming an attack reaches or remains on the client. A nonzero blow c
 - Second game: the selected spell of a character file (section E +0x1c) is lost at a server load; the byte +0x78 of the unit's block is 0 afterwards (R2-SESSION-517, R2-ENGINE-2630, High).
 - Second game: flag bit 0x40 of an item record is item +8, "just picked up"; a character file's reader drops it (R2-SESSION-516, R2-SESSION-671, R2-ENGINE-5972, High / Medium).
 - Second game, seen in play: a server alone (EN) whose own character file has 70,286 bytes ends by a fault when that player joins; with 527 bytes he joins (R2-ENGINE-5612, Medium).
+
+## Additional branch conditions
+
+ROM2 EN L2.03128 accepts type 0 sizes 0 and 1, empties the destination and returns 1. Sizes 2 and 5 raise an exception. Both attack lists of Unit33 and Unit60 use type 0 size 1 in graphics.res. (R2-ENGINE-7640)
+
+ROM2 EN sloped fog uses 17 fractional bits normally and 14 with the reduced table. The vertical step is signed division toward zero before clipping. It adds half a row before masking. (R2-ENGINE-5741)
+
+ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading warning. Its map line has a 10000 ms head-of-queue duration, subject to eviction and inherited elapsed time. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (R2-ENGINE-2283)
