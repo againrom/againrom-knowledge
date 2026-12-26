@@ -525,7 +525,7 @@ first-frame publication and native runtime behavior remain Unknown.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-140 | Drawable `+0x18c` bit 0 is set on a unit only by the hero arm of `R0590` for ids in `[0x20,0x40)`, reached through a nonzero Humans constructor mode; no table row reaches the arm. | High / Medium / Unknown | ● active (amended) | [EXP-0458](../experiments/EXP-0458-shadow-writers/) |
+| UNIT-140 | Drawable `+0x18c` bit 0 is set on a unit only by the hero arm of `R0590` for ids in `[0x20,0x40)`, reached through a nonzero Humans constructor mode; no table row reaches the arm. | High / Medium / Unknown | ● active (amended) | [EXP-0458](../experiments/EXP-0458-shadow-writers/), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
 | UNIT-141 | `CAirUnit` has one constructor site, guarded by the hero-id range and `Z`; the five `0x1b0` allocation sites build `CUnit` otherwise, and no other path fixes the shadow arm. | High / Medium | ● active | [EXP-0458](../experiments/EXP-0458-shadow-writers/) |
 
 ### UNIT-140
@@ -540,6 +540,8 @@ first-frame publication and native runtime behavior remain Unknown.
 **Amended.** `HERO-252` (`EXP-0681`) reads the primary-hero modes (`R0823`, mode 1) and the `AddHero` caller modes (`L12810`, `L12811`) and the sites `L12808`, `L12809` and `L12812` that this card lists as not traced. `HERO-253` (Medium) reads the call chain for a loaded unit that this card left inferred.
 
 **Amended.** By `UNIT-524`: a summoned body from the Units constructor, a raised Ghost included, does not reach the arm at creation.
+
+**Amended.** EXP-0820: a placed hero was seen. Mission 100, map unit 245: the drawable is built with class 0x23 and has `+0x18c` 0x0b at the first paint, bit 0 set, before any order (`ANIM-797`).
 
 ### UNIT-141
 
@@ -5713,3 +5715,23 @@ Table `evidence/runs/q2-speakers.tsv` (`speakers.py`); readings `evidence/runs/r
 **Unknown.** The share of 0 in a long play, and the RU edition in play.
 
 **Amends.** `UNIT-987`, `UNIT-722`. **Extends.** `UNIT-734`.
+
+## A person called by the summon code (EXP-0820)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-1007 | ROM1, EN: `#summon hero F_Kadagan` names no `Humans` row, so that person has 0 at `+0x3c`; after health -12 was written to him the program ended with a fault at `L28035`, in two launches. | High / Medium | ● active (branch candidate) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+
+### UNIT-1007
+
+Readings `evidence/runs/readings.md`, "Persons called by `#summon hero`".
+
+- `L28036` loads `[actor+0x3c]`, adds 8 and calls `L27568`, which reads the word at `+8`. With `+0x3c` 0 it reads address 0x10. The caller reads the length of the dying.
+- The name has no row (the rows are `F_Kadagan1`..`4`), so `L13969` never stores `+0x3c` (`HERO-163`).
+- Two launches ended so. Both deaths were made by health -12 written into memory. In a later launch the word was read: 0 for the called person, a pointer for a man of `#summon M71_VilliageClubmenNPC`. Such men die without the fault.
+- A person of a name that has a row was not killed; by the read he has a row pointer (Medium). An ordinary game types no code.
+- The same address faults for another reason in `UNIT-1001`.
+
+**Confidence.** High that a 0 there faults and that a name with no row leaves 0 (`HERO-163`). Medium for the two faults: written health, `+0x3c` read in one later launch.
+
+**Extends.** `UNIT-741`, `HERO-163`.

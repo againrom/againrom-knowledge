@@ -280,7 +280,10 @@ main record clears its latch, ages children and deletes them at age 2, so a
 retained latched child can still be offered. The last-main-win arm posts
 `428h` and skips that town-entry route. `428h` opens the credits view; its close
 posts `429h` after the last mission and `421h` otherwise (`SESS-260`). A loaded
-last-mission town state is not established. (`TOWN-483`)
+last-mission town state is not established. (`TOWN-483`) Seen: the film of mission
+150, 40 s, then the credits, 83 s, the credits ending alone; the film was cut by a
+click in that run and ran whole (40 s) in another; then the hall of fame, which
+waits, then on Enter the main menu (`SESS-551`, High / Medium).
 
 The unavailable gate opens the npc35 dialogue with one pager button.
 Its voice starts when the panel is shown and stops at the next pager call,

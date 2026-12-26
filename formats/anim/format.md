@@ -74,9 +74,11 @@ vertex resolve by map order, not by brightness (ANIM-449).
 - The marquee is drawn when both its width and its height are nonzero, so from 1 px on both axes. — ANIM-388
 - In one EN run a 1 px drag drew one white pixel and its release acted as a move click (ANIM-481, Medium).
 - In one EN run the transport of a catapult shot fired on its third tick, and the burst's first tick came on the next step. — ANIM-114 (Medium for the run)
+- Fire Ball: the burst and its blows at sub-tick n, the flames on what can burn marked at n + 4, the burnt ground at n + 8; three bursts after a LOAD, one of a saved ball (ANIM-114, High / Medium).
 
 EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that
-raised him at once gave no second cry. — ANIM-586 (High / Medium)
+raised him at once gave no second cry. A Heal that gives 0 (written) shows its sparks. A standing man makes no movement and no sound. A man lying at -3 plays the end of his fall again and calls kind 2 at each
+such Heal; a voice less than 1500 ms after the last one is silent. — ANIM-586 (High / Medium)
 
 ## Unread routines of the client, fourth part (first game)
 

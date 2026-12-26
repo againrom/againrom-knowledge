@@ -2012,7 +2012,7 @@ do not establish that aliases or bulk writes cannot change its object.
 | ANIM-111 | Every Fire_Ball area effect, from any actor or the siege rider, is built by `R0003`, waits in a SpellTransport of distance/384 ticks and ends in one blast-arm 0x86 (picture 13, 22 calls); shipped data gives no second 0x86. | High / Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | ANIM-112 | An area effect stores spell id at +0x0c and picture 2*spell+9 at +0x0e; in shipped data only spells 2, 4, 9 and 21 send that picture in an 0x86 (13, 17, 27, 51), the other area-effect spells send 0x87 masks. | High | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | ANIM-113 | In `R0260` and `R0454` one timer step runs the simulation step, the client dispatcher, then the 0x401 pass, which sweeps the actor map (CUnit driver `R0548`) before the record map (CProjectile driver `R0558`). | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
-| ANIM-114 | A Fire_Ball burst record is built by client arm 0x86 from a message the inner effect's first tick sends; an effect appended in the walk's last visit waits for the next walk, and same-step delivery is not traced. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| ANIM-114 | A Fire_Ball burst record is built by client arm 0x86 from a message the inner effect's first tick sends; an effect appended in the walk's last visit waits for the next walk, and same-step delivery is not traced. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
 | ANIM-115 | A catapult or ballista Fire_Ball rider builds one area effect and one SpellTransport and appends only the transport; the damage message 0x73 follows, and the burst 0x86 comes later from the inner effect. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | ANIM-121 | On the local peer path the flush `R0611` appends the packets to the client endpoint's receive list in the same call, so the client dispatcher of the same timer step dequeues them: the flush-to-dequeue delay is 0 ticks. | High / Medium | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | ANIM-122 | No routine read builds a world record for a projectile picture of 14 or above except the cast spawner, the loader and client arms 0x86, 0x8b and 0x8c; the writers `ANIM-110` left open write no projectile opcode. | Medium / Unknown | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
@@ -2151,6 +2151,8 @@ with them. `AI-1533`: the loop was `R0454`.
 13 and 14 after the LOAD with the word `+0x4c` 3, 2 and 1. The inner effect's first tick `R0629` came at step 15, from the same walk `L24818`. This agrees
 with the append rule: the burst starts on the step after the transport fires. The World effect list was not recorded; the agreement with the append rule assumes
 the transport was the last node.
+
+**Amended.** EXP-0820: three Fire Ball bursts after a LOAD, one of them of a ball saved in flight (the ogre's health was written to 3000): the inner effect's first tick and the blows at sub-tick n, the flames marked at n + 4 (phase 4), the ground at n + 8 (phase 8), so 5169, 5173, 5177 for the saved ball. Phase 4 at n + 4 means, at one driver call a sub-tick, a first call at n (Medium): the headline's open same-step delivery is so narrowed (`ANIM-121`). The cell was the burst's own.
 
 ### ANIM-115
 
@@ -5096,7 +5098,7 @@ Windows `evidence/nav/r1-rom1/q20-*.txt`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-586 | EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that raised him at once gave no second cry. | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| ANIM-586 | EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that raised him at once gave no second cry. | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
 
 ### ANIM-586
 
@@ -5113,6 +5115,8 @@ after loading a save of another program; party values are not facts of the origi
 **Unknown.** Whether each call is heard: the recordings were not separated from the music. A Heal too small to raise him, which the question asks for, was not
 made. The source of the rises of 22 or 23 every 2 s was not logged, nor was it read what lets him stand (55 after a Heal stood; 151 after a write lay).
 
+**Amended.** EXP-0820: a Heal whose gift was written to 0 was made. A standing wounded man (health written: 100 and -3): no movement of his figure and no voice; the blue sparks come. A man lying at -3: at each Heal the end of the fall is replayed and kind 2 is called; of Heals 0.8 s apart the second and third replay anew, and the voice sounds only when 1500 ms have passed since the last one (`ANIM-765`, `ANIM-095`). By the read, a wounded man who passes the arm's exits gets at least 1 (`MAGIC-1147`). The Unknown about a Heal too small to raise him is closed for a written gift of 0.
+
 **Extends.** `ANIM-094`.
 
 ## The point of a loaded walker; the order of an equipment change (EXP-0778)
@@ -5120,7 +5124,7 @@ made. The source of the rises of 22 or 23 every 2 s was not logged, nor was it r
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ANIM-601 | ROM1: after a LOAD in mid-step the unit is drawn still at the centre of the cell the step ends in until its next step starts there. Each frame copies point +0x08/+0x0c; no message found corrects the rest of the step (Medium). | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
-| ANIM-602 | ROM1: equipment command, unit walk (a running strike or cast may release), flush and client class change run in this order in one step. A server release can fall between; a client shot on the local path cannot (Medium: delivery). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| ANIM-602 | ROM1: equipment command, unit walk (a running strike or cast may release), flush and client class change run in this order in one step. A server release can fall between; a client shot on the local path cannot (Medium: delivery). | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0778](../experiments/EXP-0778-last-reads-1/), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
 
 ### ANIM-601
 
@@ -5168,6 +5172,8 @@ Windows `q4-*` of `evidence/windows.tsv`.
 `ANIM-121`.
 
 **Unknown.** The socket path: the delay between 4 and 5 there. Run: two machines, a bow-armed hero on the second, put on a sword during the wind-up; log the message and the class at the shot.
+
+**Amended.** EXP-0820: the placed person was seen in one entry of mission 100. At the first paint, sub-tick 1, the drawable has class 0x18, that of her staff, though it was built with 0x23 (`ANIM-797`).
 
 **Amends.** `MISSION-108`: which server production can fall between. `MAGIC-426`: the first message of a person placed by the map. **Extends.** `HERO-189`, `ANIM-113`, `ANIM-121`, `MAGIC-938`.
 
@@ -5717,3 +5723,23 @@ at the release each time, by the same Spell object; no staff's spell was cast; t
 is refused (two drops).
 
 **Amends.** `ANIM-775`. **Extends.** `ITEM-WEAR-057`.
+
+## The first frames of a hero whom the map places with health 0 (EXP-0820)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-797 | ROM1, EN run, one entry of mission 100: the hero the map places with health 0 is drawn at the first two paints standing, in the class of her equipment, the ground still black; at sub-tick 2 her fall begins. | Medium | ● active (branch candidate) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+
+### ANIM-797
+
+Readings `evidence/runs/readings.md`, "The first frame of mission 100". The mission was entered with the start cell written beside her.
+
+- The drawable is built with class 0x23, a person's class, at `L03117`. At the first paint it has class 0x18, the mage with a staff, and `+0x18c` 0x0b with bit 0 set: she is drawn as a hero of the party is, piece by piece from what she wears.
+- At the first two paints, sub-tick 1: stage 1, action 6, clock 0, count 12, draw state 0, which is standing. At the third, sub-tick 2: draw state 6, clock 1, count 11. So the fall begins at its first frame at the entry of the mission; later frames were not read.
+- The ground round her was still black in the pictures of the first two paints.
+
+**Confidence.** Medium: one entry of one mission.
+
+**Unknown.** What a player sees who starts at the mission's own start cell: she is out of sight there.
+
+**Extends.** `ANIM-602`, `UNIT-140`, `ANIM-765`.

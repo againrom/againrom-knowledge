@@ -144,6 +144,13 @@ The effect walk of a sub-tick fixes the next node before it ticks the current on
 In one EN run nine SAVE and LOAD pairs went on from the next counter with mover bytes equal to those of the unbroken
 run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d (SAV-1879, High for these pairs).
 
+A SAVE in the middle of a turn holds the facing reached (mover `+0`) and the facing wanted (`+1`). After the LOAD the turn goes on. An order given before the first sub-tick lets the server facing take one more step of the old turn (the drawn figure does not show it; one man, order behind him); then the man
+turns to the new side from where he stands (SAV-2219, High / Medium).
+
+The campaign's end, seen in one EN run: the film of mission 150 (40.0 s), the credits (82.8 s) with the music `inn_ssi.wav`, the credits ending alone; the film was cut by a click in that run and ran whole (40 s) in another; then the hall of fame, which waits, then on Enter the
+main menu. The credits need the LastMission word 1. Only the record of mission 150 holds it, and only the step to the next chapter loads it; with 0 the film leads to the world map (SESS-551, High / Medium;
+SESS-260).
+
 <a id="the-objects"></a>
 
 ## Object ownership

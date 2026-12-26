@@ -256,7 +256,10 @@ Drawable flag word `+0x18c` bit 0 is set in play by one unit-path store: the her
 other than 0, which replaces `typeID` with `gender + 0x21` or `+ 0x23`. No Humans or Units row holds
 an id in `[32,64)`, so a table-driven unit cannot reach the arm. The character-screen previews pass mode 1, the
 three tavern-hire sites pass 0, and 4 of the 464 shipped map placements have mode 1. The modes of the primary-hero
-and `AddHero` sites were not traced; loaded units are not established (`UNIT-140`, amended).
+and `AddHero` sites were not traced; loaded units are not established (`UNIT-140`, amended). The hero whom the map of mission 100
+places was seen: bit 0 is set at the first paint (`UNIT-140`, `ANIM-797`).
+
+A person called by `#summon hero` with a name that has no `Humans` row (`F_Kadagan`) has 0 at `+0x3c`; the program ends when he dies (seen with health written; `UNIT-1007`, High / Medium).
 
 A body from the Units constructor `R0501` has no mode, so creation leaves bit 0 clear (Medium that no
 later store sets it) and the class table draws it: every `#summon` name that matches a Units row, and the Ghost of Control Spirit. The Ghost

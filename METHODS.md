@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
+Claims labelled: 9109. Observation: 99. Static analysis: 8135. Mixed: 875.
 
 ## Ledger ai
 
@@ -1201,9 +1201,9 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | ANIM-575 | static analysis | ✔ promoted (amended) |
 | ANIM-561 | static analysis | ✔ promoted (amended) |
 | ANIM-591 | static analysis | ✔ promoted |
-| ANIM-586 | static analysis | ✔ promoted |
+| ANIM-586 | static analysis | ✔ promoted (amended) |
 | ANIM-601 | static analysis | ● active (branch candidate) |
-| ANIM-602 | static analysis | ● active (branch candidate) |
+| ANIM-602 | static analysis | ● active (branch candidate, amended) |
 | ANIM-607 | static analysis | ● active (amended, branch candidate) |
 | ANIM-608 | static analysis | ● active (branch candidate, amended) |
 | ANIM-609 | static analysis | ● active (amended, branch candidate) |
@@ -1223,6 +1223,7 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | ANIM-775 | static analysis | ✔ promoted (amended) |
 | ANIM-770 | static analysis | ● active (amended) |
 | ANIM-789 | static analysis | ● active (amended) |
+| ANIM-797 | static analysis | ● active (branch candidate) |
 
 ## Ledger databin
 
@@ -1376,7 +1377,7 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | FAME-027 | static analysis | ✔ promoted |
 | FAME-028 | static analysis | ✔ promoted (amended) |
 | FAME-029 | static analysis | ● active (partially retracted) |
-| FAME-030 | static analysis | ● active |
+| FAME-030 | static analysis | ● active (amended) |
 | FAME-031 | static analysis | ● active (amended) |
 | FAME-032 | static analysis | ● active |
 | FAME-033 | static analysis | ● active |
@@ -2165,6 +2166,7 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | MAGIC-1109 | static analysis | ✔ promoted |
 | MAGIC-1138 | mixed | ● active |
 | MAGIC-1139 | static analysis | ● active |
+| MAGIC-1147 | static analysis | ● active (branch candidate) |
 
 ## Ledger menu
 
@@ -7425,6 +7427,7 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | SAV-2202 | static analysis | ✔ promoted |
 | SAV-2203 | static analysis | ✔ promoted |
 | SAV-2207 | mixed | ● active |
+| SAV-2219 | mixed | ● active (branch candidate) |
 
 ## Ledger session
 
@@ -7508,7 +7511,7 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | SESSION-223 | static analysis | ● active |
 | SESS-199 | static analysis | ● active |
 | SESS-259 | static analysis | ✔ promoted (amended) |
-| SESS-260 | static analysis | ✔ promoted |
+| SESS-260 | static analysis | ✔ promoted (amended) |
 | SESS-261 | static analysis | ✔ promoted |
 | SESS-283 | static analysis | ● active |
 | SESS-284 | static analysis | ● active |
@@ -7618,6 +7621,7 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | SESSION-502 | static analysis | ● active |
 | SESSION-503 | static analysis | ● active |
 | SESSION-504 | static analysis | ● active |
+| SESS-551 | static analysis | ● active (branch candidate) |
 
 ## Ledger shop
 
@@ -9170,6 +9174,7 @@ Claims labelled: 9104. Observation: 99. Static analysis: 8131. Mixed: 874.
 | UNIT-997 | mixed | ● active |
 | UNIT-1005 | static analysis | ● active (amended, branch candidate) |
 | UNIT-1001 | static analysis | ● active |
+| UNIT-1007 | static analysis | ● active (branch candidate) |
 
 ## Ledger video
 

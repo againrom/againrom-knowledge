@@ -14427,7 +14427,7 @@ Medium: five saves; the money mechanism is a hypothesis.
 | SAV-1152 | Of the 121 `.sav` files under the saves root, 80 have a Projectiles store and 5 of those hold a record (6 records, pictures 1, 2, 5, 10, 13); none holds picture 14 or more. | Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | SAV-1153 | A unit shot's first driver call is on its creation tick, and the three saved shots fit creation = swing start (inferred) + ShootDelay if the swing message is delivered in the start tick's own timer step. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | SAV-1154 | The code chain puts the Fire_Ball burst record 3 ticks after the rider tick if the transport is last in the effect list at its fire tick, else 2; the saved catapult case shows 4, so one to two ticks stay unexplained. | Medium / Unknown | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
-| SAV-1155 | For a target whose size byte is 1 or less, the Fire_Ball transport's target point is the target's cell and fine bytes; its countdown is the truncated Euclidean distance of those words divided by spell parameter 7. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
+| SAV-1155 | For a target whose size byte is 1 or less, the Fire_Ball transport's target point is the target's cell and fine bytes; its countdown is the truncated Euclidean distance of those words divided by spell parameter 7. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
 | SAV-1156 | No saved SpellTransport exists at ticks 3098 to 3101 of the mission-150 battle, so the countdown and the effect list at the fire tick are not observed; whether the transport is last in the list stays Unknown. | Medium / Unknown | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | SAV-1157 | A unit shot's offset (damage tick minus creation tick) is charge - ShootDelay + floor((d * 256 + 128) / 200) for d above 1, else charge - ShootDelay; archer, crossbowman and catapult fit saved shots, the other five classes are unobserved. | Medium / Unknown | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | SAV-1159 | The terminal route and the new-game arm clear the campaign record identically and differ only in frame state: new game sets start-mode words; the terminal route clears the client map and score cache. | High / Medium / Unknown | ● active | [EXP-0461](../experiments/EXP-0461-ending-remainder/EXP-0461.md); FAME-033 |
@@ -14617,6 +14617,8 @@ Medium: five saves; the money mechanism is a hypothesis.
 
 **Amended.** EXP-0818: a SAVE made in the flight of a player's Fire Ball (`064b02fad80e24e3`, sub-tick 2259) holds the transport with count 5 and its effect at cell 33,40, fine 128, 128, though the click was on a creature of size 2.
 After the LOAD the count goes on, 5 to 1, and the ball bursts at sub-tick 2264. A player's click on that creature is a cell cast, so the null-target point was saved. The creature's health was written to 3000.
+
+**Amended.** EXP-0820: the multi-cell branch was seen, with a SAVE (`35eeabdcf0f6dab3`, sub-tick 5168) of a Fire Ball of a staff in flight at a walking ogre, size 2, under an attack order. The file holds cell 36,38, fine 240, 14, and count 1. Less 127 on each axis it is 36,37, fine 113, 143, behind his place at the SAVE, as the point of `MAGIC-449` (his place at the cast plus 127) would be; that place was not read (Medium). Balls at him at rest had fine 255, 255 in memory, not in a SAVE. His health was written to 3000. After the LOAD the ball fires at 5168 and bursts at 5169 at that point.
 
 ### SAV-1156
 
@@ -23420,3 +23422,25 @@ Table `evidence/runs/q4-twosaves.tsv`, script `twosaves.py` over `tools/savfull 
 **Unknown.** Where the other bytes were added. The same with a party of four.
 
 **Extends.** `SAV-1100`, `SAV-1101`, `SAV-1813`, `SAV-1981`.
+
+## A SAVE in the middle of a turn and an order after the LOAD (EXP-0820)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2219 | ROM1, EN run: saved mid-turn, ordered behind him before the first sub-tick after LOAD, a man's saved facing takes one more step of the old turn, then turns back; on screen the figure just turns to the new side. No order: it ends. | High / Medium | ● active (branch candidate) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+
+### SAV-2219
+
+Readings `evidence/runs/readings.md`, "A SAVE in the middle of a turn, then an order". EN, mission 10, one mage, turn rate 15.
+
+- **File.** The mover block of 180 bytes is saved as it stands: `+0` the facing reached, 60 of 256; `+1` the facing wanted, 128; `+0xa` the rate, 15. The SAVE does not finish the turn and does not reset it.
+- **No order.** From the first sub-tick after the LOAD: 60, 75, 90, 105, 120, 128, then the walk. No turn message 0x6d goes out, so the figure on the screen stays at the facing it was built with until the walk.
+- **Order before the first sub-tick.** Key and click were sent while the program stood at the entry of that sub-tick. In it the old turn makes one step, 60 to 75. In the next the wanted facing is that of the new order,
+  one 0x6d with count 5 goes out, and the facing runs 60, 45, 30, 15, 0. He neither ends the old turn nor starts from its end.
+- The figure on the screen turns from the facing it was built with, 64, in the same time: 52, 39, 26, 13, 0.
+
+**Confidence.** High that the file holds the facing reached and the facing wanted (`SAV-1879` compares all 180 bytes; the bytes of this file agree). Medium for the order: one SAVE, two LOADs.
+
+**Unknown.** A man of another rate; an order that needs a longer turn the same way.
+
+**Extends.** `SAV-1879`, `ANIM-134`.

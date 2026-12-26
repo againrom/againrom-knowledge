@@ -7002,7 +7002,7 @@ away; save at the use and after arrival and read `+0x50`, `+0x54`, `+0x58`, `+0x
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-682 | A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the training call `L02776`; Heal (id 6) then reaches the jump `L03243`, so the arm's exits come after the call if its table entry is the arm `MAGIC-465` read (Medium). | High / Medium | ● active (amended) | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MAGIC-682 | A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the training call `L02776`; Heal (id 6) then reaches the jump `L03243`, so the arm's exits come after the call if its table entry is the arm `MAGIC-465` read (Medium). | High / Medium | ● active (amended) | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
 
 ### MAGIC-682
 
@@ -7046,6 +7046,8 @@ the actor tick) is not read here.
 
 **Unknown.** Settle with the original: a hero mage casts Heal from the book at a unit whose health is -10 or below;
 record the mana word `+0x9a` and the Heal school's experience before the order and after recovery.
+
+**Amended.** EXP-0820: seen in a run. A Heal of a book caster on a man whose health was written to -12 makes the training call, Water 0 to 3, and only then leaves at `L17884`; the mana was taken at the admission (`MAGIC-1147`). So the arm of id 6 is the one `MAGIC-465` read. The table entry of id 6 is `L03244`, which runs on into `L17705`: the Medium condition of the headline is closed.
 
 **Amends.** `HERO-256`: the jump at `L19086` is a five-way switch on `[ebp-0x14]` on the path to `L14298`; the
 per-spell arm is selected at `L03243`; and `[ebp-0x10]` is 0 for a caster with the book bit. `MAGIC-465`:
@@ -9221,3 +9223,26 @@ receiver, and the words `+0x1cc..` of the mage.
 **Unknown.** A weapon blow on such a body (not run). As read, the strike `R0246` has no refusal for a body (`L02045` is the range test) and its damage routine writes `victim+0x40` (`L04123`), so a swing that lands on the body before it leaves the live list takes the kill over too (Medium).
 
 **Amends.** `MAGIC-922`. **Extends.** `HERO-XPKILL-203`.
+
+## A Heal that cannot help (EXP-0820)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1147 | ROM1: a book Heal gives at least 1 to a wounded man above -10, unless his word `+0x98` is 0 or the hostile bit stops it; a full man gets 0. At or below -10 (run: -12 written) it gives nothing, yet is paid and trains Water. | High / Medium | ● active (branch candidate) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+
+### MAGIC-1147
+
+Readings `evidence/runs/readings.md`, "A Heal on a man at or below -10" and "A Heal that gives nothing". EN, mission 10.
+
+- **The least gift.** Two exits come first: the hostile bit (`MAGIC-465`, `L17881..L17883`) and word `+0x98` = 0 (`L05221..L17884`). The rule holds for a man who passes both. `L17885..L17886`: byte `+0xe` of the spell plus `R1715`(byte `+0xf`), cut to what the man lacks. `R1715(n)` is 1 + `R0861(n-1)`, so it is 1 or more for every byte, 0 included: for n = 0 the
+  product is `rand() * 0`. A man who lacks at least 1 therefore gets at least 1. Past these exits the gift is 0 only when he lacks nothing at the arrival. In the run this happened when he grew full in the wind-up.
+- **At or below -10.** The admission takes the mana and the training call goes before the test `L05220`, which then leaves at `L17884`. Seen with -12 written at the admission and with -12 written at the apply: 5 mana, 3 experience in Water,
+  health -12 as before; he died.
+- With -12 written before a cast the mage, who heals by himself, began none and paid nothing.
+- A Heal on a full man costs 5 and gives 3 experience too.
+
+**Confidence.** High for the least gift and for the order of payment, training and test (the arm read, `MAGIC-682`, and the runs). Medium that no mage begins a Heal on such a man: one mage, one try.
+
+**Unknown.** An order of the player for a Heal on a man at or below -10.
+
+**Extends.** `MAGIC-682`, `MAGIC-465`, `HERO-256`, `MAGIC-284`.

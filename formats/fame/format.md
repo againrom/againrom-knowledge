@@ -186,7 +186,8 @@ last step, starting 480 pixels down, and end when the first visible line index
 reaches the line count, so a run is 480 plus 15 per text line steps; the line
 height is the first record of the `font1` `.16` file and is the same in EN and
 RU, while the line count differs. The run time is at least the step count less
-one times 23 ms (82432 ms EN, 68287 ms RU) and is otherwise Unknown. — FAME-030
+one times 23 ms (82432 ms EN, 68287 ms RU) and is otherwise Unknown. One EN run took
+82826 ms. — FAME-030
 
 Credits end on any key-down or a left-button press, or at the end of the
 scroll. The hall of fame ends on Enter through its button (Medium), or on a

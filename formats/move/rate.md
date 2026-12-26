@@ -112,6 +112,9 @@ one is made (Medium) — SAV-1406.
 In one EN run nine SAVE and LOAD pairs went on from the next counter with mover bytes equal to those of the unbroken
 run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d (SAV-1879, High for these pairs).
 
+A SAVE in the middle of a turn holds the facing reached (mover `+0`) and the facing wanted (`+1`). After the LOAD the turn goes on. An order given before the first sub-tick lets the server facing take one more step of the old turn (the drawn figure does not show it; one man, order behind him); then the man
+turns to the new side from where he stands (SAV-2219, High / Medium).
+
 **The turning byte has several producers.** Unit initialization stores the
 180-byte mover allocation at actor+154. Its constructor writes byte+a=16,
 then actor defaults write 8 to the same object. Unit table slot 9 and Human

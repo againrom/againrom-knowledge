@@ -508,6 +508,9 @@ the same sub-tick at the earliest (Medium). — SAV-1797
 In one EN run nine SAVE and LOAD pairs went on from the next counter with mover bytes equal to those of the unbroken
 run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d (SAV-1879, High for these pairs).
 
+A SAVE in the middle of a turn holds the facing reached (mover `+0`) and the facing wanted (`+1`). After the LOAD the turn goes on. An order given before the first sub-tick lets the server facing take one more step of the old turn (the drawn figure does not show it; one man, order behind him); then the man
+turns to the new side from where he stands (SAV-2219, High / Medium).
+
 A party hero dead at stage 2 to 4 gets a new drawable with class byte 0, and its
 class is derived from the slots of its body (Medium for the picture). — UNIT-451
 A dead fighter hero comes back with class 1, a dead mage hero with class 23. (UNIT-451)

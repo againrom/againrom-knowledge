@@ -847,6 +847,8 @@ is the read of MAGIC-465, unread in MAGIC-682); Heal (id 6) then reaches the per
 EN run a target at -12 reached the apply and the training call and was not healed (mana was seen to leave only at a cast whose apply was not reached); the gain
 of a school below 100 was not seen (MAGIC-682, High / Medium; MAGIC-465, HERO-256). — MAGIC-682, MAGIC-465, HERO-256
 
+First game: a Heal gives a wounded man above -10 who passes the arm's exits (hostile bit, word `+0x98` = 0) at least 1 health; 0 only when he is full at its arrival. At or below -10 it gives nothing, yet the mana is gone and the mage's Water is trained; a mage who heals by himself began none (one try; MAGIC-1147, MAGIC-682, High / Medium).
+
 The dead-list word `[[L00285]+0x14]+0xc` that Control Spirit and the phase-12 pass `R0860` both test for zero before walking has one writer found in four zones, `L22079` in the game data load `R0119`, which stores the list built by `R0120` or 0 on the arm that skips the constructor (condition unread); that the stored-to object is the session object's `+0x14` target is not read; whether the word is 0 while a mission runs is Unknown (`UNIT-260`, Medium; it amends `MAGIC-539` and `MAGIC-657`).
 
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose

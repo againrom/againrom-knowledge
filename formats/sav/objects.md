@@ -143,7 +143,7 @@ common bytes. A child and its transport therefore need not carry the same
 invariants: allocation/alias boundaries and later writes remain Unknown.
 — SAV-1069, MAGIC-ATTRGATE-118, MAGIC-225
 
-A SAVE made while a player's Fire Ball flies holds the ticks left at `+4c`. After the LOAD the count goes on and the ball bursts at its cell (Medium: one save). — SAV-1155
+A SAVE made while a player's Fire Ball flies holds the ticks left at `+4c`. After the LOAD the count goes on and the ball bursts at its cell (Medium: one save). At a creature of size 2 under an attack order the file holds a point that fits its place plus 127 on each axis (a walking ogre; at rest the ball in memory has fine 255, 255); the burst after the LOAD is there (High / Medium). — SAV-1155
 
 A cast-built SpellTransport is allocated through `R1147`, `R0747` and
 `R0722`, with no zeroing in the windows read. Its Token `+08/+0c`, the

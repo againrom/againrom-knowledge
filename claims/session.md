@@ -1585,7 +1585,7 @@ the census.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESS-259 | In ROM1 no direct call found on mission end or LOAD deletes or re-parents an open mission tip: child 0x10 stays in the map view (Medium: virtual calls). Close (0x45a) or a new tip (0x45b) deletes it; two page handlers delete only theirs. | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
-| SESS-260 | ROM1 message 0x428 is handled by `L08084`, which puts the credits view `campaign+11c` on the root view and starts music; that field is a view pointer, not the LastMission word. Close posts 0x429 when LastMission is nonzero, else 0x421. | High | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| SESS-260 | ROM1 message 0x428 is handled by `L08084`, which puts the credits view `campaign+11c` on the root view and starts music; that field is a view pointer, not the LastMission word. Close posts 0x429 when LastMission is nonzero, else 0x421. | High | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
 | SESS-261 | The ROM1 numeral merges on the victim and the number of the last 0x64 the client took from its queue. A late batch keeps that key: 0x64 is in the same queue (Medium: order in transit); `timeGetTime` at handling stamps only its life. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 
 ### SESS-259
@@ -1636,7 +1636,7 @@ Windows `evidence/nav/r1-rom1/q6-table.txt`, `q6-index.txt`, `q6-open.txt`, `q6-
 **Confidence.** High for the tables, the handler, the senders and the close arm. High for the view's name by two claims: button 4 posts 0x428 (`MENU-168`), and
 the credits roll from the main menu's button 4 (`MENU-ROUTE-163`).
 
-**Unknown.** The credits after the last mission were not run.
+**Amended.** EXP-0820: the credits after the last mission were run. They come after the film `m150`, end by themselves after 82.8 s and lead to the hall of fame (`SESS-551`).
 
 **Amends.** `TOWN-483`.
 
@@ -4413,3 +4413,34 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** The copy sizes use four times the old count. The three walks change local pointers only. Helper R2253 returns its second argument.
 
 **Unknown.** Which indices callers retain across reallocations.
+
+## The end of the campaign in play (EXP-0820)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-551 | ROM1, EN, victory by typed code: after mission 150 come film m150, the credits (83 s), the hall of fame, which waits, and on Enter the main menu; no Victory panel. One run; the film ran whole (40 s) only in another. | High / Medium | ● active (branch candidate) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+
+### SESS-551
+
+Tables `evidence/runs/q2-end.tsv`, `q2-map.tsv`; readings `evidence/runs/readings.md`, "The end of the campaign". No memory was written in the run of the credits; the missions were won by the program's own victory code.
+
+| Part | Length | Music | Ends by |
+|---|---|---|---|
+| film `m150`, straight from the mission | 40.0 s, seen to its end in one run | its own sound | itself; a click cut it in the other run |
+| credits | 82.8 s | `music\inn_ssi.wav`, begun once | itself |
+| hall of fame, with the hero's row when he has a place | waits, 83 s seen | none new | Enter |
+| main menu | | `music\menu.wav` | |
+
+- After the main menu opened, the mission word was 10 and the LastMission word 0.
+- The credits come only when the LastMission word `campaign+0x664` is not 0 and the mission number divides by 10 (`L12196..L13770`). The word is 1 only in the record `Mission150` of `scenario.res`. The record reader
+  `R1297` stores it, and its one direct call is `L16603`, the step to the next chapter. The step was seen after mission 140: the word was then 1.
+- **With the word 0** the same victory shows the film and then the world map with its music, no credits. Seen once, after the LOAD of a save made in mission 150 that had been entered with a written mission word. The map then took
+  no click on two places and no Escape for a minute. A LOAD does not lose the word: the SAVE holds it (`+0x11c`) and the reader stores it raw (`SAV-1330`, `SAV-1335`; Medium: as read and composed, not run).
+- No Victory panel is shown after the last mission (`MENU-388`, `SAV-1336`).
+- "The film ends by itself, then the credits come" is composed from two runs: one saw the film end alone, the other the credits after a film cut by a click (Medium).
+
+**Confidence.** High for the order of the parts: `SESS-260`, `SAV-1336` and the end arm read, and one run. Medium for the lengths: one run each.
+
+**Unknown.** None for the word (`SAV-1330`, `SAV-1335`, as read and not run). A LOAD of a SAVE made in an orderly chapter 150 was not run.
+
+**Extends.** `SESS-260`, `SAV-1330`, `SAV-1335`, `SAV-1336`, `MENU-388`, `FAME-030`.
