@@ -3289,3 +3289,11 @@ ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading 
 
 ROM2 EN with an admitted order 2, matching centre, no cell event and clear movement +0x98, the lift and stop precede idle targeting for every arrival phase. Failed routing can instead call the target search before completion. (R2-ENGINE-7566)
 - Second game: a mission saved while a Fire Ball bursts (phase 7) can end the program at the LOAD, by a read before the object plane; one of six LOADs did (R2-ENGINE-7664, High / Medium).
+- Second game, seen in play: no unit of mission 51 held order 0x18 (R2-ENGINE-5643, High / Medium).
+- Second game, seen in play: a caster list saved empty was empty after the LOAD, and the standing towers did not cast (one run) (R2-ENGINE-2565, Medium).
+- Second game, seen in play: the LOAD of a caster list calls the append once per saved element, 26 of 26 (R2-ENGINE-4201, High / Medium).
+- Second game, seen in play: an attack click of a fighter on a casting tower gives a walk to a ground cell, never order 3 (R2-ENGINE-2980, High / Medium / Unknown).
+- Second game: the script of mission 51 orders only three enemy groups; in one run with the camps killed by a code the battalion stayed in its camp to Mission Completed (R2-ENGINE-7674, High / Medium).
+- Second game, seen in play: a fighter sent onto an enemy cell walks up and strikes under the move order (one mission); beside a peaceful person he stops (R2-ENGINE-7675, High / Medium).
+- Second game, seen in play: a casting tower casts once per 16 ticks at a unit in reach; after it falls to a blow, and after a LOAD without its element, it is silent (R2-ENGINE-7676, High / Medium).
+- Second game: no campaign script action of selector 14 or 17 (patrol) names a group with a druid; the six druids of mission 70, the one mission watched, kept their posts (R2-ENGINE-7677, High / Medium).

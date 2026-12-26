@@ -429,3 +429,5 @@ ROM2 EN L2.03128 accepts type 0 sizes 0 and 1, empties the destination and retur
 ROM2 EN sloped fog uses 17 fractional bits normally and 14 with the reduced table. The vertical step is signed division toward zero before clipping. It adds half a row before masking. (R2-ENGINE-5741)
 
 ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading warning. Its map line has a 10000 ms head-of-queue duration, subject to eviction and inherited elapsed time. The line is an English warning, in both programs read, that names the unit number as invalid during loading. (R2-ENGINE-2283)
+- Second game, seen in play: a caster list saved empty was empty after the LOAD, and the standing towers did not cast (one run) (R2-ENGINE-2565, Medium).
+- Second game, seen in play: the LOAD of a caster list calls the append once per saved element, 26 of 26 (R2-ENGINE-4201, High / Medium).

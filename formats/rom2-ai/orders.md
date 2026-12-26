@@ -1878,13 +1878,13 @@ walks on (R2-ENGINE-4343, amending R2-ENGINE-1923). High for the bodies; Medium 
 In EN runs over six saved states of missions 20 to 50 no unit held order 0x18 or 0x19 and neither setter, planner
 nor `L2.08845` ran; the mission with the evacuation scene was not found (R2-ENGINE-4512, which amends R2-ENGINE-4343
 and R2-ENGINE-4342). Five more EN launches over missions 10, 31, 41, 42, 43, 52 and 60 and the won 20 and 50 found
-no order 0x18 or 0x19 in 10032 unit-record rows; mission 51, whose briefing describes an escape, is not offered by the
-saves read (R2-ENGINE-4515, which amends R2-ENGINE-4512). Whether a unit receives order 0x19 in a mission not run is
+no order 0x18 or 0x19 in 10032 unit-record rows; mission 51, whose briefing describes an escape, was
+played to its end later in one run, camps killed by code, and gave neither order (R2-ENGINE-4515, which amends R2-ENGINE-4512). Whether a unit receives order 0x19 in a mission not run is
 Unknown.
 
-Held goal cell: no read path turns a move onto the cell of an adjacent hostile into an attack; the walk ends in order
-0xc at the cell reached (Medium). Whether the stopped player's unit then acquires the adjacent hostile is Unknown: no
-read route runs the order-0xc arm for a player-owned unit (R2-ENGINE-4344, amending R2-ENGINE-2974; R2-ENGINE-3686).
+Held goal cell: no read path stores the attack order for a move onto the cell of an adjacent hostile. A player's hero
+strikes that hostile all the same: programme 4 calls the idle planner for him while order 1 stands (EN, one fighter). The walk ends in order
+0xc when no hostile holds the goal (R2-ENGINE-4344, amending R2-ENGINE-2974; R2-ENGINE-3686).
 
 Neutral hostility: a Darkness pulse turns the caster's side at once; the victim's side turns only on a pulse with the
 victim's count `+0xac` above 10, health below the maximum halved and truncated, or state 0x10, and each such pulse adds
@@ -3583,3 +3583,19 @@ ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack o
 - Second game, seen in play: in five mixed drop lists of 86 to 110 entries no comparison read a word from before the sort; a stale word was the last key or a pointer, never negative (R2-ENGINE-5019, amended, High / Medium / Unknown).
 - Second game: the shadow draw ran for Bee and Ghost standing and dead (stage 3; stage 4 Ghost only); walking not logged. Standing, the Ghost shows a narrow edge that touches the body (ANIM-800, High / Medium).
 - Second game, seen in play: a hero under Shield and a ghost beside him without it have the same palette row from day to dusk (MAGIC-1150, High / Medium).
+- Second game, seen in play: the walk onto a held cell ends in order 0xc only when no enemy holds it; before an enemy the hero keeps order 1 and strikes (one fighter) (R2-ENGINE-4344, Medium).
+- Second game, seen in play: the two-column walker `L2.08845` had no call in mission 51 from its start to Mission Completed (R2-ENGINE-4342, High / Medium).
+- Second game, seen in play: no unit took order 0x19 in mission 51 up to Mission Completed (R2-ENGINE-4343, High / Medium / Unknown).
+- Second game, seen in play: mission 51 played to its end shows no order 0x18 or 0x19; mission 53 stays open (R2-ENGINE-4515, High / Medium).
+- Second game, seen in play: no unit of mission 51 held order 0x18 (R2-ENGINE-5643, High / Medium).
+- Second game: no campaign script action of selector 14 or 17 (patrol) names a group with a druid (R2-ENGINE-4347, Medium).
+- Second game, seen in play: one casting tower in reach gave one cast in each of 217 consumer entries (R2-ENGINE-1562, High / Medium).
+- Second game, seen in play: the blow that destroys a casting tower takes its element out of the caster list and its casts end (R2-ENGINE-1563, High / Medium).
+- Second game, seen in play: a caster list saved empty was empty after the LOAD, and the standing towers did not cast (one run) (R2-ENGINE-2565, Medium).
+- Second game, seen in play: the LOAD of a caster list calls the append once per saved element, 26 of 26 (R2-ENGINE-4201, High / Medium).
+- Second game, seen in play: an attack click of a fighter on a casting tower gives a walk to a ground cell, never order 3 (R2-ENGINE-2980, High / Medium / Unknown).
+- Second game, seen in play: a fighter with a move order strikes an enemy on the goal cell beside him; with a farther goal he struck none of the enemies beside him (one run) (R2-ENGINE-6292, High / Medium).
+- Second game: the script of mission 51 orders only three enemy groups; in one run with the camps killed by a code the battalion stayed in its camp to Mission Completed (R2-ENGINE-7674, High / Medium).
+- Second game, seen in play: a fighter sent onto an enemy cell walks up and strikes under the move order (one mission); beside a peaceful person he stops (R2-ENGINE-7675, High / Medium).
+- Second game, seen in play: a casting tower casts once per 16 ticks at a unit in reach; after it falls to a blow, and after a LOAD without its element, it is silent (R2-ENGINE-7676, High / Medium).
+- Second game: no campaign script action of selector 14 or 17 (patrol) names a group with a druid; the six druids of mission 70, the one mission watched, kept their posts (R2-ENGINE-7677, High / Medium).

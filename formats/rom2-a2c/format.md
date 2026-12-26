@@ -572,3 +572,5 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 - Second game, seen in play: a character file's kill counts open the unit cards at the start of a network map, before any kill (R2-ENGINE-6266, Medium).
 - Second game, seen in play: section B of the character file stands in the client's block of counts at the start of the map (R2-ENGINE-5225, Medium).
 - Second game, seen in play: a server alone (EN) whose own character file has 70,286 bytes ends by a fault when that player joins; with 527 bytes he joins (R2-ENGINE-5612, Medium).
+- Second game, seen in play: a caster list saved empty was empty after the LOAD, and the standing towers did not cast (one run) (R2-ENGINE-2565, Medium).
+- Second game, seen in play: the LOAD of a caster list calls the append once per saved element, 26 of 26 (R2-ENGINE-4201, High / Medium).
