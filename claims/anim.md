@@ -5098,7 +5098,7 @@ Windows `evidence/nav/r1-rom1/q20-*.txt`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-586 | EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that raised him at once gave no second cry. | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+| ANIM-586 | EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that raised him at once gave no second cry. | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### ANIM-586
 
@@ -5118,6 +5118,9 @@ made. The source of the rises of 22 or 23 every 2 s was not logged, nor was it r
 **Amended.** EXP-0820: a Heal whose gift was written to 0 was made. A standing wounded man (health written: 100 and -3): no movement of his figure and no voice; the blue sparks come. A man lying at -3: at each Heal the end of the fall is replayed and kind 2 is called; of Heals 0.8 s apart the second and third replay anew, and the voice sounds only when 1500 ms have passed since the last one (`ANIM-765`, `ANIM-095`). By the read, a wounded man who passes the arm's exits gets at least 1 (`MAGIC-1147`). The Unknown about a Heal too small to raise him is closed for a written gift of 0.
 
 **Extends.** `ANIM-094`.
+
+**Amended.** EXP-0824: a gift written to 2, four Heals 0.7 to 0.8 s apart on a man at -9. He rises by 2 a Heal, loses 1 in between, and lies. Each Heal and each loss sets the end of the fall again and calls kind 2; the fall itself called kind 3 once and it is not called again.
+Kind 2 sounded at the first Heal and at the third, 1.51 s later; the four calls between and after were silent. The Heal's own sound (`L28095`) played at each of the four. Table `evidence/runs/q3-small.tsv` of the experiment.
 
 ## The point of a loaded walker; the order of an equipment change (EXP-0778)
 

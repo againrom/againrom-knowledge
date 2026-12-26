@@ -5889,7 +5889,7 @@ SHA-256.
 | ITEM-363 | ROM1: the merge called by script action 28 has no test of the receiving pack's entry count as a limit. The count is read once, to choose append or insert, after the search for an equal item; the wanted place is 10000, so it appends. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | ITEM-364 | ROM1: an actor of the Units table puts a shield on. Its equip slot calls the shield's own equip, which refuses only a shield of row number 0 and tests nothing of the wearer; the old shield, or a two-handed weapon, goes to the pack. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | ITEM-365 | ROM1: the scroll arm does not test the kind of the item. It tests that the item exists, that it has a first effect, and that the effect's kind equals 0x29; any item with such a first effect passes. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
-| ITEM-366 | ROM1: a held item returns to the pack when a group key takes the selection from its holder. Released over a hired man it drops at the holder's cell (Medium). The release read selects nobody; the EN click also selected him (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
+| ITEM-366 | ROM1: a held item returns to the pack when a group key deselects its holder. Released over a hired man it drops at the holder's cell and selects nobody; his figure and card then show as the unit under the pointer (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### ITEM-362
 
@@ -5973,15 +5973,18 @@ Windows `evidence/nav/r2-rom1/q24-*.txt`, `r3-rom1/q24-*.txt`, `r4-rom1/q24-pack
 **Confidence.** High for the setter, the grid body and the release. Medium for the cell at a release over a hired man: the writer
 of the bit for a hired man was not read here.
 
-**Unknown.** The run: EN, one hero selected, an item dragged from the pack and released over a hired man with no key pressed; look for a sack at the
+**Unknown.** A book and gold released over a hired man within 2 cells. Run: EN, one hero selected, the thing dragged from the pack and released over him; read the command and look for a sack at the
 hero's feet.
 
 **Extends.** `UNIT-603`, `UNIT-440`.
 
 **Amended.** By `MENU-524`: the run asked for was made with a scroll. The item fell to the ground and the hand was empty. The hired man was selected by the same
-click, which the reading here does not give.
+click, which the reading here does not give. (The selection is withdrawn by the `EXP-0824` amendment below.)
 
 **Amended.** [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), `PARTY-103`: a held item does not return at the group key when Shift and a digit first put a unit into the selection that comes earlier in the walk than the holder (Medium, read).
+
+**Amended.** EXP-0824, `MENU-772`: a scroll, a sword and a potion released over a hired man 2 cells away went to the cell of the hero, 11,11, not to that of the hired man; the bit 0 of his word `+0x18c` is 0. Nobody was selected by that click.
+The older run selected nobody too: the figure and card it saw are those of the man under the pointer (`MENU-070`, `MENU-207`, `UNIT-1010`). The sentences that the EN click also selected him are withdrawn.
 
 ## Item byte 0x47 and a staff without its Spell (EXP-0763)
 

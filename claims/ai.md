@@ -15413,7 +15413,7 @@ slots `evidence/nav/r4-rom1/q8-dw-vt*.txt`.
 | AI-1470 | ROM1 adds actors to the world list `[L00240]` at ten call sites found in nine routines, all at the tail (`R0292`): LOAD, join, party record, spawner, `.ini` groups, returns to the map, summon, side fill; no other add: Medium. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 | AI-1471 | ROM1 group arms 1, 2, 3 and 5 reissue a pursuit through `R0009`, whose pursuit branch stores order fields only: the static list, `mover+0x76` and `mover+0x7c` stay and the next out-of-stop pass uses them (computer mages: Medium). | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 | AI-1472 | ROM1 map load appends one Player per type-5 record in array order, its ordinal as id, except that record 1 can reuse a sole existing Player; the group map is read only by `R0421` (Medium), at four sites of the script binder `R0067`. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
-| AI-1473 | ROM1 group Move arm `R0154` never tests whether member cell `ord+0x0a` was written: unwritten it is the constructor zero, taken as cell (0,0), and the walk is reissued to it; whether play reaches this is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| AI-1473 | ROM1 group Move arm `R0154` never tests whether member cell `ord+0x0a` was written: unwritten it is the constructor zero, taken as cell (0,0), and the walk is reissued to it; whether play reaches this is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### AI-1470
 
@@ -15543,6 +15543,8 @@ pattern. Unknown whether play reaches it.
 **Extends.** `AI-MOVE-023`, `AI-659`.
 
 **Amended.** `AI-1664`: both setters write every member; the script and command joins build a new Group and an Outpost rebuild ends in a guard order; no decoded shipped map is found to reach a member without a destination (Medium). `AI-1643` (an EN run) wrote the word to 0 in a hero's own Move: the word stayed 0 and he went on past the ordered cell, away from x 0. That does not show the walk to (0,0) this card reads, and the Group Move arm was not run.
+
+**Amended.** EXP-0824, `AI-1664`: the party's join is read too and ends in Stand Ground, so it does not give the case.
 
 ## Candidate order of the sight builder (EXP-0723)
 
@@ -16878,7 +16880,7 @@ scroll's effect list was made by writes.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1664 | ROM1: both Group setters write a destination for every member. Script and command joins build a new Group and an Outpost rebuild ends in guard; no decoded shipped map is found to reach a member without a destination (Medium). | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| AI-1664 | ROM1: both Group setters write a destination for every member. Script and command joins build a new Group and an Outpost rebuild ends in guard; no decoded shipped map is found to reach a member without a destination (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0778](../experiments/EXP-0778-last-reads-1/), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### AI-1664
 
@@ -16906,6 +16908,10 @@ Group was not read for a Group under a scripted Move.
 **Unknown.** The party's join into a head Group under order 4. A file made by hand can hold the case.
 
 **Amends.** `AI-1473`: its Unknown, whether play reaches the case. **Extends.** `AI-MOVE-023`, `AI-659`, `AI-1643` (its Unknown: which play gives such a Move).
+
+**Amended.** EXP-0824, read: the party's join gives no such member. The join walk `R0065` takes the first Group of the Player (`L28091`). For each carried member it puts, it gives the member's Group Stand Ground, order 3 (`L28092..L14161`, `R0063`). The entries of key `Humans` are added to
+the first Group (`L10369`), and the walk leaves that loop only through one more `R0063` on this Group (`L28093`, `L28094..L14259`). No tick runs between the add and the order. A unit that joins from the map gets a new Group with the same order (`L14322..L01873`). So order 4 with a member without a destination
+does not come from a party join (High: both routines read). The Unknown is closed; a file made by hand can still hold the case.
 
 ## A hand cast over an ordered attack; the refused-route word (EXP-0779)
 

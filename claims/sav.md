@@ -23429,7 +23429,7 @@ Table `evidence/runs/q4-twosaves.tsv`, script `twosaves.py` over `tools/savfull 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-2219 | ROM1, EN run: saved mid-turn, ordered behind him before the first sub-tick after LOAD, a man's saved facing takes one more step of the old turn, then turns back; on screen the figure just turns to the new side. No order: it ends. | High / Medium | ● active (branch candidate) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+| SAV-2219 | ROM1, EN run: saved mid-turn, ordered behind him before the first sub-tick after LOAD, a man's saved facing takes one more step of the old turn, then turns back; on screen the figure just turns to the new side. No order: it ends. | High / Medium | ● active (branch candidate, amended) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### SAV-2219
 
@@ -23446,6 +23446,8 @@ Readings `evidence/runs/readings.md`, "A SAVE in the middle of a turn, then an o
 **Unknown.** A man of another rate; an order that needs a longer turn the same way.
 
 **Extends.** `SAV-1879`, `ANIM-134`.
+
+**Amended.** EXP-0824, `SAV-2223`: Stand Ground leaves a man of rate 17 one step on, as it does the mage. An attack on a man behind him (one LOAD) ends the old turn and its step first. A Move behind him was not given at rate 17, so the Unknown stands.
 
 ## A Fire Ball that has burst, in a SAVE (EXP-0823)
 
@@ -23480,3 +23482,35 @@ Medium, read only: phase 8 leaves a cell of kind 8 to 11 without an object unmar
 A cell of kind 8 to 11 without an object in play. Run: a Fire Ball over such ground, SAVE at phase 8, LOAD, read the tile words and the table `+0xa7c`.
 
 **Amends.** `SAV-1150`, `MAGIC-909`. **Extends.** `MAGIC-629`, `MAGIC-573`, `MAGIC-972`, `SAV-BLOCK-011`.
+
+## An attack or a stop as the first order after a LOAD in mid-turn (EXP-0824)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2223 | ROM1, EN: after a LOAD in mid-turn, Stand Ground or Guard stops him a step on, on the server between two of 16 directions; the figure keeps its built one. An attack behind him first ends the old turn (one LOAD). The reply is called at once. | High / Medium | ● active (branch candidate) | [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
+
+### SAV-2223
+
+Table `evidence/runs/q1-turns.tsv`; readings `evidence/runs/readings.md`, "A turn in a SAVE". EN, mission 10, slowest speed: a mage, rate 15, saved at 158 of 256 on the way to 224; an own clubman, rate 17, saved at 149 on the way to 192.
+The keys and the click were sent while the program stood at the entry of the first sub-tick after the LOAD.
+
+| First order | Facing on the server | Figure |
+|---|---|---|
+| none (both) | goes on to the wanted facing, then the walk; no message 0x6d | stays at the facing it was built with until the walk |
+| Move, the step the same as before (mage) | the old turn goes on without a break | 0x6d with count 4 goes out in the second sub-tick; it turns to the end |
+| attack at a man behind him (clubman) | one step, 149 to 166; no step for 5 sub-ticks; 183 and 192; the step of the old walk to the next cell; then the wanted facing is that of the victim | turns with the old turn |
+| Stand Ground, key T (both); Guard, key G (mage) | one step, 158 to 173 or 149 to 166; the wanted facing is set to the one reached | stays as it was built |
+
+- After Stand Ground and Guard the facing was read again 23 to 50 sub-ticks later and was the same, off the sixteen directions. The active word `+0xa0` of the mover was still 1, as `MOVE-107` reads for the stop reset `R0007`.
+- **Reply.** One reply is called in the first sub-tick and reaches the sound call `R0386`: `R0578` for a Move and for an attack, `R0580` for Stand Ground and Guard. No pause of 3000 ms holds it back: the drawable is new and its stamp is 0 (`ANIM-120`, `UNIT-475`).
+- Key S only arms the pointer (`AI-PANEL-123`). With no click after it the turn went on as with no order.
+
+**Confidence.** High for the stop: `MOVE-107` reads it, two men show it. Medium for the attack: one man, one LOAD. Medium for the reply: the call was logged, the sound was not recorded.
+
+**Against `SAV-2219`.** The attack differs from the Move behind of `SAV-2219`: that order makes one more step of the old turn and then turns back; the attack ended the old turn and its step first.
+
+**Figure.** "Between two directions" is the mover's facing on the server. The figure keeps a built direction; the order pictures are one frame each and could not show a figure between two.
+
+**Unknown.** Why the clubman's turn stood for 5 sub-ticks under the attack. Run: the same SAVE and order with the words of the pending order logged at each sub-tick.
+
+**Extends.** `SAV-2219`, `MOVE-107`, `ANIM-120`, `UNIT-475`.

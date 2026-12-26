@@ -1417,7 +1417,7 @@ Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n18` (`w01`, `w02`), `n19`
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | PARTY-102 | ROM1: a hired man is the one selected unit after a click, a frame or his digit key, by key E when he is the only own unit, when the others selected with him die or vanish, and after a LOAD. His pack strip is empty and says No hero selected. | High / Medium | ● active (branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
-| PARTY-103 | ROM1: two ways keep a thing in the hand while a hired man becomes the one selected unit: Shift and his digit, then the digit; or the hero hidden from view. An empty place of his figure takes it, the server moves nothing; else `PARTY-100`. | Medium | ● active (amended, branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
+| PARTY-103 | ROM1: Shift and a hired man's digit, then the digit, leaves the hero's thing in hand with that man the one selected unit; an empty figure place takes it, else PARTY-100. A hidden hero keeps it too, but then a plain click ends the program. | Medium | ● active (amended, branch candidate) | [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### PARTY-102
 
@@ -1444,7 +1444,7 @@ RU and EN are one file. Selection is flag `+0x7c`; its setter is class slot `+0x
 
 RU and EN are one file.
 
-- **The usual way.** When the flag of the first selected unit is cleared, the setter `L13346` returns the held thing to the pack. So a digit key or a frame leaves the hand empty. A click with a thing in hand is a release, not a plain selection (`ITEM-366`); in the one run it selected the hired man and the thing fell to the ground (`MENU-524`)
+- **The usual way.** When the flag of the first selected unit is cleared, the setter `L13346` returns the held thing to the pack. So a digit key or a frame leaves the hand empty. A click with a thing in hand is a release, not a plain selection (`ITEM-366`); in the run it fell to the ground and selected nobody (`MENU-524`, `MENU-772`)
 - **Gap 1.** Shift and his digit add him. If he comes first in the walk of the map's units, he is now the first selected. The plain digit then clears the hero, who is no longer the first, and the thing stays in the hand. `MENU-438` has this gap for gold
 - **Gap 2.** The hiding of a unit `R1505` stores 0 in the flag itself and never comes to the setter
 - **The release over the figure** `R0240` asks the class of the thing, the owner and the unit's state, not bit 0. If they pass, it puts the thing on the figure and sends command 0x22 with the hired man as the unit, the old source and place, target 1 (`L17203`)
@@ -1459,11 +1459,14 @@ RU and EN are one file.
 **Amended.** EXP-0818 ran the first way (`PARTY-100`). With an empty place the figure takes the thing and the server moves nothing, as read. With a taken place, and when the hired man comes after the hero in the walk, the program ends. The second
 way was not run.
 
+**Amended.** EXP-0824, `PARTY-104`: the second way was run with a written bit. No play of a single game was found that hides the hero. With him hidden the thing does stay in the hand, but a click without Shift on the hired man, and by reading his plain digit, ends the program at `L28030`. Only Shift and the
+digit select him with the thing still in the hand (read).
+
 ## A thing of the hero let go on a hired man's figure (EXP-0818)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| PARTY-100 | ROM1, seen: with the hired man before the hero in the unit walk, an empty place of his figure shows the hero's thing, which the server keeps (Medium: one LOAD); a taken place ends the program. After the hero, the plain digit ends it. | High / Medium | ● active | [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md) |
+| PARTY-100 | ROM1, seen: with the hired man before the hero in the unit walk, an empty place of his figure shows the hero's thing, which the server keeps (Medium: one LOAD); a taken place ends the program. After the hero, the plain digit ends it. | High / Medium | ● active (amended) | [EXP-0818](../experiments/EXP-0818-rom1-runs-9/EXP-0818.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### PARTY-100
 
@@ -1492,3 +1495,35 @@ button stays down from the lift to the release: the hero is chosen, his thing is
 **Unknown.** A potion or a book over the figure, a release over the strip, and the way through a hidden hero (`PARTY-103`): not run.
 
 **Amends.** `PARTY-103`, `PARTY-072`. **Extends.** `UNIT-603`, `ITEM-366`, `MENU-524`.
+
+**Amended.** EXP-0824, `PARTY-104`: the way through a hidden hero is run. A click without Shift on the hired man ends the program at `L28030`, the same address as the plain digit here.
+
+## A thing in the hand and a hidden hero (EXP-0824)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-104 | ROM1: no play of a single game was found that hides the hero (Medium). With the hidden bit written he leaves the selection, the thing stays in the hand, and a click without Shift on a hired man ends the program. | High / Medium | ● active (branch candidate) | [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
+
+### PARTY-104
+
+Readings `evidence/runs/readings.md`, "The hidden hero". EN, the scene of `MENU-772`.
+
+- **Read, who is hidden.** The map step `R0334` calls the hiding routine `R1505` for each drawable (`L03069`), the only call of slot `+0x4c` found below `L28102`. An own unit passes its sight test (`L12744`, `UNIT-1013`). What is left is bit 0x80 of the
+  drawable's word `+0x18c`.
+- **Read, who sets the bit.** Only the arm of message 0x74 ORs 0x80 into the word in the client's message routine (`L07289`). Its senders are the instants 16, 18 and 32 and the visit of a Shop on a map (`UNIT-712`). No shipped map names a unit of the human player in
+  these instants (`TRIG-287`). The visit takes the unit off only in a multiplayer game, and the owner is sent 0 straight after (`R0121`).
+- **Seen, the bit written with a scroll in the hand.** The hero's picture went, no unit was selected, the strip said No hero selected, and the scroll stayed on the pointer. The word of the main unit, `view+0x138`, still held the hero.
+- **Seen, one click on a hired man.** The program ended with the fault `c0000005` at `L28030`. No unit counts as selected, so the click goes to `R0212`, which clears the flag of every unit (`L23553`). At the main unit, the hero, the setter `L13346` gives the
+  thing back to the strip; the strip has no list and its word `+0x90` is 0.
+- **Read, his digit key.** `R1682` calls the same setter with 0 for every unit of another digit (`L28103..L28104`), so the plain digit ends the program too. With Shift nothing is cleared (`L24126`): he alone is selected and the thing stays in the hand. That is the
+  state in which `PARTY-100` lets it go on his figure.
+- **Read, a click with Shift.** `L00681..L28105` latch Shift and `L28106` jumps past the clearing loop, so the hired man is selected and nothing goes back to the strip. The recount `L12882` puts him in `view+0x138`. The release, with a count of 1
+  (`L24134..L28107`), then sends 0x22 for him at his own cell (`L28108..L23088`; he has no bit 0) with the thing's pack place, and empties the hand. His pack is empty, so by `PARTY-103` the server moves nothing (Medium: read, not run).
+
+**Confidence.** High for the fault: read, and logged at its address. High for the senders of the bit in the routines named; Medium for "no play": it rests on the counts of `TRIG-287` and `UNIT-712`.
+
+**Unknown.** A click with Shift on a hired man while the hero is hidden: not run. Run: the same scene and bit, Shift held, read the command and the hand. A multiplayer visit of a Shop with a thing in the hand: not run.
+
+**Writes.** Bit 0x80 of the hero's drawable word, once. It alone made the state possible.
+
+**Amends.** `PARTY-103`. **Extends.** `PARTY-100`, `UNIT-1013`, `UNIT-712`.

@@ -113,7 +113,7 @@ In one EN run nine SAVE and LOAD pairs went on from the next counter with mover 
 run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d (SAV-1879, High for these pairs).
 
 A SAVE in the middle of a turn holds the facing reached (mover `+0`) and the facing wanted (`+1`). After the LOAD the turn goes on. An order given before the first sub-tick lets the server facing take one more step of the old turn (the drawn figure does not show it; one man, order behind him); then the man
-turns to the new side from where he stands (SAV-2219, High / Medium).
+turns to the new side from where he stands (SAV-2219, High / Medium). Stand Ground or Guard stops him a step on, on the server between two of 16 directions, while the figure keeps its built one; an attack on a man behind him first ends the old turn and its step (one LOAD; SAV-2223, High / Medium).
 
 **The turning byte has several producers.** Unit initialization stores the
 180-byte mover allocation at actor+154. Its constructor writes byte+a=16,

@@ -911,10 +911,10 @@ The demo's arm for message 0x425, New Game in the release (MENU-168), shows no c
 The two hand slots of the figure refuse both ways while the unit's draw state is 3, 7 or 8. In one EN run a sword went on 0.55 s after an arrow and no further
 arrow flew; in the wind-up it was put back. (TOWN-350, High / Medium)
 
-In one EN run a click on a hired man with an item in the hand did both: the item fell to the ground and he was selected. (ITEM-366, MENU-524, Medium)
-By reading, the holder stays selected; the scroll falls on the clicked cell within 2 cells of an own human, else on the holder's cell (Medium: read; one EN run selected the hired man). (MENU-524)
+A click on a hired man with a scroll, a sword or a potion in the hand drops it at the holder's cell and selects nobody (ITEM-366, MENU-592). The next click, also the second of a double click, selects him, because the hand is empty. (MENU-772, High / Medium)
+The thing falls on the cell of a unit under the pointer only if that unit has bit 0 of `+0x18c`, which a hired man has not, and is within 2 cells of the primary; else on the primary's cell. His figure and card then show because he is under the pointer. (MENU-524)
 
-EN run: a click on a hired man with a scroll in the hand selects him and lets the scroll fall to the ground. Over him the pointer is a sack. The scroll stays in
+EN run: a click on a hired man with a scroll in the hand lets the scroll fall to the ground. Over him, within 2 cells of a holder with bit 0 of `+0x18c`, the pointer is a sack. The scroll stays in
 the hand after a release over the statistics panel. — MENU-524 (High / Medium)
 
 EN run: the mission tip is one box. An open one goes over from mission 10 to 20 with its last text; the next tip replaces the text; the town shows its own tip
@@ -1001,7 +1001,7 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 ## Ten named questions about the first game
 
 - First game, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame that covers more than half of an own unit does. The unit under the pointer is tested for the drop cell alone (MENU-592, High / Medium).
-  The item goes to the clicked cell when an own human stands within 2 cells of it, else to the holder's cell; the selection does not change. (MENU-592)
+  The item goes to the cell of a unit under the pointer only if that unit has bit 0 of `+0x18c` and is within 2 cells of the primary, else to the primary's cell; the selection does not change. (MENU-592)
 - First game, statistic panel: on the five rows of the right column (x 0x4a to 0x9e, y 0x7a to 0xab) the hover text is slot 176 + row from level 6 on, for every unit type; at level 7 the left column answers first for x below 0x50 (MENU-593, High, amending TEXT-209).
 - First game: the documents panel asks for no sound: not on opening, on turning a page or a document, on OK or on closing (calls inside the system library: Medium) (MENU-594, High / Medium).
 - First game: the end pieces and the knob of a scroll bar get their places from a message posted at the making. Before a value is set the knob stands at the start: the top of a vertical bar, the left of a horizontal one (MENU-606, High, amending MENU-078).

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
+Claims labelled: 9129. Observation: 99. Static analysis: 8156. Mixed: 874.
 
 ## Ledger ai
 
@@ -760,7 +760,7 @@ Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
 | AI-1642 | static analysis | ✔ promoted (amended) |
 | AI-1643 | mixed | ✔ promoted |
 | AI-1644 | static analysis | ✔ promoted (amended) |
-| AI-1664 | static analysis | ● active (branch candidate) |
+| AI-1664 | static analysis | ● active (branch candidate, amended) |
 | AI-1670 | static analysis | ✔ promoted (branch candidate) |
 | AI-1671 | static analysis | ✔ promoted (branch candidate) |
 | AI-1676 | static analysis | ● active (amended, branch candidate) |
@@ -2170,8 +2170,9 @@ Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
 | MAGIC-1109 | static analysis | ✔ promoted |
 | MAGIC-1138 | mixed | ● active |
 | MAGIC-1139 | static analysis | ● active |
-| MAGIC-1147 | static analysis | ● active (branch candidate) |
+| MAGIC-1147 | static analysis | ● active (branch candidate, amended) |
 | MAGIC-1150 | static analysis | ✔ promoted (amended, branch candidate) |
+| MAGIC-1154 | static analysis | ● active (branch candidate) |
 
 ## Ledger menu
 
@@ -2437,7 +2438,7 @@ Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
 | MENU-564 | static analysis | ✔ promoted (amended) |
 | MENU-565 | static analysis | ✔ promoted (amended) |
 | MENU-566 | static analysis | ✔ promoted |
-| MENU-524 | mixed | ✔ promoted (amended) |
+| MENU-524 | static analysis | ✔ promoted (amended) |
 | MENU-525 | mixed | ✔ promoted (amended) |
 | MENU-526 | mixed | ✔ promoted |
 | MENU-580 | static analysis | ● active (branch candidate) |
@@ -2510,6 +2511,7 @@ Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
 | MENU-748 | static analysis | ✔ promoted |
 | MENU-749 | static analysis | ✔ promoted |
 | MENU-770 | static analysis | ● active (branch candidate) |
+| MENU-772 | static analysis | ● active (branch candidate) |
 
 ## Ledger mission
 
@@ -2714,7 +2716,7 @@ Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
 | MOVE-100 | static analysis | ● active |
 | MOVE-105 | static analysis | ✔ promoted |
 | MOVE-106 | static analysis | ✔ promoted (amended) |
-| MOVE-107 | static analysis | ✔ promoted |
+| MOVE-107 | static analysis | ✔ promoted (amended) |
 | MOVE-113 | static analysis | ● active (amended) |
 | MOVE-114 | static analysis | ● active (amended) |
 | MOVE-115 | static analysis | ✔ promoted |
@@ -2886,7 +2888,8 @@ Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
 | PARTY-056 | static analysis | ✔ promoted |
 | PARTY-102 | static analysis | ● active (branch candidate) |
 | PARTY-103 | static analysis | ● active (amended, branch candidate) |
-| PARTY-100 | static analysis | ● active |
+| PARTY-100 | static analysis | ● active (amended) |
+| PARTY-104 | static analysis | ● active (branch candidate) |
 
 ## Ledger reg
 
@@ -7438,8 +7441,9 @@ Claims labelled: 9125. Observation: 99. Static analysis: 8151. Mixed: 875.
 | SAV-2202 | static analysis | ✔ promoted |
 | SAV-2203 | static analysis | ✔ promoted |
 | SAV-2207 | mixed | ● active |
-| SAV-2219 | mixed | ● active (branch candidate) |
+| SAV-2219 | mixed | ● active (branch candidate, amended) |
 | SAV-2221 | static analysis | ● active (branch candidate) |
+| SAV-2223 | static analysis | ● active (branch candidate) |
 
 ## Ledger session
 

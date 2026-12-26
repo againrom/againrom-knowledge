@@ -9236,7 +9236,7 @@ receiver, and the words `+0x1cc..` of the mage.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-1147 | ROM1: a book Heal gives at least 1 to a wounded man above -10, unless his word `+0x98` is 0 or the hostile bit stops it; a full man gets 0. At or below -10 (run: -12 written) it gives nothing, yet is paid and trains Water. | High / Medium | ● active (branch candidate) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md) |
+| MAGIC-1147 | ROM1: a book Heal gives at least 1 to a wounded man above -10, unless his word `+0x98` is 0 or the hostile bit stops it; a full man gets 0. At or below -10 (run: -12 written) it gives nothing, yet is paid and trains Water. | High / Medium | ● active (branch candidate, amended) | [EXP-0820](../experiments/EXP-0820-rom1-runs-10/EXP-0820.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### MAGIC-1147
 
@@ -9254,6 +9254,9 @@ Readings `evidence/runs/readings.md`, "A Heal on a man at or below -10" and "A H
 **Unknown.** An order of the player for a Heal on a man at or below -10.
 
 **Extends.** `MAGIC-682`, `MAGIC-465`, `HERO-256`, `MAGIC-284`.
+
+**Amended.** EXP-0824, `MAGIC-1154`: the player's order is run. Clicked while the man is still drawn, it is paid, trains and gives nothing; clicked later it is no Heal at all. The mage's own way is not barred: in one of two tries she began a Heal at a man written to -12, 0.24 s after the write,
+paid 5 and trained 3. The Unknown is closed for a unit whose picture goes at death. The Medium that no mage begins such a Heal is withdrawn.
 
 ## Unit palette row selection
 
@@ -9279,3 +9282,31 @@ A corner is stamped when its byte is not 255. A cell is left alone only when all
 Shield did not change the row (Medium). His Shield stood from the save on, so one unit before and after the cast was not read. The game's spell text marks Shield "Caster Only" (rom2-asset spell table); a cast on an ally was not tried.
 The light of his cell was not read. Of the run asked above, Light and Darkness beside a Fire Ball were not cast. Table `evidence/runs/e4-rows.tsv`.
 
+## The player's Heal at a man who falls dead (EXP-0824)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1154 | ROM1, EN: a Heal clicked at once after a clubman's health is written to -10 or below is carried out: 5 mana, 3 Water, he stays dead. Clicked 0.8 s or 2 s later it finds no man and is a Move (Medium: two clicks). | High / Medium | ● active (branch candidate) | [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
+
+### MAGIC-1154
+
+Table `evidence/runs/q2-orders.tsv`; readings `evidence/runs/readings.md`, "The player orders a Heal". EN, mission 10, a mage with 145 mana, own clubmen of 139 health; the health was written.
+
+| Health written | Click | What went out | Mana | Water | The man |
+|---|---|---|---|---|---|
+| -12 | at once, he is still drawn standing | Heal at the unit, `R0091` | 145 to 140 at the admission, 0.8 s later | +3 | -13 at the admission, no gift (exit `L17884`) |
+| -10 | at once | the same | 142 to 137 | +3 | -12 at the admission, no gift |
+| -5 | at once | the same | 145 to 140 | +3 | -6, gift 9, he stands with 3; the mage goes on healing him |
+| -12 | 0.8 s later | no unit under the pointer: a Move to the cell, `R0215` | none | none | his picture is gone |
+| -12 | 2 s later | the same | none by this click | none by this click | the same |
+
+- Seen and heard: he cries once at the fall. With the two late clicks the mage gives the reply of a Move and walks to the place. With the early ones the Heal's own sound plays at the apply, also when it gives nothing.
+- A Heal needs a unit under the pointer. Without one the pointer is that of a Move, and the click is a Move.
+- In the last row the mage had begun a Heal at the same man by herself: admission 0.24 s after the write, at -12; paid, trained, no gift.
+- Mana comes back between two casts, so the mana before the order and after the recovery is the same when he is not healed again.
+
+**Confidence.** High for payment, training and the exit: read in `MAGIC-1147` and `MAGIC-682`, seen three times here. Medium for the click on a dead man: two clicks, one kind of man.
+
+**Unknown.** A click on a man who lies dead and is still drawn, as a hero is. Run: EN, a hero killed, Heal clicked on his lying body; read the order and the mana.
+
+**Amends.** `MAGIC-1147`. **Extends.** `MAGIC-682`, `MAGIC-465`.

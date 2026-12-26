@@ -6571,7 +6571,7 @@ was looked at.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-524 | EN run: a click on a hired man with a scroll in hand selected him and the scroll fell to the ground; the read code keeps the holder selected (cause of the difference Unknown). A release over the statistics panel keeps the scroll. | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| MENU-524 | EN run: a click on a hired man with a scroll in hand dropped it and showed his figure and card: the hover of an empty hand, not a selection. The hero stays selected. A release over the statistics panel keeps the scroll. | High / Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 | MENU-525 | ROM1: the mission tip is one box. It passes from mission 10 to 20 with its last text. It also outlives the town and stands in mission 30, unless a Close pressed in a room has removed it (MENU-770). The next tip replaces the text. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0823](../experiments/EXP-0823-rom1-runs-11/) |
 | MENU-526 | EN run: the last page of New Game shows the figure of the chosen hero in a framed oval in the lower right, 466..640 by 238..480 of the 640 by 480 page (the frame; 14 px left of x 480). | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
@@ -6583,15 +6583,20 @@ Launch 8, mission 20, one of three scrolls lifted from the hero's strip. Rows Q1
 - The click on the hired man: his figure and card came up, the hand was empty, two commands went out within 3 ms, the hero's strip still showed 2.
 - `#pickup all` then named the scroll with the count 3, so it had been on the ground.
 - So a click on him does not bring his figure up with the item still in the hand.
+- The figure and card take the object under the pointer first (`MENU-070`, `MENU-207`, `UNIT-1010`), so with an empty hand they show the man the pointer rests on. A selected hired man leaves the strip saying No hero selected (`PARTY-102`); here it still showed the hero's 2.
 
-**Confidence.** High for the drop on the ground: `ITEM-366` reads the release, and the run shows the drop. Medium for the selection: one run; `ITEM-366` reads that a
-release with a unit selected selects nobody, so the way of the selection is open.
+**Confidence.** High for the drop on the ground: `ITEM-366` reads the release, and the run shows the drop. Medium that the figure and card were the hover and not a selection: read, and the
+strip of the run kept the hero's count; `MENU-772` made the case again.
 
-**Unknown.** Why the run selected the hired man: no routine read gives it (`MENU-592`). The selection by a group key with this item: the instrument sends no Ctrl chord; `UNIT-603` has it for an axe.
+**Unknown.** The selection by a group key with this item. Run: EN, a scroll held, the hired man's group key; `UNIT-603` has it for an axe.
 
 **Extends.** `ITEM-366`, `UNIT-603`, `MENU-438`.
 
 **Amended.** EXP-0810. By reading, a click on a hired man with the scroll held leaves the holder selected. The scroll goes to the hired man's cell when an own human stands within 2 cells of it, else to the holder's cell. Medium: read; the one run shows the other selection.
+
+**Amended.** EXP-0824, `MENU-772`: the case was made again six times with one press, once, with a sword, in the steps and pauses of the run above. The thing fell at the holder's cell each time and the hero stayed selected. A second press selects the hired man, because the hand is empty then.
+The two commands are one drop: 0x22 always comes with a 0x64. The run above selected nobody: what it saw is the figure and card of the man under the pointer. Its reading "selected him", and the `EXP-0810` sentence that the one run shows the other selection, are withdrawn.
+The `EXP-0810` cell clause is also narrowed: the thing goes to the cell of a unit under the pointer only if that unit has bit 0 of `+0x18c`, which a hired man has not, and is within 2 cells of the primary; else to the primary's cell (`MENU-592`, `L23089..L23090`).
 
 ### MENU-525
 
@@ -6935,7 +6940,7 @@ Windows `q6-*` of `evidence/windows.tsv` (plans r17 to r19).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-592 | ROM1, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame over an own unit does. The unit under the pointer is never tested for it. | High / Medium | ● active (branch candidate, amended) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| MENU-592 | ROM1, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame over an own unit does. The unit under the pointer is never tested for it. | High / Medium | ● active (branch candidate, amended) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 | MENU-593 | ROM1 statistic panel, right column (x 0x4a to 0x9e, y 0x7a to 0xab): from level 6 the hover text of row r is main.txt slot 176 + r (r 0 to 4), for every unit type. At level 7 the left column answers first for x below 0x50. | High | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
 | MENU-594 | ROM1 documents panel is silent: opening, turning a page or a document, OK and closing ask for no sound, and neither do the methods of the document records (Medium for the system calls and the repaint of the screen). | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
 
@@ -6949,7 +6954,7 @@ Windows `q2-*` of `evidence/windows.tsv`. View table `L03067`: press `L22931`, r
 - **(b) Button down on the map.** The release ends the frame, sets the cursor anew (`R0219`) and calls `R0211`.
   - Frame no wider and no higher than `[L00618] * 10 / 640` pixels: a click. The rectangle is first normalised (`L25085`, `R2311` exchanges the edges where they are the wrong way round), and both sides are then right - left and bottom - top. So the direction of the drag does not matter.
     With a unit selected the dispatcher only compares the cursor in use with its order cursors, and six of them lead to the selecting routine `R0212`.
-    With an item held the cursor is the item's own picture, or the sack cursor `[L01212]` over an own hero within 2 cells. Neither is an arm. So nobody is selected.
+    With an item held the cursor is the item's own picture, or the sack cursor `[L01212]` when a unit is under the pointer and the pointed cell is within 2 of a lone own holder with bit 0 of `+0x18c` (`L28096..L28097`). Neither is an arm. So nobody is selected.
   - Larger frame: `R0212`. Without Shift it needs an own unit (owner = `view+0x9b4`, no structure) more than half covered; with none it returns and changes nothing. With one it clears the flag of every object and sets it on the covered own units.
     Clearing the holder gives the item back to the pack (`L13346`), so the release then has nothing to drop.
   - With Shift nothing is cleared and each covered own unit changes its flag. If the count is then not 1 and the item is still held, the release sends no command and only empties the pointer.
@@ -6958,11 +6963,15 @@ Windows `q2-*` of `evidence/windows.tsv`. View table `L03067`: press `L22931`, r
 
 **Confidence.** High for the three routines and their conditions. Medium that a held item always has a cursor object of its own: each such object makes its picture anew, and no route that gives it one of the shared cursors was found.
 
-**Unknown.** Why the run behind `MENU-524` selected a hired man by such a click. Run: EN, one hero selected, a scroll held; press and release on a hired man without moving the pointer; read the frame word, the cursor `[L00619]` and the selected flags before and after.
+**Unknown.** Whether a held item ever gets one of the shared order cursors. Routine not read: the construction of the item's cursor object for every item class. The run behind `MENU-524` needs no explanation: it selected nobody (`MENU-772`).
 
 **Extends.** `ITEM-366`, `MENU-524`, `UNIT-440`, `MENU-542`.
 
 **Amended.** EXP-0810. The other half of the click is read. With the sack pointer `[L01212]` the dispatcher `R0211` matches no arm, so neither a drag from the strip nor a map click changes the selection. The scroll goes to the clicked cell when an own human stands within 2 cells of it, else to the holder's cell.
+
+**Amended.** EXP-0824, `MENU-772`: the run the earlier Unknown asked for was made. The pointer at the release is the sack or the thing, no arm answers, and the selected flags do not change. The next press selects the hired man through `L12880`.
+The `EXP-0810` cell clause is narrowed: the thing goes to the cell of a unit under the pointer only if that unit has bit 0 of `+0x18c`, which a hired man has not, and is within 2 cells of the primary; else to the primary's cell, as the body reads (`L23089..L23090`).
+The sack is not asked "over an own hero": it asks for the pointed cell within 2 of a holder with bit 0 (`L28096..L28097`); the run showed it over a hired man.
 
 ### MENU-593
 
@@ -8375,3 +8384,37 @@ Readings `evidence/runs/readings.md`, "The tip box".
 **Unknown.** A next mission with an opening speech reached through a town. Run: leave a mission tip open, pass the town into such a mission, read child `0x10` at the speech's end.
 
 **Extends.** `MENU-137`, `TOWN-480`, `SESS-259`.
+
+## A click on a hired man with a thing in the hand (EXP-0824)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-772 | ROM1: a lone holder's click on a hired man drops the scroll, sword or potion at his own cell and selects nobody. The man's figure and card then show because he is under the pointer; the next press selects him. | High / Medium | ● active (branch candidate) | [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
+
+### MENU-772
+
+Readings `evidence/runs/readings.md`, "A click with a thing in the hand". EN, the scene of `MENU-524`: hero at 11,11, hired men at 13,13 and 13,14.
+
+| Thing | Man | Pointer at the release | Result |
+|---|---|---|---|
+| scroll, three times: a short press, a press of 700 ms, the first press of a double click | 13,13, 2 cells away | sack `[L01212]` | command 0x22 with cell 11,11; the hero stays the selected one |
+| sword, in the exact steps and pauses of the older run | 13,13 | sack | the same |
+| potion | 13,13 | sack | the same |
+| scroll | 13,14, 3 cells away | the scroll's own picture | the same |
+| scroll, second press of a double click | 13,13 | select pointer `[L06217]` | he is the one selected unit |
+| nothing in the hand | 13,13 | select pointer | he is the one selected unit |
+
+- **The word that differs** is the pointer in use, `[L00619]`, at `L28098` in the dispatcher `R0211`. The thing in the hand (`campaign+0x3cc`) makes `R0219` take the thing's picture or the sack (`L28099..L01544`), and no arm answers to these.
+  With the hand empty and one unit selected the pointer over a hired man is `[L06217]`; its arm `L12880` calls the selecting routine `R0212`.
+- A double click reaches `L25084`, which passes it to the press `L22931`. So its second half is a full click with an empty hand.
+- The cell is the holder's, not the hired man's, also at 2 cells: bit 0 of the hired man's word `+0x18c` is 0 (read: 0x10 and 0x18), and `L28100..L28101` asks for it.
+- Each command to the server came as a pair, 0x22 and 0x64, 1 to 3 ms apart. The two commands that `MENU-524` counts are thus one drop.
+
+**Confidence.** High for the dispatcher, the pointer and the bit: read, and each case logged. Medium for a weapon and a potion: one try each.
+
+- **The older run** (`MENU-524`) selected nobody. After the drop the hand was empty and the pointer still rested on the hired man, and the figure and card take the object under the pointer first (`MENU-070`, `MENU-207`, `UNIT-1010`). Its hero's strip still showed 2; a selected hired man leaves No hero selected.
+  Two pictures of these runs show the same: the clubman's figure and card over the hero's pack, with the hero the selected unit in the log. After a real selection the strip says No hero selected.
+
+**Unknown.** A weapon or a potion over a man 3 cells away, and a book. Run: the same scene, one press each.
+
+**Amends.** `MENU-524`, `MENU-592`, `ITEM-366`. **Extends.** `PARTY-102`.

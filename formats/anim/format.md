@@ -78,7 +78,7 @@ vertex resolve by map order, not by brightness (ANIM-449).
 
 EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that
 raised him at once gave no second cry. A Heal that gives 0 (written) shows its sparks. A standing man makes no movement and no sound. A man lying at -3 plays the end of his fall again and calls kind 2 at each
-such Heal; a voice less than 1500 ms after the last one is silent. — ANIM-586 (High / Medium)
+such Heal; a voice less than 1500 ms after the last one is silent. A small Heal that leaves him below 1 does the same; the cry of the fall does not come again. — ANIM-586 (High / Medium)
 
 ## Unread routines of the client, fourth part (first game)
 

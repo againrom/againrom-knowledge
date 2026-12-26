@@ -1356,7 +1356,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 |---|---|---|---|---|
 | MOVE-105 | A fresh turn of at most two sixteenths sets the facing byte in the calling sub-tick; a larger turn advances it by the mover rate byte per actor sub-tick and ends after ceil(arc/rate) sub-ticks. | High / Medium | ✔ promoted | [EXP-0498](../experiments/EXP-0498-hero-turn-rate/EXP-0498.md) |
 | MOVE-106 | The turn rate is mover byte +0x0a; each Human derive copies the low byte of the speed word into it, and Units-table RotationSpeed is 8..23; whether a Human holds the derived value at every turn is Medium, its first turn Unknown. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0498](../experiments/EXP-0498-hero-turn-rate/EXP-0498.md) |
-| MOVE-107 | A turning unit does not step; the non-self unit and point act gates need the current facing on the heading; a self-target cast skips them; a new target continues from the current byte; a stop reset leaves the active flag. | High / Medium | ✔ promoted | [EXP-0498](../experiments/EXP-0498-hero-turn-rate/EXP-0498.md) |
+| MOVE-107 | A turning unit does not step; the non-self unit and point act gates need the current facing on the heading; a self-target cast skips them; a new target continues from the current byte; a stop reset leaves the active flag. | High / Medium | ✔ promoted (amended) | [EXP-0498](../experiments/EXP-0498-hero-turn-rate/EXP-0498.md), [EXP-0824](../experiments/EXP-0824-rom1-runs-12/) |
 
 ### MOVE-105
 
@@ -1401,6 +1401,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 **Confidence.** High for each branch and store named. Medium for the composed sequences: other writers of `mover+0xa0` in register form were not enumerated, and no run shows whether an act and a turn overlap.
 
 **Unknown.** How often a reset lands during a turn in play.
+
+**Amended.** EXP-0824, `SAV-2223`: the reset during a turn is seen in play, by Stand Ground and Guard given in mid-turn after a LOAD. The man stays at the byte reached, 173 or 166, and `+0xa0` stays 1.
 
 ## Registry at a campaign binder
 
