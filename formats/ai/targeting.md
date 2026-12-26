@@ -1584,3 +1584,6 @@ RU Player +0x34 points to a separate 0x24-byte preference object: L28019 fills i
 - Second game, seen in play: three guards who see an enemy they cannot reach each walk off and come back to the post by themselves, a round in 15 to 28 blocks of 16 ticks; of three members near cell 0, all first walked away; two then moved a cell or two once in 10 or 11 blocks, the third came back and stood (R2-ENGINE-3006, Medium).
 - Second game, seen in play: a member less than 20 cells from cell 0 does not walk to the corner once the whole route grid is filled (R2-ENGINE-6293, Medium).
 - Second game: a size-1 unit's local search fills only the rows near him; on a new map the other rows hold 0, and a guard's failed way before a hit then gets the goal (255, 254) (R2-ENGINE-7631, High / Medium).
+
+In the first game the units of an order stand in the order of the client's walk: at a mission start of a party of numbers 1 to 15 never reordered by a LOAD the companion who joined last is first and the hero last (UNIT-1011). The new Group keeps that order, and a LOAD
+sends the units by Group, so the walk after it can differ (UNIT-1012). A hidden unit keeps its place in the walk (UNIT-1013). See [input](input.md).

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9109. Observation: 99. Static analysis: 8135. Mixed: 875.
+Claims labelled: 9113. Observation: 99. Static analysis: 8139. Mixed: 875.
 
 ## Ledger ai
 
@@ -9175,6 +9175,10 @@ Claims labelled: 9109. Observation: 99. Static analysis: 8135. Mixed: 875.
 | UNIT-1005 | static analysis | ● active (amended, branch candidate) |
 | UNIT-1001 | static analysis | ● active |
 | UNIT-1007 | static analysis | ● active (branch candidate) |
+| UNIT-1010 | static analysis | ● active (branch candidate) |
+| UNIT-1011 | static analysis | ● active (branch candidate) |
+| UNIT-1012 | static analysis | ● active (branch candidate) |
+| UNIT-1013 | static analysis | ● active (branch candidate) |
 
 ## Ledger video
 

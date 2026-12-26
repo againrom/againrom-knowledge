@@ -817,6 +817,10 @@ read tests no inn or school class (SHOP-202). The pointer and the readout over a
   (TRIG-216).
 - Drawable `+0x7c` is the selected flag (UNIT-440, AI-SELECT-065). The primary is the first flagged object in the walk of
   the map `view+0x9b8`; no hero comes first by rule (UNIT-440).
+- With two or more units selected and no object under the pointer the panel names nobody: it shows "UNITS SELECTED" and the count, and the pack strip says "NO HERO SELECTED" (UNIT-1010, UNIT-440). A hovered object is shown
+  instead. The voice is one of the selected heroes, and without a hero one of the other humans (UNIT-1010, VIDEO-068).
+  The first unit of the walk stands first in the order record. At a mission start of a party of numbers 1 to 15 never reordered by a LOAD it is the companion who joined last, not the hero (UNIT-1011). An order, a SAVE and a LOAD can put another companion first (UNIT-1012).
+  A unit out of sight keeps its place in the walk and loses the selection (UNIT-1013).
 - A network game starts from the game list: "Create" sends 0x44e and "Join" 0x44f; Join is disabled while no game is found
   (MENU-556, High).
 - The connection list the driver builds holds own TCP/IP first, then the DirectPlay kinds; which rows the page leaves out is in MENU-558 (SESSION-374, High). The limit is 2 connections on serial and modem, 16 otherwise

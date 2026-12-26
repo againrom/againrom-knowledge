@@ -545,6 +545,8 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 - Order record: 253 units at most; marked units past the first 253 in the selection table's walk get no order and no message appears (High for the 12 selection senders, at most one record per invocation).
   (AI-FANOUT-064, AI-1676)
   The walk goes over 17 buckets by (id >> 4) mod 17, rising, the newest unit first in a bucket. (AI-1828)
+  The first of them is the primary (UNIT-440). At a mission start of a party of numbers 1 to 15 never reordered by a LOAD the companion who joined last is first and the hero last (UNIT-1011). An order writes that walk into a new Group, and a LOAD sends the units by Group, so the first
+  one can change (UNIT-1012). A hidden unit keeps its place (UNIT-1013). For two or more the panel names no selected unit; a hovered object is shown instead (UNIT-1010).
 - Item list record: 7 bytes or more per item in a field of 16384 bytes, with no test of the length on either side. With a count word of 0 the reader takes no item bytes. That play reaches the end is Unknown. (ITEM-398)
 - State record of a unit: [state projector](../anim/state-projector.md). (UNIT-802)
 - First game: one record of each kind is made before the program starts and none is freed in play. Each entry of a player into a mission makes one more record of 1039 bytes and never frees it. (SESSION-420, High / Medium)

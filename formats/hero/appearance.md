@@ -369,6 +369,8 @@ Not established: what the effect-list keys `0x26`/`0x30` name; which garment
 each of indices 2..6 and 8..11 is.
 
 The speaker test on drawable `+0x7c` reads the selected flag (UNIT-440).
+With no object under the pointer the figure of a selected unit is drawn only when exactly one is selected; for more the panel shows their count. A hovered object is drawn instead, whatever the count (UNIT-1010).
+The unit that comes first in the walk, the last companion at a mission start of a party of numbers 1 to 15 never reordered by a LOAD (UNIT-1011), is not drawn for them; a LOAD can change it (UNIT-1012), being hidden does not move it (UNIT-1013).
 
 In one EN run selecting a hired unit by its group key while the hero held a pack item put the item back at the front
 of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium). It holds for every kind of item (PARTY-072).

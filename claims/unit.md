@@ -3329,6 +3329,8 @@ player names them: the link from the connection page to this button builder foll
 
 **Amended.** `UNIT-603` observes the return of a held item.
 
+**Amended.** `UNIT-1010`: with two or more units selected the panel, the pack strip and the voice do not use the primary. `UNIT-1011` gives the order of the walk of a party.
+
 ## Structure use: admission, object used and successor state (EXP-0749)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5735,3 +5737,104 @@ Readings `evidence/runs/readings.md`, "Persons called by `#summon hero`".
 **Confidence.** High that a 0 there faults and that a name with no row leaves 0 (`HERO-163`). Medium for the two faults: written health, `+0x3c` read in one later launch.
 
 **Extends.** `UNIT-741`, `HERO-163`.
+
+## The main unit of a selection (EXP-0821)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-1010 | ROM1: with two or more units selected and no object under the pointer the panel shows only UNITS SELECTED and the count; the pack says NO HERO SELECTED. A hovered object is shown instead. The voice is drawn among heroes, if any. | High | ● active (branch candidate) | [EXP-0821](../experiments/EXP-0821-rom1-selection-main/) |
+| UNIT-1011 | ROM1: in the selection walk the drawable made last is first in its bucket. At a mission start of a party never reordered by a LOAD, numbers 1 to 15, the companion who joined last is first and the hero last. | High / Medium | ● active (branch candidate) | [EXP-0821](../experiments/EXP-0821-rom1-selection-main/) |
+| UNIT-1012 | ROM1: a SAVE and LOAD can change the main unit of the same selection. After one order to hero 1 and companions 2, 3, 4 it was 4 before the SAVE and 2 after the LOAD. | High / Medium | ● active (branch candidate) | [EXP-0821](../experiments/EXP-0821-rom1-selection-main/) |
+| UNIT-1013 | ROM1: a unit keeps its place in the walk while its drawable lives; hiding only drops it from the selection; a new unit enters at the head of its bucket. A joined or dead unit: by code only (Medium). | High / Medium | ● active (branch candidate) | [EXP-0821](../experiments/EXP-0821-rom1-selection-main/) |
+
+### UNIT-1010
+
+Readings `evidence/runs/readings.md`, "What the panel shows"; addresses `evidence/windows.tsv`.
+
+- Figure. The painter `R0389` takes the first selected unit `view+0x138` only when the count `view+0x140` is exactly 1 (`L28037..L28038`). Above 1 it draws two centred lines of `main.txt` and the count
+  (`L28039..L28040`). A hovered object that resolves is drawn first, whatever the count (`L28041..L28042`, `MENU-070`).
+- Card. `R0349` takes the hovered object first (`L20604..L28043`) and takes `view+0x138` only at count 1 (`L06400`, `MENU-070`, `MENU-207`).
+- Pack. The strip gets a unit only when the count is 1 (`L11208..L28044`, `MENU-478`).
+- Hover text of the figure: the same test (`L28045..L28046`).
+- Seen, EN, mission 140, four heroes in a frame: "UNITS SELECTED: 4", an empty card, the strip "NO HERO SELECTED". The spell strip was drawn with its spells.
+- Seen for four heroes only. By the code the count alone decides the figure and the card when no object is hovered; the strip also tests the class bit at count 1 (`MENU-478`).
+- Voice. After a frame `R0212` asks `R2089` for a speaker (`L12846`), and that routine draws one of the selected heroes, and without a hero one of the other humans (`VIDEO-068`, `UNIT-722`). Seen: with unit 4 first in the walk, unit 3 spoke; after a LOAD, with 2 first, 2 spoke.
+- So the figure, the card and the strip do not show the first unit of the walk (`UNIT-440`) while several are selected. It is the first id of an order (`AI-1019`).
+
+**Confidence.** High for the figure, the strip and the hover text: the tests are read and the picture agrees. High for the empty card: `R0349` takes `view+0x138` only at count 1 (`L06400`, `MENU-070`) and the picture agrees. High for the speaker: read, and seen to differ from the first unit.
+
+**Unknown.** What else reads `view+0x138` while several units are selected. The missing read: a census of the reads of `view+0x138` and `+0x140`.
+
+**Amends.** `UNIT-440` (what the primary is for). **Extends.** `MENU-070`, `MENU-207`, `MENU-478`, `VIDEO-068`, `UNIT-722`, `AI-1019`.
+
+### UNIT-1011
+
+Readings `evidence/runs/readings.md`, "The walk"; model `walk.py`; addresses `evidence/windows.tsv`.
+
+- Sends. The join `R0131` sends the hero `Player+0x34` first (`L03739`), then `L03114` sends the hero, the world list from its head (`L03789`) and the dead (`L03791`). No sight or owner test stands there.
+- World list at a mission start: the map's units, then the party in the order in which it joined (`MOVE-472`).
+- Map of the client. An unknown id makes a drawable, put at the head of its bucket (`L28047..L10178`). A known id keeps its place. So in one bucket the walk is the reverse of the first sends, a kept drawable keeps the place of its first send, and the hero, sent first, is last.
+- Between missions. `R0809` keeps the drawables of the player's living heroes (`L28048..L28049`) and deletes the others, hired men among them. A companion added in town is sent at once (`L12986`), so he goes to the head.
+- Ids. The hero has 1 and the companions 2, 3, 4 in the saves read. An id is the lowest free one (`SAV-ID-015`). Each opening of the hire list marks 15 (`TAVERN-077`), so by the allocator men hired after it have 16 or more; one set was seen, 18, 19, 20.
+  Numbers 16 to 271 stand in buckets 1 to 16, behind the heroes. From 272 the buckets repeat (`AI-1828`) and such a man can stand in bucket 0.
+
+| Selected (own ids) | Walk seen | Main |
+|---|---|---|
+| hero 1, companions 2, 3, 4 | 4, 3, 2, 1 | 4 |
+| hero 1, companion 2 | 2, 1 | 2 |
+| hero 1, companion 2, hired men 18, 19, 20 | 2, 1, 20, 19, 18 | 2 |
+| the same and a person called in play, id 7 | 7, 2, 1, 20, 19, 18 | 7 |
+
+Only the row of companions 2, 3, 4 was seen at a mission start; the rows of two heroes and of the hired men were seen after a LOAD; number 7 came from a typed code. Hired men after a hire in the same session were not seen.
+
+- So the hero is main when he is alone, or when all others selected have numbers in later buckets, as with hired men of numbers 16 to 271 only.
+- A frame and the digit key give the same main unit (seen). The order of picking plays no part (`AI-1828`).
+
+**Confidence.** High for the sends, the insert and the walk: read, and four walks agree. Medium for the ids 1 to 4 as a rule of the campaign, and for hired men behind the heroes: an id freed by a corpse is used again, numbers from 272 on reach bucket 0, and only one hired set was seen.
+
+**Unknown.** The id of a companion who joins after several openings of the hire list with no LOAD between; by the allocator it can be 16 or more, and then he stands behind the hero. Run: several openings of the hire list, a companion joins, no LOAD, read his number in `view+0x9bc`.
+
+**Extends.** `UNIT-440`, `AI-1828`, `MOVE-472`, `TAVERN-077`.
+
+### UNIT-1012
+
+Readings `evidence/runs/readings.md`, "SAVE and LOAD"; model `walk.py`.
+
+- Ids stay (`SAV-ID-015`). The client's map is emptied (`R1301`, called at `L13685` before the LOAD driver `R1284`), and the join sends all anew, hero first.
+- The world list after a LOAD goes by the saved Groups and their members (`MOVE-472`, `SAV-1777`). An order puts the selected units into one new Group in the order of the walk (`AI-1019`). So that Group holds 4, 3, 2, 1, the sends come in that order,
+  and the walk after the LOAD is 2, 3, 4, 1.
+- With no order given between, the Groups were 1, 2, 3 and 4, and the walk after the LOAD was the same, 4, 3, 2, 1.
+- The hero stays last of his bucket in every case.
+- The selection and the digits come back with the LOAD (seen).
+- While several units are selected the change shows in no figure, card or strip (`UNIT-1010`). What it changes is which number stands first in the next order record (`AI-1019`, `AI-1828`). No difference a player sees is known.
+
+| State | Groups | Walk | Main |
+|---|---|---|---|
+| mission entry | 1 2 3, 4 | 4, 3, 2, 1 | 4 |
+| SAVE and LOAD of that state | 1 2 3, 4 | 4, 3, 2, 1 | 4 |
+| a move order to all four | 4 3 2 1 | 4, 3, 2, 1 | 4 |
+| SAVE and LOAD of that state | 4 3 2 1 | 2, 3, 4, 1 | 2 |
+
+**Confidence.** High for the mission: the parts are read, the result was derived before the LOAD and seen. Medium for a LOAD in a town: it refills the list the same way (`MOVE-472`); two towns were seen after a LOAD, none after an order.
+
+**Unknown.** A LOAD in a town after an order. Run: in a town, SAVE after an order, LOAD, start the next mission, read the walk.
+
+**Extends.** `MOVE-472`, `SAV-1777`, `AI-1019`, `UNIT-440`.
+
+### UNIT-1013
+
+Addresses `evidence/windows.tsv`; one reading in `evidence/runs/readings.md`, "The walk".
+
+- Out of sight. `R1505` sets `+0x78` and clears the selected flag `+0x7c`; it removes nothing from the map. When the unit is seen again it stands at its old place, unselected. A unit of a Player with relation mask 8 (bit 3) is never hidden by sight,
+  only by bit 0x80 of `+0x18c` (`L28050..L28051`). The local player's word for himself carries that bit (`UNIT-673`), so an own unit is not hidden by sight.
+- A second full send of a known id finds the entry and moves nothing (`L28047`).
+- A unit that joins from the map keeps its id and its place. `R0064` changes its owner and it is sent again (`SAV-1848`, `MOVE-472`).
+- A unit made in play is new to the map: head of its bucket. Seen with a person of `#summon hero`, id 7: first of all.
+- Dead. The drawable goes when its slot `+0x3c` returns 0 (`L02473..L28052`) or by message 0x6a. The others keep their order. The next flagged one of the walk is then the main one (`UNIT-440`).
+- An id is freed at the last stage of a corpse and used again (`SAV-ID-015`). Its new owner enters at the head.
+
+**Confidence.** High for the hiding, the insert and the known id. Medium for the join and the dead: no run, and the list of removals is that of the routines named here.
+
+**Unknown.** A joined, a dead and a hidden unit were not seen. Run: in one mission, a unit joins by a script, one selected unit dies, one unit goes out of sight and returns; read `view+0x9bc` before and after each. Other removals from the map: a census of the callers that remove from `view+0x9b8` was not made.
+
+**Extends.** `UNIT-440`, `UNIT-673`, `UNIT-685`, `PARTY-102`.
