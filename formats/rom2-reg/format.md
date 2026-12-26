@@ -347,7 +347,7 @@ Second-game saves set 2 (EN): at a mission LOAD the View X/Y stores come first; 
 bound, and the draw adds the scroll steps (R2-ENGINE-5283, amending R2-ENGINE-667). Only saves of application mode 2 have a REG tail
 (R2-ENGINE-5288).
 
-- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; in play the EN server then ends by a fault (R2-ENGINE-5612, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
 - Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
 
 Sfx 500 + ID of state 8 is played at the unit's live position (R2-ENGINE-5711, High / Medium).
@@ -420,3 +420,4 @@ EN, Medium assuming an attack reaches or remains on the client. A nonzero blow c
 
 - Second game: the selected spell of a character file (section E +0x1c) is lost at a server load; the byte +0x78 of the unit's block is 0 afterwards (R2-SESSION-517, R2-ENGINE-2630, High).
 - Second game: flag bit 0x40 of an item record is item +8, "just picked up"; a character file's reader drops it (R2-SESSION-516, R2-SESSION-671, R2-ENGINE-5972, High / Medium).
+- Second game, seen in play: a server alone (EN) whose own character file has 70,286 bytes ends by a fault when that player joins; with 527 bytes he joins (R2-ENGINE-5612, Medium).

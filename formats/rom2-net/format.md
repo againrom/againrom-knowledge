@@ -135,7 +135,7 @@ EN `allods2.exe`, static reads.
   store found, so the value sent is 0 (Medium). — R2-ENGINE-5231
 
 
-- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; in play the EN server then ends by a fault (R2-ENGINE-5612, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
 - Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).
 - Second game: no relative branch, stored address or RVA reaches the sweep of flagged character files in RU or EN; that it never runs is Medium (R2-ENGINE-5614, High / Medium, amending R2-ENGINE-4586).
 - Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
@@ -323,3 +323,6 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 
 - Second game, RU: a server list read from a web page leads only to DirectPlay games over TCP/IP; the way to `a2server.exe`, over Winsock, goes through a hat (R2-ENGINE-7149, High).
 - Second game: seen in play, an EN copy whose mode word +0x5d8 was written to 3 by memory shows a console with an empty player table and a map list (EN) (R2-ENGINE-6114, Medium).
+- Second game, seen in play: a server alone (EN) whose own character file has 70,286 bytes ends by a fault when that player joins; with 527 bytes he joins (R2-ENGINE-5612, Medium).
+- Second game, seen in play: with a `[Maps]` list in `server.cfg` the server alone (EN) starts the map and a client joins it (R2-ENGINE-6114, Medium).
+- Second game: the page of a server alone (EN, DirectPlay) has no test for a missing connection; painted once with a player on the map, it ended the program (Medium: one start, the mode written) (R2-ENGINE-7630, High / Medium).

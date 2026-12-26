@@ -107,7 +107,7 @@ EN `allods2.exe`. LOAD `L2.00826` calls the server's reader `L2.00289`, ignores 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-1223 | ROM2 EN: a campaign save of a map with dword 0x84 above 1 holds a second 256-byte label; the list shows "Server Multiplayer save file." The load reads past it and throws; both loads tried ended the program (Medium). | High / Medium | ● active (branch candidate) | [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) |
+| R2-SESSION-1223 | ROM2 EN: a campaign save of a map with dword 0x84 above 1 holds a second 256-byte label; the list shows "Server Multiplayer save file." The load reads past it and throws; both loads tried ended the program (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md), [EXP-2417](../experiments/EXP-2417-rom2-runs-6/EXP-2417.md) |
 
 ### R2-SESSION-1223
 
@@ -125,6 +125,8 @@ No shipped campaign map is affected: all have dword 0x84 = 1 (R2-ASSET-122). A c
 **Unknown.** Whether the RU program does the same. Its save writer has the same two labels (R2-SESSION-283); its reader was not read here.
 
 **Builds on.** R2-SESSION-283, R2-ENGINE-2651, R2-SESSION-900, R2-ASSET-122, R2-ENGINE-6001.
+
+**Amended.** [EXP-2417](../experiments/EXP-2417-rom2-runs-6/EXP-2417.md) question 1 turned the finding round: with the word +0x74 of the session written to 0 for the time of the SAVE, the same kind of map made a file with one label. The list showed the name given to it, and it loaded and played on. So such a save loads without the second label (**Medium**: one file).
 
 **Evidence.** [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) question 5; `evidence/runs/b8-files.tsv`, `evidence/runs/b8-end.tsv`.
 
@@ -7780,7 +7782,7 @@ arm (`L2.08737`) is unread. Unknown what the server does when a map's time ends.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-502 | RU/EN Outpost calls Building Serialize. RU direct fields are identified. Slot 1 remains open. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
-| R2-SESSION-503 | A ROM2 load builds an Outpost through its class record (new 0xcc, default constructor, init): empty lists, group number 0, reload 120, no +0xb4 store (Medium); it re-creates no member; regrouping after a load is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) |
+| R2-SESSION-503 | A ROM2 load builds an Outpost through its class record (new 0xcc, default constructor, init): empty lists, group number 0, reload 120, no +0xb4 store (Medium); it re-creates no member; regrouping after a load is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md), [EXP-2417](../experiments/EXP-2417-rom2-runs-6/EXP-2417.md) |
 
 ### R2-SESSION-502
 
@@ -7838,6 +7840,8 @@ map in a mode that allows saving (whether one does is Unknown), wipe a type-10 g
 wait more than e1 + 1 container passes, and compare with the same run without the save and load.
 
 **Amended.** R2-SESSION-1223: both loads tried of a campaign save of a map with Outposts ended the program (Medium), so the state described here is not reached in the campaign (EN). It stays open for a load by the server of a network game.
+
+**Amended.** [EXP-2417](../experiments/EXP-2417-rom2-runs-6/EXP-2417.md) question 1 read 11 loaded Outposts on their first pass (a changed map with dword 0x84 = 2; the word +0x74 written to 0 for the SAVE): group 0, reload 120, empty lists as stated, and +0xb4 = 0 nine times, 1 once, 321584132 once. The saved count is lost (R2-ENGINE-4984, Medium: one LOAD). Of the Unknown, +0xb4 after this one load is read.
 
 **Evidence.** [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) question 4;
 `evidence/generated/gen1/listings/ru-outpost-class-L2.08611.txt`, `en-outpost-class-L2.08612.txt`;
