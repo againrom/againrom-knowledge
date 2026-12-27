@@ -2467,7 +2467,7 @@ Every well that is not full gains one charge per 960 session ticks, in sight or 
 A gold drag starts at a purse of 0 or below too, with 0 or the negative sum in the hand; the amount window opens only on a double click (Medium) with a purse above 0, never by Shift (R2-ENGINE-5557).
 Variable 0x301, which the gate of town 1 needs, has one store of 1, the inn talk of topic 10; in play that is the stage-10 speaker in that town (Medium) (R2-ENGINE-5558).
 On a networked map the death call of a hero sends the sack, if one is made, and then the health; the two lines normally come with that health record (Medium). The return waits for Space, and the sack stays until a pickup (Medium) (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).
-The order record holds the queued victim (+0xc), the unit the active one (+0x5c). Only a strike start copies the first to the second; the computer's planners overwrite the queued word without a test for a strike (Medium for the callers); SAVE stores both (R2-ENGINE-5580, High / Medium).
+The queued victim at command +0xc enters unit +0x5c at strike start. Planners can replace the queued value during a strike (Medium for callers). A fresh command block clears it. SAVE stores both. EN post-load checks both slots for any holder stage when the unit hook runs and mover fixup returns. A miss clears the active slot and preserves the queued number. Replacement before the order-3 read remains Unknown (R2-ENGINE-5580).
 The RU arms of messages 0x42a and 0x42b have the English test at other offsets (R2-ENGINE-5581, amending R2-ENGINE-1910).
 RU drops the first death line only in a game joined through its connect window, which the globe of its main menu opens, with `ishat` and `deathmatch` on (Medium) (R2-ENGINE-5582, amending R2-ENGINE-5484).
 Alt+U prints the heading, a blank row, broken units, Humans, the types in ascending order, the monster total and the mission total (R2-ENGINE-5583, amending R2-ENGINE-5551).
@@ -2525,7 +2525,7 @@ A unit placed at health 0 is in state 0 from its first step, counts N steps down
 A closed next waypoint holds the unit when the wait test gives 1 or 2, and at 0 gets the local search that an open cell also gets; a new goal or 17 local searches (Medium) renew the far route (R2-ENGINE-5704, High / Medium).
 The click pickup order carries the first shown cell of the hero's strip; the server stores it as the bag's insert index +0x1c and inserts picked-up items there, while equal stackables merge (R2-ENGINE-5705, High / Medium, amending R2-ENGINE-2977 and R2-ENGINE-5524).
 A cast order clears the movement target +0x7c; the first approach step at a cell centre out of range stores the cast target there (R2-ENGINE-5706, High).
-A projectile aims at the target's +0x5c, +0x60 and +0x10, the centre of its footprint, copied again at every update (R2-ENGINE-5707, High).
+While the key resolves, the projectile updates its aim from the target's footprint centre. On a later miss the EN default moving picture uses the last valid aim (High). Aim on a weapon shot’s first lookup miss and the response of special pictures remain Unknown (R2-ENGINE-5707).
 An attack order given during a strike stores its target in command +0xc; the strike under way still hits unit +0x5c, and the next strike start copies the new target (R2-ENGINE-5708, High / Medium, amending R2-ENGINE-556).
 Equipping any weapon with a tag-41 effect, a hire's row weapon too, builds the Spell and stores it in Weapon +0x84 (R2-ENGINE-5709, High, amending R2-ENGINE-906).
 The Teleport picture at the caster takes the caster's place at the first state 8 update, before the move message in normal play (Medium), and does not follow (R2-ENGINE-5710, High / Medium, amending R2-ENGINE-705).
@@ -2596,7 +2596,7 @@ The mission strip shows the pack of the one selected unit with the human bit (ty
 - Second game: the size-1 local search reads no word outside the band it clears; the ring search for a stand-in can meet words of an older search when the way is shorter than 24 cells (Medium) (R2-ENGINE-5797, High / Medium, amending R2-ENGINE-2879).
 - Second game: a walk goal past the east or south edge is neither refused nor clamped: the route leads to the nearest reached cell or is empty, and the unit ends in order 0xc (Medium) (R2-ENGINE-5798, High / Medium, amending R2-ENGINE-4341).
 - Second game: on the RU server a creature's blow gets no x4 of Bless in game types 1 and 2 (the x4 of a Bless caster's spell has no such test); Protections, Shield, Haste and Slow last power x 16 ticks there, and Teleport, Stone Curse and Invisibility spare a team's marked player in type 2 (R2-ENGINE-5799, High / Medium, amending R2-ENGINE-4263).
-- Second game: only the attacker's own fall or a new order's reset was found to call off a begun swing (Medium: not all writers listed); victim, owners, health and range are tested at the blow, and no other action is written instead (R2-ENGINE-5800, High / Medium).
+- EN walk and non-self attack reset action. Progress 1 restores action 3 before dispatch. A retained unit can lose HP after falling if both owners remain, the attacker lives, reach passes and the resolver returns positive damage. EN scripted removal sets +4c mask 8 and forces zero damage. With uninterrupted admission and a quiet mover tail, recovery ends on T. If incremented age exceeds two, progress clears on T+1. A surviving prepared plan can first run on T+2 without a hold (Medium, R2-ENGINE-5800).
 - Second game: a script reference 10002 or 10003 is resolved once, at the map build. When the companion is absent, a check that names him is not made and its triggers read register 0, and an action is dropped and its trigger runs action 0 (Medium) (R2-ENGINE-5801, High / Medium, amending R2-ENGINE-107).
 - Second game: when one press sends the book's record and then the scroll's, the unit casts once, from the scroll, without mana (Medium: both in one tick) (R2-ENGINE-5803, High / Medium, amending R2-ENGINE-4860).
 - Second game: Urd has no spell book: his row gives none, and no type-9 element of an installed map has the mode 8 that would (Medium: no other book maker for him) (R2-ENGINE-5804, High / Medium).
@@ -3569,3 +3569,9 @@ For a computer fighter on ring three or farther, command latch zero repeats Move
 - Second game, teamplay: the rune of a leaving carrier returns in the removal pass, not at the disconnect (Medium). (R2-ENGINE-5863)
 - Second game: after a refused escape by Teleport the same pass can replace the preparation; otherwise a distant victim is approached (Medium). (R2-ENGINE-6290)
 - Second game, arena: the W panel shows a ready text only while the ready flag is 0; the admission record sets it (Medium). (R2-ENGINE-6439)
+
+## EN target transitions
+
+EN patrol sends the first scan winner to attack planning before the waypoint test. Only prepared 0 or 0xb permits that test. In RU, advance on arrival or an empty route at distance below 3 is Medium in play. The RU equality helper is unread. Retry duration is Unknown. — R2-ENGINE-1624
+
+In EN the decrement to zero returns. On a later visit with nonpositive HP and spent count, HP at most -10 or movement type above 1 triggers death. The ordinary loop checks action 0x10 again after the step and can unlink in that visit. Script timing is Medium. — R2-ENGINE-3014

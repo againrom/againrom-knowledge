@@ -510,3 +510,9 @@ The light-path selector word `L10964` has 12 direct references, all instruction 
 ## Unread routines of the client, third part (first game)
 
 - First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; seen after a LOAD in the same run, the next map not run) (MAGIC-972, High / Medium).
+
+## Point delivery after owner loss
+
+In ROM1 RU the point effect uses the retained victim even after movement. Loss of the victim's owner skips application. Loss of the source's owner clears the child's source. A missing picture key does not determine the simulation pointer.
+The target is dereferenced before the null check. Whether LOAD or deletion
+supplies an invalid pointer and what happens then are Unknown. — MAGIC-293

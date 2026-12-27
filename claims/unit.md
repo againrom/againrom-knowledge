@@ -62,7 +62,7 @@ drawable, so they are filed here rather than there.
 | UNIT-STRUCTREACH-063 | The read Building attack path measures a size-one token, not the rectangular registered footprint. | High / Medium | ● active | [EXP-0270](../experiments/EXP-0270-structure-attacks/) |
 | UNIT-STRUCTDAMAGE-064 | A physical action against a Building does not use the ordinary physical damage pair. | High / Medium | ● active (amended) | [EXP-0270](../experiments/EXP-0270-structure-attacks/) |
 | UNIT-STRUCTDELIVERY-065 | The shared physical attack's ranged presentation is not a second server projectile damage callback. | High / Medium | ● active | [EXP-0270](../experiments/EXP-0270-structure-attacks/) |
-| UNIT-STRUCTSTOP-066 | The read physical Building strike does not itself stop on target HP zero or perform the Building destructor. | High / Unknown | ● active | [EXP-0270](../experiments/EXP-0270-structure-attacks/) |
+| UNIT-STRUCTSTOP-066 | ROM1 physical damage can lower a ruin's HP again. At old HP at most 0 and new signed HP at most -10 the strike skips notification after the subtraction. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0270](../experiments/EXP-0270-structure-attacks/), [EXP-0826](../experiments/EXP-0826-killed-target/EXP-0826.md) |
 | UNIT-M10CELL-054 | Mission 10 authors two cell-entry spell records, not autonomous building casters. | High / Medium | ● active | [EXP-0269](../experiments/EXP-0269-m10-cell-damage/) |
 | UNIT-M10ENTRY-055 | The cell cast is admitted on a ground-footprint attachment attempt, before occupancy acceptance, and targets that actor. | High / Unknown | ● active | [EXP-0269](../experiments/EXP-0269-m10-cell-damage/) |
 | UNIT-M10CAST-056 | Mission 10's cell records create a temporary actor casting Lightning at power 1, using the ordinary spell damage path. | High / Medium / Unknown | ● active | [EXP-0269](../experiments/EXP-0269-m10-cell-damage/) |
@@ -174,7 +174,20 @@ witness. High rests on the complete assembly and the counterexamples.
 
 ### UNIT-STRUCTSTOP-066
 
-**The read physical Building strike does not itself stop on target HP zero or perform the Building destructor.** It rejects null target/attacker, dead attacker, missing attacker `+14`, or current range failure, but does not require target `+14` or positive target HP. Maximum HP zero makes its damage resolver return zero; that is damage immunity in this body, not an order cancellation. Before returning a positive damage value that meets/exceeds current HP, `R0653` removes entries from `[session+14]+10` whose position key equals the Building's position key (`R1146`); this is not a free of the Building. `~Building` independently calls footprint detach when world is non-null (`TERR-STRUCT-072`). Actor death cancels the action before dispatch (`HERO-CADENCE-115`); the shared AI target+54==16 test is an actor teardown test and is not demonstrated to represent Building death. | **High** for these complete local guards, same-cell cleanup and absence of destructor/cancel calls in the named strike/resolver bodies. **Unknown** for the cleaned collection's gameplay meaning, the whole-world HP-to-destruction trigger, class-specific destruction overrides, retained-pointer lifetime, save/load mid-attack, and whether destruction frees every obstruction before another attempt. No global claim of indestructibility or endless attack.
+**The read physical Building strike does not itself stop on target HP zero or perform the Building destructor.** It rejects null target/attacker, dead attacker, missing attacker `+14`, or current range failure, but does not require target `+14` or positive target HP. Maximum HP zero makes its damage resolver return zero; that is damage immunity in this body, not an order cancellation. Before returning a positive damage value that meets/exceeds current HP, `R0653` removes entries from `[session+14]+10` whose position key equals the Building's position key (`R1146`); this is not a free of the Building. `~Building` independently calls footprint detach when world is non-null (`TERR-STRUCT-072`). Actor death cancels the action before dispatch (`HERO-CADENCE-115`); the shared AI target+54==16 test is an actor teardown test and is not demonstrated to represent Building death.
+
+**High** for these complete local guards, same-cell cleanup and absence of destructor/cancel calls in the named strike/resolver bodies.
+
+UNIT-616 identifies matching caster entries. The step that invalidates a held Building, any destruction override and the next choice after removal remain Unknown. A repeat is Medium with the reference and plan retained.
+UNIT-649 covers mission LOAD. SAV-1163 and SAV-1164 bound persistence
+to their samples. Obstruction release before another attack remains
+Unknown. See R2-ENGINE-6446 for EN.
+
+**Amended.** EXP-0826. The word store at L22083 precedes both notification
+branches. Old HP at most zero sets the flag at L28118. With it
+set, new signed HP at most -10 skips L03108 via L22086.
+The resolver compares positive damage to HP at L22088 before
+the store. High for the branch and its order. A second subtraction alone establishes only a repeat.
 
 ### UNIT-M10CELL-054
 

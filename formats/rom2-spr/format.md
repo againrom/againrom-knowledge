@@ -177,7 +177,7 @@ built again only there (Medium for the order). — R2-ENGINE-5673
 
 The marks of the four protections show frame c mod 6, where c starts at 0xffff and falls by 1 per overlay call (R2-ENGINE-5716, High / Medium).
 A following picture whose target is not found keeps its place and frame while counter and lifetime run on (R2-ENGINE-5719, High).
-A projectile aims at the target's +0x5c, +0x60 and +0x10, the centre of its footprint, copied again at every update (R2-ENGINE-5707, High).
+While the key resolves, the projectile updates its aim from the target's footprint centre. On a later miss the EN default moving picture uses the last valid aim (High). Aim on a weapon shot’s first lookup miss and the response of special pictures remain Unknown (R2-ENGINE-5707).
 
 ## Town-1 ShopFrame reader
 

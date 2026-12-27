@@ -1627,3 +1627,14 @@ ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack o
 - Second game: after a refused escape by Teleport the same pass can replace the preparation; otherwise a distant victim is approached (Medium). (R2-ENGINE-6290)
 - Second game, arena: the W panel shows a ready text only while the ready flag is 0; the admission record sets it (Medium). (R2-ENGINE-6439)
 - First game: after a second scroll order in the first cast's wind-up, the first release destroys the second scroll item in the hand. (SAV-2226)
+
+## A held victim after a fall
+
+In ROM1 RU a positive fall count decrements and returns even at zero
+after the decrement. Only a later spent-count visit tests for death.
+The ordinary loop clears source +0x40 on owner loss and checks action
+0x10 again after the step. It can unlink that victim in the same visit.
+Persistence of active and queued references until the next decision
+is Medium. A retained unit can lose HP after falling if both owners remain, the attacker lives, reach passes and the resolver returns positive damage.
+LOAD reads a dword and clears +0x5c on a lookup miss. Pointer lifetime
+through deletion or reuse remains Unknown. — AI-636

@@ -114,9 +114,9 @@ the separate effect consumer clamps to zero. Retained unredirected orders inheri
 shared two boundary ticks as well as charge/recovery and their modifiers
 (`UNIT-STRUCTDELIVERY-065`).
 
-Target HP zero does not cancel the named strike body. The resolver's same-cell cleanup
-before a lethal result is not the Building destructor. Actual destruction scheduling,
-retained-pointer lifetime, obstruction release and mid-attack save/load remain Unknown
+Target HP zero does not cancel the named strike. The resolver cleans
+up matching caster entries. Mission LOAD can bind both attack references
+(UNIT-649). The time of actual removal and obstruction release remain Unknown
 (`UNIT-STRUCTSTOP-066`).
 
 The reached notification builds a Building state message (`0x82`) containing HP,
@@ -279,3 +279,10 @@ length while `+0x78` is 0 (UNIT-700, High / Medium).
 The six-byte payload constructor returns its receiver without initializing a field (UNIT-T9CTOR-110).
 
 For the virtual caster the outer deletion flag and the release of the payload at +0x40 are separate (UNIT-T9LIFE-111).
+
+## Physical strike on a ruin
+
+The physical strike stores HP before skipping notification when old HP
+was nonpositive and new HP is at most -10. A repeat is Medium with
+the plan and reference retained. Destruction overrides and the next
+choice after removal remain Unknown. — UNIT-STRUCTSTOP-066

@@ -702,3 +702,9 @@ A flyer's drawable is made at height 16. The state arm at L16034 stores 0 for ev
 placement call at L04897, also 0, belongs to a sack. The two calls of slot +0x54 for a unit pass
 height 0 (HERO-329). No movement message was found that lifts a target, a flyer included (Medium).
 (ANIM-561)
+
+## Picture and target lifetime
+
+In ROM1 RU the point effect uses the retained victim even after movement. Loss of the victim's owner skips application. Loss of the source's owner clears the child's source. A missing picture key does not determine the simulation pointer.
+The target is dereferenced before the null check. Whether LOAD or deletion
+supplies an invalid pointer and what happens then are Unknown. — MAGIC-293

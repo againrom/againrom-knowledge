@@ -931,7 +931,7 @@ Listings `evidence/nav5/listings/h-R0393.txt`; `evidence/nav2/listings/h-R0009.t
 | AI-829 | The Darkness tail compares no caster with unit and the hook and flip write the stores listed (High); that the loops pass the caster is High for the first stage, Medium for later stages; the locked diagonal is Medium. | Medium | ● active (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-830 | Par0 18 (Dwell) takes the out-of-table exit `L00407`, which stores and calls nothing; no opcode-6 node of the 38 EN and 33 parsable RU maps carries it; a separate consumer is not excluded (Medium). | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-831 | `Guard range` labels Guard (Par0 1) and Dwell (18) only; Guard's setter `R0125` keeps a larger nonzero byte, raises a zero byte to `+0xa9b8` when lower, and sets state 0xb at own cell; the notice circle is Medium. | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
-| AI-832 | A patrol member advances its waypoint after guard scan `R0137` (unread) leaves `ord+8` at 0 or 0xb and its cell equals the waypoint (High); no group patrol phase or regroup cell is Medium. | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
+| AI-832 | ROM1 RU patrol passes the first scan winner to attack planning. Pending 0 or 0xb allows the waypoint test. Absence of group control remains Medium. | High / Medium | ✔ promoted (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/), [EXP-0826](../experiments/EXP-0826-killed-target/EXP-0826.md) |
 | AI-833 | No file of the population spells Druid in ASCII, UTF-16LE or code pages 1251 and 866; one `evacu` ASCII hit per root in `main` is unclassified; byte search of uncompressed members only. | Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-834 | No catalogue action, group arm or string names an evacuation walk, apart from one unclassified `evacu` hit per root; the `ord+0x0a` stores read compare no coordinate list; code census partial. | Medium / Unknown | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 
@@ -1040,17 +1040,27 @@ Listings `evidence/code-en/listings/guard-issue.txt` (`R0125`); `evidence/catalo
 
 ### AI-832
 
-Listings `evidence/code-en/listings/patrol-walk.txt` (`R0159`), `patrol-setter.txt` (`R0171`), `patrol-state-set.txt` (`R0172`), `cmd-disp-tail-multi.txt` (Patrol arm `L00409`).
+Original EN listings `evidence/code-en/listings/patrol-walk.txt` (`R0159`), `patrol-setter.txt` (`R0171`), `patrol-state-set.txt` (`R0172`), `cmd-disp-tail-multi.txt` (Patrol arm `L00409`).
 
 - Per-member walk. `R0159(actor)`: `ord+8` = 0; when the latch `ord+4` is set the post `ord[0]` becomes the actor's cell and the latch clears (`L14783..L00425`); the guard scan `R0137` runs; if `ord+8` is then 0 or 0xb the latch is set, and when the actor's cell equals the waypoint `ord+2` the waypoint moves to the node after the matching node of the ring `ord+0x90`, or to the head; `ord+8` = 1 and `ord+0xa` = the waypoint (`L00594..L14785`).
-- So the advance condition is: no engagement written by the guard scan, and the cell is the waypoint. The walk body has no sight, attack or detection test of its own; the guard scan `R0137`, which decides "no engagement", is unread in this experiment.
+- The waypoint test requires pending 0 or 0xb. The original EN evidence left the guard scan `R0137` unread. The walk itself has no sight, attack or detection test.
 - Setters. `R0171` (group) stops each member and stores the group order byte 0 once (`L00412`); `R0172` (member, callers `L14694` and `L00411`) sets state 0xa, the post to the cell and rebuilds the ring list `ord+0x90` from empty (`L18102..`).
 - No group field. In the bytes read, neither setter writes a group-record field other than the order byte, and `R0159` writes only order-block fields of the member; the ring-building tail of `R0172` after `L18103` and the other state-0xa writers are unread, so "no group phase" is Medium.
 - At the waypoint, a ring that does not hold the waypoint (`L01778`) or is empty (`L00347`) dereferences a null pointer; the patrol setters build the ring first, so a member without waypoints is not expected (an inference: an empty ring would crash, which does not show that none exists), and no regroup cell was found.
 
-**Confidence.** High for the three bodies. Medium that no other patrol advance exists: the state-0xa writer census (`AI-PATROL-019`: four writers, two dead) is a store-form sweep, and the ring-building tail of `R0172` after `L18103` was not read for this claim. EN image only.
+**Confidence.** High for the three original EN bodies. Medium that no other patrol advance exists: the state-0xa writer census (`AI-PATROL-019`: four writers, two dead) is a store-form sweep, and the ring-building tail of `R0172` after `L18103` was not read in the original EN evidence.
 
 **Unknown.** The behaviour of a group of several members observed in the original; the shipped Patrol nodes number 14 over 8 maps (`EXP-0612`'s `patrol-nodes.csv`), one to six members each.
+
+**Amended.** EXP-0826. ROM1 RU L14783 clears pending before L00345 calls
+R0137. Even the provisional return walk at L00330 reaches
+the search. After R0021 a nonempty result takes its first node
+to R0009 at L00586. Empty away from the post writes a walk
+at L00334, empty at the post calls R0022 at L00335.
+Only 0 and 0xb then reach the waypoint test (L28110..L28111).
+The planner need not install an attack (AI-907). See AI-337 for the scan.
+High for those branches. Whether a fallen occupant wins the scan
+in play remains open.
 
 ### AI-833
 
@@ -8177,7 +8187,7 @@ followed by complete caller reads, would settle completeness.
 | AI-633 | No instruction stores `Player+0x28` through an actor's owner pointer; the read stores are construction 1, participant factory 0, the authored roster dword and the Player load. | High / Medium / Unknown | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-634 | Under a running executor the action-2 arm runs once per pickup; the sack lookup returns 0 for a cell without a record or sack, and the arm then does nothing. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-635 | A window-40 census finds no `ord+0x50` reader beyond `AI-372`'s two; group order 4 is installed only after a per-member reset of the word to 0, so its arm does not read a pickup's 1. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
-| AI-636 | Until the next AI slot the strike row and reach-gated pursuit rows keep acting on a victim at action 0x10; no read route clears an attacker's `actor+0x5c` or `ord+0x0c` when the victim dies. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
+| AI-636 | ROM1 RU can finish a strike on an owned corpse within reach. The ordinary loop clears the source on owner loss. Persistence of both attack references until the next decision is Medium. | High / Medium | ✔ promoted (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/), [EXP-0826](../experiments/EXP-0826-killed-target/EXP-0826.md) |
 | AI-637 | No instruction in the read bodies `R0245`, `R0001` and `R0246` writes the facing byte; a cycle ends with its installed facing unless the executor tail's turn or an unread call writes it. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-638 | The 34 read external order writers store no progress, counter, phase, completion or countdown; each stores action `actor+0x54` only as 0, directly or through a stop routine, or not at all. | High / Medium | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-639 | Every found in-play caller of the AI pass is the counter route; Retreat's queue prologue calls the cast teardown, which keeps a loaded cast, and refuses a unit only at action 0x10. | High / Medium / Unknown | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
@@ -8381,22 +8391,24 @@ order 4).
 The progress-1 arm (`L00092`) restores action 3 without testing the
 victim. The strike dispatch `R0001` calls the victim's virtual
 `+0x2c` (unit, `R0246`) or `+0x34` (`R0563`). `R0246`
-has no victim-health refusal: it reads the victim's health into a flag
-only and subtracts unconditionally (`HERO-FINISH-066`, `HERO-HEALTH-032`).
+uses victim HP for a flag. The word subtraction follows the owner,
+attacker HP and reach checks (HERO-FINISH-066, HERO-HEALTH-032).
 It computes the damage through the victim's virtual `+0x4c` (`L02047`),
 the only such call site in the actor module (`HERO-HEALTH-032`), whose
 resolver `R0265` is read in `HERO-DAMAGE-022`. It skips message
 `R0561` when the victim was at or below 0 before the hit and is at or
-below -10 after it, and calls the victim's `+0x64` only when the victim was
+below -10 after it, and calls the attacker's `+0x64` only when the victim was
 alive before the hit. Pursuit rows
 5 and 6 install progress 1, action 3 and `actor+0x5c` (`L00104`,
 `L04073`) after `R0041`, which tests only facing against bearing
-and edge distance against reach. The tail reacquire `R0004` drops
-candidates with health below 1 (`L00804`). The stand-down comes at the
-next AI slot (`AI-374`): state 3 tests `[ord+0x0c]+0x54 == 0x10`; states 8
-and `0x11` test `[ord+0x10]+0x54`.
+and edge distance against reach. Re-pick `R0004` moves
+candidates below 1 HP into a second list (`L00804..L00806`).
+When the first list empties it can restore them for selection
+(`L00807..L28112`). At the next admitted decision (AI-374), state 3
+tests the queued object's +0x54 against 0x10. States 8 and 0x11 use
+the object at order +0x10.
 
-Dword stores at `+0x5c` (`EnumRefs`, 113 hits, 103 owners, 0 orphan) in
+The original `EnumRefs` sweep of dword stores at `+0x5c` reported 113 hits, 103 owners and 0 orphans. Its examples in
 the unit, order and session code: the constructor (0, `L13246`); executor
 rows 2 (`L04072`, `ord+0x0c`), 8 (`L16208`, `[ord+0x28]`), 5 and 6
 (victim); the tail install (`L04074`, `ord+0x0c`); `R1378`
@@ -8405,34 +8417,40 @@ health and mana, call `R1380` and store 0 in `+0x5c`, `+0x64`,
 `+0x44` and `+0x68`; `R0414` (`L08277`), a list walk storing 0 in
 `+0x40`, `+0x44` and `+0x5c`; `R1137` (`L16210`), which creates an
 actor with action `0xd` and an argument target; the unit serializer
-`R0210` (`L04071`), in a branch not read. `L00035` and `L00037` store `ord+0x5c` (1 and 0); they are
-not victim stores. The `ord+0x0c` writers are
-`R0022`, `R0009`, `R0309`, `R0004` and
-`R0006`; none stores 0. The dead-list step `R2059` removes
-the dead actor from a list and touches no attacker field.
+at `L04071` on LOAD. `L00035` and `L00037` write order +0x5c,
+a separate field. The queued writers in `R0022`, `R0009`,
+`R0309`, `R0004` (re-pick at L00121) and `R0006`
+include no immediate zero at the listed sites. Register values and
+caller reachability require separate evidence. See AI-1599 for the
+separate bounded census, including five +5c sites without a found
+caller. Fresh blocks clear P+c at L00962 (AI-449). Raw LOAD can
+overwrite the block at 539158 (UNIT-649).
 
-Inference: between action 0x10 and the next AI slot an attacker in a loaded
-strike completes it against the corpse, applying damage without a refusal;
-a pursuing attacker facing the corpse within reach installs a new strike
-against it. No read route clears the attacker's active or pending victim
-when the victim dies; the AI-slot stand-down changes state, not the
-pointers.
-
-**Confidence.** High for the listed bodies and stores. Medium for the
-window composition and for the writer sets: other store forms, other bases
-and the serializer branch at `L04071` are open.
-
-**Unknown.** Whether the dead actor object is released while an attacker
-still holds it, and what the serializer stores at `L04071`.
+**Confidence.** High for these local tests and stores. A pursuing
+attacker already facing the body within reach could install a new
+strike before another decision (Medium).
 
 **Amended.** `AI-640` reads the reap: the dead actor is unlinked from the
 world list and appended to the dead list with its owner `+0x14` kept; no
 read routine releases the object. `AI-641` lists the victim stores a strike
 on a corpse makes, and `AI-642` places the replacement of `ord+0x0c` in
-the AI call that runs the stand-down. The call at `L04400`, which the
-clause on the victim's `+0x64` names, loads the vtable of the attacker
-(`L16238`), so it is the attacker's `+0x64` (`AI-646`). Grades are
-unchanged.
+the AI call that runs the stand-down. At `L16238` the attacker supplies
+the vtable for `L04400` (AI-646).
+
+**Amended.** EXP-0826. ROM1 RU first, ROM2 EN second, hexadecimal.
+P is the command block at +158 / +1c4. In the ordinary step, nonpositive signed HP clears the victim's order and action. First fall sets stage 1 and byte +6c to the result of virtual +6c / +74 minus one. Later positive signed counts decrement and return. Only a later spent-count visit tests for death. The direct stores checked in the step, teardown, ordinary walk, owner detach and ageing showed no simultaneous clear of another unit's +5c or P+c. Persistence across calls is Medium.
+
+The five bodies are R0037, R0208, R0427, R2059 and R0867 /
+L28113, L28114, L13673, L28115 and L28116 (R2-ENGINE-3014).
+In RU the ordinary walk clears source +40 on owner loss at L17684.
+It checks action before and after slot +18 at L16843 and L17681.
+On 0x10 it detaches, unlinks and appends at L12370..L01927.
+The member reset clears action at 530763. Its caller clears pending
+at L01921. A retained unit can lose HP after falling if both owners remain, the attacker lives, reach passes and the resolver returns positive damage.
+
+L04071 loads a saved dword via R0686 and L09854. A miss clears +5c. Lifetime through deletion or reuse remains Unknown.
+The active miss store is 524110. See SAV-1867 for the two saved
+fields and SAV-1837 for the loaded dead list.
 
 ### AI-637
 

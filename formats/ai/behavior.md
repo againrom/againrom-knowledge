@@ -535,12 +535,13 @@ preserved root — so no shipped patrol comes from *there*.
 A consumer implementing the ring should note that the engine's own search dereferences null when the
 current waypoint is not a member of the list. No live setter can produce that state.
 
-**Patrol advances per member.** A member's patrol pass runs the guard scan first. When the scan
-leaves no engagement and the member stands on its waypoint, the waypoint moves to the next ring
-node (High for the walk body; the guard scan that decides "no engagement" is unread). In the
-bytes read the setters write no group-level patrol field and no regroup cell was found, because
-every member is given its own ring; the ring-building tail and two other state-0xa writers are
-unread, so no group patrol phase is Medium. — AI-832
+**Patrol advances per member.** In ROM1 RU the guard scan passes the
+first winner to attack planning. That call need not install an attack.
+An empty scan sends the member back to its post or runs standing
+acquisition there. Only pending 0 or 0xb permits the waypoint test.
+On arrival the member advances in its ring. The original EN setter
+evidence leaves the ring-building tail open. Absence of group control
+remains Medium. — AI-832
 
 **No Druid patrol or evacuation walk found.** No file of the EN or RU install spells Druid by
 byte search, and the catalogue holds no action for either Druid or evacuation; one `evacu` hit per

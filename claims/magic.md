@@ -3100,7 +3100,7 @@ the stale segment word.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-293 | Ordinary actor PointEffect delivery retains an actor pointer; Fire Ball AreaEffect retains a fixed Position and applies to current occupants of its radius-1 square after a separate transport countdown. | High / Unknown | ✔ promoted | [EXP-0527](../experiments/EXP-0527-projectile-flight/) |
+| MAGIC-293 | ROM1 PointEffect asks the retained target's class before checking for null, then checks a unit's owner. Fire Ball uses a fixed area after the transport countdown. | High / Unknown | ✔ promoted (amended) | [EXP-0527](../experiments/EXP-0527-projectile-flight/), [EXP-0826](../experiments/EXP-0826-killed-target/EXP-0826.md) |
 | MAGIC-294 | Prepared DirectDamage fixes base/spread/school before its transport wait, then resolves RNG and current victim resistance and subtracts HP at application; its local actor applier has no HP or distance gate. | High | ✔ promoted | [EXP-0527](../experiments/EXP-0527-projectile-flight/) |
 | MAGIC-295 | The inspected ROM1 EN/RU executables, unit/projectile registries and all 28 spell parameter rows are equal; these inputs select the same measured flight and application branches. | High | ✔ promoted | [EXP-0527](../experiments/EXP-0527-projectile-flight/) |
 
@@ -3157,11 +3157,20 @@ Four PointEffect trials execute the tick with type/apply services stubbed;
 dispatch/countdown, not native child scheduling or damage. Existing area
 claims establish occupancy aliases and size normalization.
 
-**Unknown.** Complete lifetime of the retained actor pointer after death,
-deletion, ID reuse or leave-map; null restored-pointer behavior; native
-ordering of child enqueue/tick versus client flight and burst draw. A
-native pointer/schedule trace or full static lifetime closure would settle
-these. The separate latent second-child constructor is not generalized.
+**Unknown.** The target is dereferenced before the null check. Whether LOAD or deletion supplies an invalid pointer and what happens then are Unknown.
+Pointer lifetime through reuse and native ordering of enqueue, child tick,
+client flight and burst draw require a trace. The separate latent
+second-child constructor is outside this result.
+
+**Amended.** EXP-0826. At L28117 it is the child's source that can be cleared.
+The point target at +0x44 supplies virtual +0x2c at L21254 before
+the null test at L05863. A unit without an owner skips the child's
++0x3c call at L05993 through L18631. High for the branch order.
+
+In ROM1 RU the point effect uses the retained victim even after movement. Loss of the victim's owner skips application. Loss of the source's owner clears the child's source. A missing picture key does not determine the simulation pointer.
+For payment, weapon conversion and interruption see MAGIC-317,
+MAGIC-540 and MAGIC-853. For EN removal and spell gates see
+R2-ENGINE-3819, R2-ENGINE-4321 and R2-ENGINE-5482.
 
 ### MAGIC-294
 

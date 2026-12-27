@@ -532,3 +532,10 @@ With a Building victim the swing start runs as for a unit: an invisible attacker
 ## Readings of routines without a claim, part t (first game)
 
 - First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).
+
+## Building health after placement
+
+A physical strike stores HP before skipping notification at old HP
+at most zero and new HP at most -10. With the plan and reference
+retained a repeat is Medium. Actual invalidation of the reference
+and the next choice after removal remain Unknown. — UNIT-STRUCTSTOP-066
