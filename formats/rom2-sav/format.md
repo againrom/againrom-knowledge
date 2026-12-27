@@ -3309,3 +3309,7 @@ Before the next group pass SAVE holds zero +0x50 and +0x54 beside the 0xb8-byte 
 ## EN target transitions
 
 In EN the decrement to zero returns. On a later visit with nonpositive HP and spent count, HP at most -10 or movement type above 1 triggers death. The ordinary loop checks action 0x10 again after the step and can unlink in that visit. Script timing is Medium. — R2-ENGINE-3014
+
+## Second game: a lost player, shop, orders, routes and fallen units
+
+- Second game: SAVE writes a unit's own weight word and LOAD reads it back; nothing sums it again (R2-ENGINE-7741, High / Medium).

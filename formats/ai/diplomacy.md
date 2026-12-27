@@ -295,6 +295,8 @@ as target, had an empty Withdraw list after the filter in 59 of 59 tests, and st
   By this value the mission menu disables Save in phases 0 and 1 and offers Load only in phase 2; its Game Options button
   works in every phase (MISSION-183). A mission start outside phase 2 sets speed position 4. (MENU-376)
   In phases 0 and 1 the game steps go on behind the open menu (MENU-390, Medium in play).
+  Keypad plus and minus without Ctrl step the speed only when the value is 2; Ctrl with either switches the unlimited
+  loop in any mode (SESS-556, High / Medium).
 
 ## Divergence set rom1-ai-3 findings (first game)
 
@@ -904,3 +906,14 @@ ROM1 order 2, normal centred arrival at the goal with mover +0x98 clear and an a
 ## Clauses amended beside these rows
 
 - Second game: after a refused escape by Teleport the same pass can replace the preparation; otherwise a distant victim is approached (Medium). (R2-ENGINE-6290)
+
+## Second game: a lost player, shop, orders, routes and fallen units
+
+- Second game: the way back from cell (255, 254) enters the map by two leftover stack bytes, not by the goal or the unit's facing (R2-ENGINE-7631, High / Medium).
+- Second game: a script attack order to a group is also stored in a member the script has taken off the map, and his return leaves it (R2-ENGINE-7739, High / Medium).
+
+## Second-game client questions: pointers, shade, shop and help (additions)
+
+These lines are about the second game and are not evidence for this page.
+
+- Second game: the table takes a thing anywhere unless full or its price is 0, the hero panel puts an own thing on, the keeper and buttons send it home (High). (R2-ENGINE-7714)

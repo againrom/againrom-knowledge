@@ -2905,7 +2905,7 @@ Windows `evidence/nav/q8-*.txt`; field census `q8-disp.txt`; jump tables `q8-tab
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-240 | ROM1: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll or arrival; Esc, Return and clicks do nothing. A road may be drawn (Medium; none seen in two runs). | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0778](../experiments/EXP-0778-last-reads-1/), [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
-| MISSION-241 | ROM1: in the campaign no Shop or Inn page opens over a mission. On a network map only the Shop opens; a script message is drawn above it, is not queued, is dropped while a panel is up, and the steps go on. | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| MISSION-241 | ROM1: in the campaign no Shop or Inn page opens over a mission. On a network map only the Shop opens; a script message is drawn above it, is not queued, is dropped while a panel is up, and the steps go on. | High / Medium | ● active (amended, branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
 
 ### MISSION-240
 
@@ -2949,11 +2949,13 @@ Windows `q9-*` of `evidence/windows.tsv`.
 
 A line of text of the map view, unlike the panel, lies below the page: the view is painted before it.
 
-**Confidence.** High for the gates, the opening order and the idle test. Medium for later repaints, which rest on the order of the child list, and for the number 10.
+**Confidence.** High for the gates, the opening order and the idle test. Medium for later repaints, which rest on the order of the child list, The number 10 on a freshly started network map is High since EXP-0827 (see Amended).
 
 **Unknown.** The picture. Run: a hosted map with a Shop and a script message; stand in the Shop when it comes.
 
 **Extends.** `DLG-LIFE-005`, `DLG-MISSION-026`, `DLG-STOP-012`, `SESS-IDLE-019`, `SHOP-202`, `SHOP-203`, `MENU-322`, `MENU-239`.
+
+**Amended.** EXP-0827: the number is 10 after every opening of the main menu, not only in a program that has played no other mission. The menu routine `R0816` calls the record reset `R0757` (`L03810`), which ends by advancing to mission 10 (`L28119..L09715`); the program start calls the same reset (`L09120`). So a network map opened from the menu after campaign play shows mission 10's text (High for the value on a map started fresh). A load of a save reads the number back from the file (`DLG-MISSION-026`). The end of a network map does not advance it: the `0x41d` arm (`L17970`) reaches the advance only in mode 2 (`L28126`); a client posts `0x452`, a host or server `0x459`, so the next network map reads 10 too (Medium: the handlers of those two messages were not read).
 
 ## The statistics file (first game) (EXP-0781)
 

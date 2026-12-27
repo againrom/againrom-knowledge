@@ -700,7 +700,7 @@ instructions.
 | DLG-NPCTAG-019 | On EN the `<npc=` tag occurs in four `main.res` text families, which corrects two shipped-usage points of `DLG-MARKUP-007`. | High / Medium | ● active (amended, partially retracted) | [EXP-0141](../experiments/EXP-0141-npc-fields-and-tag/) |
 | DLG-FIGURE-020 | The speaker's figure is the world figure compositor's output, called on the speaker's own drawable with the stencil surface null. | High | ● active (amended) | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
 | DLG-FIGURE-021 | No layer is excluded at the dialogue site, and the head slot is equipment slot 6, drawn in both halves of the compositor. | High | ● active | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
-| DLG-SPEAKER-022 | The speaker is a live actor when one matches the section, and otherwise a synthesised drawable with twelve empty equipment slots. | High / Unknown | ● active | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
+| DLG-SPEAKER-022 | The speaker is a live actor when one matches the section, and otherwise a synthesised drawable with twelve empty equipment slots. | High / Unknown | ● active (amended) | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
 | DLG-SPEAKER-023 | The live-actor predicate is seventeen `Flags` tokens plus two record comparisons and a state gate, and most shipped speakers are on the composed-figure arm. | High / Medium | ● active | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
 | DLG-DRESS-024 | A live named speaker is drawn in its spawn outfit; mission 40's `npc25` joins its section, its `Data.bin` template and its map label in three independent directions. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0166](../experiments/EXP-0166-dialogue-dress/), [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
 | DLG-SPEAKER-041 | Among the party's heroes, the stock mercenaries and the placements of `scn:140.alm`, no actor answers `npc62` (Human, Mage, Female, Face 4), so the chapter-140 tavern's dialogue draws the synthesised, unequipped face sheet `fmage\4.256`. | High / Medium / Unknown | ● active (amended) | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
@@ -902,6 +902,8 @@ object.
 **Unknown.** Which arm a given shipped dialogue takes at run time, which is
 per-mission state.
 
+**Amended.** EXP-0827: the face-sheet figure holds only for a synthesised drawable with `Hero` or `Human` set. A section whose only flag is `Platoon` sets neither and takes the flat portrait arm (`DIALOGUE-130`).
+
 ### DLG-SPEAKER-023
 
 - `R0742(npcId)` walks the client actor list at `this+0x9b8` and filters
@@ -1042,7 +1044,7 @@ and the Confidence paragraph now name it.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | DLG-MSGNUM-025 | The message number is a dword from the script parameter to the `%02d` field, and the value 255 is byte-identical to the mission-lost sentinel. | High | ● active | [EXP-0171](../experiments/EXP-0171-script-message/) |
-| DLG-MISSION-026 | `campaign+0x660` is the mission number and the map file number at once, and its writers are inside the record embedded at `campaign+0x548`, not at that displacement. | High / Medium | ● active | [EXP-0171](../experiments/EXP-0171-script-message/) |
+| DLG-MISSION-026 | `campaign+0x660` is the mission number and the map file number at once, and its writers are inside the record embedded at `campaign+0x548`, not at that displacement. | High / Medium | ● active (amended) | [EXP-0171](../experiments/EXP-0171-script-message/) |
 | DLG-TAGARM-027 | The eight conditional markup arms test the player's hero or the speaker, and substring nesting makes four of them fire twice. | High / Medium | ● active (amended) | [EXP-0171](../experiments/EXP-0171-script-message/) |
 | DLG-SOUND-028 | `sound=` names a wave and plays nothing; the pager plays it, and the name it composes when the tag is absent depends on the resource's own leaf name. | High / Medium | ● active | [EXP-0171](../experiments/EXP-0171-script-message/) |
 
@@ -1122,6 +1124,8 @@ enumerated with the instrument and its orphan count stated, and the
 embedded-record arithmetic is exact. Medium for the writer set being complete:
 a whole-record `memcpy` carries no displacement and would appear in neither
 sweep (`docs/INSTRUMENT.md` rules 4 and 9).
+
+**Amended.** EXP-0827: three points. The zero the reset stores (`L03558`) does not last: the same reset then calls `R0755` with 10 (`L28119..L09715`), so the number is 10 after every reset. The record load `R0434` reads four bytes back into `+0x118` (`L28120`), a writer the list above omits; the record save writes them at `L28121`. The load is called at `L08112` and `L08116`. `R0755` refuses a number below the record's `+0x4`, not above it (`L28122..L28123`).
 
 ### DLG-TAGARM-027
 
@@ -2750,3 +2754,25 @@ Census `corpus.py` (`text-summary.tsv`, `text-files.tsv`): every file node under
 4. By item 5 of `DLG-PAGES-091`, the five RU nodes show their pages in number order, and the second part-1 tag of the two nodes in item 2 is never shown: the `npc=21` page of EN m81 event 6 and RU m101 event 6.
 
 **Confidence.** **High** for the counts over the stated nodes. **Medium** for item 4's "never shown": it rests on the `npc=` arm rejecting no tag, which `DLG-TAGARM-027` and `TEXT-TAGFIELDS-120` read as tests of the sex and class literals only.
+
+## The speaker picture of a type-only person with no unit (EXP-0827)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DIALOGUE-130 | ROM1: a Platoon-only speaker with no matching unit takes the flat portrait arm, and that path writes no type number to pick the file. No empty figure or face sheet is drawn. The picture likely depends on leftover heap memory (Medium). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0827](../experiments/EXP-0827-loose-questions/) |
+
+### DIALOGUE-130
+
+Sources: `rom.exe`; `scenario\npc.reg` flag lists as tabulated by EXP-0166; `main.res` texts, EN and RU.
+
+- **Which persons.** Sections `npc1` to `npc15` have `Platoon` as their only flag.
+- **Synthesiser `R0743`.** It starts `+0x18c` at `0x48`, stores the person's number at `+0x15b`, and has arms only for `Hero`, `Human`, `Female`, `Mage`, the `My` tokens, `Picture` and `Start`. `Platoon` sets nothing. The face `+0x24` is stored always (`L03494`). The type number `+0x20` is stored only under `Picture` (`L07523`).
+- **Constructors.** `R0593` and its base `R1652` store nothing at `+0x20`. The block of `0x1b0` bytes comes from an allocation that was not seen to clear it (`L09191..L28124`, `R0747`).
+- **Panel `R0740`.** With bits `0x11` clear it takes the flat arm (`L03435`): it indexes the unit class array by `+0x20` with no range test (`L07527..L28125`) and formats `graphics\infowindow\` with that class's `InfoPicture`. The twelve equipment slots are not read.
+- **Shipped texts.** The nodes that name persons 1 to 15 are under `text/inn/mercenary/` and one inn node, `npc02m111`, on both roots. In the inn a stock unit of the type can answer first (`TAVERN-066`, `TAVERN-101`, Medium there).
+
+**Confidence.** High that no store of `+0x20` lies on the path for such a section and that the flat arm is taken. Medium that the block keeps what the heap left.
+
+**Unknown.** What appears on screen: a portrait of another kind, nothing, or a fault. A run is needed.
+
+**Extends.** `DLG-SPEAKER-022`, `REG-NPC-088`, `UNIT-PICT-036`.

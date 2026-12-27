@@ -1,5 +1,21 @@
 # Overturn history
 
+## EXP-2421: the return of a dropped teamplay player
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-SESSION-1277` (the return of a pending player only; the mark, the removal order and the rune home stand) | Verbatim: "until re-entry or a forced removal" | High / Medium | [EXP-2421](../experiments/EXP-2421-world-questions/EXP-2421.md), R2-SESSION-1283 | A ready match refuses every new join and no dropped link can clear the mark; the player leaves only by removal. | **REFUTED** — partially retracted |
+| `R2-ENGINE-5863` (the re-entry clause of its EXP-0825 amendment only) | Verbatim: "or re-entry clears the mark" | Medium | [EXP-2421](../experiments/EXP-2421-world-questions/EXP-2421.md), R2-SESSION-1283 | The store that clears the mark needs a live link of that player, and a rejoin is refused. | **REFUTED** — partially retracted |
+
+## EXP-2420: the client reading questions
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5750` (the name of the second caller only; the key, the gate and the two calls stand) | Verbatim: "A second EN caller writes one picture per timed tick while app +0xbc is 1." | High | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) | The caller `L2.03565` is the tick without a clock, run only while app +0x434 is set; +0xbc is the window focus. | **NARROWED** |
+| `R2-ENGINE-7568` (the headline's list of what sets the row; the rows by day and night, the pointer and the absent settings stand) | Verbatim: "The clock and the lights set it; no brightness setting and no height does." | High | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) | Light and Darkness spells set the cell to 0 or 12 before the light map (R2-ENGINE-7711). | **NARROWED** |
+| `R2-ENGINE-1517` (the count of readers and the absent picture; the light bytes stand) | Verbatim: "the two readers found of the client cell set +0xa08 write light bytes (flag bits 15, 14, 3: 0, 0xc, flicker) and queue redraw rectangles and draw no picture; no third reader was searched for (Medium)." | High / Medium | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) | `L2.20490` writes ground shade (R2-ENGINE-7712) and `L2.20130` draws effect pictures (R2-ENGINE-5106). | **NARROWED** |
+| `R2-ENGINE-5823` (one sentence of the body; the headline, the tables and the order stand) | Verbatim: "A box being dragged shows default." | High | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) | It holds with an order mode and with no spell; the branch for a picked spell in the open book keeps its picture (R2-ENGINE-7719). | **NARROWED** |
+
 ## EXP-2418: the keys of the death lists
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

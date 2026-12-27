@@ -1752,7 +1752,7 @@ Ordinary mission-10 Leave sets slot 773 to zero. For i=0..19, nonzero 532+i beco
 |---|---|---|---|---|
 | R2-SESSION-031 | The native scenario save/load prefix transfers 4096 raw bank bytes and sixteen 20-byte grid cells before the counted list and index; field meanings remain Unknown. | High / Unknown | ● active (branch candidate) | [EXP-2015](../experiments/EXP-2015-rom2-campaign-save/) |
 | R2-SESSION-032 | ScenarioSave writes each availability node as ID, kind and raw 16 bytes, then a zero-default index matched by current-object pointer. | High / Unknown | ● active (branch candidate) | [EXP-2015](../experiments/EXP-2015-rom2-campaign-save/) |
-| R2-SESSION-033 | The ordinary ScenarioLoad path selects catalog pointers by kind/ID and deduplicates pointers; it does not copy incoming per-record raw 16 bytes into catalog objects. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2015](../experiments/EXP-2015-rom2-campaign-save/) |
+| R2-SESSION-033 | The ordinary ScenarioLoad path selects catalog pointers by kind/ID and deduplicates pointers; it does not copy incoming per-record raw 16 bytes into catalog objects. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-2015](../experiments/EXP-2015-rom2-campaign-save/), [EXP-2421](../experiments/EXP-2421-world-questions/EXP-2421.md) |
 | R2-SESSION-034 | The native current-index reader walks by equality and dereferences its resulting cursor without a local range/null check; complete invalid-input responses remain Unknown. | High / Unknown | ● active (branch candidate) | [EXP-2015](../experiments/EXP-2015-rom2-campaign-save/) |
 | R2-SESSION-035 | Selected EN/RU pair tails transfer a u32 count, two u32 per 60-byte runtime row and two final u32; the other row fields are outside those pair helpers. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2015](../experiments/EXP-2015-rom2-campaign-save/) |
 | R2-SESSION-036 | Nine selected EN/RU client tail cells transfer two u16, a u32 byte length and buffer bytes; nonzero incoming length controls reader allocation and raw I/O. | High / Unknown | ● active (branch candidate) | [EXP-2015](../experiments/EXP-2015-rom2-campaign-save/) |
@@ -1833,6 +1833,8 @@ path; it does not exclude live catalog values or derived/default catalog payload
 **Unknown.** Catalog payload sources and mutation, allocation/destruction behavior,
 unrecognized kinds and IDs as valid game states, invalid-input responses and any
 full live-World restoration relation.
+
+**Amended.** A census of both installed `Scenario.dll` images (EN and RU) reads the constructor arguments of the 49 catalogue objects that `D2.00005` appends: the 49 pairs of kind and id are distinct (kind 1: 46, kind 2: 3). With the pointer test of `D2.00014`, the add routine gives at most one available record for a mission id: TalkTo kind 3 for a mission already listed appends nothing, and the departure that wins it removes that one record (R2-ENGINE-751, R2-ENGINE-420, R2-SESSION-575). The direct appends take no such test (Leave50's mission 52, R2-ENGINE-146; the 775 restoration, R2-ENGINE-419); no inn option or departure request carries 52 (R2-SESSION-305). The distinct pairs agree with R2-ENGINE-418. **High** for the add routine; **Medium** for what a player sees, which was not run.
 
 ### R2-SESSION-034
 
@@ -9485,7 +9487,7 @@ Both array entries pass through L2.02232. With archive +0x14 bit 0 clear, L2.015
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-1277 | RU teamplay removal sends a still-carried rune home. In a ready match a kind-4 disconnect (menu exit too: Medium) leaves the player pending instead, units and carrier word kept, until re-entry or a forced removal. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+| R2-SESSION-1277 | RU teamplay removal sends a still-carried rune home. In a ready match a kind-4 disconnect (menu exit too: Medium) leaves the player pending instead, units and carrier word kept, until a forced removal. | High / Medium | ✔ promoted (amended, partially retracted) | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md), [EXP-2421](../experiments/EXP-2421-world-questions/EXP-2421.md) |
 
 ### R2-SESSION-1277
 
@@ -9498,6 +9500,8 @@ For an admitted player the pass visits the owner list from head to tail. It unli
 **Unknown.** When a pending player in teamplay is reached by the operator kick (`L2.26687`), the all-player removal `L2.19363` (callers `L2.26688`, `L2.26689`, `L2.26690`), the +0xa90 deadline tested in `L2.26691` (its setter not read) or `L2.26692` (no direct caller found), and deaths in between.
 
 **Amends.** R2-ENGINE-5863.
+
+**Amended.** R2-SESSION-1283 reads the removal ways and the join: a dropped player of a ready match cannot rejoin; the operator kick and the all-player removal run the pass at once, a hub query about his character sets the mark 300 clock steps ahead, the +0xa90 timer belongs to game type 0. This settles the Unknown above for the kick, the all-player removal and the +0xa90 setter's game type. `L2.26692` has no direct call and no stored address. Deaths before removal follow R2-ENGINE-6260.
 
 ## Arena readiness on admission
 
@@ -9516,3 +9520,33 @@ The other direct writer copies the first dword of the 0xc2 payload. That builder
 **Unknown.** Whether a ready line can be seen before the admission record arrives. Run: RU client on the RU server, game type 3, join an empty arena, open the panel by W and watch view +0x49b8 through `L2.26693` and the first round end.
 
 **Amends.** R2-ENGINE-6439.
+
+## A player gone from a teamplay match
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-1283 | ROM2 RU a2server, ready teamplay, Winsock: after a lost line (menu exit: Medium) a player cannot rejoin; his units and rune stay. A hub query about his character (300 clock steps) or the operator removes him; time and match end do not. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2421](../experiments/EXP-2421-world-questions/EXP-2421.md) |
+
+### R2-SESSION-1283
+
+RU `a2server.exe`, game type 2.
+
+- **At the link end** `L2.26813` acts only on a human player with +0xa50 = 0. `L2.26738` stores the Session clock in +0xa50 and clears bytes +0x43 and +0x42. With link kind 4, Session +0x208 = 0 and `L2.21688` true, the stored value becomes `0x7fffffff` (`L2.26814`). Teams not ready, or another link kind: the clock stays, and the removal pass of a later tick removes him.
+- **Nothing else** happens to him there on a loaded map: no unit, follower or rune write, no record to others.
+- **Buildings.** Byte +0x43 = 0 makes the next building pass put his unit out of a shop (R2-ENGINE-7738) or an Inn (`L2.26815`) back on the map. `L2.08921` returns a fallen hero only with +0x43 nonzero.
+- **Removal** (`L2.26691`), in order: the character record (`L2.08813`; Session +0x74 nonzero, hero present); his offers (`L2.26816`); every unit of list +0x24 off the map, owner 0, health -600, stage 5; his groups; the hero from the corpse list; a carried rune home with a score record and notice 0x101 - team (`L2.21344`); record 0x97 and ` has left the game`; the Player object. In type 2 a team then without a human ends the match (`L2.19337`, 3 or 4).
+- **Ways to it.** Hub record type 0xe1 (arm `L2.26817`): a Player with that character and no link is answered 0 and gets +0xa50 = clock + 0x12c (`L2.26818`). Operator kick `L2.26819`: +0xa50 = clock - 1 and the pass at once. All-player removal `L2.19363` (callers `L2.26688`, `L2.26689`, `L2.26690`).
+- **No timer.** The +0xa90 exit timer is started only in game type 0 (`L2.26820`). `L2.26692` has no direct call and no stored address.
+- **Match end** (+0x208 = 1) removes nobody. `L2.19345..L2.26821` restarts only with no human Player left.
+- **Rejoin.** `L2.08919`, called only for hub record 0xdd, rejects a new join with `Team play already started` while ready, with `Duplicated name` for an equal name and with `Shutdown initiated` after a match end. The one store that clears the mark after a join (`L2.26822`) runs from client message 2 on a live link of that player number (`L2.26823`); a dropped link is gone.
+- **Census.** Direct stores to Player +0xa50: `L2.26687`, `L2.19369`, `L2.26824`, `L2.26822`, `L2.26818`, `L2.26814`, `L2.26825`, `L2.26826` (Church), `L2.26827`, `L2.26828`, `L2.26829`. Linear sweep of the inventoried functions; bulk copies are outside it.
+- **Deaths.** No read step protects the abandoned units. A dying unit of the carrier's player drops the rune into the sack on its cell (R2-ENGINE-6260; Medium: composition, not run; how planners treat such units was not read).
+- **The refused player.** The refusal text goes to the server's log. The hub gets record `0xd9` with the two ids and a reason code (`L2.21362`: 1 `Server full`, 2 `Duplicated name`, 8 `Team play already started`, 9 `Shutdown initiated`); a success sends record `0xd8` (`L2.26830`). What his screen shows was not read. A match hosted from `allods2.exe` was not read; it holds no rune names (R2-ENGINE-5863).
+
+**Confidence.** High for the mark, the value `0x7fffffff`, the removal order, the listed stores, the three join refusals and the restart test. Medium that leaving by the menu reaches the server only as the link's end (no client message removes a player in type 2: the stores above; the client's exit path is R2-SESSION-1277's Medium), that a remaining pending player keeps the server from restarting in play, and that the hub asks when the dropped player signs in again.
+
+**Unknown.** What makes the hub send 0xe1: the hub program was not read. Run: RU a2server teamplay, two clients, `#ready`, one takes the enemy rune; kill that client; then sign in again with the same character; watch his hero, the rune and the server log.
+
+**Amends.** R2-SESSION-1277 (no rejoin; the removal ways), R2-ENGINE-5863 (the same clause).
+
+**Builds on.** R2-ENGINE-6142, R2-ENGINE-5905, R2-ENGINE-6260.

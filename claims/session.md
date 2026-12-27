@@ -4447,3 +4447,25 @@ Tables `evidence/runs/q2-end.tsv`, `q2-map.tsv`; readings `evidence/runs/reading
 **Unknown.** None for the word (`SAV-1330`, `SAV-1335`, as read and not run). A LOAD of a SAVE made in an orderly chapter 150 was not run.
 
 **Extends.** `SESS-260`, `SAV-1330`, `SAV-1335`, `SAV-1336`, `MENU-388`, `FAME-030`.
+
+## The unlimited game loop (EXP-0827)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-556 | ROM1: only Ctrl with keypad plus sets the unlimited loop, only Ctrl with keypad minus clears it. In the campaign, bare keypad plus and minus then change the stored speed, not the pace. No reset by a mission end or a load was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0827](../experiments/EXP-0827-loose-questions/) |
+
+### SESS-556
+
+Sources: `rom.exe` (one image, EN = RU).
+
+- **Writers of `campaign+0x40c`.** The constructor stores 0 (`L22246`); the game window key handler `R0231` stores 1 on keypad `+` (`0x6b`) with Ctrl held (`L22247`) and 0 on keypad `-` (`0x6d`) with Ctrl held (`L22248`). Neither key arm with Ctrl tests the session mode or the screen word.
+- **Reader.** One: the idle routine (`L28127`). It runs `R0260` (one step per idle call, no deadline) when the word is set, else `R0454`. The mode-3 branch to `R0455` returns before the test.
+- **Keys without Ctrl.** In session mode 2 with screen word 1, `+` and `-` pass the stored index `+0x3f4` plus or minus 1 to `R0559` and put the line of that rate on the message line for 2000 (`L28128..L28129`, `L28130..L06271`). They do not test or write `+0x40c`. `R0260` reads neither `+0x3f4` nor `+0x3f0`, so the pace stays unlimited; the last index set applies when Ctrl with `-` returns to the paced loop. In modes 0 and 1 the bare keys do nothing (mode names: `MENU-256`, Medium).
+- **Ctrl with `-`** also stores the time in `+0x3fc` and zeroes `+0x3e4` and `+0x400`.
+- **Main-row keys.** `0xbb` and `0xbd` have no arm in this handler.
+
+**Confidence.** High for the writers, the reader and the two bare-key arms: a linear decode of `.text` for displacements `0x409..0x40f` and address arithmetic on `0x40c`, and a byte scan. Medium that the word survives a mission change and a load: a block copy or fill over the whole object would not name the displacement, and none was searched.
+
+**Unknown.** The rate the unlimited loop reaches on a given machine.
+
+**Extends.** `AI-KEY-125`, `AI-1365`, `SESS-CLOCK-005`, `SESS-IDLE-007`.

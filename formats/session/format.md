@@ -8,6 +8,8 @@ paths. — SESS-OBJ-001, SESS-CLOCK-005, SESS-CMD-008, SESS-HERO-014.
 SESS-HERO-014's default-name array clause is superseded by SESS-DEFNAME-032
 and SESS-NAMEGATE-033; its command and suffix clauses stand.
 
+- First game: Ctrl with keypad plus alone starts the unlimited loop and Ctrl with keypad minus alone ends it; in the campaign, bare keypad plus and minus then change only the stored speed and its message (SESS-556, High / Medium).
+
 The [trigger runtime](../trigger/format.md) defines script outcomes, and
 [dialogue](../dialogue/format.md) defines the resulting panels. The network
 client's complete clock and pre-create button rectangles remain Unknown.

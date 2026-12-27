@@ -25,6 +25,8 @@ type 0 payload `+0/+4`. Installed maps carry the types once each in order
 the loader's switch has cases 0..12 and a non-rejecting default.
 — R2-ASSET-002, R2-ASSET-003, R2-ASSET-017, R2-SESSION-010
 
+Every installed map of both games has one tile, height and object record of 2, 1 and 1 bytes per cell (ALM-420, High).
+
 ## Payload extents
 
 | Type | Extent at versions 1300/1600 | Count source or rule |

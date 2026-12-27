@@ -139,7 +139,7 @@ Row 8 is the truncated mean of the three source bytes, rows below 8 are
 brighter and saturate, rows above 8 darker (greatest value 127 at row 12,
 31 at row 15). The device masks come from the surface pixel format: shift is
 the lowest set bit, width the highest minus the shift plus 1. On a mission
-the cell of the unit picks the row (High / Medium). — R2-ENGINE-5310, R2-ENGINE-7568
+the cell of the unit picks the row (High / Medium). — R2-ENGINE-5310, R2-ENGINE-7568 (R2-ENGINE-7568, partially retracted on what sets the row)
 
 Mode 2 writes rows for L=16 down to 1. Each channel is
 `clamp(trunc((source + current channel byte)*2*L/16),0,255)`, then packed
@@ -321,7 +321,7 @@ first update. — R2-ENGINE-1515, R2-ENGINE-1516
 
 The client cell set written by the 0x87 packet is read in two places found: a light writer (bit 15 writes light 0, bit 14 writes
 0xc, bit 3 flickers between 0xc and 0) and a redraw rectangle queue. Neither draws a picture, so Wall of Fire, Poison Cloud and
-Wall of Earth show no picture from that set (Medium; no image-wide census). — R2-ENGINE-1517
+Wall of Earth show no picture from that set (Medium; no image-wide census). — R2-ENGINE-1517 (R2-ENGINE-1517, partially retracted on its count of readers)
 
 An effect point inside a cell stands at the bilinear blend of the four corner bytes of the ground plane (32 steps per cell, EN
 read), and is drawn at its y minus that sample minus its raise. — R2-ENGINE-1518
@@ -521,7 +521,7 @@ EN, Medium assuming an attack reaches or remains on the client. A nonzero blow c
 
 - Second game: a fallen body plays its dying frames once; every later record of the unit replays the last two, for the owner at each point lost by bleeding and for all at a heal (EN) (R2-ENGINE-7425, R2-ENGINE-4914, High).
 - Second game: a sloped ground cell stretches the 32 pattern rows over the height of each of its 32 columns and runs the light evenly from the top edge to the bottom edge (R2-ENGINE-7426, R2-ENGINE-996, R2-ENGINE-6416, High).
-- Second game: a unit is drawn in shade row 3 by day and row 8 by night, less where a light falls on its cell, and row 0 under the pointer; the kind's palette number falls back to that of its parent kind, else 0 (R2-ENGINE-7568, R2-ENGINE-956, R2-ENGINE-957, R2-ENGINE-996, R2-ENGINE-5310, High).
+- Second game: a unit is drawn in shade row 3 by day and row 8 by night, less where a light falls on its cell, and row 0 under the pointer; the kind's palette number falls back to that of its parent kind, else 0 (R2-ENGINE-7568, R2-ENGINE-956, R2-ENGINE-957, R2-ENGINE-996, R2-ENGINE-5310, High; R2-ENGINE-7568, partially retracted on what sets the row).
 
 - Second game: seen in play, a save made between the edge and the centre of an event cell keeps the word +0xb0, and the move goes on after LOAD (EN) (R2-ENGINE-6291, Medium).
 - Second game: seen in play in mission 53, cell (15, 121) moves a ground unit and a flier to (13, 22) without message or change of the view; a unit standing on (13, 22) stops ground units, not a flier (EN) (R2-ENGINE-1778, Medium).
@@ -529,7 +529,7 @@ EN, Medium assuming an attack reaches or remains on the client. A nonzero blow c
 - Second game, seen in play: a petrified hero takes his greys from shared palette entry 16, row 3 by day and row 4 at dusk (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-5310, Medium).
 - Second game, seen in play: a petrified unit under the pointer is lit too and stays grey (row 0 of entry 16) (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-5374, Medium).
 - Second game, seen in play: Stone Curse makes the player's own hero grey; the coloured peasants of mission 96 were not cursed (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-5940 [the curse of the peasants partially retracted], Medium).
-- Second game, seen in play: shade row 3 by day, row 4 at dusk, row 0 under the pointer (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-7568, Medium).
+- Second game, seen in play: shade row 3 by day, row 4 at dusk, row 0 under the pointer (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-7568, Medium, partially retracted on what sets the row).
 - Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).
 - A smoke stamp behind a shot keeps its own map place and takes the shot's present ground height and flight height. — R2-ENGINE-7615, High
 - An invisible unit is not drawn without shared sight. With it the body is half through and the soft-edge sheet is still drawn over it, half mixed as on a visible unit: a hero's only with Smoothing on, others' also for type 0x45. — R2-ENGINE-7617, R2-ENGINE-7005, High
@@ -542,8 +542,14 @@ ROM2 EN retries a missing human recording at the next play reaching the sound ob
 
 ROM2 EN sloped fog uses 17 fractional bits normally and 14 with the reduced table. The vertical step is signed division toward zero before clipping. It adds half a row before masking. (R2-ENGINE-5741)
 
-In ROM1 and ROM2 EN start at floor(G/4), 3 by day and 8 by night. Light sets 0 then Darkness 12. A cell with any stamped corner replaces that result with min(floor(G/4), floor(sum/16)). Each corner contributes G at 255, otherwise max(0, byte−32). Stone at stage 0..2 selects a grey table. Hover without a held item then sets row 0. Invisibility can hide the body or select a blended draw using that row. Shield has a separate overlay. A corner is stamped when its byte is not 255. A cell is left alone only when all four bytes are 255; a stamped cell whose corners are all 32 or less gets row 0. G/4 is an arithmetic shift with no clamp. A unit takes the byte of the cell it stands in (R2-ENGINE-7568). (MAGIC-1150)
+In ROM1 and ROM2 EN start at floor(G/4), 3 by day and 8 by night. Light sets 0 then Darkness 12. A cell with any stamped corner replaces that result with min(floor(G/4), floor(sum/16)). Each corner contributes G at 255, otherwise max(0, byte−32). Stone at stage 0..2 selects a grey table. Hover without a held item then sets row 0. Invisibility can hide the body or select a blended draw using that row. Shield has a separate overlay. A corner is stamped when its byte is not 255. A cell is left alone only when all four bytes are 255; a stamped cell whose corners are all 32 or less gets row 0. G/4 is an arithmetic shift with no clamp. A unit takes the byte of the cell it stands in (R2-ENGINE-7568, partially retracted on what sets the row). (MAGIC-1150)
 
 For an admitted visible creature, ordinary standing and walking frames in both games can reach the same shadow draw. Air class changes projection. ROM2 EN rejects stage 5 or above. No Bee or Ghost number test occurs at the inspected gates. Earlier corpse stages can still reach a shadow slot. The reading and the pictures of ANIM-770 disagree. Not excluded: empty or very thin shadow frames of these two sheets, and a silhouette hidden by the body. Height and ground read 0 in those readings. (ANIM-800) In ROM1: with the light angle written, the Ghost's shadow is clear and the Bee's is not (ANIM-803, Medium).
 - Second game: the shadow draw ran for Bee and Ghost standing and dead (stage 3; stage 4 Ghost only); walking not logged. Standing, the Ghost shows a narrow edge that touches the body (ANIM-800, High / Medium).
 - Second game, seen in play: a hero under Shield and a ghost beside him without it have the same palette row from day to dusk (MAGIC-1150, High / Medium).
+
+## Second-game client questions: pointers, shade, shop and help (additions)
+
+- Second game: a map object animates only while one of its cell and the right, lower and lower-right cells is in sight; else it shows its first picture (High; on screen Medium). (R2-ENGINE-7709)
+- Second game: with Animation off every map object shows picture 0 of its sprite file, not its own Index (High; on screen Medium). (R2-ENGINE-7710)
+- Second game: units, bodies, fliers, sacks, buildings and map objects take one shade byte per cell: 0 in Light, 12 in Darkness, then the light map; effect pictures and missiles are drawn with row 0 (High; on screen Medium). (R2-ENGINE-7711)

@@ -4031,3 +4031,29 @@ Windows `evidence/nav/r14-rom1/q16-*.txt`, `r15-rom1/q16-*.txt`, `r16-rom1/q16-*
 **Extends.** `SESS-072`, `UNIT-OWNER-009`, `HERO-244`.
 
 **Amended.** EXP-0809. With a playing host the unit belongs to the host. `R1667` sets phase 1, builds a new server with an empty Player list and joins (`R0912`, `R0644` waits for the answer), so the Player exists before `R0099` loads the map. He is built with ordinal 1 and stands first in the list; the map's Players are appended behind him, and `R0425` returns the first match. A server alone (`R1666`, phase 3) makes no join of its own, so its list is empty at the map load (Medium: no client joins before), and the unit belongs to map player 1, with the control word of his record. The pointer is stored at the spawn; a player who joins later gets no such unit.
+
+## Grid record sizes of the installed maps (EXP-0827)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ALM-420 | Every installed map of both games, 217 files with the first game's demo, has one tile, one height and one object record, of 2, 1 and 1 bytes per cell of its width and height. No shipped map reaches the short-record behaviour. | High | ● active (branch candidate) | [EXP-0827](../experiments/EXP-0827-loose-questions/) |
+
+### ALM-420
+
+Sources: the five installs under the EN, RU, ROM1 demo, ROM2 EN and ROM2 RU roots; script `census.py`, table `evidence/maps.tsv`.
+
+| Root | Maps | Loose | In archives | Versions | Wrong sizes |
+|---|---|---|---|---|---|
+| ROM1 EN | 38 | 10 | 28 | 990 | 0 |
+| ROM1 RU | 34 | 6 | 28 | 990 | 0 |
+| ROM1 demo | 3 | 0 | 3 | 990 | 0 |
+| ROM2 EN | 59 | 13 | 46 | 1300, 1600 | 0 |
+| ROM2 RU | 83 | 37 | 46 | 1300, 1600 | 0 |
+
+- Width and height are the first two words of the type-0 payload. Every record walk reads the file header's count of records and ends on the file's last byte.
+- At 1300 and 1600 the walk takes 660 bytes for the type-0 record, which declares 644.
+- The population is every `*.alm` file and every `*.alm` node of every `&YA1` archive of the five roots. Maps made or downloaded elsewhere are outside it.
+
+**Confidence.** High for the named population: the sizes are header words read in every file.
+
+**Extends.** `TERR-337`.

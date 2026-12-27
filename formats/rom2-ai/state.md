@@ -2528,7 +2528,7 @@ Base button: the character after the first single tilde of the label, in lower c
 Menu window shadow: 8 pixels right and down, through table row 6, so 10/16 of each colour channel stays (R2-ENGINE-5747, High / Medium, amending R2-ENGINE-1302).
 Generator, first page: typed characters go to the focused name field wherever the pointer rests, and the second press of a double click does nothing (EN; RU slot table not listed) (R2-ENGINE-5748, High).
 Mission LOAD: the light is set for the saved minute with the time flow option in force before the LOAD; the saved option first acts at a later 20-minute step (EN; RU join not read) (R2-ENGINE-5749, High / Medium).
-The screenshot key Alt+S (Medium: 0x104 is WM_SYSKEYDOWN) is handled by the application window with no test of the screen (R2-ENGINE-5750, High / Medium).
+The screenshot key Alt+S (Medium: 0x104 is WM_SYSKEYDOWN) is handled by the application window with no test of the screen (R2-ENGINE-5750, High / Medium, partially retracted on its second caller only).
 Hall of Fame: its key slot has no arm for Escape and no other handler was found that acts on it (Medium); Enter closes it through its button (R2-ENGINE-5751, High / Medium).
 Town square with the pointer at rest: the paint makes the first hover call once more than 67 ms have passed since the last one (R2-ENGINE-5752, High).
 Mission tip window: Close and the next tip message (with TipsMode on) delete it; no deletion by a LOAD or a mission end was found, so an open tip stays (Medium: other routes not all read) (EN) (R2-ENGINE-5753, High / Medium, amending R2-ENGINE-310).
@@ -3399,7 +3399,7 @@ Burning cells persist until tick 22. Remaining light depends on phase and transi
 - Second game: a campaign save that cannot be written gives a system box without text and the game goes on; only a file that opens loses its old content (EN) (R2-SESSION-1249, R2-SESSION-1091, High / Medium).
 - Second game: a click order for a sack that is gone is dropped without a word to any player; the unit gets a new group and goes on with what it did (R2-ENGINE-7566, R2-ENGINE-2977, R2-ENGINE-7007, High).
 - Second game: hired men 1 to 7 have class words 15, 5, 100, 102, 101, 23 and 26, so with one of them alone selected the pack stays shut, the figure gives nothing and he lifts no sack (EN) (R2-ENGINE-7567, R2-ENGINE-5671, R2-ENGINE-5754, High).
-- Second game: a unit is drawn in shade row 3 by day and row 8 by night, less where a light falls on its cell, and row 0 under the pointer; the kind's palette number falls back to that of its parent kind, else 0 (R2-ENGINE-7568, R2-ENGINE-956, R2-ENGINE-957, R2-ENGINE-996, R2-ENGINE-5310, High).
+- Second game: a unit is drawn in shade row 3 by day and row 8 by night, less where a light falls on its cell, and row 0 under the pointer; the kind's palette number falls back to that of its parent kind, else 0 (R2-ENGINE-7568, R2-ENGINE-956, R2-ENGINE-957, R2-ENGINE-996, R2-ENGINE-5310, High; R2-ENGINE-7568, partially retracted on what sets the row).
 - Second game: Fire Ball at a unit flies to the unit's own point, for a size of 2 or more to the middle of its cells, for a time of the distance / 384, and bursts over 3 by 3 cells (R2-ENGINE-7569, R2-ENGINE-1490, R2-ENGINE-6441, High).
 - Second game: a unit felled in mid-step keeps both cells of the step closed until its death routine or a raise; death opens both, a raise the second one; at health 0 a walker's body keeps them. A SAVE holds the marks, the occupant and the walk record, and a LOAD closes the same cells again (R2-ENGINE-7570, R2-ENGINE-1213, R2-ENGINE-1215, R2-ENGINE-1222, High / Medium).
 - Second game: in the 14 mission saves that the original wrote in its own play the diagonal of the relation matrix is 0x12 for each player (R2-ENGINE-826, High).
@@ -3445,7 +3445,7 @@ Burning cells persist until tick 22. Remaining light depends on phase and transi
 - Second game, seen in play: a petrified hero takes his greys from shared palette entry 16, row 3 by day and row 4 at dusk (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-5310, Medium).
 - Second game, seen in play: a petrified unit under the pointer is lit too and stays grey (row 0 of entry 16) (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-5374, Medium).
 - Second game, seen in play: Stone Curse makes the player's own hero grey; the coloured peasants of mission 96 were not cursed (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-5940 [the curse of the peasants partially retracted], Medium).
-- Second game, seen in play: shade row 3 by day, row 4 at dusk, row 0 under the pointer (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-7568, Medium).
+- Second game, seen in play: shade row 3 by day, row 4 at dusk, row 0 under the pointer (the curse laid on himself by a memory write; no input does that) (R2-ENGINE-7568, Medium, partially retracted on what sets the row).
 - Second game: a failure page whose text address cannot be read has an empty body; the program does not fault (R2-ENGINE-5435, High for the length call, Medium for the outcome).
 - Second game, mission 10: after the death of unit 32 the failure page has its title and an empty body, seen twice (R2-ENGINE-6264, Medium).
 - Second game, seen in play: the death of unit 32 on map 10 opens the failure page with reason 1 (R2-ENGINE-6267, Medium).
@@ -3532,14 +3532,14 @@ ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack o
 - LOAD clears the sent mask. Zero completion can delay progress exit. Actions zero and 27 both skip the action arms. (R2-ENGINE-7685)
 - On a third or farther ring a clear latch prepares Move again unless released. A set latch selects idle planning. (R2-ENGINE-7686)
 - After a refused escape the ordered caster marks the old victim before flight can override pursuit. (R2-ENGINE-7687)
-- RU teamplay removal sends a still-carried rune home. In a ready match a lost connection or a menu exit (Medium) leaves the player pending instead. (R2-SESSION-1277)
+- RU teamplay removal sends a still-carried rune home. In a ready match a lost connection or a menu exit (Medium) leaves the player pending instead. (R2-SESSION-1277, amended)
 - RU arena admission sets the score flag with record 0x5c even for an empty list. (R2-SESSION-1278)
 
 ## Clauses amended beside these rows
 
 - Second game: before the next group pass a fallen man's SAVE holds zero order and action beside the new command block. (R2-ENGINE-1696)
 - Second game: a caster list saved empty stays empty after the LOAD (Medium). (R2-ENGINE-2565)
-- Second game, teamplay: the rune of a leaving carrier returns in the removal pass, not at the disconnect (Medium). (R2-ENGINE-5863)
+- Second game, teamplay: the rune of a leaving carrier returns in the removal pass, not at the disconnect (Medium). (R2-ENGINE-5863, amended)
 - Second game: after a refused escape by Teleport the same pass can replace the preparation; otherwise a distant victim is approached (Medium). (R2-ENGINE-6290)
 - Second game, arena: the W panel shows a ready text only while the ready flag is 0; the admission record sets it (Medium). (R2-ENGINE-6439)
 
@@ -3548,3 +3548,45 @@ ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack o
 EN patrol sends the first scan winner to attack planning before the waypoint test. Only prepared 0 or 0xb permits that test. In RU, advance on arrival or an empty route at distance below 3 is Medium in play. The RU equality helper is unread. Retry duration is Unknown. — R2-ENGINE-1624
 
 In EN the decrement to zero returns. On a later visit with nonpositive HP and spent count, HP at most -10 or movement type above 1 triggers death. The ordinary loop checks action 0x10 again after the step and can unlink in that visit. Script timing is Medium. — R2-ENGINE-3014
+
+## Second game: a lost player, shop, orders, routes and fallen units
+
+- Second game: a group's sight asks no member for health, so a fallen one (0 to -10) still adds to it; the head of the member list sets the side (R2-ENGINE-1112, High / Medium).
+- Second game: at each cell centre the local route is dropped and the next static-route cell, when one cell away, is tested; a unit that walks or is about to leave it is waited for, else the walker plans round (R2-ENGINE-1827, High / Medium).
+- Second game: the building pass that ends a lost customer's shop deal also puts his unit back on the map, before the removal pass (R2-ENGINE-5077, High / Medium).
+- Second game: Retreat, Guard and Stand Ground store prepared 0, so a walk not yet begun is cancelled; a walk ordered during a cast waits prepared (R2-ENGINE-541, High / Medium).
+- Second game, ready teamplay: a dropped carrier keeps the enemy rune until he is removed by force; he cannot join again (R2-ENGINE-5863, partially retracted, High / Medium).
+- Second game: a weapon blow sends only the health record; a unit already down that a blow takes to -10 or less gets none from the strike (R2-ENGINE-7425, High).
+- Second game: the way back from cell (255, 254) enters the map by two leftover stack bytes, not by the goal or the unit's facing (R2-ENGINE-7631, High / Medium).
+- Second game: after a lost link the shop deal ends without undo; all goods on the table are destroyed and the shelf counts stay reduced (R2-ENGINE-7738, High / Unknown).
+- Second game: a script attack order to a group is also stored in a member the script has taken off the map, and his return leaves it (R2-ENGINE-7739, High / Medium).
+- Second game: a creature row's equipment string with "Shield" is built as a shield and worn without a class test; no shipped row has one (R2-ENGINE-7740, High / Medium).
+- Second game: SAVE writes a unit's own weight word and LOAD reads it back; nothing sums it again (R2-ENGINE-7741, High / Medium).
+- Second game: a Bless or Curse mark with no effect behind it is cleared by the unit's next blow, which is then ordinary (R2-ENGINE-7742, High / Medium).
+- Second game: the route trace from a stand-in cell adds two unset stack bytes to the cell whenever no neighbour qualifies (R2-ENGINE-879, High / Medium).
+- Second game, ready teamplay: the dropped player's removal, and so the rune's return, waits for a forced removal (R2-SESSION-1277, partially retracted, High / Medium).
+- Second game, ready teamplay: after a lost line (menu exit: Medium) a player cannot rejoin; a hub query about his character or the operator removes him (R2-SESSION-1283, High / Medium / Unknown).
+- Second game: the pass that sends a guard back to his post still looks for a hostile, and an attack can then replace the walk (R2-ENGINE-2175, High / Medium).
+
+## Second-game client questions: pointers, shade, shop and help (additions)
+
+- Second game: app +0x434, set by Ctrl+Numpad plus, takes the clock from the world tick (High). (R2-ENGINE-1182)
+- Second game: the routine once read as the timed tick is the tick without a clock; the timed one saves no picture (High). (R2-ENGINE-5750, partially retracted on its second caller only)
+- Second game: pictures in a row are saved only in the untimed tick that Ctrl+Numpad plus selects (High). (R2-ENGINE-6915)
+- Second game: a Light cell gives shade row 0 and a Darkness cell row 12 before the light map, so Darkness can be darker than the hour (High). (R2-ENGINE-7568, partially retracted on what sets the row)
+- Second game: Ctrl+Numpad plus runs one tick without the clock on each idle pass that would tick and, with the window in focus, saves a screenshot each; Ctrl+Numpad minus ends it (High; rate Medium). (R2-ENGINE-7708)
+- Second game: a map object animates only while one of its cell and the right, lower and lower-right cells is in sight; else it shows its first picture (High; on screen Medium). (R2-ENGINE-7709)
+- Second game: with Animation off every map object shows picture 0 of its sprite file, not its own Index (High; on screen Medium). (R2-ENGINE-7710)
+- Second game: units, bodies, fliers, sacks, buildings and map objects take one shade byte per cell: 0 in Light, 12 in Darkness, then the light map; effect pictures and missiles are drawn with row 0 (High; on screen Medium). (R2-ENGINE-7711)
+- Second game: Light and Darkness also set the ground shade to 0 or 80 at the corners of the cell (High; on screen Medium). (R2-ENGINE-7712)
+- Second game: in a shop a released thing goes to the part under the pointer; the six rectangles are read (High; art edges Medium). (R2-ENGINE-7713)
+- Second game: the table takes a thing anywhere unless full or its price is 0, the hero panel puts an own thing on, the keeper and buttons send it home (High). (R2-ENGINE-7714)
+- Second game: the help text is one text that ends at its first zero byte (High). (R2-ASSET-638)
+- Second game: help.txt is read whole as one string, so a zero byte ends it; the shipped EN and RU files hold none (High). (R2-ASSET-777)
+- Second game: pointer periods are 100 ms (pickup 66) or none in effect; the frame count is the sprite's and the index wraps to 0 (High; turn time Medium). (R2-ENGINE-7715)
+- Second game: a caster at 0 health or below casts nothing; Drain Life's arm sends two health records and no 0x73 (High; other sends Medium). (R2-ENGINE-7717)
+- Second game: no test asks whether a unit or building type has a data record; its first use reads an empty slot or past the table (High; what is seen Medium). (R2-ENGINE-7718)
+- Second game: a dragged box shows the default pointer except in the spell-book branch, which keeps its own picture (High; in play Medium). (R2-ENGINE-5823, partially retracted on the edge arrow only)
+- Second game: with a spell picked in the open book the pointer stays the spell's while a box is dragged (High for the test; child 3 as the book and play Medium). (R2-ENGINE-7719)
+- Second game: the generator flash shows frames 1 to 14 of 15, one a paint more than 63 ms apart; no generator page draws sparkle dots (High). (R2-ENGINE-6921)
+- Second game: a shop on a map draws the next-hero arrow in the figure panel's menu corner; the menu message is ignored there (High; on screen Medium). (R2-ENGINE-7720)

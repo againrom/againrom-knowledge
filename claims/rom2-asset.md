@@ -364,7 +364,7 @@ Input: the maps of R2-ASSET-681. RU has 50 conditions. The loose maps have none.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-638 | ROM2 (EN; RU readers equal): 14 line tables and help.txt are read at the start; no read routine fills the map-hint table. A row number past a file's end reads the next file's lines. A missing file raises an exception (program ends: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2393](../experiments/EXP-2393-unread-2o/EXP-2393.md) |
+| R2-ASSET-638 | ROM2 (EN; RU readers equal): 14 line tables and help.txt are read at the start; no read routine fills the map-hint table. A row number past a file's end reads the next file's lines. A missing file raises an exception (program ends: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2393](../experiments/EXP-2393-unread-2o/EXP-2393.md), [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) |
 
 ### R2-ASSET-638
 
@@ -405,6 +405,8 @@ EN `allods2.exe`. The start routine `L2.01428` reads the files in this order; th
 **Amended.** R2-ENGINE-6970: no routine catches the error of a missing file. The program ends with code 3 and the box "Runtime Error!" of the C library, without the file's name (the box as seen: Medium).
 
 **Evidence.** [EXP-2393](../experiments/EXP-2393-unread-2o/EXP-2393.md) question 1; reads 1001 to 1024; `evidence/reads.tsv`, `evidence/named-refs.tsv`, `evidence/twins.tsv`.
+
+**Amended.** EXP-2420, question 5: the one text of help.txt ends at its first zero byte (R2-ASSET-777).
 
 ## Second-game unread routines: short lines of the text tables (EXP-2391)
 
@@ -5855,3 +5857,26 @@ Data.bin.
 **Amended.** R2-ASSET-620: Materials and Shapes have room for 16 and 7 rows; a row is numbered by its place among the lines not passed over.
 
 **Amended.** [EXP-2408 Q23](../experiments/EXP-2408-runs-2d/EXP-2408.md#q23). EN, High for parsing. With both binary sources absent, missing trailing cells stay zero. Shapes lines shorter than 12 or starting with a tab are skipped. Blade in place of blade in weapon column 6 gives 0. Accepted Shapes row eight writes past seven rows. Completion after that write is Unknown because adjacent memory matters.
+
+## A zero byte in the help text
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-777 | ROM2 (EN, RU): help.txt is read whole, a zero is put after it and it is taken as one C string, so a zero byte inside ends the help there. Neither installed help.txt (EN 2,108 bytes, RU 2,582) holds one. | High / Medium | ● active (branch candidate) | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) |
+
+### R2-ASSET-777
+
+EN `allods2.exe`; RU addresses in brackets.
+
+- **Load.** Once, in the start-up routine (`L2.24482`..`L2.10086`): `main\text\help.txt` is given to `R2.0056` [`R2.0055`] with the string object at `L2.01477`. It takes the file's size, allocates one byte more, reads the whole file, writes 0 after the last byte, converts the buffer in place with `CharToOemA` (R2-ENGINE-5373) and assigns the string from it as a C string (`lstrlenA`). Nothing before the first zero byte is changed by one; every byte after it is lost.
+- **Draw.** The help box takes that string (`L2.26724`..`L2.26725`, rectangle 32,48 to 608,432). Its text control splits it at CR LF, trims leading blanks of each line and wraps each to the width (`L2.01259` [`L2.26726`], `L2.01257`), with a scroll bar.
+- **Lone CR.** In the splitter a CR that no LF follows sends the loop back without consuming it (`L2.26727`..`L2.26728`), so the routine does not return: a help.txt with such a byte would hang the game when the box opens (read, not run).
+- **Installs.** `text/help.txt` in `main.res` of both roots: no zero byte; 61 CR LF pairs each and no other byte below 32.
+
+**Player effect.** The shipped help shows in full. A translator's file with a stray zero byte shows only what stands before it.
+
+**Confidence.** High for the load path and the two installed files. Medium that a lone CR hangs the game: one loop, read and not run.
+
+**Unknown.** None for the shipped files.
+
+**Builds on.** R2-ASSET-638, R2-ENGINE-5373, R2-ENGINE-1181.

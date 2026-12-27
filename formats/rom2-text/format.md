@@ -711,3 +711,7 @@ EN at 1024 by 768 uses (268,268) to (756,500) for the signpost page in either se
 ## Additional branch conditions
 
 ROM2 EN with an admitted order 2, matching centre, no cell event and clear movement +0x98, the lift and stop precede idle targeting for every arrival phase. Failed routing can instead call the target search before completion. (R2-ENGINE-7566)
+
+## Second-game client questions: pointers, shade, shop and help (additions)
+
+- Second game: help.txt is read whole as one string, so a zero byte ends it; the shipped EN and RU files hold none (High). (R2-ASSET-777)

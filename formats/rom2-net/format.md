@@ -329,7 +329,7 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 
 ## A carrier leaving teamplay
 
-The RU server can defer removal on a kind-4 disconnect (a lost link; menu exit too: Medium) while both teams are ready. When it removes an admitted carrier it processes units in owner-list order and clears their owners. A rune still assigned to the player then goes to its home cell. Earlier death can drop it first. (R2-SESSION-1277)
+The RU server can defer removal on a kind-4 disconnect (a lost link; menu exit too: Medium) while both teams are ready. When it removes an admitted carrier it processes units in owner-list order and clears their owners. A rune still assigned to the player then goes to its home cell. Earlier death can drop it first. (R2-SESSION-1277, amended)
 
 ## Arena readiness on admission
 
@@ -337,5 +337,10 @@ RU view +0x49b8 starts at zero. Record 0x5c sets one for admission (reason zero)
 
 ## Rune return and ready text after a disconnect or admission
 
-- The rune of a leaving carrier returns in the removal pass, not at the disconnect. A pending player keeps it until re-entry or a forced removal. (R2-ENGINE-5863)
+- The rune of a leaving carrier returns in the removal pass, not at the disconnect. A pending player keeps it until a forced removal; he cannot join again. (R2-ENGINE-5863, amended)
 - The arena W panel shows a ready text only while the ready flag is 0, which after the admission record it is not (Medium). (R2-ENGINE-6439)
+
+## Second game: a lost player, shop, orders, routes and fallen units
+
+- Second game, ready teamplay: a dropped carrier keeps the enemy rune until he is removed by force; he cannot join again (R2-ENGINE-5863, partially retracted, High / Medium).
+- Second game, ready teamplay: after a lost line (menu exit: Medium) a player cannot rejoin; a hub query about his character or the operator removes him (R2-SESSION-1283, High / Medium / Unknown).

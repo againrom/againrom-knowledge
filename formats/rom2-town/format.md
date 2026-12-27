@@ -2168,3 +2168,7 @@ In both games an admitted double click checks the client's flags at +8. Bits 1 a
 
 ROM2 EN with an admitted order 2, matching centre, no cell event and clear movement +0x98, the lift and stop precede idle targeting for every arrival phase. Failed routing can instead call the target search before completion. (R2-ENGINE-7566)
 - Second game, seen in play: in five mixed drop lists of 86 to 110 entries no comparison read a word from before the sort; a stale word was the last key or a pointer, never negative (R2-ENGINE-5019, amended, High / Medium / Unknown).
+
+## Second game: a lost player, shop, orders, routes and fallen units
+
+- Second game: after a lost link the shop deal ends without undo; all goods on the table are destroyed and the shelf counts stay reduced (R2-ENGINE-7738, High / Unknown).

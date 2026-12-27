@@ -227,6 +227,8 @@ button          (276,296)-(356,322)   80 x 26
 Child 12's picture is built by `R0740(npcId)` and comes in two forms, chosen by the
 speaker's own flags word. `DLG-FIGURE-020`, `DLG-FIGURE-021`, `DLG-SPEAKER-022`.
 
+A person whose only flag is `Platoon`, with no matching unit, takes the flat portrait arm, and the path that builds the speaker writes no type number to pick the portrait (DIALOGUE-130, High / Medium / Unknown). The face-sheet figure of a synthesised speaker is that of a `Hero` or `Human` one (DLG-SPEAKER-022, High / Unknown).
+
 ```
 speaker = R0742(npcId)              a live actor matching the npc<n> section's
                                            Flags predicate, or 0

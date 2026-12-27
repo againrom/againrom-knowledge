@@ -1137,3 +1137,7 @@ After the second setter, unit +0x64 still names Spell 1, +0x68 holds item 2 and 
 ## What a second scroll order costs
 
 The first release, or a cut after the action is restored, destroys the second scroll in the hand. The second cast stays ordered in the command (R2-ENGINE-7684).
+
+## Second game: a lost player, shop, orders, routes and fallen units
+
+- Second game: the 49 mission records have distinct kind and id, so handing a listed mission out again adds no second record (R2-SESSION-033, High / Medium / Unknown).
