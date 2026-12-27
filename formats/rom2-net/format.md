@@ -326,3 +326,16 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 - Second game, seen in play: a server alone (EN) whose own character file has 70,286 bytes ends by a fault when that player joins; with 527 bytes he joins (R2-ENGINE-5612, Medium).
 - Second game, seen in play: with a `[Maps]` list in `server.cfg` the server alone (EN) starts the map and a client joins it (R2-ENGINE-6114, Medium).
 - Second game: the page of a server alone (EN, DirectPlay) has no test for a missing connection; painted once with a player on the map, it ended the program (Medium: one start, the mode written) (R2-ENGINE-7630, High / Medium).
+
+## A carrier leaving teamplay
+
+The RU server can defer removal on a kind-4 disconnect (a lost link; menu exit too: Medium) while both teams are ready. When it removes an admitted carrier it processes units in owner-list order and clears their owners. A rune still assigned to the player then goes to its home cell. Earlier death can drop it first. (R2-SESSION-1277)
+
+## Arena readiness on admission
+
+RU view +0x49b8 starts at zero. Record 0x5c sets one for admission (reason zero), a new name or round end. Record 0x5a clears the lists, leaving the flag. The other writer copies 0xc2 payload dword one. No type-3 sender of that record was identified among the 13 direct calls. (R2-SESSION-1278)
+
+## Rune return and ready text after a disconnect or admission
+
+- The rune of a leaving carrier returns in the removal pass, not at the disconnect. A pending player keeps it until re-entry or a forced removal. (R2-ENGINE-5863)
+- The arena W panel shows a ready text only while the ready flag is 0, which after the admission record it is not (Medium). (R2-ENGINE-6439)

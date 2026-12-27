@@ -1129,3 +1129,11 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 
 - Second game: at a mission's start EN moves a flier the map placed for the player to the drop and RU leaves him; walkers stay; no installed campaign map places such a flier (R2-ENGINE-530, High).
 - Second game: 164 of 353 items of the players in 36 saves hold a key other than 0, and several share one (EN) (R2-ENGINE-6150, Medium).
+
+## Two scrolls during one wind-up
+
+After the second setter, unit +0x64 still names Spell 1, +0x68 holds item 2 and command +0x30 names Spell 2. SAVE writes only the current hand as an item through +0x68. Missing Spell keys leave zero on the unit and the old command word. The missing records in play remain Medium. (R2-ENGINE-7684)
+
+## What a second scroll order costs
+
+The first release, or a cut after the action is restored, destroys the second scroll in the hand. The second cast stays ordered in the command (R2-ENGINE-7684).

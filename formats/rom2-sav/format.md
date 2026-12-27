@@ -3297,3 +3297,11 @@ ROM2 EN with an admitted order 2, matching centre, no cell event and clear movem
 - Second game, seen in play: a fighter sent onto an enemy cell walks up and strikes under the move order (one mission); beside a peaceful person he stops (R2-ENGINE-7675, High / Medium).
 - Second game, seen in play: a casting tower casts once per 16 ticks at a unit in reach; after it falls to a blow, and after a LOAD without its element, it is silent (R2-ENGINE-7676, High / Medium).
 - Second game: no campaign script action of selector 14 or 17 (patrol) names a group with a druid; the six druids of mission 70, the one mission watched, kept their posts (R2-ENGINE-7677, High / Medium).
+
+## Four actor fields before the first blow
+
+LOAD restores completion +0x136, action +0x54 and mover +0x72. Token +0x18 becomes zero even if saved set. Zero completion blocks the progress exit test. Action zero and 27 both skip the actor arms. A live read of mover +0x72 remains uncertain. (R2-ENGINE-7685)
+
+## Order words of a fallen unit
+
+Before the next group pass SAVE holds zero +0x50 and +0x54 beside the 0xb8-byte command: attack victim at +0xc, escort subject at +0x10 with byte +0x70, or the own cell at +0 for self or veto. Unit words are old addresses. (R2-ENGINE-1696)

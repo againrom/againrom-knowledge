@@ -3811,3 +3811,20 @@ ROM1, seen once (EN, a mage, one Fire Arrow staff): a double click in the pack o
 - Second game, seen in play: a fighter sent onto an enemy cell walks up and strikes under the move order (one mission); beside a peaceful person he stops (R2-ENGINE-7675, High / Medium).
 - Second game, seen in play: a casting tower casts once per 16 ticks at a unit in reach; after it falls to a blow, and after a LOAD without its element, it is silent (R2-ENGINE-7676, High / Medium).
 - Second game: no campaign script action of selector 14 or 17 (patrol) names a group with a druid; the six druids of mission 70, the one mission watched, kept their posts (R2-ENGINE-7677, High / Medium).
+
+## ROM2 order and session transitions
+
+- The second accepted scroll occupies the hand while the first Spell runs. SAVE keeps the second Spell in the command as a key. (R2-ENGINE-7684)
+- LOAD clears the sent mask. Zero completion can delay progress exit. Actions zero and 27 both skip the action arms. (R2-ENGINE-7685)
+- On a third or farther ring a clear latch prepares Move again unless released. A set latch selects idle planning. (R2-ENGINE-7686)
+- After a refused escape the ordered caster marks the old victim before flight can override pursuit. (R2-ENGINE-7687)
+- RU teamplay removal sends a still-carried rune home. In a ready match a lost connection or a menu exit (Medium) leaves the player pending instead. (R2-SESSION-1277)
+- RU arena admission sets the score flag with record 0x5c even for an empty list. (R2-SESSION-1278)
+
+## Clauses amended beside these rows
+
+- Second game: before the next group pass a fallen man's SAVE holds zero order and action beside the new command block. (R2-ENGINE-1696)
+- Second game: a caster list saved empty stays empty after the LOAD (Medium). (R2-ENGINE-2565)
+- Second game, teamplay: the rune of a leaving carrier returns in the removal pass, not at the disconnect (Medium). (R2-ENGINE-5863)
+- Second game: after a refused escape by Teleport the same pass can replace the preparation; otherwise a distant victim is approached (Medium). (R2-ENGINE-6290)
+- Second game, arena: the W panel shows a ready text only while the ready flag is 0; the admission record sets it (Medium). (R2-ENGINE-6439)

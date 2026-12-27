@@ -23514,3 +23514,39 @@ The keys and the click were sent while the program stood at the entry of the fir
 **Unknown.** Why the clubman's turn stood for 5 sub-ticks under the attack. Run: the same SAVE and order with the words of the pending order logged at each sub-tick.
 
 **Extends.** `SAV-2219`, `MOVE-107`, `ANIM-120`, `UNIT-475`.
+
+## Script orders while unconscious
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2225 | A fallen ROM1 member saves order and action zero beside the target or own cell set by a scripted Attack, Defend or Follow after his next unconscious step. | High | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### SAV-2225
+
+Assume a linked member already fallen (+0x13c nonzero), size one, health -9 through 0 after effects, with no intervening order or other mutation. Offsets below are hex. C is the block at Unit+158, M at +154.
+
+All three clear C dwords +38, +50, +60, M+7c and Unit+54, copy Unit byte +12c to C+14, and set C byte +8 to zero. M byte +1 takes M byte 0 if different. Attack writes Unit+50 = 3 and C+c = victim. Defend and Follow write 8 and 11 respectively and C+10 = subject, C byte +70 = supplied low byte or 3 for zero. Self and the Attack veto get c and the own cell word C+0 instead. Unselected target slots can retain earlier data.
+
+The step clears Unit dwords +50/+54 and decrements a positive signed byte +6c. It skips first-fall handling. SAVE takes the two cleared dwords and all 0x94 command bytes, including the selected fields.
+
+**Confidence.** High on this path. The member loops in TRIG-GRPARM-047 reach the setters without a health filter. The already-fallen branch exits before execution and the archive copies the command independently of the order.
+
+## Two scrolls during one wind-up
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2226 | ROM1 SAVE between a second accepted scroll order and the first release separates three references. The running Spell is the first, the held item and command Spell are the second. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### SAV-2226
+
+During a protected first wind-up, the second setter clears action and parked +0x44, leaving Unit +0x64/+0x68/+0x58/+0x6c/+0x136 at Spell 1, item 2, 5, remaining count, 0. Command +8 is 0, +9 stays 2, +0x30 is Spell 2 and +0x5c keeps the first form. The setter writes the second target at +0x28 or cell at +0x3c.
+
+Progress 2 restores action from the first form. A separate cut then clears both unit pointers and phase, sets done, keeps the count and leaves command progress and Spell. A cut immediately after the setter with matching ids can return item 2 because action is still zero. Ordinary release instead clears both pointers and enters phase 7, done 0. Recovery ends at phase and count zero, done 1, before the next progress test.
+
+For the player: the first release, or a cut after the action is restored, destroys the second scroll in the hand. After an ordinary release the second Spell stays in the command, and its later cast finds no item (AI-1222, AI-1274). The first item has no kept pointer.
+
+SAVE submits the held item as an object, the unit Spell as a key and the command Spell inside the raw block. The held item can rebind through its record. A missing Spell key gives zero on the unit and retains the old address on the command (SAV-1262).
+
+**Confidence.** High for the branch stores and archive distinction given those inputs. Medium for the sequence in play and absence of matching Spell records. The order itself does not invoke the cut in these setter bodies.
+
+**Unknown.** Binding in a real two-scroll file and the next step after LOAD. Run: a mage with two long scrolls, use the second during the first wind-up, SAVE when the setter returns (`L19559`), LOAD and read unit +0x64, +0x68 and command +0x30 around the key replacement (`L28109`).

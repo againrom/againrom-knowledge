@@ -7039,7 +7039,7 @@ EN `allods2.exe`. RU has no equal body for `L2.04796`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-6438 | ROM2 RU a2server: over the limit the sack pass removes sacks with flag +0x44 = 0, items untested. Rune sacks of a base or a dying hero stay; one another unit drops dying on an empty cell can go until the loss counter sends the rune home. | High / Medium | ● active (branch candidate) | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md) |
-| R2-ENGINE-6439 | ROM2 RU, arena: a row of the F2 list reads "place. name" at the left and the score at the right edge. The W panel has one line, "own place/number of names own name", and the own score at its right edge, or a ready text before the start. | High | ● active (branch candidate) | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md) |
+| R2-ENGINE-6439 | ROM2 RU, arena: an F2 row reads "place. name" at left, score at right. The W panel has one line, "own place/number of names own name", with the own score at its right edge, or a ready text while the ready flag is 0. | High | ● active (amended, branch candidate) | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md), [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
 | R2-ENGINE-6440 | ROM2 EN: Cancel in a connection window always stops the music and opens the list again: text +0x3d4 is always empty (Medium) and +0x404 is 0 by then. The character list asks for no track, so menu.wav plays on; after a stop, silence. | High / Medium | ● active (branch candidate) | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md) |
 | R2-ENGINE-6441 | ROM2 EN: a cast adds one of three classes to the effect list: PointEffect, AreaEffect, or SpellTransport carrying one of them; all are made in the apply L2.01692. Its source is always a unit, on the map or a hidden one made for the cast. | High / Medium | ● active (amended, branch candidate) | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md), [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) |
 | R2-ENGINE-6442 | ROM2 EN shop page: opening it, and each step to another hero, deselects all units and selects the hero shown; if a pointer order was armed, it is cancelled instead and he is added. The hero last shown stays selected after closing (Medium). | High / Medium | ● active (branch candidate) | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md) |
@@ -7081,7 +7081,9 @@ RU `allods2.exe`. The list and the panel take their names and scores from the vi
 
 **Builds on.** R2-ENGINE-5761.
 
-**Evidence.** [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md) question 2; `evidence/reads.tsv`, rows that begin with 2.
+**Evidence.** [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md) question 2; `evidence/reads.tsv`, rows that begin with 2. [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) (amendment).
+
+**Amended.** R2-SESSION-1278: the admission record 0x5c already sets the flag, so in the arena the ready text is not shown after admission (Medium: writer coverage).
 
 ### R2-ENGINE-6440
 
@@ -7440,7 +7442,7 @@ EN `allods2.exe`. RU `L2.01772` and `L2.16676` do the same steps; the item's blo
 |---|---|---|---|---|
 | R2-ENGINE-6288 | ROM2 (EN; RU by comparison): a SAVE between a cast and its first run holds the effect without its caster. Not run is shown on a unit by +0x40 = 0, on a cloud by +0x4c = 0, on a pulsed area by +0x4f = 0. The next pass runs it (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md), [EXP-2406](../experiments/EXP-2406-runs-2b/EXP-2406.md) |
 | R2-ENGINE-6289 | ROM2 EN: none of the eight unread stores at +0x204 is a unit's. The displacement scan (block copies, computed addresses are outside it) finds no store that returns a living unit's middle flag byte to 0; a given member keeps 1 (Medium). | High / Medium | ● active (branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md) |
-| R2-ENGINE-6290 | ROM2 (EN = RU): a unit that flees by Teleport on its way to an ordered cast forgets the cast: the landing gives order 0xc, the idle planner. A refused landing leaves the order, but its spell is now Teleport (the chain: Medium). | High / Medium | ● active (branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md) |
+| R2-ENGINE-6290 | ROM2 (EN = RU): a unit that flees by Teleport on its way to an ordered cast forgets the cast: the landing gives order 0xc, the idle planner. A refused landing leaves the order, but its spell is now Teleport (the chain: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md), [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
 | R2-ENGINE-6291 | ROM2 (EN = RU) cell event 23: a flier tries once at each arrival at the centre and stores no word. A ground unit tries at the centre and once more from command +0xb0, then the word is 0, moved or not. SAVE and LOAD keep the word. | High / Medium | ● active (amended, branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) |
 | R2-ENGINE-6292 | ROM2 programme 4 uses the nearest reached ring. In EN at distance 2 with command latch clear it prepares Move again (Medium given no intervening change), skipping the adjacent idle override. | High / Medium | ● active (amended, branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md), [EXP-2419](../experiments/EXP-2419-rom2-runs-8/EXP-2419.md) |
 | R2-ENGINE-6293 | ROM2 (EN = RU) search toward cell 0: no route. With the grid filled the first stand-in can be (8, 8), 20 or more cells away, else a re-pick (Medium). A size-1 member on unfilled rows gets (255, 254) (R2-ENGINE-7631). | High / Medium | ● active (amended, branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md), [EXP-2416](../experiments/EXP-2416-rom2-runs-5/EXP-2416.md), [EXP-2417](../experiments/EXP-2417-rom2-runs-6/EXP-2417.md) |
@@ -7525,7 +7527,9 @@ Command block words at unit `+0x1c4`; bodies `evidence/reads.tsv` rows 301 to 31
 
 **Amends.** R2-ENGINE-1419: what the pass after a flight by Teleport finds. **Builds on.** R2-ENGINE-1418, R2-ENGINE-1788, R2-ENGINE-1923.
 
-**Evidence.** [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md) question 3.
+**Evidence.** [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md) question 3. [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) (amendment).
+
+**Amended.** R2-ENGINE-7687: in that same pass the flight or back-off test can replace the preparation; with neither, a distant victim is approached (Medium across passes).
 
 ### R2-ENGINE-6291
 
@@ -11907,7 +11911,7 @@ confirm, 300 and 600 refute.
 | R2-ENGINE-5860 | ROM2 EN Rename: the text after the bar is edited in the list row itself; no character limit, the text must stay under 198 points wide; Enter stores it, Escape drops it, and :N (1..16) is cut off and stored as a number. | High / Medium | ● active (amended, branch candidate) | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md) |
 | R2-ENGINE-5861 | ROM2 (EN, RU) multiplayer character list: the column's background, top and bottom pictures stand still while the rows scroll; New Character has the ink of every other row, yellow under the pointer, else gold. | High | ● active (amended, branch candidate) | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/) |
 | R2-ENGINE-5862 | ROM2 EN map choice list: the mark beside the chosen map is graphics\interface\server.bmp (20 x 18), at the row's start, 4 points from the list's left edge and 30 left of the name; host and joiner draw the same picture. | High / Medium | ● active (branch candidate) | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/) |
-| R2-ENGINE-5863 | ROM2 RU a2server teamplay: runes are items Quest RuneF and RuneA, made at the teams' start cells; bringing the enemy's within 2 cells of your own start cell adds flagscore to the team (shipped srv.cfg leave it unset: 0, Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/) |
+| R2-ENGINE-5863 | ROM2 RU a2server teamplay: runes are items Quest RuneF and RuneA, made at the teams' start cells; bringing the enemy's within 2 cells of your own start cell adds flagscore to the team (shipped srv.cfg leave it unset: 0, Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/), [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
 | R2-ENGINE-5864 | ROM2: no installed map holds an Inn with owner 0 (EN 50 Inns, RU 132, owners 2 to 15); the loader gives a building the Player with that number, and a null owner with a warning when no Player has it. | High | ● active (branch candidate) | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/) |
 
 ### R2-ENGINE-5850
@@ -12233,9 +12237,11 @@ RU `a2server.exe`, game type 2; `evidence/native/14/`. Neither `allods2.exe` hol
 
 **Amended.** R2-ENGINE-6259 gives the look of a rune on the ground and over a carrier. R2-ENGINE-6260: any unit of a player can take the rune, and any dying unit of the carrier's player drops it. In the score step "the carrier" is the hero of the player whose number is in the carrier word, whichever unit took the rune (R2-ENGINE-6260).
 
-**Evidence.** [EXP-2360](../experiments/EXP-2360-rom2-saves-1/EXP-2360.md); `evidence/native/14/`, `evidence/derived/`.
+**Evidence.** [EXP-2360](../experiments/EXP-2360-rom2-saves-1/EXP-2360.md); `evidence/native/14/`, `evidence/derived/`. [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) (amendment).
 
 **Amended.** R2-ENGINE-6143 reads the start cells and runes on a map with one start cell; R2-ENGINE-6145 gives the notice rows, the two owner names and the pick-up of a sack with a rune.
+
+**Amended.** R2-SESSION-1277: the return runs in the player's removal pass, not at the disconnect. In a ready teamplay match a kind-4 disconnect leaves the player pending; the removal then waits for a forced stamp, or re-entry clears the mark (Medium).
 
 ### R2-ENGINE-5864
 
@@ -54945,7 +54951,7 @@ R2-ENGINE-504.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1695 | ROM2 state 15: kinds 76, 77 toggle building word +0x42; kinds 15, 16 need +0x42 > 0, decrement it, build a "Potion Big Healing" or "Potion Big Mana" Item and pass it to unit slot +0x44 (EN, RU Unit read; RU Human Medium); Effects Unknown. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
-| R2-ENGINE-1696 | A dead ROM2 unit (+0x54 = 0x10) leaves its group list; checks 1, 5, 8 count living and unconscious units, not dead ones (EN High, RU Medium for 1 and 8); check 20 counts Buildings with +0x42 > 0, not units. | High / Medium | ● active (amended, branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md), [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md) |
+| R2-ENGINE-1696 | A dead ROM2 unit (+0x54 = 0x10) leaves its group list; checks 1, 5, 8 count living and unconscious units, not dead ones (EN High, RU Medium for 1 and 8); check 20 counts Buildings with +0x42 > 0, not units. | High / Medium | ● active (amended, branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md), [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md), [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
 | R2-ENGINE-1697 | ROM2 Session init passes Session+0xd724 to a fill routine with 0 and 0xfa0 (EN L2.00341 memset, RU L2.00342 unread); the check loop skips a check with nonzero copied IR+0x58 (copy unread, Medium); 8 handlers have no IR operand 0x3a..0x58. | High / Medium | ● active (branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
 | R2-ENGINE-1698 | ROM2 cell-entry consumer passes source bytes (+0x36, +0x37) unchanged to the cast actor, which takes cell (0, 0) when zero; application targets the entering unit or (+0x38, +0x39), and Action 25 (EN) with p4 = 0 writes (p2, p3). | High / Medium | ● active (amended, branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
 | R2-ENGINE-1699 | ROM2 script action 11 removes the item from U+0x7c via bag extract (unlinks quantity <= 1; splits quantity > 1 via slot +0x40, Weapon read), subtracts weight, notifies U, inserts or merges it into V+0x7c, and notifies V. | High / Medium | ● active (branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
@@ -54992,11 +54998,13 @@ Group list membership and script check counts across the three unit states:
 
 **Unknown.** RU twins of the list-remove helpers (above). Settled in the original `allods2.exe` by loading a map copy with a group of three units (one alive, one reduced to HP between 0 and -9, one killed leaving a body, one summon killed leaving no body) and reading saved script registers written by checks 1, 5, 8 and 20.
 
-**Evidence.** [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) `evidence/derived/summary.tsv`, `evidence/derived/inputs.tsv`, `evidence/native/pass2/listings/en-list-remove-L2.08333.txt`, `en-count-L2.02798.txt`, `en-count-L2.02800.txt`, `en-list-find-L2.00321.txt`, `evidence/native/pass3/listings/en-list-free-node-L2.08336.txt`, `evidence/native/pass4/listings/en-death-age-L2.08328.txt`; committed listings `en-unit-step.txt`, `en-tick-loop.txt`, `en-kill.txt`, `ru-kill.txt`, `en-owner-detach-L2.01670.txt`, `en-group-add.txt`, `p1-en-death-L2.01806.txt`, `en-checks-a.txt`, `en-check-20.txt`, `ru-check-20.txt`, `en-building-lookups.txt`.
+**Evidence.** [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) `evidence/derived/summary.tsv`, `evidence/derived/inputs.tsv`, `evidence/native/pass2/listings/en-list-remove-L2.08333.txt`, `en-count-L2.02798.txt`, `en-count-L2.02800.txt`, `en-list-find-L2.00321.txt`, `evidence/native/pass3/listings/en-list-free-node-L2.08336.txt`, `evidence/native/pass4/listings/en-death-age-L2.08328.txt`; committed listings `en-unit-step.txt`, `en-tick-loop.txt`, `en-kill.txt`, `ru-kill.txt`, `en-owner-detach-L2.01670.txt`, `en-group-add.txt`, `p1-en-death-L2.01806.txt`, `en-checks-a.txt`, `en-check-20.txt`, `ru-check-20.txt`, `en-building-lookups.txt`. [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) (amendment).
 
 **Amended.** [EXP-2410](../experiments/EXP-2410-cited-second/EXP-2410.md): an order to a group with a dying member (High, EN; RU equal but for two offsets). The group's orders and ticks go through all members without a test for dying, so his command block gets the new target, destination and prepared byte. His own step (`L2.00263`) sets the order +0x50 and the state +0x54 back to 0 at every step while his health is below 1 and starts nothing. A SAVE therefore holds order 0 beside the new command block. If he is healed he has no order of his own; the group's programme acts on him at its next turn.
 
 **Amended.** [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md) Q10 (High, EN = RU): if the health of a fallen man is above 0 again without a heal, he keeps order 0 and goes on with the prepared byte; a heal gives him order 0xc (R2-ENGINE-7519).
+
+**Amended.** [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) (High): before the next group pass SAVE holds zero +0x50 and +0x54 and the 0xb8-byte command. Byte +8 is 0, +0x38, +0x50 and +0x60 are cleared and +0x14 holds the range. Attack leaves the victim at +0xc; Defend and Follow leave the subject at +0x10 and byte +0x70; self and the Attack veto leave the own cell at +0. Unit words are old addresses.
 
 ### R2-ENGINE-1697
 
@@ -60407,7 +60415,7 @@ Every cell the position checks name is a scalar of the check node (an authored c
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-2564 | ROM2 EN LOAD reads the list `[Session+0x7c]+0x10` (the caster list of R2-ENGINE-1011, Medium) with `L2.06950`; no direct call from the load route reaches the map build `L2.00186` or the caster stage `L2.02687`. | High / Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
-| R2-ENGINE-2565 | ROM2 list append has three direct callers: `L2.11939`, `L2.11940` and unread `L2.11941`; with these callers a saved empty list gives an empty list after LOAD (the third site and the compiler `L2.00201` are Unknown). | Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md), [EXP-2419](../experiments/EXP-2419-rom2-runs-8/EXP-2419.md) |
+| R2-ENGINE-2565 | ROM2 list append has three direct callers: `L2.11939`, `L2.11940` and `L2.11941`, a dword-list serializer's read arm; a saved empty caster list stays empty after LOAD (Medium: the serializer's list is not the caster list). | Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md), [EXP-2419](../experiments/EXP-2419-rom2-runs-8/EXP-2419.md) |
 
 ### R2-ENGINE-2564
 
@@ -99209,3 +99217,81 @@ Activation L2.26666..47 stores the result of L2.26667 (L2.04502, view +0x3f6c) a
 **Amended.** [EXP-2418](../experiments/EXP-2418-rom2-runs-7/EXP-2418.md) question 1, one run of EN, follows the words from the template to the picture. The gap of R2-SESSION-202 is the skill step: the template fills 139 = 139, the skill of 20 lifts the greatest value to 142 and nothing refills the current one.
 Each drawing at `L2.26668` read 139 and 142. An edit builds the hero again from the template: 132/135 at Body 39, 139/142 at Body 40. This raises the Medium part, the preview after the skill step, to High for the male fighter.
 This closes the origin of 139/142 and the live trace of the Unknown above; equipment callbacks stay open. Accept was made for the male fighter only.
+
+## Two scrolls during one wind-up
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7684 | ROM2 EN SAVE between a second accepted scroll order and the first release separates three references. The running Spell is the first, the held item and command Spell are the second. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### R2-ENGINE-7684
+
+During a protected first wind-up, the second setter clears action and parked +0x44, leaving Unit +0x64/+0x68/+0x58/+0x6c/+0x136 at Spell 1, item 2, 5, remaining count, 0. Command +8 is 0, +9 stays 2, +0x30 is Spell 2 and +0x5c keeps the first form. The setter writes the second target at +0x28 or cell at +0x3c.
+
+Progress 2 restores action from the first form. A separate cut then clears both unit pointers and phase, sets done, keeps the count and leaves command progress and Spell. A cut immediately after the setter with matching ids can return item 2 because action is still zero. Ordinary release instead clears both pointers and enters phase 7, done 0. Recovery ends at phase and count zero, done 1, before the next progress test.
+
+For the player: the first release, or a cut after the action is restored, destroys the second scroll in the hand; the second cast stays ordered in the command. The first scroll is lost (R2-ENGINE-2976).
+
+SAVE submits the held item as an object, the unit Spell as a key and the command Spell inside the raw block. The held item can rebind through its record. A missing Spell key gives zero on the unit and retains the old address on the command (R2-ENGINE-5293).
+
+**Confidence.** High for the branch stores and archive distinction given those inputs. Medium for the sequence in play and absence of matching Spell records. The order itself does not invoke the cut in these setter bodies.
+
+**Unknown.** Binding in a real two-scroll file and the next step after LOAD. Run: a mage with two long scrolls, use the second during the first wind-up, SAVE when the setter returns (`L2.15663`), LOAD and read unit +0x64, +0x68 and command +0x30 around the key replacement (`L2.26682`).
+
+## Four actor fields before the first blow
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7685 | ROM2 EN LOAD keeps completion and movement +0x72, but clears Token +0x18. Action 0 and 27 both miss the actor dispatch. A zero completion can keep an acquired action running. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### R2-ENGINE-7685
+
+Unit +0x136 starts at 1, copies from a source unit, goes to 1 on raising or cut, 0 at wind-up and 1 on recovery end. Zero prevents progress 1 or 2 from ending on the count test. It affects scroll cleanup and the temporary caster removal test too.
+
+The six immediate action-27 stores found cover the group selector, executor guard, hold, 255, clear arm and a health-at-most-zero helper of unknown reach. See R2-ENGINE-553. Both 0 and 27 fall outside 1 through 15 in the unit dispatch. A loaded 0 and 27 take the same course in that dispatch; readers of +0x54 elsewhere were not enumerated.
+
+The mover at +0x1c0 starts zero at +0x72. Placement and a changed cell write the low word of speed +0x8c times eight divided by the nonzero cell byte for movement kind 1, speed for 2 or 3, else zero. Four word reads in one routine scale coordinate increments. No direct call in the linear decode or literal address in the image was found for that routine. A loaded 0 removes the speed terms from those increments until a store rewrites the word; whether one runs before the first step after LOAD was not read.
+
+The token mask resets on LOAD regardless of saved value. A zero denotes an unknown object to each participant tested. The notify path can set all bits with a null recipient. See R2-ENGINE-5227 for other writers.
+
+**Confidence.** High for local stores, tests and archive treatment. Medium for writer coverage. The exact-displacement census excludes overlapping widths, computed bases and untraced copies.
+
+**Unknown.** The indirect entry into the movement reader `L2.06922`, a rewrite of +0x72 between LOAD and the first step, the other readers of +0x54 and play effects of zero. Run: EN, save an idle creature before a blow, LOAD with +0x54, +0x72, +0x136 and Token +0x18 each forced to zero and break at `L2.26683`, `L2.26684` and `L2.16147`.
+
+## A held goal beyond two cells
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7686 | ROM2 EN programme 4 can prepare Move again after picking a victim at a blocked ring three or more cells away. The route-end latch, independent of movement +0x98, selects idle planning instead. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### R2-ENGINE-7686
+
+Take a computer fighter with goal P unchanged. At distance at least three, with command +0x50 zero and no endpoint release, each pass rewrites command +0xa with P and +8 with 1. The distance test compares the larger axis difference with two. The pass leaves movement +0x98 alone.
+
+An empty final near route sets movement +0x98. The executor consumes it to zero. Order 0xc can re-pick, preparing 6 and a victim or 0xb without one. Order 1 stands down to 0xc. Neither outcome alone latches the command. The next unchanged clear pass prepares Move again.
+
+Movement +0x90 set at the actor's own +0x76 endpoint gives the release and command +0x50 = 1. With that latch set, the same pass and later latched passes plan idle, keeping P. A fighter gets +8 = 6 with a selected target or 0xb otherwise. A mage can also select support.
+
+**Confidence.** High for the branch tests and direct writes. Medium for the cycle across passes, conditional on the given order, routes and absence of other changes. R2-ENGINE-6292 covers the search through ring seven.
+
+**Unknown.** Which tail repeats in play at a third ring. Run: EN, mission 50, group 5 on programme 4, goal held through ring two; log three passes at `L2.21697` and `L2.15923` with command +0x50 first 0, then 1.
+
+## An ordered caster after refused escape
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7687 | ROM2 EN after refused escape, order 0xd first marks the old victim for Teleport. Flight or back-off can replace the preparation in the same pass. Otherwise a distant victim gets an approach. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### R2-ENGINE-7687
+
+Given the refusal in R2-ENGINE-6290 and a live other target, programme zero prepares 8 with the old target and Teleport range. It also writes spell id and tick at the target command +0xa4/+0xa8. This precedes both escape tests.
+
+Flight tests health against command +0x44 and filtered presence within mover byte +8 plus five. Failing that, back-off tests +0x40 and radius two. An eligible escape can overwrite 8 with cell cast 9 and +0x60 = 1. Without affordable Teleport the walk branch prepares 1 away from hostiles or takes idle. If the flight arm's second Teleport check fails, spell 0xc on self can replace the preparation when the unit has it, can pay its mana and word +0x144 bits 0xc are clear (`L2.15374`..`L2.15375`); otherwise he walks. With neither override, free execution of 8 beyond range approaches the old target. A pending action can defer execution.
+
+A further refusal under unchanged conditions repeats the choice. Mana and hostile lists can change it. A landing stands down. With no override, approach repeats until range and facing admit the target cast or conditions change. A failed route can re-pick without cancelling the order.
+
+**Confidence.** High for local tests and stores. Medium for composition across passes, including renewed escape eligibility.
+
+**Unknown.** Number of retries and application of Teleport to an ordered unit in play. Run: EN, computer mage on programme zero ordered at a far unit with the landing blocked; record command +8, +0x28, +0x30, +0x60 and mana at `L2.20710` and `L2.26685` over two passes.
+
+**Amends.** R2-ENGINE-6290.

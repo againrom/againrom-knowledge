@@ -817,3 +817,15 @@ file without a recorded original mark does (SAV-1263).
 ## Ten named questions about the first game
 
 - First game, start files of missions 10, 20, 30 and 41 as the original writes them: 29 fields have no origin found; many Unit and Human fields are tied to the map and `Data.bin` only by repeating for one map record and row (Medium). Free for a writer, for no constructor read stores them (Medium): position `+06` of every object; Unit `+bc`, `+bd`, `+12a`, `+12b`, `+6c`; Building Token `+0c` and `+46`; Sack Token `+08`, `+0c`, `+0e`. In the Groups of player 1, `+1c` and AI `+0a`, `+0b`, `+24`..`+2c`, `+44`, `+48` are left from before (writer Unknown). The cost and height planes are not in the file (SAV-2017, High / Medium).
+
+## Script orders while unconscious
+
+After an already fallen size-one member steps at health -9 through 0, SAVE holds zero order and action. The 0x94-byte command still carries the attack victim at +0xc or escort subject and range at +0x10/+0x70, or the own cell at +0 for self or veto. Prepared +8 is zero. (SAV-2225)
+
+## Two scrolls during one wind-up
+
+After the second setter, unit +0x64 still names Spell 1, +0x68 holds item 2 and command +0x30 names Spell 2. SAVE writes only the current hand as an item through +0x68. Missing Spell keys leave zero on the unit and the old command word. The missing records in play remain Medium. (SAV-2226)
+
+## What a second scroll order costs
+
+The first release, or a cut after the action is restored, destroys the second scroll in the hand. After an ordinary release the second Spell stays in the command (SAV-2226).

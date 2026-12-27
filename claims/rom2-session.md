@@ -9480,3 +9480,39 @@ Both array entries pass through L2.02232. With archive +0x14 bit 0 clear, L2.015
 **Confidence.** Both movers test direction. Only L2.26338 scales the count by four before calling the buffered transfer.
 
 **Unknown.** Which document operations dispatch through the two stored addresses, and short-read handling.
+
+## A carrier leaving teamplay
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-1277 | RU teamplay removal sends a still-carried rune home. In a ready match a kind-4 disconnect (menu exit too: Medium) leaves the player pending instead, units and carrier word kept, until re-entry or a forced removal. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### R2-SESSION-1277
+
+The disconnect callback stamps an unmarked human player with the session clock. In type 2 with kind 4, session +0x208 zero and the readiness check true, it replaces the stamp with 0x7fffffff. Ordinary removal needs a positive stamp strictly below the clock. The timer setter reached at L2.26686 requires type 0.
+
+For an admitted player the pass visits the owner list from head to tail. It unlinks a matching world node, clears owner, sets health to -600 and body byte to 5 and queues the unit. It clears the group list and checks the hero corpse list before testing the enemy rune carrier. With the player still named it clears the carrier and timer, places the rune at its own team's start and sends the update before player deletion. The death drop of R2-ENGINE-6260 requires an owner. Actual death before removal can drop it first.
+
+**Confidence.** High for the callback, ordered stores and home branch. Medium that menu exit and link loss converge there. The RU client type-2 exit path with application +0x63c zero closes the socket on kind 4. Transport delivery was not observed.
+
+**Unknown.** When a pending player in teamplay is reached by the operator kick (`L2.26687`), the all-player removal `L2.19363` (callers `L2.26688`, `L2.26689`, `L2.26690`), the +0xa90 deadline tested in `L2.26691` (its setter not read) or `L2.26692` (no direct caller found), and deaths in between.
+
+**Amends.** R2-ENGINE-5863.
+
+## Arena readiness on admission
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-1278 | RU arena readiness starts at zero in the client view. Record 0x5c sets it to one even with reason zero on admission. Clearing scores leaves it set. | High / Medium | ✔ promoted | [EXP-0825](../experiments/EXP-0825-left-rows/EXP-0825.md) |
+
+### R2-SESSION-1278
+
+The RU view constructor clears +0x49b8. The 0x5c arm stores 1 both on the direct reason-zero path and after the result window on a nonzero reason. The server sends zero reason on admission even with no scores, and when adding a name. Reasons 1 and 2 end rounds on score and time. The 0x5a arm clears names and scores. The panel test in R2-ENGINE-6439 then still selects the score for a listed player. A joined player whose name is in the list therefore sees his score in the W panel, not the ready text, from the admission record on (Medium).
+
+The other direct writer copies the first dword of the 0xc2 payload. That builder would put 1 there in type 3. All 13 direct call sites found have type 1 or 2 paths. The player ready command stores its bit only for type 2.
+
+**Confidence.** High for these branches and values. Medium for coverage of all writers. The linear decode found three direct client stores. Computed and bulk stores and indirect senders remain outside the census.
+
+**Unknown.** Whether a ready line can be seen before the admission record arrives. Run: RU client on the RU server, game type 3, join an empty arena, open the panel by W and watch view +0x49b8 through `L2.26693` and the first round end.
+
+**Amends.** R2-ENGINE-6439.
