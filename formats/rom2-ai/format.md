@@ -3602,3 +3602,19 @@ In EN the decrement to zero returns. On a later visit with nonpositive HP and sp
 - Second game: with a spell picked in the open book the pointer stays the spell's while a box is dragged (High for the test; child 3 as the book and play Medium). (R2-ENGINE-7719)
 - Second game: the generator flash shows frames 1 to 14 of 15, one a paint more than 63 ms apart; no generator page draws sparkle dots (High). (R2-ENGINE-6921)
 - Second game: a shop on a map draws the next-hero arrow in the figure panel's menu corner; the menu message is ignored there (High; on screen Medium). (R2-ENGINE-7720)
+
+## ROM2 mission rules
+
+- Made armour and shields multiply item value 9 by the two +0x50 factors and add 0.5 before truncation for defence. Absorption truncates item value 10 times the two +0x58 factors. (R2-ENGINE-1367, R2-ENGINE-7853)
+- Shift toggles the first resolved click hit if owned, or each qualifying own box hit, when the selection contains own units only. Other selected units stay selected. (R2-ENGINE-7854)
+- Normal walking samples the move series by distance divided by 16. One straight cell from zero at speeds 24 and 27 gives 11 and 10 samples of eight distinct frames for picture 64. (R2-ENGINE-7855)
+- Full relighting skips the outer ring. Interior shade truncates the mean of two separately clamped light values from the projected slopes north and south. (R2-ENGINE-7856)
+- The pointer takes the first inclusive interval between interpolated height edges. A horizontal seam belongs to the earlier row and a vertical grid line starts the right column. (R2-ENGINE-7857)
+- At zero table maximum a fixed building starts whole in the main pass unless map word +6 is zero and Indestructible is clear. Only SHALLOW type 120 in both editions and Forbland type 133 in RU meet both tests on installed maps. (R2-ENGINE-7858)
+- A mission gold drag reduces the visible purse. Escape and F1 through F3 appear to keep the sum in hand (Medium through dialog callbacks). SAVE writes the undebited World purse before a drop. (R2-ENGINE-1181, R2-ENGINE-5557, R2-ENGINE-7859)
+- An admitted manual book cast with insufficient mana and done set tries on steps 1 and 2 after setup. Step 3 clears the primary. With done clear the refusal itself has no limit. (R2-ENGINE-5041, R2-ENGINE-7860)
+- Falling at health 0 through -9 and entering death state 0x10 both retain the owner. Point damage can still subtract health from either target while present and owned. (R2-ENGINE-2233, R2-ENGINE-7861)
+- An active strike precedes the prepared flee walk. On an empty route a ready re-pick resets command age and preserves the strike substate. The ordinary completed strike leaves substate zero for a fresh charge. (R2-ENGINE-2530, R2-ENGINE-7862)
+- For a ready walk ordered during a strike, one step clears the primary after recovery and the next runs the walk. This assumes ordinary phase progression without a byte wrap. (R2-ENGINE-7863)
+- A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-5707, R2-ENGINE-7864)
+- SAVE keeps unit +0x64 after book recovery. A weapon spell triggered by a blow can replace and clear it. Other clears occur on initialization, copy, rebuild, disposal, item release, cancellation, reset and victory under the listed conditions. (R2-ENGINE-7865)

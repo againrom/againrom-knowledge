@@ -553,3 +553,9 @@ For an admitted visible creature, ordinary standing and walking frames in both g
 - Second game: a map object animates only while one of its cell and the right, lower and lower-right cells is in sight; else it shows its first picture (High; on screen Medium). (R2-ENGINE-7709)
 - Second game: with Animation off every map object shows picture 0 of its sprite file, not its own Index (High; on screen Medium). (R2-ENGINE-7710)
 - Second game: units, bodies, fliers, sacks, buildings and map objects take one shade byte per cell: 0 in Light, 12 in Darkness, then the light map; effect pictures and missiles are drawn with row 0 (High; on screen Medium). (R2-ENGINE-7711)
+
+## ROM2 mission rules
+
+- Normal walking samples the move series by distance divided by 16. One straight cell from zero at speeds 24 and 27 gives 11 and 10 samples of eight distinct frames for picture 64. (R2-ENGINE-7855)
+- At zero table maximum a fixed building starts whole in the main pass unless map word +6 is zero and Indestructible is clear. Only SHALLOW type 120 in both editions and Forbland type 133 in RU meet both tests on installed maps. (R2-ENGINE-7858)
+- A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-7864)

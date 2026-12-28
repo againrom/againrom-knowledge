@@ -1961,3 +1961,10 @@ ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading 
 - Second game, seen in play: a fighter sent onto an enemy cell walks up and strikes under the move order (one mission); beside a peaceful person he stops (R2-ENGINE-7675, High / Medium).
 - Second game, seen in play: a casting tower casts once per 16 ticks at a unit in reach; after it falls to a blow, and after a LOAD without its element, it is silent (R2-ENGINE-7676, High / Medium).
 - Second game: no campaign script action of selector 14 or 17 (patrol) names a group with a druid; the six druids of mission 70, the one mission watched, kept their posts (R2-ENGINE-7677, High / Medium).
+
+## ROM2 mission rules
+
+- Full relighting skips the outer ring. Interior shade truncates the mean of two separately clamped light values from the projected slopes north and south. (R2-ENGINE-7856)
+- The pointer takes the first inclusive interval between interpolated height edges. A horizontal seam belongs to the earlier row and a vertical grid line starts the right column. (R2-ENGINE-7857)
+- At zero table maximum a fixed building starts whole in the main pass unless map word +6 is zero and Indestructible is clear. Only SHALLOW type 120 in both editions and Forbland type 133 in RU meet both tests on installed maps. (R2-ENGINE-7858)
+- A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-7864)

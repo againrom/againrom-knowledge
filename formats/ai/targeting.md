@@ -1669,3 +1669,12 @@ These lines are about the second game and are not evidence for this page.
 - Second game: a dragged box shows the default pointer except in the spell-book branch, which keeps its own picture (High; in play Medium). (R2-ENGINE-5823, partially retracted on the edge arrow only)
 - Second game: with a spell picked in the open book the pointer stays the spell's while a box is dragged (High for the test; child 3 as the book and play Medium). (R2-ENGINE-7719)
 - Second game: a shop on a map draws the next-hero arrow in the figure panel's menu corner; the menu message is ignored there (High; on screen Medium). (R2-ENGINE-7720)
+
+## ROM2 mission rules
+
+- Shift toggles the first resolved click hit if owned, or each qualifying own box hit, when the selection contains own units only. Other selected units stay selected. (R2-ENGINE-7854)
+- Full relighting skips the outer ring. Interior shade truncates the mean of two separately clamped light values from the projected slopes north and south. (R2-ENGINE-7856)
+- The pointer takes the first inclusive interval between interpolated height edges. A horizontal seam belongs to the earlier row and a vertical grid line starts the right column. (R2-ENGINE-7857)
+- A mission gold drag reduces the visible purse. Escape and F1 through F3 appear to keep the sum in hand (Medium through dialog callbacks). SAVE writes the undebited World purse before a drop. (R2-ENGINE-1181, R2-ENGINE-5557, R2-ENGINE-7859)
+- A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-7864)
+- SAVE keeps unit +0x64 after book recovery. A weapon spell triggered by a blow can replace and clear it. Other clears occur on initialization, copy, rebuild, disposal, item release, cancellation, reset and victory under the listed conditions. (R2-ENGINE-7865)

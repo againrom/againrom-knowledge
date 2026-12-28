@@ -561,3 +561,8 @@ EN, High for parsing. With both binary sources absent, missing trailing cells st
 - Second game, seen in play: the item of a death is the entry of the sorted list at the drawn index (the drop forced by a memory write) (R2-ENGINE-940, Medium).
 - Second game, seen in play: a death on a closed ground cell leaves no sack; its item and gold are lost (the drop forced by a memory write) (R2-ENGINE-2910, Medium).
 - Second game, one run: a hero's experience sum was raised by a memory write far above a mission's gain, with no new skill level. His largest health and mana moved only at the next recompute, an effect laid or ended; the victory, the town and the next mission's entry alone did not move them (R2-ENGINE-2966, Medium).
+
+## ROM2 mission rules
+
+- Made armour and shields multiply item value 9 by the two +0x50 factors and add 0.5 before truncation for defence. Absorption truncates item value 10 times the two +0x58 factors. (R2-ENGINE-1367, R2-ENGINE-7853)
+- At zero table maximum a fixed building starts whole in the main pass unless map word +6 is zero and Indestructible is clear. Only SHALLOW type 120 in both editions and Forbland type 133 in RU meet both tests on installed maps. (R2-ENGINE-7858)
