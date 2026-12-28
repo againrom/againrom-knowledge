@@ -3318,3 +3318,7 @@ In EN the decrement to zero returns. On a later visit with nonpositive HP and sp
 
 - A mission gold drag reduces the visible purse. Escape and F1 through F3 appear to keep the sum in hand (Medium through dialog callbacks). SAVE writes the undebited World purse before a drop. (R2-ENGINE-7859)
 - SAVE keeps unit +0x64 after book recovery. A weapon spell triggered by a blow can replace and clear it. Other clears occur on initialization, copy, rebuild, disposal, item release, cancellation, reset and victory under the listed conditions. (R2-ENGINE-7865)
+
+## Fresh entry and saved controls
+
+Fresh entry skips saved Selection and both IsOpen values. The mission view can retain an open pack through town if its children are unchanged (R2-ENGINE-670).

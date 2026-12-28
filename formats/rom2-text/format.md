@@ -715,3 +715,15 @@ ROM2 EN with an admitted order 2, matching centre, no cell event and clear movem
 ## Second-game client questions: pointers, shade, shop and help (additions)
 
 - Second game: help.txt is read whole as one string, so a zero byte ends it; the shipped EN and RU files hold none (High). (R2-ASSET-777)
+
+## Unit and pack numbers
+
+The grade 7 sheet uses main row 191 when unit flags & 0x11 are clear and type 70, 73 or 104 supplied the piercing byte. The mission stack and purse numbers use font2 with gold ink and shadow at (+1,+1) (R2-ENGINE-2760, R2-ENGINE-7877).
+
+## Mission notices and selection
+
+Without a viewed object, main rows 47 and 48 describe an empty selection. Rows 49 and 50 precede a multiple selection count. Pickup, gold, skill and changed relation rows each get 3000 ms at the head of the queue. Sight changes use patch rows 70 to 73, war main rows 146 to 149 and alliance main rows 142 to 145 (R2-ENGINE-4988, R2-ENGINE-5521, R2-ENGINE-7878).
+
+## Fighter backdrop
+
+The large figure adds the male or female heroback only with human flag 1 set and mage flag 2 clear (R2-ENGINE-582).

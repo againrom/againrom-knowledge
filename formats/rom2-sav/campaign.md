@@ -1141,3 +1141,7 @@ The first release, or a cut after the action is restored, destroys the second sc
 ## Second game: a lost player, shop, orders, routes and fallen units
 
 - Second game: the 49 mission records have distinct kind and id, so handing a listed mission out again adds no second record (R2-SESSION-033, High / Medium / Unknown).
+
+## Worn picture order
+
+The figure uses a class-specific order independent of the stored slot sequence. A fighter's two-handed slot zero draws last in place of slot one (R2-ENGINE-730).

@@ -3618,3 +3618,16 @@ In EN the decrement to zero returns. On a later visit with nonpositive HP and sp
 - For a ready walk ordered during a strike, one step clears the primary after recovery and the next runs the walk. This assumes ordinary phase progression without a byte wrap. (R2-ENGINE-7863)
 - A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-5707, R2-ENGINE-7864)
 - SAVE keeps unit +0x64 after book recovery. A weapon spell triggered by a blow can replace and clear it. Other clears occur on initialization, copy, rebuild, disposal, item release, cancellation, reset and victory under the listed conditions. (R2-ENGINE-7865)
+
+## Party selection through town
+
+Victory selects the hero. Inn and shop select the member displayed, adding when an order was armed. Medium for that choice surviving fresh entry with the same keys and no intervening selection change (R2-ENGINE-6442).
+
+## ROM2 client rules
+
+- With no viewed object, an empty selection shows main.txt rows 47 and 48. A multiple selection shows rows 49 and 50 and the count. (R2-ENGINE-4988)
+- With animation enabled, intact buildings of types 12 and 13 start at phase 1. Other installed animated types start at phase 0. (R2-ENGINE-5402)
+- Each pickup, gold gain or skill gain row gets 3000 ms at the head of the queue. Overflow can remove it earlier. (R2-ENGINE-5521)
+- Script numbers 11001 through 11008 require Session +0x74 to be zero. The first matching name prefix wins in the first owner's list, then in the registry. (R2-ENGINE-5903)
+- A ground unit enters grid +0x9c (selector 4) when state +0x184 is at least 2 or bit 0x80 of +0x1b8 is set in any state. The health bar pass skips this grid even with Ctrl+H. (R2-ENGINE-6020)
+- The compact item reader clears bit 0x20 for counts 32 through 63. That count bit gives no sparkle. (R2-ENGINE-6086)

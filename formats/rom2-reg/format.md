@@ -437,3 +437,11 @@ ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading 
 - Normal walking samples the move series by distance divided by 16. One straight cell from zero at speeds 24 and 27 gives 11 and 10 samples of eight distinct frames for picture 64. (R2-ENGINE-7855)
 - At zero table maximum a fixed building starts whole in the main pass unless map word +6 is zero and Indestructible is clear. Only SHALLOW type 120 in both editions and Forbland type 133 in RU meet both tests on installed maps. (R2-ENGINE-7858)
 - A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-7864)
+
+## Structure and shot pictures
+
+An intact animated building starts at phase 1 for IDs 12 and 13 and 0 otherwise. Its own visible ticks advance it. The ground offset samples the footprint centre with horizontal then vertical signed difference truncation. Shot direction uses 16 codes with absolute slope boundaries 1/4, 3/4, 4/3 and 4. Equal points give code 4 (R2-ENGINE-5402, R2-ENGINE-7880, R2-ENGINE-931).
+
+## Fresh entry through town
+
+Fresh entry skips saved panel flags. The pack can stay open and a shop or inn closes the mission book. Continuity assumes no other child changes. The initial camera request subtracts half the current span from the hero cell and clamps first to 8 below and then to extent minus span minus 8 above (R2-ENGINE-670, R2-ENGINE-7881).

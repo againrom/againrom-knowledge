@@ -1968,3 +1968,11 @@ ROM2 EN local play, type zero at L2.10883 sends a numbered invalid-unit loading 
 - The pointer takes the first inclusive interval between interpolated height edges. A horizontal seam belongs to the earlier row and a vertical grid line starts the right column. (R2-ENGINE-7857)
 - At zero table maximum a fixed building starts whole in the main pass unless map word +6 is zero and Indestructible is clear. Only SHALLOW type 120 in both editions and Forbland type 133 in RU meet both tests on installed maps. (R2-ENGINE-7858)
 - A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-7864)
+
+## Named script units
+
+With Session +0x74 zero, 11001 through 11008 match the prefixes PC_Danath, PC_Reniesta, PC_Fergard, PC_Naira, PC_Treyrak, PC_Brian, PC_Glaen and PC_Woman. First match wins in the first owner's list, then in the registry. Otherwise resolution fails (R2-ENGINE-5903).
+
+## Ground overlays and selection
+
+A ground unit enters grid +0x9c (selector 4) when state +0x184 is at least 2 or bit 0x80 of +0x1b8 is set in any state. The health bar pass skips this grid even with Ctrl+H. Plain clicks and boxes skip structures. Shift can toggle a visible owned structure with summary mask 4 clear. Indestructible blocks its bar (R2-ENGINE-6020, R2-ENGINE-7879).

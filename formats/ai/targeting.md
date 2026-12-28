@@ -1678,3 +1678,15 @@ These lines are about the second game and are not evidence for this page.
 - A mission gold drag reduces the visible purse. Escape and F1 through F3 appear to keep the sum in hand (Medium through dialog callbacks). SAVE writes the undebited World purse before a drop. (R2-ENGINE-1181, R2-ENGINE-5557, R2-ENGINE-7859)
 - A fixed building presents the first cell centre for facing. A moving weapon picture counts raw distance in units of 200 and follows the resolved tile rectangle centre. (R2-ENGINE-7864)
 - SAVE keeps unit +0x64 after book recovery. A weapon spell triggered by a blow can replace and clear it. Other clears occur on initialization, copy, rebuild, disposal, item release, cancellation, reset and victory under the listed conditions. (R2-ENGINE-7865)
+
+## Named script units
+
+With Session +0x74 zero, 11001 through 11008 match the prefixes PC_Danath, PC_Reniesta, PC_Fergard, PC_Naira, PC_Treyrak, PC_Brian, PC_Glaen and PC_Woman. First match wins in the first owner's list, then in the registry. Otherwise resolution fails (R2-ENGINE-5903).
+
+## Ground overlays and selection
+
+A ground unit enters grid +0x9c (selector 4) when state +0x184 is at least 2 or bit 0x80 of +0x1b8 is set in any state. The health bar pass skips this grid even with Ctrl+H. Plain clicks and boxes skip structures. Shift can toggle a visible owned structure with summary mask 4 clear. Indestructible blocks its bar (R2-ENGINE-6020, R2-ENGINE-7879).
+
+## Party selection through town
+
+Victory selects the hero. Inn and shop select the member displayed, adding when an order was armed. Medium for that choice surviving fresh entry with the same keys and no intervening selection change (R2-ENGINE-6442).

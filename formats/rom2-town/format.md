@@ -2172,3 +2172,11 @@ ROM2 EN with an admitted order 2, matching centre, no cell event and clear movem
 ## Second game: a lost player, shop, orders, routes and fallen units
 
 - Second game: after a lost link the shop deal ends without undo; all goods on the table are destroyed and the shelf counts stay reduced (R2-ENGINE-7738, High / Unknown).
+
+## Figure and item rendering
+
+The fighter draws the sex-specific heroback before body and equipment. Mage and fighter orders differ and two-handed weapons move to the front of the fighter stack. An item sparkles on the retained long-form flag. Compact quantities 32 through 63 lose their count bit before display (R2-ENGINE-6086, R2-ENGINE-582, R2-ENGINE-730).
+
+## Party selection through town
+
+Victory selects the hero. Inn and shop select the member displayed, adding when an order was armed. Medium for that choice surviving fresh entry with the same keys and no intervening selection change (R2-ENGINE-6442).
