@@ -143,10 +143,10 @@ shows the attack frames of its current direction through the draw arm of a
 strike (state 3) and state 7: sprite (MovePhases + MoveBeginPhases) × 8 +
 16 + direction × AttackPhases + the per-update attack frame, or × 5 + 9 for
 a Flip type. Neither the cast packet's caster arm nor the state 8 update
-stores the direction in its own body. The state 5 update eases the
-direction, the client writer of +0x8d and whether the shown direction is
-the server facing are Unknown. Item casts and creature casts reach the client
-through this arm too (R2-ENGINE-5775). — R2-ENGINE-929, R2-ENGINE-704
+stores the direction in its own body. Step and turn records set +0x8d. State 5
+eases the turn. Either record, if accepted before release, replaces the
+cast action and cancels the pending client release. Item casts and creature
+casts reach the client through this arm too (R2-ENGINE-5775). — R2-ENGINE-929, R2-ENGINE-704
 
 The release of an identifier other than 54 creates one effect object at the
 caster's +0x5c/+0x60 plus 8 × (ShootOffset point of the draw direction
@@ -156,7 +156,11 @@ the draw direction is Unknown. A type
 without ShootOffset uses the Center/Selection anchor of Teleport. The
 release sets no height; the draw lifts by +0x6c and +0x10, whose values are
 Unknown; the formula of +0x6c is read in EN and the unit of its byte stays
-Medium. — R2-ENGINE-930, R2-ENGINE-703, R2-ENGINE-1518
+Medium. The release direction clause of R2-ENGINE-930 is partially retracted.
+For a found key the caster supplies both the origin and the stored point
+for +0x8d. The shot aims at the unit on a successful movement lookup.
+A point shot retains the caster heading. The launch position rule stands
+(R2-ENGINE-930, R2-ENGINE-703, R2-ENGINE-1518).
 
 The lift +0x6c is the bilinear sample, at the object's point, of a signed-byte
 grid that the client's dword +0x80 supplies, the ground height (Medium); the

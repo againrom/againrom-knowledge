@@ -1743,7 +1743,7 @@ EN `allods2.exe`, messages `L2.01444`, table `L2.01447`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-7000 | ROM2 EN generator's second page, character page and list: the second press of a fast pair is lost on picture buttons and skills; it stores nothing and its release does nothing. Plus, minus and the list take it. | High | ● active (branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) |
+| R2-ENGINE-7000 | ROM2 EN generator's second page, character page and list: the second press of a fast pair is lost on picture buttons and skills; it stores nothing and its release does nothing. Plus, minus and the list take it. | High | ● active (amended, branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) |
 | R2-ENGINE-7001 | ROM2 EN: the pointer is seen while the count +0x20 is not 0; its flag +0xa0 allows hints and does not hide it. 15 openings switch hints off while they run; credits, Hall and main menu have none for their whole stay (Medium). | High / Medium | ● active (branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) |
 | R2-ENGINE-7002 | ROM2 EN: an empty 16-bit picture made by the client holds what the memory held; an empty 8-bit one is all 0. Size and refused memory are not tested. No followed user shows one before it is painted whole (Medium). | High / Medium | ● active (branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) |
 | R2-ENGINE-7003 | ROM2 EN: a lasting area's cell is numbered x OR 256y with no edge test. Past the left edge the area marks columns 252..255, and its cells inside the map on even rows go one row down. Not expected in play (Medium: border of 8 cells). | High / Medium | ● active (amended, branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
@@ -1784,6 +1784,8 @@ EN `allods2.exe`. The common message routine `L2.00913` gives message 0x203, the
 **Builds on.** R2-ENGINE-3932, R2-ENGINE-6055, R2-ENGINE-6058, R2-ENGINE-6352, R2-ENGINE-6353, R2-ENGINE-6615, R2-ENGINE-6675, R2-ENGINE-6911.
 
 **Evidence.** [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) question 1; `evidence/reads.tsv` rows 1001 and on; `evidence/pairs.tsv` ([comparison limits](../experiments/EXP-2399-unread-2u/EXP-2399.md#method)); `evidence/named-refs.tsv`.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q7, High for skills in RU too. Table L2.26876 slot +0x5c points to L2.26877, the zero stub matching L2.01957. The second press neither plays another sound nor advances a tip. Release also leads to a zero stub.
 
 ### R2-ENGINE-7001
 
@@ -5625,7 +5627,7 @@ EN `allods2.exe`; a scan of all sections for rel32 calls and jumps and for store
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-6460 | ROM2 EN: a client map object enters one of five cell grids each frame: sack, structure, living ground unit, flier, state 2 or more. A sack covers a body on its cell. A flier enters in any state; of one kind a cell shows one. | High / Medium | ● active (branch candidate) | [EXP-2381](../experiments/EXP-2381-unread-2c/EXP-2381.md) |
+| R2-ENGINE-6460 | ROM2 EN: a client map object enters one of five cell grids each frame: sack, structure, living ground unit, flier, state 2 or more. A sack covers a body on its cell. A flier enters in any state; of one kind a cell shows one. | High / Medium | ● active (amended, branch candidate) | [EXP-2381](../experiments/EXP-2381-unread-2c/EXP-2381.md) |
 | R2-ENGINE-6461 | ROM2 EN: letter pictures are copied opaque, cut pixel by pixel at the clip edge. Half mix halves old and new colour and adds them; soft edges, a marked unit and an effect's second sheet use it. Mirrored alpha cut at the left loses a column. | High / Medium | ● active (branch candidate) | [EXP-2381](../experiments/EXP-2381-unread-2c/EXP-2381.md) |
 | R2-ENGINE-6462 | ROM2 EN: adding a single picture sums whole 16-bit words, so a full channel runs into the next; no drawing site found (Medium). The fast copy of a 256-colour picture skews when the drawn width is no multiple of 4. | High / Medium | ● active (branch candidate) | [EXP-2381](../experiments/EXP-2381-unread-2c/EXP-2381.md) |
 | R2-ENGINE-6463 | ROM2 EN: a lost screen surface is restored by the present, in a loop without a count, only with the program's focus; the ground's lock and unlock restore the ground once. Map and working picture lie in system memory. | High / Medium | ● active (branch candidate) | [EXP-2381](../experiments/EXP-2381-unread-2c/EXP-2381.md) |
@@ -5667,6 +5669,8 @@ EN `allods2.exe`; RU is equal under the address mask for the short slots, the en
 **Builds on.** R2-ENGINE-933, R2-ENGINE-3712.
 
 **Evidence.** [EXP-2381](../experiments/EXP-2381-unread-2c/EXP-2381.md) question 2; `evidence/reads.tsv`, rows 201 and on, `evidence/twins.tsv`.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q22, High for EN and RU bar call order. L2.03537 loops y from -3 through height+6 and x from width+2 down through -3. Each cell offers slot +0x30 to selected structure, ground unit, then flier, in that order. Each unit needs selection or (view +0xab8 set and unit +0x7c clear). Actual fills have further gates. L2.22658 visits ground rows 0 through height+3, four beyond the view, x from width-1 down to zero.
 
 ### R2-ENGINE-6461
 
@@ -8266,7 +8270,7 @@ Then the load page stands, +0x43c holds the event's number, and its Cancel (`L2.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-6408 | ROM2 (EN = RU) menu lists: a dark bar marks the chosen row, with or without the focus; its text is gold only with the focus. No row chosen: no bar. Some server and map rows take another ink; the diplomacy list has no bar. | High / Medium | ● active (branch candidate) | [EXP-2379](../experiments/EXP-2379-unread-client-2b/EXP-2379.md) |
+| R2-ENGINE-6408 | ROM2 (EN = RU) menu lists: a dark bar marks the chosen row, with or without the focus; its text is gold only with the focus. No row chosen: no bar. Some server and map rows take another ink; the diplomacy list has no bar. | High / Medium | ● active (amended, branch candidate) | [EXP-2379](../experiments/EXP-2379-unread-client-2b/EXP-2379.md) |
 | R2-ENGINE-6409 | ROM2 (EN = RU) pages: a control taken off its page gives the key focus back to the one before it; taking off that earlier one empties the page's key holder. Two routines that remove by number clear only the pointer holder. | High / Medium | ● active (branch candidate) | [EXP-2379](../experiments/EXP-2379-unread-client-2b/EXP-2379.md) |
 | R2-ENGINE-6410 | ROM2 (EN = RU) long texts: holding the left button on the text scrolls it a line at a time, down in its lower half and up in its upper half. The bar exists only when the text does not fit; without it a hold does nothing. | High / Medium | ● active (branch candidate) | [EXP-2379](../experiments/EXP-2379-unread-client-2b/EXP-2379.md) |
 | R2-ENGINE-6411 | ROM2 (EN = RU) chat line: Enter opens it always empty. What stood there unsent is dropped at the opening, not at the close; only what the last Enter sent is kept for Up, and an empty Enter clears it. It is painted only while open. | High / Medium | ● active (amended, branch candidate) | [EXP-2379](../experiments/EXP-2379-unread-client-2b/EXP-2379.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
@@ -8315,6 +8319,8 @@ So a list that loses the focus keeps the bar and loses the gold. A negative sele
 **Builds on.** R2-ENGINE-5438, R2-ENGINE-5859, R2-ENGINE-5862, R2-ENGINE-5960, R2-ENGINE-5961, R2-ENGINE-5966.
 
 **Evidence.** [EXP-2379](../experiments/EXP-2379-unread-client-2b/EXP-2379.md) question 1; `evidence/reads.tsv` from 101 on, `evidence/pairs.tsv`.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q11, EN and RU. At L2.02068 the film list uses the base painter. For a title fitting 392 pixels (both installed titles by L2.01264, High), the centred page is 392 by 360. List input (40,68)..(328,248) becomes (40,68)..(328,241), nine rows of pitch 19 plus two. Scroll bar (328,68)..(352,248). OK (56,300)..(168,324), Cancel (224,300)..(336,324). High for these calculations on that branch. The chosen row alone gets shade 10.
 
 ### R2-ENGINE-6409
 
@@ -10008,6 +10014,8 @@ EN `allods2.exe`. This extends R2-ENGINE-295.
 **Evidence.** [EXP-2367](../experiments/EXP-2367-rom2-typed-line-pages/EXP-2367.md) question 4; `evidence/native/04`, `evidence/derived/pairs.tsv`.
 
 **Amended.** [EXP-2403](../experiments/EXP-2403-gaps-2b/EXP-2403.md) closes the Unknown: the count falls by 1 once in 16 session ticks. `L2.06937` runs in phase 12 of `L2.03120` and stands still with the ticks. So `ShoutDelay` counts passes of 16 ticks. High; equal in RU.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q16, High in EN and RU. At L2.00515 / RU L2.00514, sender zero, outside the table or absent prints the raw line for 10000 ms without the sound. Relation bit value 4 suppresses the named line and sound except for type 4. Both named paths request entry 15 (message.wav) with argument 100 through L2.02166 / RU L2.05287.
 
 ### R2-ENGINE-6054
 
@@ -22744,7 +22752,7 @@ the value in play is Unknown.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-283 | ROM2 New Game (0x425) shows pre-create, then on OK the detail screen; detail Accept (0x445) commits the hero, sets slots 776/781 and difficulty, then posts 0x42e to the town; Cancel and Back (0x446) step back. | High / Unknown | ● active (branch candidate) | [EXP-2035](../experiments/EXP-2035-rom2-chargen/) |
+| R2-ENGINE-283 | ROM2 New Game (0x425) shows pre-create, then on OK the detail screen; detail Accept (0x445) commits the hero, sets slots 776/781 and difficulty, then posts 0x42e to the town; Cancel and Back (0x446) step back. | High / Unknown | ● active (amended, branch candidate) | [EXP-2035](../experiments/EXP-2035-rom2-chargen/) |
 | R2-ENGINE-284 | The ROM2 pre-create screen has three difficulty, four hero, Cancel and OK rectangles under mask values 20..180 and one campaign name field; selected and hover states draw level, h-on, h-sel and pair art. | High | ● active (branch candidate) | [EXP-2035](../experiments/EXP-2035-rom2-chargen/) |
 | R2-ENGINE-285 | ROM2 hero indexes 0..3 select Start_MF, Start_FF, Start_FM and Start_MM through code table {0,2,3,1}; defaults are hero 0, difficulty index 1 and npcnames 20; a hero click names npcnames 23/24/26/25. | High | ● active (amended, branch candidate) | [EXP-2035](../experiments/EXP-2035-rom2-chargen/) |
 | R2-ENGINE-286 | The ROM2 detail screen has stats, stat-sheet, skill, button and inventory children; EN Reset sets four 25s and pool 100, while RU Reset rebuilds the template with pool 0. | High / Unknown | ● active (branch candidate) | [EXP-2035](../experiments/EXP-2035-rom2-chargen/) |
@@ -22798,6 +22806,10 @@ new-game mode, detail show, detail commit and cursor-loader bodies were
 not located, so their RU equality is not measured; only the RU SetVar
 pair is placed, by byte pattern. An RU call-site walk from the aligned
 dispatcher would settle them.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q6, High in EN and RU. The first page loads `SFX\ChrGen\Ok.wav` into +0x1d8 at L2.26878 / RU L2.26879. Escape calls L2.01104, requesting this holder if present and idle before sending 0x446.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q8, High for campaign detail. At L2.08384 / RU L2.26880 the return from L2.00168 / RU L2.26881 is discarded. Even a timeout (zero return, error 0x1008) gets no failure picture or failure sound from this branch. The press already asked for its normal click. The application still posts 0x42e. The RU close and commit entries are L2.05477 and L2.26881.
 
 ### R2-ENGINE-284
 
@@ -27523,6 +27535,8 @@ hotkeys; EN `L2.01470` would settle the geometry.
 
 **Evidence.** [EXP-2055](../experiments/EXP-2055-rom2-menu-load/)
 
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q10, High for geometry. The arguments to L2.01470 are corners. L2.03070 snaps 340 by 240 to 296 by 232 and centres it. See R2-ENGINE-2797 for all five local rectangles.
+
 ### R2-ENGINE-442
 
 Credits (0x428): the show body EN `L2.01369` / RU `L2.00268` shows view
@@ -27863,6 +27877,8 @@ the level a draw uses stays Unknown.
 **Amended.** R2-ENGINE-992 adds 56 and 60: the arm writes the frame and position only when the target is a client unit, the effect draw method draws nothing for 56 (the unit mark it adds feeds the unit overlay generators of R2-ENGINE-692, whose result was not read), and 60 is past the draw switch bound and draws Drain by the default rule. R2-ENGINE-994 reads table `L2.05866`: counter 0 and counters above 13 write no frame, so 28 and 30 keep their last frame.
 
 **Evidence.** [EXP-2056](../experiments/EXP-2056-rom2-spell-presentation/)
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q20, High in EN and RU for the effect pass. The view passes zero even at night. Ordinary .256 shots use row 0 on both the shared and own palette routes. The .16a path takes row 0 as the base and bits 9..12 of each source word choose the actual level. This closes the brightness question for these shots. ID 7 uses a separate routine. No claim about final display colour.
 
 ### R2-ENGINE-448
 
@@ -42831,7 +42847,7 @@ the file exception of a failed mount; the other seven have none.
 | R2-ENGINE-927 | ROM2 turn L2.02409 (EN L2.05526) stores the heading at [+0x1c0]+1; from rest a turn within 32 of 256 sets the facing at once (Medium: L2.01523 unread), otherwise L2.05527 moves it by RotationSpeed [+0x1c0]+0xa per call. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md), [EXP-2403](../experiments/EXP-2403-gaps-2b/EXP-2403.md) |
 | R2-ENGINE-928 | A ROM2 point cast (prepared 9, RU L2.02859, EN L2.05528) needs facing equal to heading L2.02635 of the cell; for the caster's own cell that heading is 224 (16-sector code 14), turned to only when the range byte is not 0. | High / Medium | ✔ promoted (branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
 | R2-ENGINE-929 | The ROM2 client 0x86 caster arm and state 8 update store neither direction +0x70 nor +0x8d in their own bodies; unit draw L2.03682 (RU L2.03719) draws states 3, 7, 8 by one arm: attack frames of direction +0x70 at list +0x54[counter]. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md), [EXP-2403](../experiments/EXP-2403-gaps-2b/EXP-2403.md) |
-| R2-ENGINE-930 | A ROM2 release of cast IDs other than 54 (EN L2.03725, RU L2.03735) starts the effect at caster +0x5c/+0x60 plus 8 x (ShootOffset pair of the draw direction minus Center) when the type has ShootOffset, else at the Center/Selection anchor. | High / Medium | ✔ promoted (branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
+| R2-ENGINE-930 | A ROM2 release of cast IDs other than 54 (EN L2.03725, RU L2.03735) starts the effect at caster +0x5c/+0x60 plus 8 x (ShootOffset pair of the draw direction minus Center) when the type has ShootOffset, else at the Center/Selection anchor. | High / Medium | ✔ promoted (amended, partially retracted, branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
 | R2-ENGINE-931 | A ROM2 Fire Arrow (ID 10) of a type 23 or 24 caster appears at state 8 counter 8 (frame 4, Medium through Parent), lives distance/200 updates, homes on its target, shows frames 0,1,1,2,2,3,3,0..; first drawn one step on (Medium). | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md), [EXP-2425](../experiments/EXP-2425-second-game-client/EXP-2425.md) |
 | R2-ENGINE-932 | A ROM2 area cell effect (odd ID with a registered type, such as 23) is built by the 0x86 handler at the cell centre, z 0, counter -1, the packet's lifetime, no caster animation; first update shows frame 0, next client tick (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
 | R2-ENGINE-933 | ROM2 render EN L2.03537 (RU L2.05524) draws per cell structures, grid +0x8c units; then a vtable +0x2c sweep of grid +0x90 (draw unread); then all effects; then grid +0x90 units: an effect covers every grid +0x8c unit. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
@@ -42993,6 +43009,8 @@ with this caster arm.
 
 **Amended.** R2-ENGINE-7151 closes the Unknown on the shown direction: the server sends the final heading and the number of steps, the client eases the picture, and a spell keeps the direction reached.
 
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q17, High for the client in EN and RU. Step 0x6b and turn 0x6d at L2.21358 and L2.26882 / RU L2.26883 and L2.26884 overwrite even a timed cast on a found unit with signed +0x104 positive. They set +0xa8 from byte +0xd, +0x8c to 1 or 5 and +0x8d from +0xc. The displayed +0x78 changes at the next update with +0x184 below 5. Zero duration clears it. Otherwise step takes the new heading and turn eases. An accepted step or turn before the release cancels that client release. Action 8 no longer tests +0x9c against type +0x11c at L2.26885 / RU L2.26886 or calls slot +0x5c on equality. For ID 54 the skipped test is counter zero. Neither replacement resumes the cast. An effect already released continues independently.
+
 ### R2-ENGINE-930
 
 The release EN `L2.03725` (RU `L2.03735`) builds the 0x158-byte effect
@@ -43009,9 +43027,10 @@ and +0x2c/+0x30 = +8/+0xc. Positions are 8 per pixel, so the start is the
 ShootOffset point of the attack sprite in pixels from the sprite's Center,
 added to the caster's +0x5c/+0x60. The release sets no height +0x10; the
 draw lifts by +0x6c + +0x10 (R2-ENGINE-703). With a target key +0x8e the
-target becomes the target unit's +0x5c/+0x60/+0x10 and +0x8d =
-`L2.05567` toward it (unread); a key missing from client +0x9d0 creates no
-effect. Without a key the effect takes the caster's +0x90..+0x98.
+effect takes the found unit's +0x5c/+0x60/+0x10 as its destination.
+The former release direction clause is retracted below. A key missing
+from client +0x9d0 creates no effect. Without a key the effect takes
+the caster's +0x90..+0x98.
 
 **Confidence.** High for the arithmetic in both roots. Medium for the
 meaning of caster +0x5c/+0x60: they are the fields the effect code reads as
@@ -43020,6 +43039,14 @@ a homing target's position; their writer was not read.
 **Unknown.** Height: the constructor's +0x10 and the value of +0x6c.
 
 **Evidence.** [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md), question 3; `data/shoot-points.tsv`.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q17, High in EN and RU. The partial retraction covers only the assertion that +0x8d aims at the found unit on release. Slot +0x5c seeds effect +0x70 and +0x8d from caster +0x70. With a resolved key, L2.26887..L2.26888 / RU L2.26889..L2.26890 calls L2.05567 / RU L2.26891 on the caster, from its +8,+0xc to its own +0x90,+0x94. Only effect +0x8d takes this direction. The Homing arm at L2.26892 / RU L2.26893 writes the key and leaves the pair alone. A typed point cast stores each packet coordinate times 256 plus 128 and clears the key. At release both headings keep the caster facing in this case.
+
+The direct unit writers in Q17 zero the pair at construction, copy it in the base copy, use own coordinates for action 6 and the absent projectile entry, set and consume step displacement, or store the cast point. Medium for the value at release without an intervening write. A keyed cast can inherit zero, a remaining step displacement or a previous point. A point cast retains its cell centre.
+
+High in both clients. Tick L2.01389 / RU L2.01390 updates +0x9d0 before starting the +0x9ec pass. At nonzero lifetime and action 1, L2.02165 / RU L2.02167 refreshes +0x8d only on a successful nonzero key lookup. Now the effect calls the helper from its own +8,+0xc to the unit's current +0x5c,+0x60. A miss or zero key keeps +0x8d. At L2.26894 / RU L2.26895 all movement paths copy +0x8d to +0x70. An initial zero lifetime returns zero for removal.
+
+Medium for the first directional sprite. If first painted after one update, a surviving shot faces the refreshed target on a hit, uses the release +0x8d on a miss and keeps the caster heading on a point cast. Paint is a separate message. The first draw time and the key's lifetime are Unknown.
 
 ### R2-ENGINE-931
 
@@ -46230,6 +46257,8 @@ The RU tables lie 0xe9 higher. Decoded cell by cell, every key of the three tabl
 
 **Amended.** [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md) Q4 (High, EN; the RU routine is the same but for offsets): what the gate before the letter commands means. View +0x140 counts the selected things; +0x144 has bit 4 when the first is another player's and bit 0x20 when a structure is among them (R2-ENGINE-5109). With nothing, a foreign unit or a building selected M (move), S (swarm), A, D, G, R and P go to the second table, which has no cell for them, and the routine answers 0: no pointer is armed and nothing is sent. C, L and T have a cell there, but act only with Ctrl. The second game has no key for a patrol; P is the order to pick up.
 
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q15, High for the mission key arm in both editions. With no chat line open, Backspace at L2.26896 / RU L2.26897 clears the displayed message log. L2.06481 sets the three array counts at log offsets 4, 0x18 and 0x2c to zero.
+
 ### R2-ENGINE-1179
 
 T2 cells, both roots: A `L2.04359(1)`, C `L2.04359(5)` only when `L2.03135()` returns 0; when it returns nonzero the arm returns 1 without calling it and without reaching T3, D (4), G (3), L `L2.04894` (RU `L2.06494`), M (2), P `L2.04829` (RU `L2.04893`), R (8), S (6), T (7). Each arm returns 1.
@@ -46304,6 +46333,8 @@ EN `L2.01073` (114 instructions; gate application +0x448 = 0) forwards F10 (0x10
 **Evidence.** EXP-2159 `evidence/generated-2/win/*-app-key-{1,2}.lst`, `*-modifier-clear.lst`, `generated-2/mask/app-key-routine.tsv`, `generated/win/en-modifier-writer-c.lst`, `navigation/nav3` and `nav4` app key tables.
 
 **Amended.** [EXP-2424](../experiments/EXP-2424-second-game-own/) R2-ENGINE-7859 resolves the EN mission receivers for messages 0x416 and 0x434 and follows the two file dialogs while a gold entry is held.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q2, EN and RU. High for the 0x434 receiver. Only mission mode (app +0x404 / RU +0x41c exactly 1) opens help. The earlier key gate still applies. With focus flag 4 the help text takes Up, Down, Page Up and Page Down through L2.22179. Escape closes through L2.07360. Enter activates focused OK. Medium for which child holds focus after pointer movement.
 
 ### R2-ENGINE-1182
 
@@ -46596,6 +46627,8 @@ Modes 3 and 7 set no cursor. Buttons 2, 6 and 7 (k = 3, 7 and 8) reach a sender 
 **Amended.** [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md) Q45 (Medium). EN leaving spell mode for enabled Attack or Move with the book present clears its selection. After cursor refresh Attack targets a unit or moves on ground, and Move sends movement.
 
 **Amended.** [EXP-2410](../experiments/EXP-2410-cited-second/EXP-2410.md): a move with the button held (High, EN; RU differs in one offset). `L2.06641` hands it to the press `L2.06639`. In the margin or on a cell that is off the light goes out and 0x40c(-1) is sent at every motion; the click sound is asked for each time. The setter `L2.04359(0)` finds bit 31 missing from the mask and stores nothing, so an armed order stays armed; from an armed cast with the book open it only closes the book. That closes the Unknown on the miss. Inside the lit cell nothing is sent again. The cells of Guard, Stand Ground and Retreat go dark once the order is sent, so there every further motion sends the order again.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q16, High. RU press L2.26898 matches EN L2.06639. View L2.26899 / RU L2.26900 requests entry 8 (click04.wav), then calls L2.04359 / RU L2.06495 with index plus one, including a miss. This resolves the argument and RU press.
 
 ### R2-ENGINE-1192
 
@@ -62164,7 +62197,7 @@ No instruction compares a value with 0x451, so the receivers use a table or a ra
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2797 | ROM2 EN panel constructor L2.00592 builds five buttons (types 2, 1, 3, 4, 5; text ids 0x22, 0x23, 0x25, 0x4d, 0x28), stacked 0x1e apart; each gets one of 0x53, 0x4c, 0x4e, 0x45, 0x52 (S, L, N, E, R) and a code 0x41a..0x446. | High / Medium / Unknown | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
+| R2-ENGINE-2797 | ROM2 EN panel constructor L2.00592 builds five buttons (types 2, 1, 3, 4, 5; text ids 0x22, 0x23, 0x25, 0x4d, 0x28), stacked 0x1e apart; each gets one of 0x53, 0x4c, 0x4e, 0x45, 0x52 (S, L, N, E, R) and a code 0x41a..0x446. | High / Medium / Unknown | ● active (amended) | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
 | R2-ENGINE-2798 | ROM2 EN globals L2.02187, L2.02191, L2.05572 are filled from option keys 0x20, 0x21, 0x1f by slot +0x3c in L2.09266; L2.02187 is cleared when L2.02191 is 0; L2.05881 has one direct store, 0 at L2.13424. | High / Medium | ● active (amended) | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
 
 ### R2-ENGINE-2797
@@ -62179,13 +62212,15 @@ So the hotkeys and the button rectangles are not settled: the five ASCII-valued 
 
 **Confidence.** High for the call sequence and every argument value (whole routine). Medium that the values 0x53.. are hotkeys (argument handling in `L2.00901` unread). Unknown for the rectangles; R2-ENGINE-441 reads the codes as Save, Load, Sound Options, Abort Game and Return (High).
 
-**Unknown.** Rectangles and which value is a hotkey. Run: EN original, open the in-game menu, press S, L, N, E, R in turn and compare the action; measure the button rectangles on a screenshot.
+**Earlier question.** Rectangles and which value is a hotkey. Run: EN original, open the in-game menu, press S, L, N, E, R in turn and compare the action; measure the button rectangles on a screenshot.
 
 **Amends.** R2-ENGINE-441: the hotkey values 0x53, 0x4c, 0x4e, 0x45, 0x52 are read here from the pushes of the constructor (Medium for their role); 441 read them from the data block `L2.02056` in an uncommitted window.
 
 **Builds on.** R2-ENGINE-234, R2-ENGINE-441, R2-ENGINE-775.
 
 **Evidence.** [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A36; passes 8 to 10.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q10, High in EN and RU. The seed bottom is 40. After snapping to 296 by 232 the left edge is 40 and right is 296 minus 48. The five local rectangles in message order are (40,40)..(248,70), (40,70)..(248,100), (40,100)..(248,130), (40,130)..(248,160) and (40,160)..(248,190). Each call to L2.07332 copies the new rectangle to child +8.
 
 ### R2-ENGINE-2798
 
@@ -62319,7 +62354,7 @@ Sfx90 `firewall` therefore reaches the player, if at all, through this ambient r
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2804 | ROM2 EN Load and Save have three page-relative buttons below the list and a 24 by 24 vertical thumb. At width 488 (Medium) their button rows start at y 308 and 296. | High / Medium / Unknown | ● active (amended) | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) questions ROM2-A27, A35; passes 20 and 21 |
+| R2-ENGINE-2804 | ROM2 EN Load and Save have three page-relative buttons below the list and a 24 by 24 vertical thumb. At width 488 (Medium) their button rows start at y 308 and 287. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) questions ROM2-A27, A35; passes 20 and 21 |
 | R2-ENGINE-2805 | ROM2 EN save page: Ok is enabled while the box text is not empty (L2.02052); Ok selects the first row i >= 1 with an equal label by exact byte compare L2.02024, else keeps the selected row, and posts 0x445. | High / Medium | ● active (amended) | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A28; passes 20 and 21 |
 
 ### R2-ENGINE-2804
@@ -62329,13 +62364,13 @@ EN `allods2.exe`. Listings `experiments/EXP-2254-rom2-menu-magic/evidence/native
 1. Convention. The Load page constructor `L2.01860` pushes its first six arguments to the base `L2.01470` (`L2.13501`), which passes six values to `L2.00634` (`L2.13502`), sets vtable `L2.03069` and calls the placement `L2.03070` (`L2.13503`). `L2.00634` passes five values to the rectangle constructor `L2.00635` (`L2.13504`) and stores the sixth at `+0x64`. R2-ENGINE-608 and R2-ENGINE-1300 read the five values as (id, left, top, right, bottom) of the dialogue and the placement as below; this resolves the live alternative of R2-ENGINE-438 (x, y, width, height against x, y, right, bottom) for the dialogue base in favour of (left, top, right, bottom): a width of 100 + 600 would not fit the 8 + 96k step, a right edge of 600 does (Medium for the Load page's own five values, which are R2-ENGINE-438's `(1, 100, 30, 600, 450)` read there and not re-read here).
 2. Placement `L2.03070`. It reads width and height of the rectangle through `L2.03072` (`[this + 8] - [this]`, `L2.13505`) and `L2.03073`, forms `((w - 8) / 96) * 96 + 8` (`L2.13506`..`L2.13507`, `idiv` by 0x60) and `(((h - 0x68) >> 6) << 6) + 0x68` (`L2.13508`..`L2.13509`, `sar` 6), and centres it on the screen with `[L2.00628]` and `[L2.00629]` halved. For the page rectangle (left 100, top 30, right 600, bottom 450) of R2-ENGINE-438 this gives a body of 488 by 360 pixels (derived from those values and this listing; Medium because the five values are not re-read), at x = (screen width - 488) / 2 and y = (screen height - 360) / 2. W below is that width, 488.
 3. Load page init `L2.02021`. Child rectangles are page-relative (R2-ENGINE-1300): text 1 (dialogs row 0x97) at left 0x28 = 40, top 0x20 = 32, right W - 0x28, bottom 0x38 = 56 (`L2.13510`..`L2.13511`; the right edge is the `L2.03072` width minus 0x28); text 2 (row 0x18) at (40, 0x44 = 68, W - 0x28, 0x5c = 92) (`L2.13512`..`L2.13513`); the list, id 3, built by `L2.13500` (`L2.13514`; the constructor forwards its ten arguments to `L2.12676`) at left 40, top 0x5c = 92, right W - 0x40 = W - 64 (`L2.13515`), bottom 0x11c = 284, with 10 rows (`push 0xa`, `L2.13516`), header dialogs row 0x19 (`L2.13517`) and two globals `[L2.07346]`, `[L2.13518]` and `[L2.07345]` pushed before the rectangle. At W = 488 the list is 384 wide and 192 high (10 rows of 19.2 on average; the row height is not read).
-4. Save page init `L2.02042`. Text 2 (row 0x1d) at (40, 32, W - 40, 56); text 0 (row 0x90) at left 40, top 0x68 = 104, bottom 0x80 = 128 (its right edge was not isolated); the name box, id 1, built by `L2.02043` with prompt row 0x1e at left 40, top 0x44 = 68, right W - 0x28 (`L2.13519`..`L2.13520`) and, by the pattern of the labels, bottom 0x5c = 92 (the push at `L2.13521` among the arguments; Medium); the list, id 3, at left 40, top 0x80 = 128, right W - 0x40, bottom 0x110 = 272, 10 rows (`L2.13522`..`L2.13523`). A name box at 68 and a text row 2 at 32..56 leave the box 24 pixels high.
+4. Save page init `L2.02042`. Text 2 (row 0x1d) at (40, 32, W - 40, 56); text 0 (row 0x90) at left 40, top 0x68 = 104, bottom 0x80 = 128 (its right edge was not isolated); the name box, id 1, built by `L2.02043` with prompt row 0x1e at left 40, top 0x44 = 68, right W - 0x28 (`L2.13519`..`L2.13520`) and, by the pattern of the labels, bottom 0x5c = 92 (the push at `L2.13521` among the arguments; Medium); the list, id 3, at left 40, top 0x80 = 128, right W - 0x40, input bottom 0x110 = 272, argument 10 and seven fitted rows (`L2.13522`..`L2.13523`). A name box at 68 and a text row 2 at 32..56 leave the box 24 pixels high.
 5. The scroll bar. `L2.02032` is its constructor, not its draw: it passes six values to `L2.00635`, builds five embedded sub-objects with `L2.13532` at +0x74, +0x84, +0x94, +0xa4 and +0xb4, stores vtable `L2.13533`, clears eight fields and posts message 0x46f (`L2.13534`); the draw is R2-ENGINE-5826.
 6. Delete box (question A35). The command body `L2.02048` builds the delete question at `L2.13535`..`L2.13536`: it allocates 0x78 bytes, forms the message from patch.txt rows 0x33 and 0x32 (`L2.13537`, `L2.13538`; R2-ENGINE-438 reads rows 50 and 51 as the question's text rows) and the selected label, and calls `L2.02030(1, 0x40, 0x64, 0x17c, 0x252, text, 0, 4)`. `L2.02030` appends 0 and calls `L2.07325`, which passes the first five values to the dialogue base `L2.01470` (id 1, left 64, top 100, right 380, bottom 594), stores vtable `L2.07333` (then `L2.13539` in `L2.02030`) and stores the text at `+0x68`, the wrapper's trailing 0 at `+0x6c`, the argument 0 at `+0x70` and the 4 at `+0x74`. The placement of point 2 gives (316 - 8) / 96 = 3 steps, a width of 296, and (494 - 104) >> 6 = 6 steps, a height of 488. The wrap width and the keys of the box are not read: the dialogue key handler of R2-ENGINE-608 (`L2.03074`, 0xd and 0x1b post 0x470) belongs to the base `L2.03069`, and whether vtable `L2.13539` keeps it was not read.
 
 **Confidence.** High for the placement arithmetic and the child rectangles of points 3, 4 and 6 as stored in the listings. Medium for the page body size (the page rectangle is R2-ENGINE-438's) and for the reading of the five values as (left, top, right, bottom) for the Load page. Unknown for the wrap width and the keys of the box.
 
-**Unknown.** Wrap width and keys of the delete box. Open Load at 1024 by 768 and compare Enter and Esc in the delete question.
+**Earlier question.** Wrap width and keys of the delete box. Open Load at 1024 by 768 and compare Enter and Esc in the delete question.
 
 **Amends.** R2-ENGINE-438's live alternative on the argument order of the page rectangle and its Unknown on the base constructor `L2.01470` (read: five values to `L2.00634`, placement `L2.03070`).
 
@@ -62343,7 +62378,9 @@ EN `allods2.exe`. Listings `experiments/EXP-2254-rom2-menu-magic/evidence/native
 
 **Evidence.** [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) questions ROM2-A27 and ROM2-A35; passes 20 and 21.
 
-**Amended.** EN for W 488 (Medium), OK, Delete and Cancel x edges are 73/170, 195/292 and 317/414. Load y edges 308/332, Save 296/320. Thumb 24 square at x 424, top 112..240 or 148..228 (R2-ENGINE-5826). [EXP-2404 Q42](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q42).
+**Amended.** EN for W 488 (Medium), OK, Delete and Cancel x edges are 73/170, 195/292 and 317/414. Load y edges 308/332, Save 287/311. Thumb 24 square at x 424, top 112..240 or 148..219 (R2-ENGINE-5826). [EXP-2404 Q42](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q42).
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q12 and Q14, High in EN and RU for the constructors. Delete starts centred at 296 by 488. The text at (40,56) wraps to 216 pixels. For n rows up to 22 the final height is 104 + 64 floor((96 + 17 n)/64). Beyond that it rewraps to 190 with a bar and the page is 488 high. Patch rows 50 and 51 surround the label. Set 4 takes main rows 75 and 76, messages 0x447 and 0x448. At final height H their x edges are 42/126 and 169/253 and y edges H-60/H-36. Enter with initial focus confirms. Escape sends 0x446. Save at 488 by 360 has name (40,68)..(448,92), list (40,128)..(424,263), seven visible rows at pitch 19 and scroll bar (424,128)..(448,263). The old Save y values used the input bottom 272. The constructor L2.12676 replaces it before L2.26901 reads it. Save buttons span y 287..311. Load keeps y 308..332.
 
 ### R2-ENGINE-2805
 
@@ -74515,7 +74552,7 @@ area, the first register row, the cells registered by row, the first unregister 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3930 | ROM2 Inn panel, EN: Exit press requests Out.wav; About release (non-campaign) Talk.wav only with an offer or a reward, so no direct sound call with an open quest; Get no direct call; RU Medium. | High / Medium | ● active (amended) | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
+| R2-ENGINE-3930 | ROM2 EN and RU inn controls request Add on Hire even after refusal, NoAdd on Fire and Out on Exit press. Noncampaign About requests Talk only for an offer or reward. Further callbacks Medium. | High / Medium | ● active (amended) | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
 | R2-ENGINE-3931 | ROM2 Inn panel painter tests only +0x110, hover, press; captions Get/About quest, Select/About award, query or empty. | High / Medium | ● active (amended) | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
 | R2-ENGINE-3932 | ROM2 EN char panel +0x78 (MP page Medium): Accept/Delete/Cancel presses request Click_Ok/Delete/Undo; Rename release. | High / Medium | ● active (amended) | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
 | R2-ENGINE-3933 | ROM2 base button L2.07351, EN/RU: an enabled mouse press requests sound entry 2; release, Enter, hotkey none. | High / Medium | ● active (amended, branch candidate) | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md), [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) |
@@ -74580,6 +74617,8 @@ R2-ENGINE-3856, R2-ENGINE-3787, R2-ENGINE-496, R2-ENGINE-495, R2-ENGINE-463.
 `pairs-blocks.tsv`, `sound-calls.tsv`; EXP-2030, EXP-2031 and EXP-2087 listings named above.
 
 **Amended.** [EXP-2410](../experiments/EXP-2410-cited-second/EXP-2410.md): in EN, with an open quest of this Inn the release of About quest makes no direct sound either: it finds no offer and no reward and returns (High; R2-ENGINE-3931).
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q5, High for the direct requests in EN and RU. Druid entry calls loader L2.16964 / RU L2.16967. Seat selection requests +0xa8 Town/Inn/Helper.wav before any double-click action. Campaign Hire L2.02380 / RU L2.02381 requests +0x98 Add.wav on both acceptance and refusal. Fire L2.02382 / RU L2.02383 requests +0x9c NoAdd.wav. This also applies to the shared right panel on matching release. About or Talk requests +0xb4 Talk.wav. Exit requests +0xb0 Out.wav on press. The noncampaign conditions above stand. RU L2.16962 also requires a present idle sound. This resolves the RU helper and Druid loader questions. Further callbacks remain Medium.
 
 ### R2-ENGINE-3931
 
@@ -84467,7 +84506,7 @@ and `L2.19728`, and a store sweep of +9 reduced to the command object.
 | R2-ENGINE-4703 | ROM2 EN id-9 heading offsets +0x58e88..+0x58e97: 16 byte stores of constants, all in L2.03174 at map load; the 24 other base+displacement touches are loads; no lea or add-immediate form (bulk copy unexcluded) | High / Medium | ● active | [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) |
 | R2-ENGINE-4704 | ROM2 EN mode-18 arm tail: nonzero +0x9e adds 1, walks to +0xa0, clears above 10; the one nonzero setter read is skipped by the always-true `xor/test/je` on the read path (outside entry not excluded); else post walk or idle | High / Medium | ● active | [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) |
 | R2-ENGINE-4705 | ROM2 EN client 0x8b arm L2.03738: a 0x158-byte object at cell bytes +0xa/+0xb (x 256 + 0x80), ID byte +0xc, target id or cell from +0xd, +0xa8 = word +0xf, +0x9c = -1 and counter byte +0x8c = 1 (caster arm 8) | High / Medium | ● active | [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) |
-| R2-ENGINE-4706 | ROM2 EN book painter L2.19577 draws whole panel surfaces, covers each slot s whose bit is clear in client +0x148 OR +0x150 with surface [L2.19732] at cell (s mod 12, s / 12) x 38 + 6, then key and current-spell labels | High / Medium | ● active | [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) |
+| R2-ENGINE-4706 | ROM2 EN book painter L2.19577 draws whole panel surfaces, covers each slot s whose bit is clear in client +0x148 OR +0x150 with surface [L2.19732] at cell (s mod 12, s / 12) x 38 + 6, then key and current-spell labels | High / Medium | ● active (amended, partially retracted) | [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) |
 | R2-ENGINE-4707 | ROM2 EN client castSpell value L2.04306 is the byte of the last tag-0x29 record of the element's stream (0 with none); parameter getter L2.02667(n) returns the address of dword n of the row array at +4 | High / Medium | ● active (amended) | [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md), [EXP-2407](../experiments/EXP-2407-runs-2c/) |
 | R2-ENGINE-4708 | ROM2 EN death routine: owner's main character gets +0x94 = -50 at L2.03252, then the same call ages it (L2.19733 to L2.08328): kind 4, minus 1 on an even [[L2.00805]]; in this call health is -50 on entry, so no kind-5 store is reached | High / Medium | ● active | [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) |
 
@@ -84678,7 +84717,7 @@ EN `allods2.exe`. Windows `evidence/native/01/code-L2.19577.txt` (256 instructio
 2. **Cover.** For s = 0..23 (`cmp` with 0x18 / `jge` at `L2.19787`), when bit s of `+0x148` OR `+0x150` of
    accessor `+0xd0` is clear (`test` / `jne L2.19788` at `L2.19789`) it draws `[L2.19732]` slot `+0x18` at
    x0 + (s mod 12) x 38 + 6, y0 + (s / 12) x 38 + 6.
-3. **Frame and labels.** A frame (`L2.16560`, colour 4) marks `+0x60` when its bit is set; for each set slot a text
+3. **Highlight and labels.** A filled highlight (`L2.16560`, colour 4) marks `+0x60` when its bit is set; for each set slot a text
    with the key entry k + 4 (`L2.04362` over the nine entries at accessor `+0x4dc`) and, when bit s of `+0x14c` is set,
    a second text (`L2.00720`).
 4. **L2.02136.** `L2.02136`(r) sends a kind 0x46 subtype 4 record and stores byte `+0x118` = r for each accepted object
@@ -84702,6 +84741,8 @@ image.
 **Builds on.** R2-ENGINE-766, R2-ENGINE-2806, R2-ENGINE-652, R2-ENGINE-444, R2-ENGINE-4670.
 
 **Evidence.** [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) Q6, Q11; passes 01 and 02.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q20, High in EN and RU. The frame description is partially retracted. Nonnegative selected s with its bit in the union gets a filled 36 by 36 highlight at the cell origin given above. L2.16560 applies table level 4 plus packed (63,63,63) throughout the clipped interior. Both labels when present move two pixels right and down.
 
 ### R2-ENGINE-4707
 
@@ -85743,7 +85784,7 @@ vtable bound to the driver.
 |---|---|---|---|---|
 | R2-ENGINE-5070 | ROM2 EN inn actor: the first client CUnit whose word +0x1dc is the option number, else a Unit1 fallback; on talk seats flag bits 0 and 1 pick the hero art; each inn page sets +0x110 to 1 at enter and 0 at reset; one shared painter tests it. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2336](../experiments/EXP-2336-rom2-town-2/EXP-2336.md) |
 | R2-ENGINE-5071 | ROM2 EN inn centre: a press selects a seat; in campaign mode message 0x203 (the double click, Medium) also runs Hire, Fire or Talk; a release does nothing; same slots on all three inn pages; a talk seat's first caption is empty (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2336](../experiments/EXP-2336-rom2-town-2/EXP-2336.md) |
-| R2-ENGINE-5072 | ROM2 EN town dialogue has one layout for every town: box (30,120)..(610,360); with a speaker value in the section a portrait at (30,54)..(118,168) and text at (128,36)..(428,172), else text only at (48,36)..(428,172); one button. | High / Medium | ✔ promoted (branch candidate) | [EXP-2336](../experiments/EXP-2336-rom2-town-2/EXP-2336.md) |
+| R2-ENGINE-5072 | ROM2 EN town dialogue has one layout for every town: box (30,120)..(610,360); with a speaker value in the section a portrait at (30,54)..(118,168) and text at (128,36)..(428,172), else text only at (48,36)..(428,172); one button. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2336](../experiments/EXP-2336-rom2-town-2/EXP-2336.md) |
 | R2-ENGINE-5073 | ROM2 EN: 0x412 to the hero panel comes only from a button release inside one rectangle of the panel and from the Tab key, both with application bits 0x200 and 0x400 clear; the toggle is the only store of 0 to panel +0x70 in the class code. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2336](../experiments/EXP-2336-rom2-town-2/EXP-2336.md) |
 | R2-ENGINE-5074 | ROM2 EN offer block 9 (timed delivery) stores D = trunc(sqrt(dx^2+dy^2) x 256 x (rand/32767+1.5) / hero speed word +0x8c), tested as (D x 1000) >> 4 ms only at the arrival event; the arithmetic reads no table and no level. | High / Medium | ✔ promoted (branch candidate) | [EXP-2336](../experiments/EXP-2336-rom2-town-2/EXP-2336.md) |
 | R2-ENGINE-5075 | ROM2 EN hero death moves the shield, the weapon (parameter 15) and slots 1..12 to the bag and drops it as a sack in that call (lost if the cell refuses it), leaving an empty bag; the return restores no item and touches no purse (Medium). | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2336](../experiments/EXP-2336-rom2-town-2/EXP-2336.md) |
@@ -85848,6 +85889,8 @@ the child corners are relative to the box, and the frame pieces (R2-ENGINE-1302)
 and the text area with these rectangles.
 
 **Builds on.** R2-ENGINE-865, R2-ENGINE-1302.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q13, High in EN and RU. Child 10 (RU 11) has 135 pixels after the base list rounds the 136 input. Font1 height 15 gives pitch 17 and a limit of seven visible lines. L2.01265 / RU L2.01266 indents paragraph starts by the raw Font1 advance of `@` (code 0x40), 10 pixels. Metrics +0x80 is dword index 0x20 because indexing starts at code 0x20. R2-ENGINE-314 uses the same index in Font2. It spreads nonfinal wrapped lines and a first line wider than the box with an extra space. Other endings align left. OK uses main row 77 and the bevel and explicit palette pair of R2-ENGINE-7903. The text anchor is (240,184) in the page.
 
 ### R2-ENGINE-5073
 
@@ -90447,7 +90490,7 @@ The registry values are DWORDs named `Shadows`, `Lighting` and `Animation` (`L2.
 
 **Confidence.** High for the gates, value, vertices and options. Medium that no indirect store changes `L2.05881`.
 
-**Unknown.** Which shipped structures have a radius of 1 or more and how the moved box looks. Run: EN, a night mission with a
+**Unknown.** How the moved box looks. Run: EN, a night mission with a
 structure of nonzero LightRadius, Lighting on and off, two photographs.
 
 **Amends.** R2-ENGINE-448, R2-ENGINE-995, R2-ENGINE-996 and R2-ENGINE-2798: the structure light method, the option names and the writers.
@@ -90455,6 +90498,8 @@ structure of nonzero LightRadius, Lighting on and off, two photographs.
 **Evidence.** [EXP-2342](../experiments/EXP-2342-rom2-client-1/EXP-2342.md) question Q12; `evidence/native/11`.
 
 **Amended.** Run (EXP-2349, launch 6, EN at 1024x768, mission 40, set3/game0025, after the chat code that shows the map): with Dynamic lighting on, the ground at both lit structures in view was brighter than with it off. Mean grey per 32 x 32 cell rose by up to 32 of 255 on the picture of the plate, and on the ground beside the pictures by up to 14 at the plate and 11 at the rotunda; two cells away it was 0. Two frames with the option on differ by at most 3 at the plate. On the rotunda's own picture they differ by up to 30, because it is animated, so its cells give no light value. One frame with the option off and two with it on were taken. The effect shows in daylight. In EN `structures.reg` five classes have LightRadius, each 1: IDs 12 and 13 (LightPulse 8), 15 (none), 16 (4) and 53 (6). The pulse and a class with a larger radius were not seen; none ships.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q18, High in EN and RU. At a shared vertex the last eligible structure in client +0x9d0 iteration order wins. L2.03036 walks increasing buckets and follows each chain in link order. L2.20571 stores without comparing the old value. Later effects may replace it. Of 179 structure IDs in each graphics archive, 12, 13, 15, 16 and 53 have radius 1 with pulses 8, 8, 0, 4 and 6 respectively. No other ID has positive radius.
 
 ## Second-game client set 2: grey palette, enemy info panel, identity 23, weaponless mage, item card, objective wrap, staff pairs, portrait clip, NPC 21 fallback, section headers (EXP-2344)
 
@@ -94682,7 +94727,7 @@ RU `a2server.exe`, pass `L2.18685`, run once in 16 session ticks (tick mod 16 = 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-5670 | ROM2 (EN; RU equal but for offsets) mission strip: motion with the button takes the cell under it, 1 unit, Shift all, no distance test. A release sends 0x22, on the same cell too; a double click (Medium) uses or wears one unit. | High / Medium | ● active (branch candidate) | [EXP-2354](../experiments/EXP-2354-rom2-client-7/EXP-2354.md) |
+| R2-ENGINE-5670 | ROM2 (EN; RU equal but for offsets) mission strip: motion with the button takes the cell under it, 1 unit, Shift all, no distance test. A release sends 0x22, on the same cell too; a double click (Medium) uses or wears one unit. | High / Medium | ● active (amended, branch candidate) | [EXP-2354](../experiments/EXP-2354-rom2-client-7/EXP-2354.md) |
 | R2-ENGINE-5671 | ROM2 (EN; RU adds one test) hero panel in a mission, class L2.00699: motion over a worn item lifts it, no distance test; a release on the panel puts it on again. It serves one selected human-class unit of the player, hero or not. | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2354](../experiments/EXP-2354-rom2-client-7/EXP-2354.md), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md), [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md), [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) |
 | R2-ENGINE-5672 | ROM2 (EN; RU adds a test, its server arm unread) double click (Medium): a potion is drunk, a scroll goes back and aiming starts, a mage without the spell uses up a book. No town test read; a scroll in a town only sets mode 5. | High / Medium | ● active (branch candidate) | [EXP-2354](../experiments/EXP-2354-rom2-client-7/EXP-2354.md) |
 | R2-ENGINE-5673 | ROM2 (EN; RU join unread) own minimap mark: palette row client Player +0xc, set where that object is built (Medium: no store sweep). By the order read (Medium) a new game has row 0, blue; Restart and LOAD the saved row 1, green. | High / Medium | ● active (branch candidate) | [EXP-2354](../experiments/EXP-2354-rom2-client-7/EXP-2354.md) |
@@ -94704,7 +94749,7 @@ routines named here are equal, some with other field offsets.
 | double click | `L2.07528` | see below |
 
 - **No threshold.** The motion routine tests no distance, no time and no press cell. The first motion message with the button down starts the
-  drag; it can be over another cell than the press. Outside the cells the hit test `L2.21126` gives -1 and nothing starts.
+  drag; it can be over another cell than the press. For positive screen y outside the cells the hit test `L2.21126` gives -1 and nothing starts.
 - **Count.** 1 unit; with Shift (`L2.01653`) the whole entry. Gold: 1000, with Shift all; at a purse of 0 or less it asks for 0 and
   the take gives the whole entry: 0, or the negative sum (R2-ENGINE-5557).
 - **Not dragged.** An item of type 0xe whose name holds `Crown` or `Documents`. One whose name holds `Treasure` is refused only while app
@@ -94736,6 +94781,8 @@ the strip.
 **Builds on.** R2-ENGINE-1191, R2-ENGINE-5508, R2-ENGINE-5557, R2-ENGINE-5586.
 
 **Evidence.** [EXP-2354](../experiments/EXP-2354-rom2-client-7/EXP-2354.md) question 1; `evidence/native/01`, `02`, `03`, `04`, `17`, `18`, `evidence/derived/pairs.tsv`.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q21, High for the slots in EN and RU. For strip screen edges L and R, m = ((screen width - 240) mod 80) div 2. A press in [L,L+32+m) scrolls one back when first is nonzero. [R-48-m,R-16) scrolls one forward when count exceeds first plus capacity. Both use full strip height. A press alone takes no item. Motion passes negative y to L2.21126. For positive screen y the ends return -1. At y zero only, the left returns first and the right can return the last full cell, as on release.
 
 ### R2-ENGINE-5671
 
@@ -99739,7 +99786,7 @@ RU: the builder and the child walk are equal under the mask; the handlers differ
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-7714 | ROM2 (EN, RU): the table takes a thing anywhere unless full or its price is 0; the hero row takes own things, not shelf goods; the shelf only the shown section's goods; the hero panel puts an own thing on; all else sends it home. | High | ● active (branch candidate) | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) |
+| R2-ENGINE-7714 | ROM2 (EN, RU): the table takes a thing anywhere unless full or its price is 0; the hero row takes own things, not shelf goods; the shelf only the shown section's goods; the hero panel puts an own thing on; all else sends it home. | High | ● active (amended, branch candidate) | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) |
 
 ### R2-ENGINE-7714
 
@@ -99762,6 +99809,8 @@ A thing of price 0 is taken only by the hero row, and by the panel, which does n
 **Unknown.** Nothing that a run would settle.
 
 **Builds on.** R2-ENGINE-7713, R2-ENGINE-1353, R2-ENGINE-5671, R2-ENGINE-7541.
+
+**Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q9, High in EN and RU. Each of the ordinary, Druid and Kaarg builders (L2.00762, L2.01247, L2.01248) passes (0,303)..(480,390) for child 0x3eb. Constructor L2.00763 stores width div 80 minus one at +0x88 and height div 80 at +0x8c. The limit at L2.20131 is five stacks in one row. A matching stack still bypasses that limit.
 
 ## How fast the animated pointers turn
 
@@ -100151,3 +100200,65 @@ For cell origin x,y and spans w,h use grid origin (x + floor(w/2), y + floor(h/2
 Admission with a hero sends 0xab with two zero-extended cell bytes. When the restore guard is clear, the client subtracts the truncated halves of view +0x64 and +0x68. With a loaded map message 0x406 sets pending steps to the clamped origin minus the current one. The draw applies them. With even span and no clipping the hero occupies the higher of the two central indices.
 
 **Confidence.** High for the request and the scroll formula. If the upper bound is below 8 it wins. Medium for the first view. A child may consume the message, or the pending steps may change before draw. Requires a hero and successful admission.
+
+## Frame rate display
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7901 | ROM2 EN and RU F12 uses quick slot 8 (zero based). The FPS flag starts clear. Its two direct references only test it. Indirect writes and persistence remain unresolved (Medium). | High / Medium | ● active (branch candidate) | [EXP-2426](../experiments/EXP-2426-second-game-pages/) |
+
+### R2-ENGINE-7901
+
+At L2.03537 the flag L2.17783 / RU L2.26902 gates the text and rectangle update. For screen right R and top T the text anchor is (R-38,T), with one fractional digit and suffix fps. F12 goes to the last of nine bindings in L2.04345 (R2-ENGINE-1178).
+
+**Confidence.** High for the two render tests and the key dispatch. Medium for absence of a setter. An unaligned dword search of both mapped images misses computed pointers, overlapping stores and bulk loads.
+
+**Unknown.** No setting or saved key was identified by these direct references. To test indirect writes, watch the four bytes during startup, mission keys and restart in a disposable profile.
+
+**Evidence.** [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md), windows.tsv and the question under this topic.
+
+## Main menu pointer
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7902 | ROM2 EN and RU main menu requests the wait picture then `graphics\cursors\select\sprites.16a` with hotspot (3,3). | High | ● active (branch candidate) | [EXP-2426](../experiments/EXP-2426-second-game-pages/) |
+
+### R2-ENGINE-7902
+
+L2.01096 / RU L2.01367 selects L2.03110 then L2.01940 (RU L2.26903 and L2.26904). L2.05080 / RU L2.05081 constructs the latter with 3, 3 and 100.
+
+**Confidence.** High for the two requests. The second follows the page opening call. Pointer visibility depends on the display.
+
+**Evidence.** [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md), windows.tsv and the question under this topic.
+
+## Control edges and gold entry
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7903 | ROM2 EN and RU buttons reverse the bevel on an inside press. Check boxes use frames 2 and 3. Edit fields have dark upper and left edges. The gold box is 296 by 168. | High | ● active (branch candidate) | [EXP-2426](../experiments/EXP-2426-second-game-pages/) |
+
+### R2-ENGINE-7903
+
+At L2.01254 top and left use components (41,69,63) and bottom and right (7,12,9), reversed when pressed inside. Text uses alignment 10 and effect argument 2, or 4 when pressed inside. With nonzero +0x64 the ink is L2.01250, L2.01252 on hover. With zero it is [L2.07346], or [L2.07348] when enabled and hovered or focused. Disabled controls receive shade 3.
+
+L2.22230 draws unchecked frame 2 or checked frame 3 from [L2.26905] at (x+1,y), shadow at (x+5,y+4) with argument 4. Focus picks [L2.07348] over [L2.07346]. L2.22218 uses (8,8,8) above and left and (94,115,101) below and right. Edit ink comes from +0x64. Selection takes shade 12 and the caret uses white.
+
+L2.25194 places the gold box at (100,H-200)..(396,H-32) for screen height H. L2.12660 uses local labels (20,20)..(276,40) and (20,40)..(276,60), field (30,65)..(266,85), OK (68,118)..(138,138) and Cancel (158,118)..(228,138). The field receives L2.05264.
+
+**Confidence.** High for the component values, table arguments and constructor corners. No rendered colour measurement.
+
+**Evidence.** [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md), windows.tsv and the question under this topic.
+
+## Structure animation cells
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7904 | ROM2 EN and RU AnimMask indexes TileWidth by FullHeight in row order. A dash keeps the base sprite. All 33 nonempty masks among 179 installed structure IDs per edition have that length. | High | ● active (branch candidate) | [EXP-2426](../experiments/EXP-2426-second-game-pages/) |
+
+### R2-ENGINE-7904
+
+L2.03113 stores the mask at +0x34 and counts non-dashes at +0x38. Set N = TileWidth times FullHeight, L = that count and i = x + TileWidth times sprite row. At L2.20677 and L2.22062, phase zero uses i. Positive phase p uses i for a dash and N + (p-1)L + the count of earlier non-dashes otherwise. Turning animation off forces phase zero. The separate ruined path uses sprite count minus N plus i for nonpositive health and clear Indestructible.
+
+**Confidence.** High for these index branches. ID 11 separates the 4 by 3 footprint from the 4 by 5 sprite grid. At phase five only indices 8 and 9 change to 28 and 29.
+
+**Evidence.** [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md), windows.tsv and the question under this topic.

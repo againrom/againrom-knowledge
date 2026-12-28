@@ -1690,3 +1690,14 @@ A ground unit enters grid +0x9c (selector 4) when state +0x184 is at least 2 or 
 ## Party selection through town
 
 Victory selects the hero. Inn and shop select the member displayed, adding when an order was armed. Medium for that choice surviving fresh entry with the same keys and no intervening selection change (R2-ENGINE-6442).
+
+## Second game controls and display
+
+- A step or turn can replace the cast picture at the next client update. (R2-ENGINE-929)
+- F1 opens help only in mission mode. (R2-ENGINE-1181)
+- Delivered order message 0x40c requests sound 8 even on a miss. (R2-ENGINE-1191)
+- Hire requests Add on either dialogue outcome. Fire requests NoAdd. (R2-ENGINE-3930)
+- At a shared light corner the last eligible structure in bucket and link order wins. (R2-ENGINE-5261)
+- Strip end presses scroll by one without taking an item. (R2-ENGINE-5670)
+- A second skill press delivered as a double click has no sound or tip step. (R2-ENGINE-7000)
+- The three shop deal tables each hold five stacks. (R2-ENGINE-7714)

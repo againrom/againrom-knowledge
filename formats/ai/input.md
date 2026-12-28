@@ -1433,3 +1433,8 @@ These lines are about the second game and are not evidence for this page.
 - Second game: pointer periods are 100 ms (pickup 66) or none in effect; the frame count is the sprite's and the index wraps to 0 (High; turn time Medium). (R2-ENGINE-7715)
 - Second game: a dragged box shows the default pointer except in the spell-book branch, which keeps its own picture (High; in play Medium). (R2-ENGINE-5823, partially retracted on the edge arrow only)
 - Second game: with a spell picked in the open book the pointer stays the spell's while a box is dragged (High for the test; child 3 as the book and play Medium). (R2-ENGINE-7719)
+
+## Second game controls and display
+
+- The three shop deal tables each hold five stacks. (R2-ENGINE-7714)
+- The gold box is 296 by 168 with a field from (30,65) to (266,85). (R2-ENGINE-7903)

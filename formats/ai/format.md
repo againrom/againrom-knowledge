@@ -877,3 +877,7 @@ ROM1 order 2, normal centred arrival at the goal with mover +0x98 clear and an a
 These lines are about the second game and are not evidence for this page.
 
 - Second game: the table takes a thing anywhere unless full or its price is 0, the hero panel puts an own thing on, the keeper and buttons send it home (High). (R2-ENGINE-7714)
+
+## Second game controls and display
+
+- The three shop deal tables each hold five stacks. (R2-ENGINE-7714)

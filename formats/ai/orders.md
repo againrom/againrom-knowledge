@@ -1850,3 +1850,7 @@ Pack targeting requires both 0x01 and 0x10. A spell on a weapon alone does not a
 These lines are about the second game and are not evidence for this page.
 
 - Second game: the table takes a thing anywhere unless full or its price is 0, the hero panel puts an own thing on, the keeper and buttons send it home (High). (R2-ENGINE-7714)
+
+## Second game controls and display
+
+- The three shop deal tables each hold five stacks. (R2-ENGINE-7714)

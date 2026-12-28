@@ -727,3 +727,9 @@ Without a viewed object, main rows 47 and 48 describe an empty selection. Rows 4
 ## Fighter backdrop
 
 The large figure adds the male or female heroback only with human flag 1 set and mage flag 2 clear (R2-ENGINE-582).
+
+In mission mode F1 opens help. The focused text scrolls with Up, Down, Page Up and Page Down. Escape closes, as does Enter on OK. With chat closed Backspace clears the map log. F12 uses the ninth quick slot. No direct writer of the frame rate flag was found (R2-ENGINE-1181, R2-ENGINE-1178, R2-ENGINE-7901).
+
+Delete wraps the label between patch rows 50 and 51 at 216 pixels before overflow. Yes and No use main rows 75 and 76. The Save name field spans (40,68)..(448,92). The ten-row description is retracted. Its list ends at y 263 after seven rows (R2-ENGINE-2804).
+
+Named incoming chat requests entry 15, order message 0x40c entry 8 including a miss (R2-ENGINE-6053, R2-ENGINE-1191).

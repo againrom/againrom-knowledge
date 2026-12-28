@@ -239,7 +239,7 @@ The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its
 
 EN victory Esc preserves app+3e4 on ordinary page close. Play resuming is Medium under mask 1 and mode 2. (R2-ENGINE-1305)
 
-EN for W 488 (Medium), OK, Delete and Cancel x edges are 73/170, 195/292 and 317/414. Load y edges 308/332, Save 296/320. Thumb 24 square at x 424, top 112..240 or 148..228 (R2-ENGINE-5826). (R2-ENGINE-2804)
+EN for W 488 (Medium), OK, Delete and Cancel x edges are 73/170, 195/292 and 317/414. Load y edges 308/332, Save 287/311. Thumb 24 square at x 424, top 112..240 or 148..219 (R2-ENGINE-5826). The old Save y values are retracted (R2-ENGINE-2804).
 
 EN inventory drag distinguishes Shift for gold (R2-ENGINE-5557, R2-ENGINE-5586). A completed ground drop of a buckler remains Unknown. (R2-SESSION-228)
 
@@ -262,3 +262,5 @@ EN, High for continuation after the per-file pixel format warning and the seen b
 - Second game: a slider and a scroll bar have no click of their own; the Close button of the tip window clicks at the press like every button (EN) (R2-ENGINE-5963, R2-ENGINE-3933, High).
 
 - Second game: seen in play, a `first|name` of 34 bytes is written cut to 32 and the character list still opens; one of 39 bytes is written with wrong flags and ends the program at the next opening of the list; one of 43 bytes ends it at Enter (EN) (R2-ENGINE-6140, Medium).
+
+With the single line title the film list has nine rows from (40,68) to (328,241), scroll bar to (352,248), OK at (56,300)..(168,324) and Cancel at (224,300)..(336,324). Only the selected row has a shade 10 bar (R2-ENGINE-6408).

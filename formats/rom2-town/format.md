@@ -2180,3 +2180,13 @@ The fighter draws the sex-specific heroback before body and equipment. Mage and 
 ## Party selection through town
 
 Victory selects the hero. Inn and shop select the member displayed, adding when an order was armed. Medium for that choice surviving fresh entry with the same keys and no intervening selection change (R2-ENGINE-6442).
+
+In all three shops the deal table holds five stacks in one row. The centred town menu is 296 by 232. Its five buttons span local x 40..248, each 30 high from y 40 in Save, Load, Sound Options, Abort and Return order (R2-ENGINE-7714, R2-ENGINE-2797, R2-ENGINE-441).
+
+The main menu selects the select pointer after the wait pointer (R2-ENGINE-7902).
+
+Dialogue uses at most seven rows of pitch 17. Paragraphs start 10 pixels in, the Font1 advance of `@`. Continuing lines justify. OK uses button ink L2.01250 or L2.01252 on hover. Check frames are 2 and 3. The gold entry field spans (30,65)..(266,85) in a 296 by 168 box (R2-ENGINE-5072, R2-ENGINE-7903).
+
+Strip end presses scroll by one within bounds. A held move tests the current cell with negated screen y. For positive y neither outer margin lifts an item (R2-ENGINE-5670).
+
+Druid seat selection requests Helper. Hire requests Add on either dialogue outcome, Fire requests NoAdd, Talk requests Talk and Exit presses request Out (R2-ENGINE-3930).

@@ -3699,3 +3699,22 @@ Victory selects the hero. Inn and shop select the member displayed, adding when 
 - Script numbers 11001 through 11008 require Session +0x74 to be zero. The first matching name prefix wins in the first owner's list, then in the registry. (R2-ENGINE-5903)
 - A ground unit enters grid +0x9c (selector 4) when state +0x184 is at least 2 or bit 0x80 of +0x1b8 is set in any state. The health bar pass skips this grid even with Ctrl+H. (R2-ENGINE-6020)
 - The compact item reader clears bit 0x20 for counts 32 through 63. That count bit gives no sparkle. (R2-ENGINE-6086)
+
+## Second game controls and display
+
+- A step or turn can replace the cast picture at the next client update. (R2-ENGINE-929)
+- Backspace outside chat clears the mission log. (R2-ENGINE-1178)
+- F1 opens help only in mission mode. (R2-ENGINE-1181)
+- Delivered order message 0x40c requests sound 8 even on a miss. (R2-ENGINE-1191)
+- Save fits seven rows. The previous button positions are retracted. Buttons span y 287..311. (R2-ENGINE-2804)
+- Hire requests Add on either dialogue outcome. Fire requests NoAdd. (R2-ENGINE-3930)
+- The book frame description is retracted. Selection highlights all 36 by 36 pixels before clipping. (R2-ENGINE-4706)
+- Dialogue shows up to seven lines at pitch 17. (R2-ENGINE-5072)
+- At a shared light corner the last eligible structure in bucket and link order wins. (R2-ENGINE-5261)
+- Strip end presses scroll by one without taking an item. (R2-ENGINE-5670)
+- Named chat lines request sound 15. (R2-ENGINE-6053)
+- The film list fits nine rows and shades the chosen row. (R2-ENGINE-6408)
+- Bar calls visit structure, ground unit and flier in that order per cell. (R2-ENGINE-6460)
+- A second skill press delivered as a double click has no sound or tip step. (R2-ENGINE-7000)
+- The three shop deal tables each hold five stacks. (R2-ENGINE-7714)
+- F12 uses the ninth quick slot. Both direct FPS flag references are reads. (R2-ENGINE-7901)

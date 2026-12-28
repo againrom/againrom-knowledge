@@ -563,3 +563,13 @@ For an admitted visible creature, ordinary standing and walking frames in both g
 ## Ground overlays and selection
 
 A ground unit enters grid +0x9c (selector 4) when state +0x184 is at least 2 or bit 0x80 of +0x1b8 is set in any state. The health bar pass skips this grid even with Ctrl+H. Plain clicks and boxes skip structures. Shift can toggle a visible owned structure with summary mask 4 clear. Indestructible blocks its bar (R2-ENGINE-6020, R2-ENGINE-7879).
+
+Structure masks cover TileWidth by FullHeight. A dash retains the base sprite. At a common light corner the last eligible structure in bucket and link order writes its value. Bar calls proceed top to bottom and right to left, structure then ground unit then flier. The tile pass visits four extra rows below the view (R2-ENGINE-5261, R2-ENGINE-7904, R2-ENGINE-6460).
+
+An accepted step or turn replaces the cast picture at the next active update and cancels a pending client release. A shot already released continues (R2-ENGINE-929).
+
+The old release direction in R2-ENGINE-930 is retracted. In both clients the shot inherits caster +0x70. For a found unit the release computes +0x8d from the caster's position to the caster's retained coordinate pair. A cast record with a unit target leaves that pair unchanged. A point cast keeps the caster heading in both fields. The tick updates units before effects. Movement recomputes +0x8d from the shot to the unit only if the key still resolves, then copies +0x8d to +0x70 even on a miss or without a key (High).
+
+The first visible direction depends on paint timing (Medium). After one update a surviving directional shot faces the unit on a successful lookup, retains the release direction on a miss and shows the caster heading for a point cast. A zero initial lifetime removes the shot during that tick (R2-ENGINE-930, amended).
+
+The effect pass supplies row zero, with per-pixel levels for .16a. The frame description is retracted. Book selection changes the entire 36 by 36 interior (R2-ENGINE-447, R2-ENGINE-4706).

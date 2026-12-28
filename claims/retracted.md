@@ -1,5 +1,13 @@
 # Overturn history
 
+## EXP-2426. Save list height, spell mark and shot direction
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-930` (release +0x8d only) | Verbatim: "+0x8d = `L2.05567` toward it (unread)" | High / Medium | [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md) | The caster supplies the receiver and point at release. The effect aims at the unit on successful lookup during movement. | **REFUTED** - partially retracted |
+| `R2-ENGINE-2804` (Save list count, button and thumb y only) | Verbatim: "Save 296/320" and "148..228" | High / Medium / Unknown | [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md) | The constructor fits seven rows and stores bottom 263. Buttons span 287..311 and the thumb range ends at 219 under the same inset rule. | **REFUTED** - partially retracted |
+| `R2-ENGINE-4706` (frame only) | Verbatim: "A frame" | High / Medium | [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md) | The two pixel loops of L2.16560 change the entire clipped rectangle. | **REFUTED** - partially retracted |
+
 ## EXP-2421: the return of a dropped teamplay player
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

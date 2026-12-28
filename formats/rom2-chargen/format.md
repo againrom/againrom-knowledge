@@ -302,3 +302,7 @@ ROM2 EN preview displays signed words +0x104 and +0x108 copied from +0x94 and +0
 ## Second-game client questions: pointers, shade, shop and help (additions)
 
 - Second game: the generator flash shows frames 1 to 14 of 15, one a paint more than 63 ms apart; no generator page draws sparkle dots (High). (R2-ENGINE-6921)
+
+On the first page Escape requests `SFX\ChrGen\Ok.wav` if idle. On the detail page a skill double click gives one sound request and no second tip step in both editions (R2-ENGINE-283, R2-ENGINE-7000).
+
+Campaign Accept ignores the commit return, including timeout. The normal click precedes the request and the close branch still posts 0x42e (R2-ENGINE-283).
