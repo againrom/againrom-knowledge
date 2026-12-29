@@ -1506,7 +1506,7 @@ First-game structures that cast (type-9 entries with a building id):
 - The hire writes no Token `+0x08` of a Unit and the LOAD binder reads it as an id; that it holds allocator residue is Medium. The 24 saved units of row 26 agree with the hire constructor except in `+0x50`, read as the action clock (Medium); that they were hired is Medium (SAV-1953, SAV-1954, High / Medium).
   In three EN saves of mission 150 (original authorship Medium), 13 of the human Player's 15 siege units hold a nonzero number there, two of them 128, which a map unit holds too (SAV-1963, High / Medium).
 - Gold held in the hand stays there through Escape and the F-keys, and the saved purse holds it (MENU-485, High / Medium).
-  After LOAD the gold is still in the hand; a release over the pack makes the shown purse too large by that amount until the next purse message. (MENU-485)
+  LOAD empties the hand: the message with the pack of an own hero deletes the held gold. (MENU-485)
 
 ## Domain byte, wide movers, unit numbers and lost scrolls (first game)
 
@@ -1854,3 +1854,11 @@ These lines are about the second game and are not evidence for this page.
 ## Second game controls and display
 
 - The three shop deal tables each hold five stacks. (R2-ENGINE-7714)
+
+## Items used in the town (first game)
+
+- First game: a carried Potion used in the town shop works at once and is deleted, also without a gain. Health and mana potions fill to the maximum. Body, Reaction, Mind and Spirit add 1 to the live stat, up to 50 plus its modifier. (TOWN-1013, High)
+- First game: the gain of a stat from a Potion in the town goes into the town save and the next mission and stays. A timed effect waits in the town and starts to run in the mission with its whole time. Health and mana do not grow in the town by themselves; a recompute can raise their maxima above them. (TOWN-1014, High)
+- First game: the inn, the school and the square give no way to take a carried thing in hand: no pack is shown and a worn thing cannot be lifted there. The figure panel never shows a hired man; his picture in the inn takes no click. A thing a map left in the hand goes to the own hero's pack at the first room; with a command armed it stays, and a figure there takes it. LOAD and the next mission empty the hand. (TOWN-1015, High / Medium)
+- First game: a Book used in the town shop teaches its spell and is gone; a warrior or a known spell refuses it and it stays. A castable Scroll only arms a cast and stays. The next room or hero drops the cast; the pack then shows one Scroll less, the server keeps it. (SHOP-524, High / Medium)
+- First game: a mouse release while the town or one of its rooms is up gives no order on the mission map. The page takes the pointer, and the map handler works only when the page word is 1. (MENU-774, High)

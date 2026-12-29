@@ -41,7 +41,7 @@ current account.
 | MAGIC-REACH-181 | Ordinary client Fire Ball selects a point even over an actor, and the selected cursor arm has a separate aggregate visibility-field gate. | High / Medium | ● active | [EXP-0369](../experiments/EXP-0369-cast-reach/) (`evidence/measurements.json`, `verification.md`) |
 | MAGIC-CONSUME-142 | Shipped non-spell Potions have three effects on state, not one universal timer. | High / Medium | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
 | MAGIC-CONSUME-143 | Timed potion identity is zero, shared across characteristics, and repeat use preserves the old kind. | High | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
-| MAGIC-CONSUME-144 | Timed potion expiry and save/load preserve the existing attachment, not a fresh potion duration. | High / Medium | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
+| MAGIC-CONSUME-144 | Timed potion expiry and save/load preserve the existing attachment, not a fresh potion duration. | High / Medium | ✔ promoted (amended) | [EXP-0275](../experiments/EXP-0275-consumable-use/), [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
 | MAGIC-SPRAY-134 | On the ranked path, Prismatic Spray's capped argument is the final victim-list count and the primary consumes one place; an empty candidate list returns the primary without reading the cap. | High | ● active | [EXP-0243](../experiments/EXP-0243-prismatic-victims/) |
 | MAGIC-SPRAY-135 | Book and caster-item Prismatic Spray converge on the same selector; a fighter rider does not, and shipped script instants contain no Prismatic Spray. | High / Medium / Unknown | ● active (amended) | [EXP-0243](../experiments/EXP-0243-prismatic-victims/) |
 | MAGIC-SPRAY-136 | The selected victim order is the visible Prismatic Spray branch order. | High | ● active (amended) | [EXP-0243](../experiments/EXP-0243-prismatic-victims/) |
@@ -143,11 +143,13 @@ current account.
 
 **Timed potion expiry and save/load preserve the existing attachment, not a fresh potion duration.** Actor tick `R0037`, except terminal act `0x10`, iterates actor+20 and invokes Effect vt+38=`R0673` before its health branch. Duration/continuous are bits 1/2; charges bit 4 alone is not timed. Continuous reapplies when remaining counter is divisible by 8; counters >9600 skip decrement. Others decrement; on zero, non-continuous un-applies, all clear the id bit and set mode bit 128, which the actor loop removes. Unit Serialize `R0210` passes actor+20 to `R0951`, actor+d4 to the 0x40-byte block serializer `R1570`, and stores live attributes, health/mana and actor+144. Effect `L08329` saves/loads kind, mode, packed magnitude/remaining duration and Token id after the Token head; no attach/restart runs in those readers. Human `L08212 → R0954` delegates Unit. The static record thus carries remaining duration plus already-applied modifiers and live persistent attribute changes; only transient Effect+44 is omitted. The 27 existing first-Effect save witnesses include 18 kind 8/mode 1/id 0 records: 17 hold duration 960 and EN game0007 holds776. Nine others are kind 41/mode 0/id 0. These first-class-body measurements do not identify the attachment owner or prove a newly executed drink-save-reload sequence.
 
-**Confidence.** High for writer/reader and expiry; Medium for archived witnesses; runtime reload and town-to-mission transfer effects Unknown.
+**Confidence.** High for writer/reader and expiry; Medium for archived witnesses; runtime reload Unknown.
 
 **Original status.** ✔ promoted
 
 **Evidence.** [EXP-0275](../experiments/EXP-0275-consumable-use/)
+
+**Amended.** EXP-0829 closes the open transfer from the town to a mission: the same unit goes over with its list of effects, and a timed effect taken in the town starts to run there with its whole time (`TOWN-1014`, High).
 
 ### MAGIC-SPRAY-134
 

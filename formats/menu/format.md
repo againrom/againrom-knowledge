@@ -901,8 +901,8 @@ After LOAD the units use the retreat level of before the LOAD, while Game Option
 
 A SAVE between the client debit of a gold drop and its command holds the whole purse. (SAV-1951, MENU-095, High / Medium)
 
-Gold in the hand stays there through Escape and F1 to F3, and the saved purse holds it whole. (MENU-485, High / Medium)
-After LOAD the gold is still in the hand; a release over the pack makes the shown purse too large by that amount until the next purse message. (MENU-485)
+Gold in the hand stays there through Escape and F1 to F3, and the saved purse holds it whole. (MENU-485, High / Medium, partially retracted: its clause on LOAD)
+LOAD empties the hand: the message with the pack of an own hero deletes the held gold. (MENU-485)
 
 On the first generator page Tab and the arrows move only the focus and Backspace deletes a letter. No key changes the portrait or the difficulty. (MENU-488, High / Medium)
 
@@ -1100,3 +1100,7 @@ export tests it before sending 0xbe. (MENU-564)
 ## Additional branch conditions
 
 ROM1 keeps equal write times in Windows enumeration order. At L28082 CompareFileTime(new, kept) must return at least 1 to stop the scan. Both name arrays use the resulting index. (MENU-555)
+
+## Items used in the town (first game)
+
+- First game: a mouse release while the town or one of its rooms is up gives no order on the mission map. The page takes the pointer, and the map handler works only when the page word is 1. (MENU-774, High)

@@ -5700,7 +5700,7 @@ Windows and censuses `evidence/nav/r1-rom1/q13-*.txt`. The compare is `R0751`, t
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-484 | ROM1: a SAVE right after OK in Game Options writes the new values, not the commands' effect. A LOAD posts formation and retreat again from the view, autohealing from global `[L06258]`, before it reads the file's options. | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
-| MENU-485 | ROM1: gold held in the hand stays in the hand through Escape and F1 to F3, and the saved purse still holds it whole. No LOAD step was found that empties the hand (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| MENU-485 | ROM1: gold held in the hand stays in the hand through Escape and F1 to F3, and the saved purse still holds it whole. LOAD empties the hand: the message with the pack of an own hero deletes the held gold. | High / Medium | ✔ promoted (partially retracted) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
 | MENU-486 | ROM1 demo: the 0x425 arm (release New Game, `MENU-168`; demo menu not read) shows no character page. It makes fighter "Danath" (40, 36, 25, 17) and starts mission 41; its map adds one companion, NPC row 22 (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | MENU-487 | ROM1: the file of a new network character is `game%04d.chr`: the prefix `game` and the slot number in decimal, padded with zeros to four digits. A new character takes the lowest number from 0 that no listed file has. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | MENU-488 | ROM1 generator's first page: besides Enter, Escape and the name's letters its key slot acts on Backspace, Tab and the four arrows. Tab and the arrows only move the focus; no key changes the lit portrait or the difficulty. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
@@ -5732,18 +5732,20 @@ EXP-0810. After a restart the option is not kept on Windows of the NT line (`MEN
 Windows `evidence/nav/r19-rom1/q12-*.txt`; censuses `r18-rom1/q12-hold.txt`, `q12-3cc.txt`.
 
 - The hand is `[session+0x3cc]`. Stores in the image: the constructor's 0 (`L09859`), the three routines that take an item (`L01228`, `L09861`, `L09862`)
-  and the clear `R0340` (17 call sites). None of the 17 stands in the key handler `R0231`, in the panel opener `R0361` or on the SAVE and LOAD routes.
+  and the clear `R0340` (17 call sites). None of the 17 stands in the key handler `R0231`, in the panel opener `R0361` or on the SAVE route. One stands on the LOAD route (`L24197`, amended below).
 - Escape posts 0x416, F1 0x434, F2 0x41a and F3 0x418. The handler reads neither the hand nor the mouse button.
 - `R0361` shows the panel and changes the pointer picture. The hand stays, and the client purse stays reduced by the held amount.
 - The server's purse falls only when command 0x23 runs (`MENU-321`), and the release sends it. SAVE writes the server's purse, so the file holds the whole sum.
 - After the panel closes, a release over the pack adds the gold to the client purse again (`R0242`) and a release over the map drops it (`R0239`).
 - The map's release arm asks that campaign `+0x3dc` is exactly 1, so a release over an open panel reaches no drop.
 
-**Confidence.** High for the stores, the clears and the key arms. Medium for LOAD: the census sees direct calls and direct stores, and no run showed the hand after one.
+**Confidence.** High for the stores, the clears, the key arms and LOAD, whose drain of message 0x76 is read to the clear. No run showed the hand after a LOAD.
 
 **Extends.** `MENU-321`, `SAV-1951`, `MENU-307`.
 
-**Amended.** EXP-0810. After LOAD the hand still holds the amount: `[session+0x3cc]` is cleared by neither `R1301` nor `R0099`, and `L13346` clears it only when the flag of the current primary unit goes to 0. The purse message sets the client's purse to the file's whole sum (`L04963`). The pointer over the map shows gold (`[0x3d8]`, `L01543`). A release over the pack adds the held amount to the shown purse (`L09917`): the client shows the sum plus the held gold until the next purse message, the server's purse is unchanged. High for the stores, Medium in play.
+**Amended.** EXP-0810, withdrawn by EXP-0829 below except for the purse message. Its former text: After LOAD the hand still holds the amount: `[session+0x3cc]` is cleared by neither `R1301` nor `R0099`, and `L13346` clears it only when the flag of the current primary unit goes to 0. The purse message sets the client's purse to the file's whole sum (`L04963`). The pointer over the map shows gold (`[0x3d8]`, `L01543`). A release over the pack adds the held amount to the shown purse (`L09917`): the client shows the sum plus the held gold until the next purse message, the server's purse is unchanged. High for the stores, Medium in play.
+
+**Amended.** EXP-0829: LOAD empties the hand (High). The clear `R0340` has a call at `L24197`, in the arm of message 0x76 of `R0509`, and LOAD runs that routine (`L03785` for a mission, `L03782` for a town). The server sends each own hero with his pack, code 2 (`R0670`). Gold and a pack thing have code 2 (`L09871`), so the arm deletes the held object and builds the list and the gold element anew (`MENU-460`, `SHOP-236`). This replaces the EXP-0810 amendment on the hand, the pointer and the release after a LOAD, the former clause that none of the 17 calls stands on the LOAD route, and the former Medium for LOAD. That the purse message sets the client's purse to the file's whole sum (`L04963`) stands.
 
 ### MENU-486
 
@@ -8418,3 +8420,22 @@ Readings `evidence/runs/readings.md`, "A click with a thing in the hand". EN, th
 **Unknown.** A weapon or a potion over a man 3 cells away, and a book. Run: the same scene, one press each.
 
 **Amends.** `MENU-524`, `MENU-592`, `ITEM-366`. **Extends.** `PARTY-102`.
+
+## A release while a page of the town covers the map (EXP-0829)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-774 | ROM1: while the town or one of its rooms is up, a mouse release gives no order on the mission map. The root sends it to the shown page alone, and the map's own release handler works only when the page word is 1. | High | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
+
+### MENU-774
+
+RU and EN are one file. Windows of question 5 in `windows.tsv` of EXP-0829.
+
+- **Delivery.** The town page, the shop, the inn and the school take the capture of the root view when they are shown (`R0775`, `R0776`). The root router `R0390` then gives pointer messages to that page alone (`TOWN-715`)
+- **Second lock.** The map view stands under the town in the root's list. Without a capture it could be offered the release. Its handler `R0239` returns 0 unless `campaign+0x3dc` is exactly 1; the town clears that bit (`R1660`)
+- **So** a held thing is not dropped on the map, a selection does not change and an armed command or Scroll gives no order (`SHOP-524`)
+- **Other calls** of the order routine `R0211`: two, in the messages 0x40e and 0x40f of the map view (`R0333`). They stand behind the frame word `[L00210]`, not behind the page word. The figure in the shop can send 0x40f (`R0332`). But only the press on the map starts a frame, and it asks for the page word 1 (`L22931`); the opening of the shop ends a frame that is left (`R1315`). In the town the other senders of the two messages ask for bit 0 of the page word. So neither call gives an order there
+
+**Confidence.** High. All three calls of the order routine, the test in the handler, the start of a frame and the senders of the two messages as constants are read.
+
+**Extends.** `TOWN-715`, `ITEM-USE-112`.

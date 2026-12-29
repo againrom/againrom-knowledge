@@ -25,7 +25,7 @@ The vocabulary is the engine's own.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-USE-112 | Carried consumables enter the shared character-panel action from two physical inventory paths, not inventory right-click. | High / Unknown | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
+| ITEM-USE-112 | Carried consumables enter the shared character-panel action from two physical inventory paths, not inventory right-click. | High | ✔ promoted (amended) | [EXP-0275](../experiments/EXP-0275-consumable-use/), [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
 | ITEM-USE-113 | Potion use commits through `Item::Equip`; cast consumables reserve one carried object before release. | High / Unknown | ✔ promoted (amended) | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
 | ITEM-USE-114 | A cast item's reservation, cast-start and destruction are different boundaries; effect success is not the refund predicate. | High / Unknown | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
 | ITEM-VALUE-115 | Book's general value reader takes its first Effect, not its last; `Item+40` is not the shelf spell id. | High | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
@@ -52,7 +52,9 @@ The vocabulary is the engine's own.
 **Confidence.** High for the complete physical handlers, the constructor/vtable
 connection and the gates.
 
-**Unknown.** Release while a town/shop covers the mission map.
+**Amended.** EXP-0829 closes the open question on a release while the town or the
+shop covers the mission map: the map gets none, and an armed Scroll gives no order
+there (`MENU-774`, `SHOP-524`). The arm of the figure works in the town (`TOWN-1013`).
 
 ### ITEM-USE-113
 

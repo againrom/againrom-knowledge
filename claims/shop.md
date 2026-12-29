@@ -4099,3 +4099,54 @@ Pack grid of the shop, code 2, class table `L09923`. RU and EN are one file.
 **Confidence.** High for the index, the order and the marks. Medium for the picture on the screen: no run was made.
 
 **Extends.** `INV-016`, `SHOP-204`, `SHOP-264`.
+
+## Scroll and Book in the shop, and the draws of one filling (EXP-0829)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-524 | ROM1 town shop: a Book used there teaches its spell and is gone, or is refused and stays. A castable Scroll only arms a cast: nothing is sent. The next room or hero drops it and the pack shows one less (Medium in play); the server keeps it. | High / Medium | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
+| SHOP-525 | ROM1: all counts of plain arms come from the C library stream. A plain shelf takes 100 draws for the place, 100 for a first count that is lost, then one for each entry of shape 0, 1 or 2; shapes 3 and 4 take none. | High | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
+
+### SHOP-524
+
+RU and EN are one file. Windows of question 4 in `windows.tsv` of EXP-0829. The ways in are those of `TOWN-1013`.
+
+| Thing | Case | Result | Pack afterwards |
+|---|---|---|---|
+| Book | mage without the spell | command 0x22; the server adds the spell and deletes the book | one less |
+| Book | warrior, or the spell is known | refused by `R0240`, nothing is sent (`ITEM-353`) | unchanged |
+| Scroll with a cast effect (all Scrolls of the shop) | any class | armed: spell and place are kept (`L13143`), the map command becomes 5 (`R0097`) | unchanged |
+| Scroll without a cast effect | any class | command 0x22; the server deletes it (`ITEM-394`) | one less |
+
+- **The armed Scroll in the town.** No page of the town reads the map command, so there is no target to choose
+- **How it ends there.** The entry of the shop, the inn or the school and the arrows to another hero send message 0x405 to the map view. With a command armed `R0318` drops it and does not clear the selection. The drop `L00204` also takes one Scroll out of the client's pack list. No command goes to the server, which keeps the Scroll. The next record of the unit from the server, or SAVE and LOAD, brings it back (`ITEM-567`)
+- **An arrow in the shop** then selects the next hero while the last one stays selected. With two selected the figure takes nothing (`L04842`)
+- **No room entered after it.** The start of a mission sends no 0x405 and does not clear the command (`MENU-676`), so the Scroll is still armed on the new map
+
+**Confidence.** High for the routines and the stores. Medium for the picture in play: no game was run, and a record of the unit that comes in between was not searched for.
+
+**Extends.** `ITEM-USE-112`, `ITEM-353`, `ITEM-394`, `ITEM-567`, `MENU-676`.
+
+### SHOP-525
+
+RU and EN are one file. Windows of question 6 in `windows.tsv` of EXP-0829.
+
+One filling (`R1500`) in its order. n(X) is the number of entries of shape 0, 1 or 2 after equal pieces are joined. Every draw ends in `R0179`, by `R0861` (0 to n) or `R1715` (1 to n). Both take no draw when only one value is possible.
+
+| Step | Draws |
+|---|---|
+| Weapons | 100 places, 100 first counts (1 to 3), n(weapons) counts by shape |
+| Armour and shields | 100 places, 100 first counts, n(armour) counts by shape |
+| Magic things | for each try one place and the draws of the effects (`SHOP-MAGIC-007`); no draw for a count, the count is 1 |
+| Books and Scrolls, candidates | one draw of the power for each Scroll in the price range |
+| Books and Scrolls, shelf | 1 for the number N of 1 to 8, then N places; no draw for a count, the count is 1 |
+| Six Potions | 1 each, 1 to 50, plus 50 |
+
+- **Counts by shape** (`R2111`): shape 0 calls `R1715` with 8, shape 1 with 4, shape 2 with 2. Shapes 3 and 4 store 1 without a draw. The routine runs for the two plain shelves only, once for each, after the sort
+- **The first count** is written over by it, but its 100 draws move the stream
+- **Size.** A model with the installed table and the C library stream (`model.py`, five price limits, three start states) gives n = 39 to 56 for weapons and 54 to 69 for armour. So a plain shelf takes 239 to 269 draws in these 30 cases
+- **Not exact.** The order of candidates of equal price is that of the program's sort and was not modelled (`SHOP-357`)
+
+**Confidence.** High. The routines that draw are read, and their draw calls counted. The copy of a drawn piece (class slot `+0x40`), the makers of the candidates, the maker of the Potions and the join were not read line by line: a search through all direct calls below them finds no way to `R0179` (`draw-closure.tsv` of EXP-0829). A call through a pointer is counted there, not followed.
+
+**Extends.** `SHOP-468`, `SHOP-118`, `SHOP-RNG-008`, `SHOP-GEN-005`, `SHOP-148`.

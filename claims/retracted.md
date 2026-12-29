@@ -2115,3 +2115,9 @@ on evidence already committed.
 | `MENU-524` (the cell clause of its EXP-0810 amendment only) | Verbatim: "The scroll goes to the hired man's cell when an own human stands within 2 cells of it, else to the holder's cell." | Medium | [EXP-0824](../experiments/EXP-0824-rom1-runs-12/EXP-0824.md), MENU-592 | The cell of a unit under the pointer needs bit 0 of its `+0x18c`, which a hired man has not; the drop was at the holder's cell from 2 cells. | **NARROWED** |
 | `MENU-592` (the cell clause of its EXP-0810 amendment and the sack condition; the rest stands) | Verbatim: "when an own human stands within 2 cells of it" and "over an own hero within 2 cells" | Medium | [EXP-0824](../experiments/EXP-0824-rom1-runs-12/EXP-0824.md), MENU-772 | The cell needs bit 0 of the pointed unit and 2 cells of the primary; the sack asks for the pointed cell within 2 of a holder with bit 0 and showed over a hired man. | **NARROWED** |
 | `MAGIC-1147` (the Medium on the mage's own Heal only) | Verbatim: "Medium that no mage begins a Heal on such a man" | Medium | [EXP-0824](../experiments/EXP-0824-rom1-runs-12/EXP-0824.md), MAGIC-1154 | In one of two tries she began a Heal at a man written to -12. | **NARROWED** |
+
+## EXP-0829: gold in the hand at LOAD
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `MENU-485` (the hand at LOAD only; the keys, the panels, the stores and the saved purse stand) | Verbatim: "No LOAD step was found that empties the hand (Medium)." and "After LOAD the hand still holds the amount" | High / Medium | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md), TOWN-1015 | LOAD drains the message 0x76 with the pack of each own hero; its arm deletes a held thing of the same code and clears the hand (`L24197`). | **REFUTED** (partial) |

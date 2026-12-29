@@ -62,8 +62,8 @@ Accepted cast-start sets actor+136=0; completion destroys the category-14 Item
 after invoking apply, without an effect-success refund. Earlier cancellation can
 restore it only under the act/+136/first-effect/id-match checks; cancellation
 after accepted start and actor teardown can destroy it instead. Pathfinding and
-the complete stale-target failure behavior remains Unknown. Shop arming is established, but casting
-while the town/shop covers the target map remains Unknown.
+the complete stale-target failure behavior remains Unknown. A Scroll armed in the shop
+gives no order while the town or the shop covers the map (`MENU-774`, `SHOP-524`).
 
 `ITEM-VALUE-115`: the general Book value reader uses only its first Effect's
 spell id, or zero if empty. It does not select the last Effect. Scroll has a
@@ -154,3 +154,9 @@ followed by the item's use; a worn piece went to the first visible slot of a scr
 - First game: the amount of an item move travels as one byte. A whole stack of more than 255 moves only its count modulo 256; 256 pieces count as 0. A failed test gets no answer. An unknown target code, or a trade with no Shop, loses the item (Medium in play) (ITEM-438, High / Medium).
 
 First game, seen once (EN, a mage, one Fire Arrow staff; Medium): a double click in the pack put that staff on the hand, the staff worn before took its place in the pack, and no spell was aimed (ITEM-572, High / Medium).
+
+## Items used in the town (first game)
+
+- First game: a carried Potion used in the town shop works at once and is deleted, also without a gain. Health and mana potions fill to the maximum. Body, Reaction, Mind and Spirit add 1 to the live stat, up to 50 plus its modifier. (TOWN-1013, High)
+- First game: a Book used in the town shop teaches its spell and is gone; a warrior or a known spell refuses it and it stays. A castable Scroll only arms a cast and stays. The next room or hero drops the cast; the pack then shows one Scroll less, the server keeps it. (SHOP-524, High / Medium)
+- First game: a mouse release while the town or one of its rooms is up gives no order on the mission map. The page takes the pointer, and the map handler works only when the page word is 1. (MENU-774, High)

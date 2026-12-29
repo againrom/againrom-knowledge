@@ -5650,3 +5650,87 @@ Readings `evidence/runs/readings.md`, "The statue at rest". EN, the town of an o
 **Unknown.** Why Windows sends them at these moments; the original without the wrapper `ddraw.dll`.
 
 **Amends.** `TOWN-826`. **Extends.** `TOWN-399`, `TOWN-419`, `TOWN-750`.
+
+## Potions used in the town (EXP-0829)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-1013 | ROM1: a carried Potion works in the town shop as in a mission. The server applies it at once and deletes it, also when it gains nothing. Body, Reaction, Mind and Spirit add 1 for good, up to 50 plus the modifier. | High | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
+| TOWN-1014 | ROM1: what a Potion gave in the town goes into the town SAVE and the next mission. The gain of a stat stays; a timed effect starts to run there with its whole time. In the town health and mana do not grow by themselves. | High | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
+| TOWN-1015 | ROM1: inn, school and square let no thing be taken in hand. One a map left in hand goes to the pack at the first room; with a command armed it stays and a figure there takes it (Medium in play). A hired man's picture there takes none. | High / Medium | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
+
+### TOWN-1013
+
+RU and EN are one file. Windows of question 1 in `windows.tsv` of EXP-0829.
+
+- **What the client does.** A double click in the pack of the shop (`L09947`) and a release on the figure there (`R0332`, held thing of place 1 or 2) end in one routine, `R0240`. It asks for one selected unit, that he is the player's own, and the class test `R0882`; a Potion admits both classes. It tests no page of the town. It sends command 0x22: source, place, target 1 (the figure), slot, amount 1. The rest of a stack goes back into the pack
+- **Who runs it.** With the mission bit of `campaign+0x3dc` clear, the idle handler `R0560` runs the waiting commands and no step of the world (`SESS-PAUSE-020`). So the command is done in the town, at once
+- **Its guard.** `R0560` does this only with the run word `campaign+0x6b8` and the server `[L00285]` not 0 (`L09412..L28131`), and mode 3 of `campaign+0x6bc` goes another way. Both starts of a campaign, a new one (`R1382`) and a LOAD (`R1284`), store mode 2 and make the server; `R1304` then stores 1 in the run word. The word goes back to 0 only when that start fails, in the constructor and with a closed panel that leaves for mode 0 (`L22245`). The end of a mission keeps the server (`PARTY-PERSIST-028`). So both hold in the town of a campaign
+- **What the server tests.** The arm `L04618..L25209` tests that the unit is in the player's list and that the place holds a thing. It does not test the map, the mission or an action of the unit. The use itself (`R0935`) needs health above 0; else the Potion goes back into the pack
+- **What each does.** Fields of the server's unit. Amounts and times are the texts of the installed table in EN and RU, 13 rows, equal in both (`potions.tsv` of EXP-0829). The reader of the text multiplies a duration by 16 (`R1000`): 30, 60 and 120 give 480, 960 and 1920 steps
+
+| Potion | Field | Amount | Limit |
+|---|---|---|---|
+| Medium Healing, Big Healing | health `+0x94` | 30, 100 | maximum `+0x96` |
+| Medium Mana, Big Mana | mana `+0x9a` | 30, 100 | maximum `+0x9c` |
+| Body, Reaction, Mind, Spirit | `+0x84`, `+0x86`, `+0x88`, `+0x8a` | 1 | 100, then 50 plus the modifier byte `+0xd4` to `+0xd7` |
+| Health Regeneration, Fighter Bonus | `+0xde`, by a timed effect | 100 for 960, 250 for 1920 steps | none found |
+| Mana Regeneration, Mage Bonus | `+0xe2`, by a timed effect, for a mage only | 100 for 960, 250 for 1920 steps | none found |
+| Antipoison | `+0x100`, by a timed effect | 50 for 480 steps | none found |
+
+- **Used up.** Always, with health above 0: at full health, at the limit of a stat, and for a warrior with a potion for mages
+- **Timed effects.** The effect starts at once and its time stands still: nothing in the town runs the step of a unit that counts it down. A second timed Potion replaces the amount and the time of the first and keeps its kind (`MAGIC-CONSUME-143`)
+- **After the use** the arm computes the weight anew and sends the unit's state to the client
+
+**Confidence.** High. The chain is read from the click to the store, each test in it by its instruction, and the rows are read from both installed tables.
+
+**Extends.** `ITEM-USE-112`, `ITEM-USE-113`, `MAGIC-CONSUME-142`, `SESS-PAUSE-020`.
+
+### TOWN-1014
+
+RU and EN are one file. Windows of question 2 in `windows.tsv` of EXP-0829.
+
+- **SAVE.** The unit record (`R0210`, called for a Human by `R0954`) holds the list of effects `+0x20`, the block of modifiers from `+0xd4`, the live stats, health and mana and the marks `+0x144`. One writer makes both files: `R0804` calls `R0414`, and the archive calls the unit's own record routine (`SAV-CITYSTORE-516`)
+- **Seen in files.** A town SAVE of the original before mission 30 and the restart SAVE of that mission hold the same 13 words `+0x84` to `+0x9c` for both heroes (`town-saves.tsv` of EXP-0829). They hold no Potion taken in the town
+- **Next mission.** `R0099` starts it on the living server object. The player and his units are the same objects (`PARTY-PERSIST-028`). For a unit already in the list the join (`R0065`) and the placing on the map (`R1145`) store nothing into the stats, health, mana or effects. A unit that the join makes new gets its values there, and with the world word `+0x134` set six full protections and a recompute (`L22871..L09276`)
+- **The recompute there** (`R0280`, `UNIT-1005`) starts from the live stats `+0x84` to `+0x8a`. It cuts each to 50 plus its modifier, then makes new maxima and cuts health and mana to them. It leaves the list of effects, `+0xde` and `+0xe2` alone. So a stat below the limit keeps its gain for good
+- **On the way to the town.** The end of a mission (`R0826`) ends all effects of the units that stay and then fills their health and mana to the maximum. The Potions of a mission's end therefore bring no timed effect into the town
+- **Below the maximum in the town.** Possible: a Potion of Body or Spirit, a piece put on or off and any other recompute can raise the maximum, and health and mana stay where they were. No step runs, so nothing refills them; a Potion of Healing or of Mana does. At the start of the next mission they stay as they are
+
+**Confidence.** High for the routines as read. No game was run. The two files show the record, not a gain.
+
+**Extends.** `MAGIC-CONSUME-144`, `PARTY-PERSIST-028`, `UNIT-1005`, `SAV-CITYSTORE-516`.
+
+### TOWN-1015
+
+RU and EN are one file. Windows of question 3 in `windows.tsv` of EXP-0829.
+
+- **One figure.** Inn, school and shop use the same figure panel, `campaign+0xe0` (`TOWN-087`). Its use routines `R0332` and `R0240` name no page. What is missing in the inn and the school is a thing in the hand
+- **No pack.** Only the shop has a grid of the pack. The square has neither pack nor figure
+- **No lifting.** The routine that takes a worn thing off the figure (`R0339`) needs the shop's bit 2 in `campaign+0x3dc` or the value 1 of a mission. The inn has bit 4, the school 0x20: refused
+- **From the shop** no thing comes along: leaving it returns the held thing to its place (`R1700`, `R1781`)
+- **From a mission** the usual way brings none either. The clean-up at the end of the map (`R0809`) clears the selection flag of each hero that stays (`L24340..L07295`), with no look at an armed command. The clear puts the held thing into the pack when that hero is the first selected unit (`L24123`). When a hired man is the first, nothing is returned: `PARTY-103` has the digit keys. With two or more selected and a staying hero first, the strip has no list (`L28132`) and this clear ends the program at `L28030` (Medium in play)
+- **What is then in the hand.** The client's own object `campaign+0x3cc`, which stands in no list, and two numbers: place `+0x3d0` and code `+0x3d4` (1 worn, 2 pack). None points at a deleted unit. The server was told nothing and still has the thing with its holder
+- **Who is selected.** The clean-up selects the player's own hero (`L24342`), then `R0082` (called at `L28133`) makes him the first unit again (`L01339`) and binds the pack strip to his pack. Outside a mission and the shop it does so for any unit selected alone (`L11198`), so the strip is bound in the inn and the school too
+- **The entry of a room** clears the selection only with no command armed. It does so with the strip still bound. The thing goes into the pack of the own hero and command 0x22 is sent for him (`L28134..L24124`, `R0242`), at the first entry too, whoever was first at the end of the map. The test is on the unit that is cleared, not on the holder
+- **With a command armed** (`MENU-676`: the end of a map does not drop it) `R0318` drops the command and clears nothing. The hero stays selected and the thing stays in the hand. A release over the figure of the inn, the school or the shop then runs `R0240`. One Potion is sent for use and leaves the hand. A worn kind goes on; the piece it replaces goes to the pack. A refused thing goes back to the pack. The server runs the order as in `TOWN-1013`
+- **If it is not released there:** leaving the inn or the school does nothing to it; leaving the shop returns it by its code (`R1781`); the next entry or the arrow to another hero returns it. SAVE writes the server's units, so the thing is in the file with its holder
+- **The start of the next mission and LOAD of a town SAVE** empty the hand. The server sends each own hero whole (`R0131`; `R0655`), with his worn things (`R0669`) and his pack (`R0670`) as message 0x76 of code 1 and 2. Its arm deletes a held thing whose code is the same (`L24196..L24197`, `MENU-460`) and builds the list from the server's. A town LOAD waits for all of them (`L03782`) before the town opens. Any other message of that kind in the town does the same
+- **The holder was another own hero.** Command 0x22 names the selected unit, not the holder. The server then takes what the own hero has at that place: it moves, wears or uses a different thing, or does nothing when the place is empty (`R0095`). The held thing stays with its holder
+
+| Can the thing in the hand | Answer | By |
+|---|---|---|
+| be lost | no; the client can miss it until the next 0x76 | the server moves it only by 0x22 |
+| be doubled | on the screen only, until the next 0x76 | `R1783` with a place empty on the server |
+| be a different thing | yes, when the holder was another own hero | `R0238` sends the unit `view+0x138` |
+| end the program | not in the town; at the end of the map, see above | `L28030` |
+
+- **Senders.** Command 0x22 is made at seven calls of `R0238`: map release, pack grid, figure (2), shop table (3, one of them in a routine without a caller, `ITEM-247`). None is code of the inn, the school or the square
+- **Hired man, the figure panel.** Shop, school and inn choose the unit of the figure from one list. `R1373` puts units with bit 0 of `+0x18c` into it, and `L08099` picks the first with bit 0x20. A hired man has bit 4 and goes to a second list. So the figure panel never shows him, and his pack is empty (`PARTY-072`)
+- **Hired man, the picture in the inn.** The window at the left edge (`R1804`, `R0892`) paints the unit of the selected cell, hired or for talk (`TAVERN-065`). It is a picture and not the figure panel. Its slots for press, release, double click and the right button (table `L11816`, `+0x54` to `+0x68`; `R1805`, `R1812` and equal stubs) return 0 and store nothing. It takes no thing
+
+**Confidence.** High for the pages, the lists, the lifting, the picture, the seven calls and each routine named: read to its store, its send or its refusal. Medium for the way as a whole in play: the hired man first, the armed command and the end of the map were joined from the routines, and no game ran.
+
+**The run that would show it.** EN, lift a Potion of the hero in a mission, Shift and the digit of a hired man who comes first, his digit, a key that arms a command, end the mission. In the inn release over the figure and read command 0x22.
+
+**Extends.** `TOWN-087`, `TOWN-350`, `ITEM-247`, `PARTY-072`, `PARTY-103`, `TAVERN-065`, `MENU-460`, `MENU-676`. **Amends.** `MENU-485`.

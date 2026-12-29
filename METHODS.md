@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9186. Observation: 99. Static analysis: 8208. Mixed: 879.
+Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
 
 ## Ledger ai
 
@@ -1584,7 +1584,7 @@ Claims labelled: 9186. Observation: 99. Static analysis: 8208. Mixed: 879.
 
 | ID | Method | Status |
 |---|---|---|
-| ITEM-USE-112 | static analysis | ✔ promoted |
+| ITEM-USE-112 | static analysis | ✔ promoted (amended) |
 | ITEM-USE-113 | static analysis | ✔ promoted (amended) |
 | ITEM-USE-114 | static analysis | ✔ promoted |
 | ITEM-VALUE-115 | static analysis | ✔ promoted |
@@ -1793,7 +1793,7 @@ Claims labelled: 9186. Observation: 99. Static analysis: 8208. Mixed: 879.
 | MAGIC-REACH-181 | static analysis | ● active |
 | MAGIC-CONSUME-142 | static analysis | ✔ promoted |
 | MAGIC-CONSUME-143 | static analysis | ✔ promoted |
-| MAGIC-CONSUME-144 | static analysis | ✔ promoted |
+| MAGIC-CONSUME-144 | static analysis | ✔ promoted (amended) |
 | MAGIC-SPRAY-134 | static analysis | ● active |
 | MAGIC-SPRAY-135 | static analysis | ● active (amended) |
 | MAGIC-SPRAY-136 | static analysis | ● active (amended) |
@@ -2410,7 +2410,7 @@ Claims labelled: 9186. Observation: 99. Static analysis: 8208. Mixed: 879.
 | MENU-506 | static analysis | ✔ promoted (amended) |
 | MENU-507 | static analysis | ✔ promoted |
 | MENU-484 | static analysis | ✔ promoted (amended) |
-| MENU-485 | static analysis | ✔ promoted (amended) |
+| MENU-485 | static analysis | ✔ promoted (partially retracted) |
 | MENU-486 | static analysis | ✔ promoted |
 | MENU-487 | static analysis | ✔ promoted |
 | MENU-488 | static analysis | ✔ promoted |
@@ -2514,6 +2514,7 @@ Claims labelled: 9186. Observation: 99. Static analysis: 8208. Mixed: 879.
 | MENU-749 | static analysis | ✔ promoted |
 | MENU-770 | static analysis | ● active (branch candidate) |
 | MENU-772 | static analysis | ● active (branch candidate) |
+| MENU-774 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger mission
 
@@ -7898,6 +7899,8 @@ Claims labelled: 9186. Observation: 99. Static analysis: 8208. Mixed: 879.
 | SHOP-468 | static analysis | ● active (branch candidate) |
 | SHOP-517 | static analysis | ✔ promoted |
 | SHOP-522 | static analysis | ● active (branch candidate) |
+| SHOP-524 | static analysis | ✔ promoted (branch candidate) |
+| SHOP-525 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger spr16a
 
@@ -8850,6 +8853,9 @@ Claims labelled: 9186. Observation: 99. Static analysis: 8208. Mixed: 879.
 | TOWN-907 | static analysis | ● active (branch candidate) |
 | TOWN-932 | static analysis | ● active (branch candidate) |
 | TOWN-1009 | static analysis | ● active |
+| TOWN-1013 | static analysis | ✔ promoted (branch candidate) |
+| TOWN-1014 | static analysis | ✔ promoted (branch candidate) |
+| TOWN-1015 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger trigger
 

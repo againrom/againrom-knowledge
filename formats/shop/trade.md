@@ -694,3 +694,7 @@ For release over the Escape menu, see the [related rule](../menu/format.md#rom1-
 ## Release in the pack strip off its cells
 
 - A thing let go in the pack strip off its cells or on the gold joins an equal stack, else goes to the end, before gold if gold is last. The same for things of the pack and of the figure; a shop good returns to the table. — SHOP-522, High / Medium
+
+## Items used in the town (first game)
+
+- First game: a Book used in the town shop teaches its spell and is gone; a warrior or a known spell refuses it and it stays. A castable Scroll only arms a cast and stays. The next room or hero drops the cast; the pack then shows one Scroll less, the server keeps it. (SHOP-524, High / Medium)

@@ -464,3 +464,7 @@ Each stock run fills 1024 doubles with exp(-x*x) for x from -1.6 to 1.6. Their o
 - First game: a shelf's draw can take one kind many times. Drawn pieces that stack share one entry; pieces with effects, potions apart, stay separate. Plain arms get a new count by shape, at most 8 (SHOP-468, High).
 
 A separate wrapper tests the stock pointer at +0x6c before calling the four-shelf clear (SHOP-LIFE-013).
+
+## Draws of one filling (first game)
+
+- First game: a plain shelf takes 100 draws for the place, 100 for a first count that is lost and one for each entry of shape 0, 1 or 2 after joining, all from the C library stream. Shapes 3 and 4, magic things, Books and Scrolls take no draw for a count. (SHOP-525, High)
