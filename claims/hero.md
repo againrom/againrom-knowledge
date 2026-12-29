@@ -2182,7 +2182,7 @@ Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930e
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-216 | The kill award reads the victim's `+0x1c`; a human's `vt+0x54` stores it, the skill-experience sink does not, so a kill reads the last `vt+0x54` call or a price Effect, unless one of 34 other stores reaches a human. | Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| HERO-216 | The kill award reads the victim's `+0x1c`; a human's `vt+0x54` stores it, the skill-experience sink does not, so a kill reads the last `vt+0x54` call or a price Effect; no other `+0x1c` store found reaches a living human. | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/), [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
 
 ### HERO-216
 
@@ -2201,6 +2201,8 @@ So a human gaining skill experience keeps its `+0x1c`; a kill reads the value of
 **Unknown.** Settle with the original: a hero of known valuation gains skill experience, then another hero kills it; compare the killer's gain with half the valuation before and after the gain. Statically: windows of the 7 unread slot `0x54` callers and of the 18 unread functions with `+0x1c` stores.
 
 **Amended.** `HERO-268`: the Human and Humanoid equip and remove slots `+0x38`, `+0x3c`, `+0x40` (`R0933`, `R0975`, `R0934`) are read to their returns; these three bodies call no slot `0x54` and store nothing at `+0x1c`; the item's own `vt+0x38` bodies other than the weapon's are not read.
+
+**Amended.** `HERO-453` reads the bases of the other `+0x1c` stores, the callers of slot `0x54` and the item bodies. Only `L04739` and `L18680` act on a living human; a LOAD puts back the saved word. High for these reads, Medium for stores by an index or a block copy. The Unknown is closed by reading; the run stands as a check.
 
 ## Join walk retry and the singleton word +0x11c
 
@@ -2643,7 +2645,7 @@ of a running mission. Whether RU `Horror.alm` loads players by another route is 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-268 | Human equip and remove slots (`R0933`, `R0975`, `R0934`) call no actor slot `0x54`; using up an item does and rewrites kill value `+0x1c` (High). An equip leaves `+0x1c` alone unless the item has a price Effect (Medium). | High / Medium | ● active (amended) | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
+| HERO-268 | Human equip and remove slots (`R0933`, `R0975`, `R0934`) call no actor slot `0x54`; using up an item does and rewrites kill value `+0x1c`. An equip or a removal leaves `+0x1c` alone unless the item has a price Effect. | High / Medium | ● active (amended) | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/), [EXP-0808](../experiments/EXP-0808-gaps-town/), [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
 
 ### HERO-268
 
@@ -2685,6 +2687,9 @@ Listings `evidence/n5/listings/w-R0933.txt` (25 instructions to `ret 4`), `w-R09
 `Item::Equip`) and `ITEM-CORPSE-034` (the strip call at death) are older reads of the same slots.
 
 **Amended.** EXP-0808 Q2. What the player sees: a potion drunk before he falls brings his price up to date for the killer; changing weapons does not. Use at `R0935` calls actor `+0x54` after the effect loop on positive health. Of the seven callers of slot `0x54` that `HERO-216` left, `R0883`, `R1038`, `R1035` and `R1627` call it on an item or an Effect, `R0932` is the Unit wrapper that the Human table replaces, and `R0184` and `R0656` build an actor. The price arm adds its operand at `L18680`.
+
+**Amended.** `HERO-453`: the Armor, Shield and Weapon bodies of both slots are read whole. None stores at `+0x1c` or calls slot `0x54`; only the walk over the item's Effects can. The clause on an equip is High. No installed item has a price Effect.
+
 ## Serializer call sites and a map-placed hero's first equipment message (EXP-0706)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3097,3 +3102,47 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** Allocation and copy lengths distinguish the strides. The independent walker takes a stride parameter and calls a register.
 
 **Unknown.** Record contents and the callback chosen at each call site.
+
+## What a worn thing does to the value of a human (EXP-0830)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-453 | First game: what a human wears does not change what killing him pays. Only a price effect could, and no installed thing has one (no other store found: Medium). The value is 1% of his skill experience when made or last using an item. | High / Medium | ✔ promoted (branch candidate) | [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
+
+### HERO-453
+
+Windows of question 3 in `windows.tsv`, stores, reads and calls in `census.tsv`, the routine and the object of each in `value-operands.tsv`, the installed data in `price-effects.tsv`.
+
+- **The bodies of the item classes.** All are read whole.
+
+| Class | Slot `+0x38` | Slot `+0x3c` | What it does to the wearer's `+0x1c` |
+|---|---|---|---|
+| general item | `R0935`, use | `R0924`, a diagnostic | a use calls the wearer's slot `+0x54`, which stores the value anew |
+| Armor | `R0848` | `R0851` | nothing of its own |
+| Shield | `R0849` | `R0852` | nothing of its own |
+| Weapon | `R0850` | `R0853` | nothing of its own |
+
+- **The one way in.** Each putting on ends or begins with a walk over the item's effects: `R0855` adds each (slot `+0x40`), `R0854` takes each back (slot `+0x44`). Both reach `R0843` with 1 or -1. Its arm for the kind `price` adds the operand times that number to `+0x1c` (`L28139..L18680`). No other arm stores there.
+- **What such an effect would do.** Worn, it changes the base of a kill's award by half its operand. A use of any item while it is worn stores the value from the skills and so drops the addition; taking the thing off then still subtracts, and the value ends below the skills' value. A human built from a row is safe: `R0656` puts his things on first and stores the value last (`L13975`).
+- **No installed thing has it.** In EN and in RU `world.res` holds 266 effects in its equipment texts, none of the kind `price`, and `price=` stands in no `.res`, `.alm` or `.ini` file of either root. None of the 128 EN and 120 RU item recipes of the maps has kind 1. The maker of enchanted goods cannot draw it: all 24 weights of its row are 0 (`R1035`).
+- **Other stores.** The census has 47 stores at a register plus `+0x1c` in `L23800..L25980`. On a living human act two: `L04739` (slot `+0x54`) and `L18680`. The constructor stores 0 (`L21827`), a LOAD puts back the saved word (`L28140`). The rest act on a monster from its row (`L18413`), items, effects, packs, sacks, Players, tables and timing records. The copy `L21831` serves effects and items.
+- **The getter** of `+0x1c` in the Unit table, `R0979`, has no call and no jump. Its one reference is slot `+0x54` of that table (`L28141`); in the tables of Humanoid and Human `R0978` stands there, so it never reads a human.
+- **The price of hiring** is another number (`MERC-PRICE-004`). The server reads PriceA and PriceB from the record of the mercenary's type in `npc.reg` (`+0x18`, `+0x1c` of the record, getters `R1800` and `R1801`), the number hired and the chapter. Neither his `+0x1c` nor what he wears enters.
+- **Slot `+0x54`** has ten calls. On a human act `L13975`, his making, and `L18679`, the use of an item. The three calls in the wrappers of the Unit table do not run for him.
+
+| Reader of a human's `+0x1c` | What it gives | Does a worn thing enter |
+|---|---|---|
+| `R1054`, `R0870` | experience of a kill and of a blow | only by a price effect |
+| `R0400` | the xp of the Humans line of Alt+U, a report for testers (`AI-1452`) | the same |
+| `L26147`, `L25310` | "Rating" in the statistics file that nothing writes (`MISSION-351`) | the same |
+| `L08524` | the SAVE | the same |
+| `L13578`, slot `+0x58` of Human | at the making of a group from an `.ini` section (`L28142`, `L28143`): the price limits of a random thing for his pack | no, the value was just stored from the skills |
+| `L08088` | gold for a kill: a human victim is refused (`HERO-349`) | - |
+
+- **No sum over the worn things.** The census has 21 operands on the worn slots `+0x198` on. They lie in the item bodies, the constructor and the end of a human, his SAVE (`R0954`), the sender of his things (`R0669`), two collectors (`R0981`, `R0983`), one arm of the client's messages and three routines of network objects. None adds up prices; the sum `R0937` walks a pack.
+
+**Confidence.** High for the item bodies, the effect arm, the installed data and the readers named. Medium for "no other store or reader". Each of the 47 stores and 162 reads of the census is placed by its routine and object; those outside the bodies read here rest on the instruction and the registry's line. Three reads are not classified (`L28144`, `L28145`, `L28146`); two of them use the field as an address, not as a number. An operand with an index, a block copy, a call through a register, and the client's code outside `L23800..L25980` were not searched. The effect of a price effect on play is read, not run.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `HERO-216`, `HERO-268`, `MISSION-351`. **Extends.** `ITEM-EFFARM-146`, `ITEM-EFFSHIP-149`, `SHOP-163`, `HERO-209`, `AI-1452`.

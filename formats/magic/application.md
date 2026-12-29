@@ -908,6 +908,8 @@ First game: a cloud or point spell loaded from a save pays its caster nothing fo
 
 First game: a spell in force outlives its caster. Poison then credits nobody, an area spell of direct damage still pays the dead caster per hit, and no kill award goes to a dead caster. (MAGIC-1100, High / Medium)
 
+First game network: a direct-damage area spell goes on after its mage's player was removed. Its first hit that leaves a monster hostile to the players alive reads the missing owner, which should end the host's program (Medium: no run). Poison credits nobody (AI-1897, High / Medium, amending MAGIC-1100).
+
 ## Items used in the town (first game)
 
 - First game: the gain of a stat from a Potion in the town goes into the town save and the next mission and stays. A timed effect waits in the town and starts to run in the mission with its whole time. Health and mana do not grow in the town by themselves; a recompute can raise their maxima above them. (TOWN-1014, High)

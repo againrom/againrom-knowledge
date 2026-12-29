@@ -88,7 +88,7 @@ the signed word `+0x88`, 30.0 and 0.25 are binary64 constants, the product trunc
 and the amount before the cap is the same for the first and the hundredth kill; the cap reads
 the current level (`HERO-209`). The valuation word `+0x1c` the award reads on a human is
 stored by the humanoid `vt+0x54` and not by skill experience as read, so a kill after a skill gain reads the
-last `vt+0x54` call or an applied price Effect, unless another `+0x1c` store reaches a human (`HERO-216`, Medium). The
+last `vt+0x54` call or an applied price Effect, and no other `+0x1c` store found reaches a living human (`HERO-216`, `HERO-453`, High / Medium). The
 clear-bit arm accepts that zero and substitutes the current weapon skill at `+0xb6`; a fighter's
 weapon-borne spell damage therefore trains its weapon, not a school, only after the typeID gate
 above. A low-type map Human receives no item hit, damage or kill award. Item context suppresses the
@@ -191,9 +191,9 @@ The maximum-health and maximum-mana formulas of the human derive read the saved 
 Per killing path for a hero mage: a Lightning kill credited after the PointEffect tail pays Sphere 3 (Air) alone, the slot dword `+0x1cc+4*3` and the total `+0x130` each rising by the scaled and capped kill amount (MAGIC-637); an area kill pays the Sphere of the row whose id the area's inner effect holds at `+0xc`, stored by `L05470` after the occupant's damage, and the 28 Spells rows of the EN and RU tables name no Blizzard, and the raw bytes of 139 EN and 42 RU installed files hold no ASCII `blizzard` and no cp1251 буран, вьюга, метель or пурга (MAGIC-638); a strike kill (a mage whose weapon has no castSpell; a castSpell weapon casts instead) pays the attacker's live kind byte `+0xbb` as a Spells id, so with no worn element the mage arm of the sink refuses slot 0 and no skill changes, and with a worn kind 1..5 it pays Fire (MAGIC-639). High as code; Medium in play.
 
 The Human and Humanoid equip and remove slots `+0x38`, `+0x3c`, `+0x40` call no actor slot `0x54` (HERO-268, High).
-That a Human's kill value `+0x1c` keeps its value from the last slot-`0x54` call across a skill gain with an equip or a
-removal is Medium (item bodies other than the weapon's unread). An item use (`L18679`) recomputes it; the template
-build and a price Effect also write it (HERO-216). The seven other callers of slot `0x54` build an actor or call it on an item or an Effect. — HERO-268, HERO-216
+A Human's kill value `+0x1c` keeps its value from the last slot-`0x54` call across a skill gain, an equip and a removal:
+no item body stores it, and no installed item has a price Effect (HERO-453, High). An item use (`L18679`) recomputes it; the template
+build and a price Effect also write it (HERO-216). The seven other callers of slot `0x54` build an actor or call it on an item or an Effect. — HERO-268, HERO-216, HERO-453
 
 ## Awards that are not paid
 
@@ -209,5 +209,5 @@ build and a price Effect also write it (HERO-216). The seven other callers of sl
 ## ROM1 program paths
 
 A potion brings a hero's kill value +0x1c up to date for the one who kills him; changing weapons
-does not (Medium). Use at R0935 calls actor +0x54 after the effect loop on positive health.
+does not (High, HERO-453). Use at R0935 calls actor +0x54 after the effect loop on positive health.
 Weapon equip and the worn-effect walker have no direct +0x54 call. (HERO-268)

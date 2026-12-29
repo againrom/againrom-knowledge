@@ -2121,3 +2121,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `MENU-485` (the hand at LOAD only; the keys, the panels, the stores and the saved purse stand) | Verbatim: "No LOAD step was found that empties the hand (Medium)." and "After LOAD the hand still holds the amount" | High / Medium | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md), TOWN-1015 | LOAD drains the message 0x76 with the pack of each own hero; its arm deletes a held thing of the same code and clears the hand (`L24197`). | **REFUTED** (partial) |
+
+## EXP-0830: the value of a person
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `MISSION-351` (the person's value only; the source of "Rating", the comparers and the order stand) | Verbatim: "A person's is never set, so "Best Rating" should have no row (inferred; stores by a computed address: Medium)." and "no instruction adds to this field of a unit" | High / Medium | [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md), HERO-453 | The maker of a human calls slot `+0x54` (`L13975`), which stores 1% of his skill experience at `+0x1c` (`L04739`); a price effect adds to it (`L18680`). | **REFUTED** — partially retracted |

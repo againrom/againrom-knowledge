@@ -4672,7 +4672,7 @@ access at offset 0 has no displacement to search for, so only the users of the o
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-764 | ROM1 placed Human: stock record and gear, a derive, then the map's nonzero defence, absorption and skills replace them. The bag is last: a worn weapon derives and drops them; armour adds its block less the replaced one's, or derives too. | High | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
-| UNIT-765 | ROM1: a leaving player takes every unit of his list off the map; only his hero is written to a file. A fallen unit leaves the list at the pass after its teardown; a raised Ghost joins its caster's list, and the raise gives it no timer. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| UNIT-765 | ROM1: a leaving player takes every unit of his list off the map; only his hero is written to a file. A fallen unit leaves the list at the pass after its teardown; a raised Ghost joins its caster's list, and the raise gives it no timer. | High / Medium | ✔ promoted (amended) | [EXP-0773](../experiments/EXP-0773-left-rows-1/), [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
 
 ### UNIT-764
 
@@ -4733,6 +4733,8 @@ followed by the register that holds the list.
 **Unknown.** Whether the memory of the units taken off is ever freed; no free was met in the pass. Whether the tick of a Ghost ends it: that tick was not read.
 
 **Extends.** `SESS-248`, `MAGIC-219`, `MAGIC-249`, `AI-719`, `PARTY-CARRY-005`.
+
+**Amended.** `AI-1896` closes the first Unknown. The pass and the Player's end free only list nodes (`R2282`, `R0251`); the objects of the units taken off are not freed there. An order or a missile that holds one therefore keeps a valid pointer.
 
 ## The rows that differ between the editions, and a class without a row (EXP-0774)
 

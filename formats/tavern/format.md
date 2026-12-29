@@ -25,6 +25,8 @@ Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare wor
 0x40, a band that contains both kind sets, and whether the object tested there can be a Building was not read
 (Medium). No purse call or traced purse write belongs to a map's inn (`TAVERN-049`, Medium).
 
+First game: an errand of the tavern does not end when a network player leaves. The program's own campaign record keeps errands and the departure writes none. The leaver's units go; the map's own units, script and marks stay. No way for a network player to take an errand was found, at the town's inn or at a map's (SESS-572, High / Medium).
+
 The multiplayer tavern path remains Unknown. The flat price 450 needs the value 2
 in the flag of the CD check, and no store of 2 was found: the nine direct stores write 1
 or 0 (`TAVERN-089`, Medium for "never"). Room drawing is specified by [TOWN](../town/format.md).

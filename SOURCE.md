@@ -2,13 +2,13 @@
 
 ## Snapshot
 
-Snapshot k713, exported from the private research repository at commit
-`95b8b2e20666665cbad7936c7db3d43f4710406a`.
+Snapshot k714, exported from the private research repository at commit
+`198a0bdd0d0a7e5b87320f9482d189690aa925aa`.
 
 | Field | Count |
 |---|---:|
-| Claim ids | 9192 |
-| Retracted ids | 662 |
+| Claim ids | 9196 |
+| Retracted ids | 663 |
 | Format pages | 139 |
 
 Each count is recomputed from this snapshot's own exported ledgers, not carried

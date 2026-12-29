@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
+Claims labelled: 9196. Observation: 99. Static analysis: 8218. Mixed: 879.
 
 ## Ledger ai
 
@@ -770,6 +770,8 @@ Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
 | AI-1838 | static analysis | ✔ promoted |
 | AI-1843 | mixed | ● active (amended) |
 | AI-1853 | mixed | ● active |
+| AI-1896 | static analysis | ✔ promoted (branch candidate) |
+| AI-1897 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger alm
 
@@ -1566,6 +1568,7 @@ Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
 | HERO-396 | static analysis | ● active |
 | HERO-397 | static analysis | ● active |
 | HERO-398 | static analysis | ● active |
+| HERO-453 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger inv
 
@@ -2168,7 +2171,7 @@ Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
 | MAGIC-1077 | static analysis | ● active (branch candidate) |
 | MAGIC-1078 | static analysis | ● active (branch candidate) |
 | MAGIC-1099 | static analysis | ✔ promoted |
-| MAGIC-1100 | static analysis | ✔ promoted |
+| MAGIC-1100 | static analysis | ✔ promoted (amended) |
 | MAGIC-1109 | static analysis | ✔ promoted |
 | MAGIC-1138 | mixed | ● active |
 | MAGIC-1139 | static analysis | ● active |
@@ -2632,7 +2635,7 @@ Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
 | MISSION-321 | static analysis | ● active (branch candidate) |
 | MISSION-336 | static analysis | ● active (branch candidate) |
 | MISSION-341 | static analysis | ● active (branch candidate) |
-| MISSION-351 | static analysis | ● active (branch candidate) |
+| MISSION-351 | static analysis | ● active (amended, partially retracted, branch candidate) |
 | MISSION-356 | static analysis | ● active |
 | MISSION-389 | static analysis | ✔ promoted |
 | MISSION-401 | static analysis | ✔ promoted (amended) |
@@ -7696,6 +7699,7 @@ Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
 | SESSION-504 | static analysis | ● active |
 | SESS-551 | static analysis | ● active (branch candidate) |
 | SESS-556 | static analysis | ● active (branch candidate) |
+| SESS-572 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger shop
 
@@ -9215,7 +9219,7 @@ Claims labelled: 9192. Observation: 99. Static analysis: 8214. Mixed: 879.
 | UNIT-759 | static analysis | ● active |
 | UNIT-760 | static analysis | ● active |
 | UNIT-764 | static analysis | ✔ promoted |
-| UNIT-765 | static analysis | ✔ promoted |
+| UNIT-765 | static analysis | ✔ promoted (amended) |
 | UNIT-772 | mixed | ● active |
 | UNIT-773 | static analysis | ● active (amended) |
 | UNIT-747 | mixed | ✔ promoted |

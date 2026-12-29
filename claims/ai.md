@@ -17153,3 +17153,64 @@ the other 2.
 **Confidence.** High for the words in these cases. Medium as the rule for each spell and reach.
 
 **Extends.** `AI-1636`, `AI-1670`, `AI-RETREAT-272`, `AI-RETREAT-275`.
+
+## A player leaves while a spell is aimed at his unit (EXP-0830)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1896 | First game network: a hand cast aimed at the unit of a player who departs goes on to its last cell. An area spell hits who stands there, Teleport and Control Spirit act there, others do nothing. Prismatic Spray reads a null owner (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
+| AI-1897 | First game network: a direct-damage area spell outlives its mage's departure. Its first hit that leaves a hostile monster alive reads the missing owner, which should end the host's program (no run: Medium). Poison credits nobody. | High / Medium | ✔ promoted (branch candidate) | [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
+
+### AI-1896
+
+Windows of question 1 in `windows.tsv`. A network game only: no other game removes a Player from a running World.
+
+- **What is held.** The order and the caster hold a raw pointer (`ord+0x28`, then `actor+0x5c`), no number and no cell (`MAGIC-949`). Nothing sweeps the holders at the departure.
+- **The departure.** `L09306` only stamps the Player. Until the pass `R1132` the units are normal targets: one or two full ticks, or 300 in the own TCP/IP mode (`SESSION-388`). The pass then frees each unit's cells (`R0865`), unlinks it from the World's list (`R1133`), sets owner `+0x14` to 0 (`L06010`) and health to -50 (`L06011`).
+- **The object stays.** `R2282` and `R0251`, called for the group list and for the Player's own list, free list nodes only. The unit's object and its Position are left as they were, so the pointer stays valid. The client deletes the drawables of that player on message 0x97 (`L28135`), so the unit is gone from the screens.
+
+| The pass falls | Spell on a unit, at once | Missile at a unit | Area spell |
+|---|---|---|---|
+| while the caster of a hand order walks, turns or waits | he goes to the last cell and casts, mana is paid, nothing is struck | the same, the missile flies to that cell | it lands on the last cell and takes who stands there |
+| in the wind-up | cast, nothing is struck | the same | the same |
+| after the missile left the hand | - | it arrives, nothing is struck | it bursts on the last cell |
+
+- **The first row is the hand order** (command state 0xd, `ord+0x28`, `MAGIC-949`). The other two start at the release, which every order at a unit shares, so they hold for every caster. A staff that casts with its blow does not: `R0246` refuses a victim with no owner (`L24363`).
+
+| Another caster, before his wind-up | After the departure |
+|---|---|
+| command state 3, an attack order: a creature's spell slots, a computer's mage | he is given the same unit again at every group pass (`L01923` to `R0009`; the pass stands down only at action 0x10, which the departure does not set, `AI-374`, `AI-1114`). No draw reads the target's owner or health (`R0209`, `R0393`, `R0018`), so he goes on casting at the last cell |
+| group orders 1, 2, 3, 5 and Roam (0x11) | the candidates come anew from the World's list and from its cells (`R0110`, `R0177`, `R0153`), where the unit no longer is. He takes another target or none |
+| Stand Ground, guard at a post, idle heal and blessing | the same: the list (`R0114`) or the occupied cells (`R0020`) |
+| an escort healer of the unit (states 8 and 0x11) | he goes on: `R0305` compares the health alone, and Heal refuses at the release |
+
+- **Until the next group pass** (every sixteenth tick, `AI-1092`) a pending order of any of them stands as the first table says.
+- **Why nothing is struck.** The release `R0003` copies the target's Position and makes the effect. A missile's tick `R0634` hands on its inner effect with no test of the target. The effect on a unit, `R0266`, reads the target's owner (`L05864`) and with 0 retires without its inner effect.
+- **Two spells act without that effect.** All 28 arms of `R0003` were read. Teleport (26) moves the caster to the copied cell (`L16009`). Control Spirit (25) looks through the dead list for a body at stage 2 on that cell (`L28136..L28137`) and raises a Ghost of it: the unit itself is no body, but another's body lying there is taken.
+- **Heal and Drain Life** act at the release too, and refuse: health -50 is below their bounds.
+- **Awards.** The awards of a blow and of a kill test the victim's owner and pay nothing. The experience of the cast itself (`R1053`) is paid.
+- **Prismatic Spray (14).** Its rays are chosen at the admission: `R0109` calls `R0126` at `L00878`, which loads the target's owner (`L28138`) and reads its number at `L20681` without a test. A cast admitted after the pass reads address 4 there. `MAGIC-241` saw the same read of a caster's null owner end the program. An admission before the pass is safe.
+- **The three other ways to leave.** Death with a body, the teardown and an exit by script keep owner and object; `MAGIC-949` has them. Objects are deleted only where no order runs on (`AI-1291`).
+
+**Confidence.** High for the pass, the release and the tests, each read whole. High for the draws of state 3. Medium for the table of the other casters: it joins the order of the passes (`AI-1114`) with each draw, without a run. Medium that the Spray ends the program in play: read, not run. Medium that no other routine rewrites the holders: the search was by displacement.
+
+**Unknown.** The picture of a missile in flight on the screens. Run: two clients of a hosted session, a mage of one sends a Fire Arrow at a far unit of the other, who then closes his program. How long a mage of state 3 goes on: no end by the departure was found, but group order 4 (`R0154`), the script's orders and the lack of mana can end his state. Run: the same session, a computer's mage with an attack order on the unit of the client who leaves.
+
+**Amends.** `MAGIC-949`, `UNIT-765`. **Extends.** `AI-374`, `AI-1114`, `AI-1646`, `MAGIC-237`, `MAGIC-241`, `AI-1291`, `SESSION-388`, `MAGIC-872`.
+
+### AI-1897
+
+Windows of question 1 in `windows.tsv`, stores at `+0x44` in `census.tsv`.
+
+- **The object of the mage stays** in memory with owner 0 and health -50 (`AI-1896`).
+- **Effect on a unit.** Its tick clears the caster when his owner is 0 (`L09040..L28117`). The step of a Poison clears him because his health is below 0 (`L16323..L17814`). Neither credits him.
+- **Area spell.** The pass over area effects (`R0641`) clears only the outer caster `+0x3c` when his owner is 0 (`L05910..L05914`), so no kill credit is stored. The inner effect keeps its own caster at `+0x44`. Of the 53 stores at a register plus `+0x44` in `L23800..L25980`, none clears it for an area effect in play.
+- **The hit.** `R0267` copies the inner effect with the caster (`R1068`), and `R0564` calls the caster's award of a blow. `R0870` tests the victim's owner alone. The sink `R0810` then loads the caster's owner (`L17664`) and reads its number (`L17665`): address 4.
+- **When.** The caster is a human (type 0x21..0x3f). The damage is above 0 and the victim's health after it is not negative. The victim's Player is one of the computer's (`+0x28` not 0) and does not bear the mark `+0x5c` of a neutral one (`UNIT-675`). Units of other people pay no blow award, so a cloud over them is harmless to the program.
+- A hit that kills skips the read, and no award of a kill follows.
+
+**Confidence.** High for the reads and stores. Medium that the program ends: `UNIT-676` names the unguarded sink, `MAGIC-241` saw a read of address 4 end the program, but no run of this case was made. Medium for the absence of another clear: a store through an index or a block copy is outside the census.
+
+**Unknown.** Which installed network map and spell meet it in practice. Run: a hosted session, a client's mage lays a Wall of Fire on a slow strong monster and closes his program; the host's program is watched for the next full ticks.
+
+**Amends.** `MAGIC-1100`. **Extends.** `UNIT-676`, `UNIT-675`, `AI-1896`.

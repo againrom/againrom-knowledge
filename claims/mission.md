@@ -3355,22 +3355,24 @@ Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-351 | ROM1: "Rating" in the unused statistics file is the hero's field for what a kill of a creature is worth. A person's is never set, so "Best Rating" should have no row (inferred; stores by a computed address: Medium). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+| MISSION-351 | ROM1: "Rating" in the unused statistics file is the hero's field for what killing him is worth: 1% of his skill experience when he was made or last used an item. So "Best Rating" would have rows. | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/), [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
 
 ### MISSION-351
 
 Windows `q12-*` of `evidence/windows.tsv`; censuses `q12-callers-*`.
 
 - **The number.** `L26147` prints the dword `+0x1c` of the hero as "Rating" and `L25310` puts it into the player's row at `+0x0c`. It is the field of the XPvalue (`HERO-349`).
-- **Who has one.** Every thing starts with 0 (`R1624`). `R0184` stores column 37 of the unit table, when above 0. It is called only by `R0185` for a name that is not empty. A person's maker `R0902` goes through `R0901`, which hands over the empty text. The makers of a hero `L08215` and `R0497` store nothing there.
-- **Nothing raises it.** In the program part `L23800` to `L25980` no instruction adds to this field of a unit. The save keeps the value it finds.
+- **Who has one.** Every thing starts with 0 (`R1624`). `R0184` stores column 37 of the unit table, when above 0. It is called only by `R0185` for a name that is not empty. A person's maker `R0902` goes through `R0901`, which hands over the empty text. The makers of a hero `L08215` and `R0497` hold no store there themselves; see Amended.
+- **What changes it.** Slot `+0x54` of a human (`R0978`) and a price effect (`L18680`). The save keeps the value it finds.
 - **The tables.** The three comparers take the first row's number from the second's: `L26148` for Best Rating, `L26149` and `L26150` for the two others. So the greatest stands first, 0 behind it and a negative number last. A table ends at the first 0 (`MISSION-244`), so a negative number is never printed either.
 
-**Confidence.** High for the source and the order. Medium that no store by a computed address sets it. Medium that Best Rating would have no row.
+**Confidence.** High for the source, the order and the store at the making. Medium that Best Rating would have rows: the file is never written.
 
 **Unknown.** Whether a page shows the same field: the client's part was not searched.
 
 **Extends.** `MISSION-244`, `MISSION-307`, `HERO-349`.
+
+**Amended.** `HERO-453`: `R0497` calls `R0656`, which ends with slot `+0x54` (`L13975`), and that stores 1% of the skill experience at `+0x1c`. The clauses that a person's value is never set, that nothing raises it and that Best Rating has no row are withdrawn. Alt+U shows the same field (`AI-1452`).
 
 ## Status and outcome page cleanup
 

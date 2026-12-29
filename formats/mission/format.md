@@ -547,6 +547,7 @@ outside the map is moved to the nearest one inside its border. — MISSION-286, 
 - First game: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll, no arrival, and no key or click helps. A road to another place may be drawn (Medium); two runs showed none (MISSION-240, High / Medium / Unknown, amending MISSION-186).
 - First game: over a mission only a network map opens the Shop page, and no page opens in the campaign. A script message is drawn above the page, is not queued, is dropped while a panel is up, and does not stop the steps there (MISSION-241, High / Medium).
 - First game: the mission number of the campaign record is 10 after every opening of the main menu, so a network map's script message takes mission 10's text even after campaign play (MISSION-241, High / Medium).
+- First game: an errand of the tavern does not end when a network player leaves. The program's own campaign record keeps errands and the departure writes none. The leaver's units go; the map's own units, script and marks stay. No way for a network player to take an errand was found, at the town's inn or at a map's (SESS-572, High / Medium).
 - First game: `Stats.lst` is never written. The writer has no direct caller, and no byte offset of the image holds its address (MISSION-244, High / Medium).
 - First game: a new campaign begun in the same run of the program keeps the documents of the one before; sub-missions, offers and map markers are emptied. A LOAD replaces the documents with those of the file. The page the player then sees was not run (MISSION-261, High / Medium).
 - First game: the lists of objects, structures and shots are read anew at every mission start and freed at its end; the unit list (Medium) and the character table are read once per run. Unit pictures load at the first drawing and go at the mission's end (MISSION-281, High / Medium).
@@ -566,7 +567,7 @@ outside the map is moved to the nearest one inside its border. — MISSION-286, 
 
 - Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).
 - First game outcome pages, EN letters: with no Alt, V (either case) presses Victory; only small e, l press Exit, Load Game; Continue has no working letter. At opening Enter presses Victory or Exit. RU letters: Medium (MENU-656, High / Medium).
-- First game: "Rating" in the unused statistics file is the hero's field for what a kill of a creature is worth. A person's is never set, so "Best Rating" should have no row (inferred; stores by a computed address: Medium). Whether a page shows the field was not searched (MISSION-351, High / Medium).
+- First game: "Rating" in the unused statistics file is the hero's field for what a kill of a creature is worth. For a person it is 1% of his skill experience when he was made or last used an item, so "Best Rating" would have rows (MISSION-351, High / Medium, amended by HERO-453).
 
 ## Readings of routines without a claim, part s (first game)
 

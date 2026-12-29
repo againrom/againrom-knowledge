@@ -471,6 +471,7 @@ When a Building's computed damage reaches its HP, `R0653` releases the entries o
 
 - An effect's owner is not saved. In play it keeps the raw caster pointer after the caster dies, and the dead caster's
   object is still allocated on the dead list; that no routine clears the pointer is Medium; a caster with `+0x3c` = 0 is never stored (SAV-1787). The mission end ends every effect on the party, so a dismissed mage leaves none in force (MAGIC-1100).
+- After its caster's player left a network game, an area spell keeps the caster in its inner effect while Poison and point spells drop him (AI-1897, amending MAGIC-1100).
 - A cast-built SpellTransport comes from an uncleared small-block pool, and no constructor, cast or tick store reaches
   Token `+0x08` and `+0x0c`. The values of a first SAVE are residue (Medium) and are not fixed (SAV-1789, MAGIC-413).
 - In two saves of the same cast the SpellTransport fields Token `+0x08` and `+0x0c` held different leftover values

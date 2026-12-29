@@ -86,6 +86,8 @@ producer. Later Poison HP application still consults that retained source
 gates and limits of `MAGIC-ITEMTRAIN-116`, `MAGIC-ITEMKILL-117` (amended and partially retracted in the ledger) and
 `MAGIC-ATTRGATE-118`. Awards: MAGIC-1099, MAGIC-1100.
 
+After its caster's player left a network game, an area spell keeps the caster in its inner effect while Poison and point spells drop him (AI-1897, amending MAGIC-1100).
+
 `MAGIC-CLOUDEND-163` qualifies `MAGIC-AREAEND-041` (amended and partially retracted in the ledger): identity-gated cell removal
 recounts and recomputes layers. If the cell record becomes empty, the complete
 helper restores its stored terrain and flag bytes before removing the record.

@@ -4469,3 +4469,35 @@ Sources: `rom.exe` (one image, EN = RU).
 **Unknown.** The rate the unlimited loop reaches on a given machine.
 
 **Extends.** `AI-KEY-125`, `AI-1365`, `SESS-CLOCK-005`, `SESS-IDLE-007`.
+
+## Errands of the tavern and a player who leaves (EXP-0830)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-572 | First game: an errand of the tavern does not end when a network player leaves. The program's own campaign record keeps errands and the departure writes none. No way for a network player to take one was found (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
+
+### SESS-572
+
+Windows of question 2 in `windows.tsv`, messages in `census.tsv`.
+
+- **Who holds an errand.** The campaign record at `frame+0x548` of the program itself: the offers, the errands taken, the finished ones, the documents and the marks on the world map. No Player, unit, tavern object or World holds one. None of the 117 runtime classes the program registers is a quest.
+- **Who takes one.** `R0785` has five calls: the inn's button (`L10211`), a click on the world map (`L12193`), the end of a campaign map (`L12194`), the entry of the school (`L03633`) and of the shop (`L03632`).
+- **The way to the inn.** The inn opens by message 0x42b, posted twice, both in the click routine of the town square (`L28147`, `L28148`), and its arm asks for the screen word 0, the town. The town opens by 0x42e. Its eight posts are the leaves of the inn, the shop and the school, the LOAD of a town save (`L14115`) and the close of a dialog at `frame+0x118` that no found routine makes (`SHOP-203`). The leave of a shop over a map posts nothing. The world map, the other way home, opens from the town's gate and from the end of a map in the campaign alone (`R1317`, two calls; `frame+0x6bc` is 2 there, 0, 1 or 3 in a network game, `MENU-256`).
+- **The shop** does open over a network map, and its entry takes the first shop errand with no test of the mode. The list is empty then: each opening of the main menu resets the record to mission 10 (`R0757`), and in both editions only missions 30, 90, 110 and 130 offer a shop errand.
+
+| The player's part ends by | Way | Errands and their targets |
+|---|---|---|
+| his menu, a closed program or a lost line | `L24990`, `L24961`, `L09306`: a stamp and the export of the hero; the pass `R1132` and message 0x97 follow | nothing is read or written |
+| the saving place, in the own TCP/IP mode | the same stamp | nothing |
+| a removal by the host | `L25007` to `L09306`; no call, jump or stored address leads to `L25007` | - |
+| the end or loss of the host | the client leaves for a menu page; the World ends with the host | the menu resets the client's own record |
+| the hero's death | he stays in the session (`MENU-564`) | nothing |
+
+- The units of the map, its script and its marks stay in the World. Only the units of the leaver go (`UNIT-765`).
+- The mark `+0x3d` that lets the pass take a Player is set at every join into a map (`L07359`) and cleared at the mission's end (`L07388`). `SESSION-388` left that open.
+
+**Confidence.** High for the holder, for the stores of the departure and for the calls and messages listed. Medium that no route leads a network player to the inn: a message number made at run time is outside the search. Medium that a map's own inn gives no quest: that rests on `TAVERN-046`, `TAVERN-047` and `TAVERN-049`.
+
+**Unknown.** A quest at a map's inn. The run is `TAVERN-047`'s: a hosted session on `Cross.ALM`, a hero walks to an inn and clicks it.
+
+**Extends.** `TAVERN-046`, `TAVERN-047`, `TAVERN-049`, `MISSION-241`, `REG-SCN-064`, `SESSION-388`, `SHOP-203`, `UNIT-765`.

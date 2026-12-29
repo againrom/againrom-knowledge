@@ -472,6 +472,10 @@ as message `0xbe`. — SESS-248
 The removal takes every unit of the Player's list off the map, hired men and raised Ghosts too, with owner 0 and health -50. None becomes a body. Only the hero
 is written to the character file. The raise gives a Ghost no timer. A body stays, since a torn-down unit leaves the list at the next pass. — UNIT-765
 
+First game network: a hand cast aimed at the unit of a player who departs goes on to the unit's last cell. An area spell hits whoever stands there. Teleport moves the caster to the cell, Control Spirit raises another's body that lies on it, every other spell on the unit does nothing. A computer's mage with an attack order keeps casting there, one under a group order chooses anew among the units still on the map (Medium). A Prismatic Spray admitted after the unit was taken off reads a null owner (Medium: no run) (AI-1896, High / Medium, amending MAGIC-949). The objects of the units taken off are not freed (UNIT-765).
+
+First game: an errand of the tavern does not end when a network player leaves. The program's own campaign record keeps errands and the departure writes none. The leaver's units go; the map's own units, script and marks stay. No way for a network player to take an errand was found, at the town's inn or at a map's (SESS-572, High / Medium).
+
 **Customisation.** 161 empty session opcodes, 4 empty order opcodes and 124 empty parameter ids
 are all *absent implementation* and free: no shipped `.alm`, `.res` or save carries a command
 opcode, so adding an arm changes the bytes of nothing the original wrote. The ceilings `0xbe`

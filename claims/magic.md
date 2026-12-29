@@ -8905,7 +8905,7 @@ immediate; a block copy or an address formed in two steps is outside. The census
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-949 | ROM1: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+| MAGIC-949 | ROM1: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md), [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
 
 ### MAGIC-949
 
@@ -8936,6 +8936,8 @@ not excluded).
 **Amends.** `MAGIC-541`. **Extends.** `MAGIC-406`, `MAGIC-428`, `MAGIC-540`, `AI-1291`, `AI-1599`, `MAGIC-872`.
 
 **Amended.** `MAGIC-1138`: the death on the walk was seen in play, once: the walk, the install at the body and state 0xc are as read. A target that teleported into reach was met at its new cell, once; the gate reads its Position of now. A jump out of reach was not run. A target that leaves the map was not run.
+
+**Amended.** `AI-1896` adds the fourth way to leave, the departure of a network player. The walk, the install and the last cell are the same, but the unit then has no owner and health -50, so a spell on it strikes nothing. Teleport and Control Spirit act on the cell and not on the unit.
 
 ## Unread routines of the world, second part (EXP-0782)
 
@@ -9126,7 +9128,7 @@ The four ROM1 setters reached from R0003 copy the low bytes of the same two argu
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-1099 | First game: a loaded cloud or point spell pays its caster no blow experience. A kill by it pays only a character (type 0x21..0x3f) that the victim's saved kill credit names; with no credit it pays nobody. | High | ✔ promoted | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
-| MAGIC-1100 | First game: a spell in force goes on after its caster died. Poison credits nobody then. A direct-damage area spell still pays the dead caster for each hit (Medium: his Player word stays). No kill award goes to a dead caster. | High / Medium | ✔ promoted | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| MAGIC-1100 | First game: a spell in force goes on after its caster died. Poison credits nobody then. A direct-damage area spell still pays the dead caster for each hit (Medium: his Player word stays). No kill award goes to a dead caster. | High / Medium | ✔ promoted (amended) | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0830](../experiments/EXP-0830-leaves-price/EXP-0830.md) |
 
 ### MAGIC-1099
 
@@ -9157,6 +9159,8 @@ So the caster gets 0 points for every tick and every hit after LOAD. He gets the
 **Unknown.** A network player who leaves the game while his effect works on another player's unit: his objects are deleted and the owner word was not followed there.
 
 **Amends.** SAV-1787, SAV-909.
+
+**Amended.** `AI-1897` closes the Unknown. A player who leaves keeps no unit, but the objects of his units are not deleted: they stay with owner 0 and health -50. Poison and point spells drop him. The inner effect of an area spell does not, and its award then reads the missing owner.
 
 ## The measure of distance of each way to cast (EXP-0811)
 

@@ -68,7 +68,8 @@ modifier on the Human families and the live field on the Unit family. An Effect 
 charges is applied once and never stored, so each application adds to the modifier byte again and the
 recompute bounds the live stat (`MAGIC-502`, `ITEM-260`, Medium); kind 9 on a fighter with a mana pool
 has no mage test in the arm summary (`ITEM-261`, Medium for the arm). The price key `actor+0x1c` is also the
-valuation word the kill award reads, which skill experience does not refresh as read (`HERO-216`, Medium).
+valuation word the kill award reads, which skill experience does not refresh (`HERO-216`). Putting a thing on adds the operand, taking it off subtracts it,
+and a use of an item in between drops the addition. No installed item, map recipe or shop enchantment has this kind (`HERO-453`, High).
 
 | kinds | field |
 |---|---|
