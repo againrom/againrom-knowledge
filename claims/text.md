@@ -2277,7 +2277,7 @@ book card has lines beyond the fragment.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-099 | Game Options reads 28 `dialogs.txt` rows and `patch.txt` rows 52 to 54, and Sound Options reads 20 `dialogs.txt` rows; every cited row exists on both roots. | High / Medium | ● active | [EXP-0457](../experiments/EXP-0457-settings/) |
+| TEXT-099 | Game Options reads 28 `dialogs.txt` rows and `patch.txt` rows 52 to 54, and Sound Options reads 20 `dialogs.txt` rows; every cited row exists on both roots. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0831](../experiments/EXP-0831-options-tips/) |
 | TEXT-100 | `tunes.txt` has 21 lowercase `name.wav` keys with titles, identical on both roots; `cutscene.txt` and `cutpaths.txt` have 14 rows each, and the `cutpaths.txt` rows are identical on both roots. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/) |
 
 ### TEXT-099
@@ -2292,6 +2292,8 @@ on this code read is not independent corroboration. The agreement between the pe
 data stands as corroboration: the string tables are separate files in each root.
 
 **Unknown.** The text of the rows is not compared between languages beyond length; several hint and caption pairs have equal lengths on each root and may be the same string.
+
+**Amended.** By EXP-0831: for the Game Options check boxes the order hint then caption is read to the store of the hint and to the caption setter (`MENU-073`), so it is High there; the pairs of Sound Options stay Medium. In each root lines 52 and 53, 54 and 55, and 56 and 57 are byte-identical.
 
 ### TEXT-100
 

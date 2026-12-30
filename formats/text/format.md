@@ -142,7 +142,7 @@ rows, the map-list columns and the binding of inherited hints.
 — TEXT-HOVER-048, TEXT-HOVERSET-049, TEXT-HOVERCHAR-050,
 TEXT-HOVERROOM-051, TEXT-HOVERTEXT-052, TEXT-HOVERPAINT-053, TEXT-080,
 TEXT-081, TEXT-082, TEXT-083, TEXT-084, TEXT-085, TEXT-096, TEXT-097, TEXT-098,
-TEXT-105, TEXT-106, MENU-066, MENU-067, MENU-068, MENU-069, MENU-096
+TEXT-105, TEXT-106, MENU-066, MENU-067, MENU-068, MENU-069, MENU-096 (partially retracted)
 TEXT-096's universal per-cast-at-actor-power clause is partially retracted;
 its popup record-field formulas remain valid. Applied power and separate
 damage/lifetime operands can differ from the popup. — TEXT-117
@@ -306,6 +306,9 @@ Game Options reads 28 `dialogs.txt` rows and `patch.txt` rows 52 to 54; Sound Op
 `dialogs.txt` rows. Every row exists on both roots (`TEXT-099`). `tunes.txt` has 21 `name.wav`
 keys with titles, identical keys on both roots; `cutscene.txt` and `cutpaths.txt` have 14 rows
 each, and the `cutpaths.txt` rows are identical on both roots (`TEXT-100`).
+
+In Game Options the first line of a check box pair is the hover tip and the second the
+caption; the Sound Options order stays Medium (`TEXT-099`).
 
 ## Unknown / bounded areas
 

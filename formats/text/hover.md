@@ -214,8 +214,8 @@ Options controls. — MENU-068
 Of the 52 inherited-getter tables not reached, 46 are built with a null hint; none is among the
 9 of 252 setter receivers that resolve, and whether any shows help is not established. — MENU-069
 
-The 55 constructor sites that read a text table sit in 14 builder routines, and 114 of the 172
-forwarding sites pass no hint at construction; a later setter can still write one. — MENU-096
+The 55 constructor sites that read a text table sit in 12 builder routines, and 114 of the 172
+forwarding sites pass no hint at construction; a later setter can still write one. — MENU-096 (partially retracted)
 
 One forwarding constructor creates children. Its hint goes to its own field and to two child controls; its
 third child, a button, gets the empty cell. It sets flag 0x20 on one child, which makes the getter answer

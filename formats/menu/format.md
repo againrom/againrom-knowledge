@@ -518,6 +518,12 @@ them (Medium in play), and lateness up to step 0 of a round is not made up.
 — MENU-390
 — MENU-073 (amended), MENU-074 (amended), MENU-147 (amended), MENU-148 (amended)
 
+Each of the eight check boxes, the speed slider and the three radio groups
+carries a hover tip as its last constructor argument; captions and radio items
+are set separately. Five check boxes use one text line as both tip and
+caption. A tip that is null or empty raises no box (Medium). All named lines
+are non-empty in EN and RU. — MENU-073 (amended)
+
 On screen Game Options is 488x424 at (76,28) on 640x480, (156,88) on 800x600
 and (268,172) on 1024x768. A control's screen rectangle is its dialog rectangle
 plus that origin, and nothing scales: OK is 145,396,285,420 on 640x480. That no

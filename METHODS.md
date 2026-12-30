@@ -2222,7 +2222,7 @@ Claims labelled: 9196. Observation: 99. Static analysis: 8218. Mixed: 879.
 | MENU-067 | static analysis | ● active |
 | MENU-068 | static analysis | ● active (amended) |
 | MENU-069 | static analysis | ● active |
-| MENU-096 | static analysis | ● active |
+| MENU-096 | static analysis | ● active (partially retracted) |
 | MENU-070 | static analysis | ● active |
 | MENU-071 | static analysis | ● active |
 | MENU-072 | static analysis | ● active (amended) |
@@ -8418,7 +8418,7 @@ Claims labelled: 9196. Observation: 99. Static analysis: 8218. Mixed: 879.
 | TEXT-092 | static analysis | ● active (partially retracted) |
 | TEXT-094 | static analysis | ● active |
 | TEXT-095 | static analysis | ● active |
-| TEXT-099 | static analysis | ● active |
+| TEXT-099 | static analysis | ● active (amended) |
 | TEXT-100 | static analysis | ● active (amended) |
 | TEXT-108 | static analysis | ● active (amended) |
 | TEXT-109 | mixed | ● active |

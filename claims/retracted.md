@@ -1,5 +1,11 @@
 # Overturn history
 
+## EXP-0831. The builders of the text sites
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `MENU-096` (the rows `L06378` and `L06387` and the count of builders only; the 55 sites, their lines and the 172 sites stand) | Verbatim: "sit in 14 builder routines" | High / Medium | [EXP-0831](../experiments/EXP-0831-options-tips/EXP-0831.md), `MENU-073` | `L06378` lies inside `R1217` and `L06387` inside `L06385`; the sites sit in 12 builder routines. | Error: a linear split of a routine taken as a routine. |
+
 ## EXP-2426. Save list height, spell mark and shot direction
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

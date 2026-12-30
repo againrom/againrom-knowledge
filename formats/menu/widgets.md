@@ -92,6 +92,9 @@ The selected settings builders request these 24-pixel-high rectangles.
 They are constructor geometry, with the existing owner confidence limits; the
 Game Options rectangles are High. — MENU-073 (amended), MENU-075, MENU-400
 
+Every Game Options check box, the speed slider and each radio group holds a
+hover tip over its requested rectangle. — MENU-073 (amended)
+
 | Owner / slider | Requested rectangle |
 |---|---|
 | Game speed | `(40,84,232,108)` |

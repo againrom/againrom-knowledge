@@ -437,7 +437,7 @@ unused**, none ever reissued. The next free `menu.md` id is therefore `MENU-CURS
 | MENU-067 | In a map-list record `+0x14` and `+0x18` are the map file's first two header dwords, its width and height; the list row prints each minus 16 and the `.alm` loader seeks 0x28 bytes after reading them. | High / Medium | ● active | [EXP-0454](../experiments/EXP-0454-hover-help/) |
 | MENU-068 | `dialogs.txt` 23 and 75 reach four Sound Options controls through the vslot 6 setter, `dialogs.txt` 117 reaches a text edit box through its constructor, and `patch.txt` 52..54 reach three Game Options controls as hint and caption. | High / Medium | ● active (amended) | [EXP-0454](../experiments/EXP-0454-hover-help/) |
 | MENU-069 | Of the 52 inherited-getter widget tables not reached by the traced hint sites, 46 are built with a null hint text and 6 differ; of the 9 of 252 vslot-6 receivers that resolve, none is one of the 52. | High / Unknown | ● active | [EXP-0454](../experiments/EXP-0454-hover-help/) |
-| MENU-096 | The 55 constructor sites that read a text table (52 `dialogs.txt` entries at 51 indices, 3 `patch.txt`) sit in 14 builder routines; of 172 hint-forwarding constructor sites 114 pass no hint at construction and 58 pass text. | High / Medium | ● active | [EXP-0489](../experiments/EXP-0489-troll-hints/) |
+| MENU-096 | The 55 constructor sites that read a text table (52 `dialogs.txt` entries at 51 indices, 3 `patch.txt`) sit in 12 builder routines; of 172 hint-forwarding constructor sites 114 pass no hint at construction and 58 pass text. | High / Medium | ● active (partially retracted) | [EXP-0489](../experiments/EXP-0489-troll-hints/), [EXP-0831](../experiments/EXP-0831-options-tips/) |
 
 ### MENU-066
 
@@ -512,14 +512,12 @@ The sites are those `TEXT-085` traces; the eight setter calls of `MENU-068` are 
 | `R1220` | `L06375` | 4 | `dialogs.txt` 25, 26, 158, 27 |
 | `R1221` | `L06376` | 5 | `dialogs.txt` 30, 31, 32, 158, 33 |
 | `R1222` | `L01485` | 2 | `dialogs.txt` 46, 47 |
-| `R1217` | `L06377` | 8 | `dialogs.txt` 51, 54, 52, 56, 78; `patch.txt` 52, 53, 54 |
-| `L06378` | not found | 4 | `dialogs.txt` 164, 156, 59, 64 |
+| `R1217` | `L06377` | 12 | `dialogs.txt` 51, 54, 52, 56, 78, 164, 156, 59, 64; `patch.txt` 52, 53, 54 |
 | `L06379` | `L06380` | 2 | `dialogs.txt` 69, 71 |
 | `R1223` | `L06381` | 1 | `dialogs.txt` 81 |
 | `L06382` | not found | 2 | `dialogs.txt` 82, 84 |
 | `L06383` | `L06384` | 5 | `dialogs.txt` 90, 91, 93, 126, 127 |
-| `L06385` | `L06386` | 7 | `dialogs.txt` 111, 112, 113, 114, 115, 128, 129 |
-| `L06387` | not found | 1 | `dialogs.txt` 131 |
+| `L06385` | `L06386` | 8 | `dialogs.txt` 111, 112, 113, 114, 115, 128, 129, 131 |
 | `L06350` | `L06388` | 1 | `dialogs.txt` 117 |
 | `L06389` | `L06390` | 4 | `dialogs.txt` 118, 132, 133, 137 |
 
@@ -527,7 +525,9 @@ The other 117 sites hold no text-table hint: 63 pass null, 51 pass a zero cell (
 
 **Confidence.** High for the builders, indices and counts, reproduced from both roots over one executable. Medium that a site's text is that control's hint: it follows the argument trace of `TEXT-085` and not a data-flow proof, and the last constructor argument of each base constructor is taken as the hint as in `MENU-068`.
 
-**Unknown.** The class tables of the three builders marked not found. Which of these dialogs are reachable in single-player play. The 243 unresolved vslot 6 receivers of `MENU-069`.
+**Unknown.** The class table of the one builder marked not found. Which of these dialogs are reachable in single-player play. The 243 unresolved vslot 6 receivers of `MENU-069`.
+
+**Amended.** By EXP-0831: `L06378` and `L06387` are not builders but addresses inside `R1217` and `L06385`. Counted: the 55 text sites among the 172 rows of the site table, grouped by the routine that holds each. That table names 14 routines; 12 start with a frame prologue after a return and are slot or direct routines. No return lies between `R1217` and `L06378` (first return `L28149`), or between `L06385`, the slot `0x78` of `L06386`, and `L06387` (first return `L28150`). So `R1217` holds 12 sites, `L06385` holds 8, the 55 sit in 12 builder routines, and one builder, `L06382`, has no class table found.
 
 ## Mission-screen readout widget
 
@@ -592,7 +592,7 @@ Both dialogs are modal children of the campaign window. Rectangles are dialog-lo
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-073 | The Game Options dialog holds 19 controls: 5 labels, a 0..8 speed slider, 8 checkboxes, 3 radio groups, OK and Cancel; each non-label control id imports and exports one stored option. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| MENU-073 | The Game Options dialog holds 19 controls: 5 labels, a 0..8 speed slider, 8 checkboxes, 3 radio groups, OK and Cancel; each non-label control id imports and exports one stored option. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0534](../experiments/EXP-0534-settings-remainder/), [EXP-0831](../experiments/EXP-0831-options-tips/) |
 | MENU-074 | Game Options writes its options only on OK, in a fixed order with Animation 0 forcing Lighting 0, then sends three party commands; Cancel and Esc forward the close with no export; the dialog's own code restores nothing. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-075 | The Sound Options dialog holds 15 controls (track list with scrollbar, Play, Stop, Random Order, Acknowledgments, three volume sliders, OK, 5 labels) and has no Cancel button. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/) |
 | MENU-076 | In Sound Options volumes, Random Order and playback commands apply immediately; row selection is local; OK alone exports Acknowledgments; Esc closes without rolling back config/player changes. | High / Medium | ● active (partially retracted, amended) | [EXP-0457](../experiments/EXP-0457-settings/), [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
@@ -611,12 +611,12 @@ All controls are built with `(id, left, top, right, bottom, ...)`. Text is `d<N>
 | 2 | slider, max 8 | 40,84,232,108 | hint d51 | campaign `+0x3f4` (speed level) |
 | 0xc | checkbox | 40,120,232,144 | d54, d55 | `L06260` |
 | 3 | checkbox | 40,148,232,172 | d52, d53 | `L04367` |
-| 0x1f | checkbox | 40,176,232,200 | p52 | `L06416` |
-| 0x20 | checkbox | 40,204,232,228 | p53 | `L06417` |
-| 0x21 | checkbox | 40,232,232,256 | p54 | `L05659` |
+| 0x1f | checkbox | 40,176,232,200 | p52, p52 | `L06416` |
+| 0x20 | checkbox | 40,204,232,228 | p53, p53 | `L06417` |
+| 0x21 | checkbox | 40,232,232,256 | p54, p54 | `L05659` |
 | 4 | checkbox | 256,56,472,80 | d56, d57 | `[L06418]` |
-| 5 | checkbox | 256,84,472,108 | caption d78 | `[L06419]` |
-| 0xd | checkbox | 256,112,472,136 | caption d156 | `L03631` |
+| 5 | checkbox | 256,84,472,108 | d78, d78 | `[L06419]` |
+| 0xd | checkbox | 256,112,472,136 | d156, d156 | `L03631` |
 | 0xf | label | 256,152,448,176 | d159 | none |
 | 0xe | 3-item radio | 256,180,448,252 | items d160..d162, hint d164 | `L06258` |
 | 6 | label | 40,264,232,288 | d58 | none |
@@ -637,6 +637,27 @@ A checkbox control (vtable `L06340`) holds its value or bitmask at `+0x80`. Impo
 **Amended.** MENU-147 bounds phase 0/1 writer meaning and poster coverage; MENU-148 resolves the speed position/rate table. Complete playable-screen reachability remains Unknown.
 
 **Amended.** By `MENU-400`: the 19 rectangles are computed from the builder's instructions and agree with this table, so their grade rises to High. They are relative to the snapped dialog.
+
+**Amended.** By EXP-0831: the rows of ids 5, 0xd, 0x1f, 0x20 and 0x21 are corrected. Each of the five builds one line twice, as the tip and again as the caption. All eight check boxes take the tip as the eighth, last argument of constructor `L06338` (the first push) and the caption through setter `L06358`, which adds it to the list at `+0x64`. The slider and the three radio groups take the tip as their last constructor argument, and each radio item goes through the same setter. The rows of those four were right.
+
+| id | tip | caption or items |
+|---|---|---|
+| 0xc | d54 | d55 |
+| 3 | d52 | d53 |
+| 0x1f, 0x20, 0x21 | p52, p53, p54 | the same line |
+| 4 | d56 | d57 |
+| 5 | d78 | d78 |
+| 0xd | d156 | d156 |
+| 2 (slider) | d51 | none |
+| 0xe, 7, 9 (radio) | d164, d59, d64 | d160..d162, d60..d62, d65..d67 |
+
+The base constructor `R0773` copies a non-null tip to the string at `+0x3c`. The cursor poll (TEXT-HOVER-048) asks the control under the pointer through slot `+0x14`; the check box and slider classes hold `L06345` there, which returns the string unless flag `0x20` is set. The builder sets that flag on no control. The poll raises no box when the string compares equal to the one at `L12095`, in the zero-filled part of `.data`. So a null or empty tip shows nothing. A disabled control still shows its tip (TEXT-219). The line reader `R0668` tests no bound (`HERO-FIGURE-063`): for an index that a table file does not hold, it returns the dword of the shared line table at the file's base plus the index, whatever that holds. It may be a line of a file loaded later, empty or not (`ANIM-108`); nothing read here makes it null or empty.
+
+All 28 `dialogs.txt` lines and the three `patch.txt` lines of this dialog are non-empty in EN and in RU. In each edition the two lines of each pair 50 and 51, 52 and 53, 54 and 55, 56 and 57, 58 and 59, and 63 and 64 are byte-identical. The four text sites that MENU-096 lists under a builder `L06378` (lines 164, 156, 59, 64) lie inside the body of `R1217`, before its return at `L28149`. So `L06378` is no builder, and `MENU-096` is corrected: `R1217` holds twelve of the text sites, and the 55 sites sit in 12 builder routines. **Amends.** `MENU-096`.
+
+**Confidence.** High for the arguments, the lines, the copy to `+0x3c`, the class slots of the check box and slider, the missing bound test and the line contents. Medium that an empty tip shows no box (the 28 places that hold the address of `L12095` were not all read for a write), that flag `0x20` stays clear (writers after the build were not searched) and for the radio class's getter, which follows TEXT-085.
+
+**Unknown.** What a line beyond a table file holds. No original was run.
 
 ### MENU-074
 
