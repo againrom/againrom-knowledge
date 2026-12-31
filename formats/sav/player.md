@@ -102,8 +102,10 @@ Actor `Token+14` identifies its owning Player on the owner path;
 LOAD's Player suffix also rebuilds membership from Groups. Discordant Group
 `+44` can independently resolve to another Player or null. There is no proven
 fallback from that missing owner to containment, or universal active-client
-selection by first record/identifier 1. — SAV-OWNER-048, SAV-GRPLOAD-560,
-SAV-GRPOWNER-561, SAV-PLDIARY-054
+selection by first record/identifier 1. No save read holds such an owner
+(High for the count, Medium for the writers).
+— SAV-OWNER-048, SAV-GRPLOAD-560, SAV-GRPOWNER-561, SAV-PLDIARY-054, SAV-2233,
+SAV-2234
 
 ## Mission outcome and entry latch
 

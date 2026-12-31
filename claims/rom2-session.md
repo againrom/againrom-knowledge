@@ -2932,7 +2932,7 @@ fields: the save driver's callees were not read in full
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-144 | The four frozen RU town-1 saves hold one Start_MF hero: Body/Reaction/Mind/Spirit 41/34/24/17, Axe 20 and Shooting 10, experience 7320, HP 149/149, mana 0/0, speed 18. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2038](../experiments/EXP-2038-rom2-hero-fields/) |
-| R2-SESSION-145 | In the four frozen RU saves the hero's saved address equals Player +0x38, and the Player's saved address equals hero +0x14 and Group +0x44. | High / Medium | ✔ promoted (branch candidate) | [EXP-2038](../experiments/EXP-2038-rom2-hero-fields/) |
+| R2-SESSION-145 | In the four frozen RU saves the hero's saved address equals Player +0x38, and the Player's saved address equals hero +0x14 and Group +0x44. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2038](../experiments/EXP-2038-rom2-hero-fields/) |
 | R2-SESSION-146 | The four frozen RU saves store Player +0x3c at decoded offset 113 (A/C) and 114 (B/D) as 1543978149, which unmasks to gold 1000. | High | ✔ promoted (branch candidate) | [EXP-2038](../experiments/EXP-2038-rom2-hero-fields/) |
 | R2-SESSION-147 | In the four frozen RU saves the first Player ends 48 bytes after its only member: Group +0x1c 0, +0x40 0, +0x44 the Player address, then 36 raw bytes, at 4072 in A/C and 4073 in B/D. | High / Unknown | ✔ promoted (branch candidate) | [EXP-2038](../experiments/EXP-2038-rom2-hero-fields/) |
 | R2-SESSION-148 | In the four frozen RU saves the hero holds a Weapon at +0x74 and Armor in slots 7, 8, 9, 10 and 12, each Armor's +0x58 equal to its slot; item identities are Unknown. | High / Unknown | ✔ promoted (branch candidate) | [EXP-2038](../experiments/EXP-2038-rom2-hero-fields/) |
@@ -2998,6 +2998,9 @@ On load these map to the hero and the Player.
 **Confidence.** High for the equal values at the read positions in all
 four saves. Medium for the mapping on load: the load arms pass these
 values to `L2.01168` and `L2.01323` (R2-ENGINE-323), which were not read.
+
+**Amended.** In EN the load maps Group +0x44 to the registered Player, or to 0
+when that Player comes later or not at all (`R2-SESSION-1292`).
 
 ### R2-SESSION-146
 
@@ -9550,3 +9553,52 @@ RU `a2server.exe`, game type 2.
 **Amends.** R2-SESSION-1277 (no rejoin; the removal ways), R2-ENGINE-5863 (the same clause).
 
 **Builds on.** R2-ENGINE-6142, R2-ENGINE-5905, R2-ENGINE-6260.
+
+## Owner of a Group and the Player whose list holds it
+
+ROM2. The holder is the Player whose list holds the Group. The owner is Group +0x44.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-1291 | ROM2: in 141 distinct saves read (3581 Groups; 104 saves and 1340 Groups by the original) every Group names as owner the Player whose list holds it, and every member has that owner. None differs, is null or is unresolved. | High / Medium | ✔ promoted | [EXP-0835](../experiments/EXP-0835-group-owner/EXP-0835.md) |
+| R2-SESSION-1292 | ROM2 EN: a unit's Group goes into the list of the unit's owner; no act found parts them (Medium); a Group made without a unit names nobody. SAVE writes both. LOAD keeps an owner earlier in the file, nulls a later or unknown one. | High / Medium | ✔ promoted | [EXP-0835](../experiments/EXP-0835-group-owner/EXP-0835.md) |
+
+### R2-SESSION-1291
+
+| Writer | Saves read | Groups | Groups without a member | Members | Owner is another Player, null or unresolved |
+|---|---:|---:|---:|---:|---:|
+| original, nothing of another program recorded before it | 25 | 297 | 17 | 879 | 0 |
+| original, recorded research run | 49 | 707 | 34 | 2321 | 0 |
+| original, saved after a LOAD of another program's file | 30 | 336 | 37 | 981 | 0 |
+| another program | 37 | 2241 | 1797 | 1578 | 0 |
+
+- Holder, owner key and the owner keys of the members are read at three places of the file.
+- No save has a named owner that stands later in the list of Players: 0 of 0 differing Groups.
+- Six saves were read to the end of the lists of Players and of the dead; a later section of them, an Outpost or a caster object, has no reader. They count with the recorded runs.
+- The control rewrites one Group in memory to the key of an earlier Player, of a later Player, to 0 and to a key of nobody. The reader names each in all 96 saves that have a Player with one on each side. 45 saves have none.
+- Of 1162 Groups past the first Player in the 104 saves, 1118 have the pair of holder and Group number of the map. The other 44 stand in four saves of hosted games of mission 10 with nine Players in place of eight; every holder there is one higher than in the map.
+- The count shows that no save read parts the pair. It is no test of an act of play: no Group in it is known to come from a hand-over, Control Spirit or another act that makes a Group for another side, and past the first Player 1118 of 1162 Groups in the saves of the original stand as on the map. It does not support "no other act" in the card on the acts.
+
+**Confidence.** High for the counts over the files read. Medium for the writer, which rests on the record of each file. The raw address in the Group's AI block +0x4c, nonzero and different in every Group, stands in all 104 saves of the original and is absent in 36 of the 37 files of another program.
+
+**Unknown.** Saves outside the searched folders.
+
+### R2-SESSION-1292
+
+- Insert `L2.04535` takes the unit out of its old Group, appends it, and copies the unit's owner to Group +0x44 (`L2.15940`). It has 16 call sites. The append to a Player's Group list `L2.04047` has 15. Neither has a jump to it or a stored address.
+- At every site but four kinds the list belongs to the Player whom the unit names as owner. The four are LOAD, the Group made without a unit, the Outpost and the return of a fallen hero, below. The makers are: the hand-over to another Player `L2.07385`, the hero `L2.00160`, the party on a new map `L2.01851`, the companions `L2.00174` and `L2.00175`, the group command, the unit maker of `L2.00171`, the typed command `L2.01062`, the units of a map `L2.00192`, Control Spirit, Summon, the unit maker of `L2.01850`, and LOAD.
+- The hand-over `L2.07385` is called by two script instants (`L2.19096`, `L2.19097`) and by the escort quest of an Inn, at the take (`L2.19091`) and at the arrival (`L2.19093`): `R2-ENGINE-4530`, `R2-ENGINE-4531`.
+- The Outpost puts the new Group into its own owner's list. The unit gets the owner of its template (`L2.26931`). The template is copied from a member of the Group whose owner the Outpost took (`L2.02533`, `L2.11727`). So the two agree unless one of them is changed; no store that changes an Outpost's owner in play was found.
+- The return of a fallen hero (first arm of `L2.00160`) puts the hero named at the Player's +0x38 into that Player's unit list and, when he has no Group, into a new Group there. It neither reads nor sets his owner. The hand-over `L2.07385` does not touch +0x38. So a hero given to another Player who then fell and lost his Group would name the other Player. That play reaches this was not shown.
+- A Player who leaves (`L2.06937`): his units get owner 0 and health -600, and his Group list is emptied.
+- The constructor `L2.04046` stores 0 in Group +0x44. `L2.01851` can put a Group without a unit into the list, and it names nobody until a unit goes in. SAVE first deletes the Groups without a member of human Players (`L2.20443`, `R2-ENGINE-6524`).
+- SAVE writes a Group under its holder and +0x44 as the raw address.
+- The map of saved keys (`[L2.00805]+0xdc`) belongs to the server object: made at `L2.26932`, ended at `L2.26933`. LOAD from the menu builds a new server (`L2.01005`, `L2.11975`) and then reads the file (`L2.01093`). A key is added at five sites, all in serializers; before the first Player only 0 -> 0 is added (`L2.26934`). So no key of an older world is left. The second caller of the reader (`L2.01828`) needs server +0x1ac nonzero; the only store found on the server is the constructor's 0 (Medium).
+- LOAD `R2.0084` registers the Player (`L2.05657`) before his Groups (`L2.26935`). It stores +0x44 at `L2.26936`, and lookup `L2.03199` gives the registered object or 0. So the holder himself and any Player before him stay the owner; a Player after him, or a key of nobody, gives 0. Then the unit's owner becomes the holder (`L2.14725`) and Group +0x44 stays.
+- `L2.26937`, when the last member leaves a Group, reads the owner without a test for 0.
+
+**Confidence.** High for the sites, the insert, SAVE, the lookup and its order, in EN. Medium for "no other act". The dword stores at displacement 0x44 were sorted by their routine (no script or table of that pass is kept). Of the stores at +0x14 (a unit's owner) and +0x28 (a Player's Group list) in the simulation code, 33 and 2 were read. Of the units among them, every one that stands in a Player's list gets its list and Group with its owner. One object under construction has no class told. 11 and 11 more stores were set aside by the name of their routine. Constants at +0x14 were set aside by value and name. A store through a computed address or by a block copy is not excluded, and no run was made.
+
+**Unknown.** Whether play reaches the return of a hero who was given away. RU, a different file, was not read for this. What the original does in play with a file whose two values differ. Run: LOAD one with the owner of a Group set to a later Player, order a move, and read Group +0x44 before and after.
+
+**Extends.** `R2-ENGINE-324`, `R2-ENGINE-732`, `R2-ENGINE-4530`, `R2-ENGINE-4531`, `R2-SESSION-145`.

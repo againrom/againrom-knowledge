@@ -1407,8 +1407,8 @@ instruction level.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-PLAYERIDENT-830 | Player formation LOAD uses the serializer's receiver, independently of the archive object index and the two stored identifiers. | High / Unknown | ✔ promoted | [EXP-0326](../experiments/EXP-0326-player-formation/) |
-| SAV-PLAYERPOP-831 | The measured preserved SAV snapshot agrees on Player order and identifiers, so it cannot select an identity model by itself. | High / Medium | ✔ promoted | [EXP-0326](../experiments/EXP-0326-player-formation/) |
+| SAV-PLAYERIDENT-830 | Player formation LOAD uses the serializer's receiver, independently of the archive object index and the two stored identifiers. | High / Unknown | ✔ promoted (amended) | [EXP-0326](../experiments/EXP-0326-player-formation/) |
+| SAV-PLAYERPOP-831 | The measured preserved SAV snapshot agrees on Player order and identifiers, so it cannot select an identity model by itself. | High / Medium | ✔ promoted (amended) | [EXP-0326](../experiments/EXP-0326-player-formation/) |
 
 ### SAV-PLAYERIDENT-830
 
@@ -1434,6 +1434,9 @@ normal-return cuts.
 **Unknown.** Original acceptance of discordant records, later normalization and
 the full loaded lifecycle.
 
+**Amended.** Group+44 is looked up by `R1371`; `R1370` serves Group+40
+(`SAV-2234`).
+
 ### SAV-PLAYERPOP-831
 
 - Recursive discovery beneath `gameversions/` reaches 129 paths and 76 distinct
@@ -1454,6 +1457,9 @@ the full loaded lifecycle.
 explicit refusal. Medium for identity inference from its agreement alone: this
 census establishes no permuted identifier, discordant Group owner or
 multiple-human witness.
+
+**Amended.** `SAV-2233` counts Group owners over 270 distinct contents and
+separates the writers. No discordant owner is among them.
 
 ## Sack cell lifecycle
 
@@ -1875,7 +1881,7 @@ mutation, and first-loaded and next-SAVE runtime chronology.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-GRPLOAD-560 | Group LOAD reconstructs membership through ordinary append before restoring its trailing fields. | High / Unknown | ✔ promoted | [EXP-0289](../experiments/EXP-0289-saved-group-rebuild/) |
-| SAV-GRPOWNER-561 | Enclosing Player, actor Token owner and saved Group owner are not one restored value. | High | ✔ promoted | [EXP-0289](../experiments/EXP-0289-saved-group-rebuild/) |
+| SAV-GRPOWNER-561 | Enclosing Player, actor Token owner and saved Group owner are not one restored value. | High | ✔ promoted (amended) | [EXP-0289](../experiments/EXP-0289-saved-group-rebuild/) |
 | SAV-GRPIDENT-562 | A saved Group+1c is consumed on normal resume without being reminted as an authored id. | High / Unknown | ✔ promoted | [EXP-0289](../experiments/EXP-0289-saved-group-rebuild/) |
 | SAV-GRPAI-563 | Restored Group AI is neither constructor defaults nor an untouched 80-byte pointer-bearing blob. | High / Unknown | ✔ promoted | [EXP-0289](../experiments/EXP-0289-saved-group-rebuild/) |
 
@@ -1923,6 +1929,9 @@ original acceptance.
 **Confidence.** High for the local stores, reads and order. The vectors are
 controlled instruction execution, not original SAV acceptance or proof of
 arbitrary callee preservation.
+
+**Amended.** No save read holds a discordant or null owner (`SAV-2233`), and no act
+of play read gives a Group with a unit one (Medium; one path open, `SAV-2234`).
 
 ### SAV-GRPIDENT-562
 
@@ -23606,3 +23615,55 @@ SAVE submits the held item as an object, the unit Spell as a key and the command
 **Confidence.** High for the branch stores and archive distinction given those inputs. Medium for the sequence in play and absence of matching Spell records. The order itself does not invoke the cut in these setter bodies.
 
 **Unknown.** Binding in a real two-scroll file and the next step after LOAD. Run: a mage with two long scrolls, use the second during the first wind-up, SAVE when the setter returns (`L19559`), LOAD and read unit +0x64, +0x68 and command +0x30 around the key replacement (`L28109`).
+
+## Owner of a Group and the Player whose list holds it
+
+ROM1. The holder is the Player whose list holds the Group. The owner is Group +0x44.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2233 | ROM1: in 270 distinct saves read (5448 Groups; 242 saves and 4831 Groups by the original) every Group names as owner the Player whose list holds it, and every member has that owner. None differs, is null or is unresolved. | High / Medium | ✔ promoted | [EXP-0835](../experiments/EXP-0835-group-owner/EXP-0835.md) |
+| SAV-2234 | ROM1: a unit's Group goes into the list of the unit's owner; no act found parts them (Medium); a Group made without a unit names nobody. SAVE writes both. LOAD keeps an owner earlier in the file, nulls a later or unknown one. | High / Medium | ✔ promoted | [EXP-0835](../experiments/EXP-0835-group-owner/EXP-0835.md) |
+
+### SAV-2233
+
+| Writer | Saves read | Groups | Groups without a member | Members | Owner is another Player, null or unresolved |
+|---|---:|---:|---:|---:|---:|
+| original, nothing of another program recorded before it | 47 | 996 | 70 | 2420 | 0 |
+| original, recorded research run | 138 | 3117 | 162 | 9635 | 0 |
+| original, saved after a LOAD of another program's file | 57 | 718 | 84 | 2132 | 0 |
+| another program | 19 | 346 | 47 | 1112 | 0 |
+| writer not recorded | 9 | 271 | 71 | 661 | 0 |
+
+- Holder, owner key and the owner keys of the members are read at three places of the file.
+- No save has a named owner that stands later in the list of Players: 0 of 0 differing Groups.
+- Three more contents are cut short by design and were refused.
+- The control rewrites one Group in memory to the key of an earlier Player, of a later Player, to 0 and to a key of nobody. The reader names each in all 195 saves that have a Player with one on each side. 75 saves have none.
+- A second witness is the map. Of 4123 Groups past the first Player in the 242 saves, 4120 have the pair of holder and Group number that the unit records of the map have. Three numbers are not in the map.
+- The count shows that no save read parts the pair. It is no test of an act of play: no Group in it is known to come from a hand-over, Control Spirit or another act that makes a Group for another side, and past the first Player 4120 of 4123 Groups in the saves of the original stand as on the map. It does not support "no other act" in `SAV-2234`.
+
+**Confidence.** High for the counts over the files read. Medium for the writer, which rests on the record of each file. The raw address in the Group's AI block +0x4c, nonzero and different in every Group, stands in all 242 saves of the original and in the 9 without a record. It is absent in 14 of the 19 files of another program.
+
+**Unknown.** Saves outside the searched folders. A save of a multiplayer game with two people's Players was not singled out.
+
+**Extends.** `SAV-PLAYERPOP-831`, `PARTY-047`.
+
+### SAV-2234
+
+- Insert `R0152` takes the unit out of its old Group, appends it, and copies the unit's owner to Group +0x44 (`L06066`). It has 15 call sites. The append to a Player's Group list `R0198` has 13. Neither has a jump to it or a stored address.
+- At every site but three kinds the list belongs to the Player whom the unit names as owner. The three are LOAD, the Group made without a unit, and the return of a fallen hero, below. The makers are: the hand-over to another Player `R0064`, the hero `R0823`, the party on a new map `R0065`, the group command, the unit maker of `R0061`, the typed command `R0066`, the units of a map, the text record `R0062`, Control Spirit, the Outpost, the hired units `R1142`, and LOAD.
+- A hand-over gives the unit a new Group in the new owner's list. The old Group keeps its owner and its list.
+- The return of a fallen hero (first arm of `R0823`) puts the hero named at the Player's +0x34 into that Player's unit list and, when he has no Group, into a new Group there. It neither reads nor sets his owner. The hand-over `R0064` does not touch +0x34. So a hero given to another Player who then fell and lost his Group would name the other Player. That play reaches this was not shown.
+- The group command finds all named units in one Player's list, so one Group never gets units of two owners there.
+- A Player who leaves (`R1132`): his units get owner 0 and health -50, and his Group list is emptied.
+- Three stores set Group +0x44: 0 in the constructor `R0149`, the insert, and LOAD `L08197`. A Group made without a unit names nobody until a unit goes in. `R0065` can make one. SAVE first deletes the Groups without a member of every Player with +0x28 = 0 (`L16011`).
+- SAVE writes a Group under its holder and +0x44 as the raw address.
+- The map of saved keys (`[L00285]+0x88`) belongs to the server object: made at `L28183`, ended at `L02281`. LOAD from the menu builds a new server (`L09302`, `L07364`) and then reads the file (`L08427`). A key is added at five sites, all in serializers; before the first Player only 0 -> 0 is added (`L28184`). So no key of an older world is left. The second caller of the reader (`L14101`) needs server +0x154 nonzero; the only store found on the server is the constructor's 0 (Medium).
+- LOAD registers the Player (`L08158`) before his Groups. Lookup `R1371` gives the registered object or 0. So the holder himself and any Player before him stay the owner; a Player after him, or a key of nobody, gives 0. Then the unit's owner becomes the holder (`L07271`) and Group +0x44 stays.
+- Two readers do not test for 0: the group move (`UNIT-499`) and `L28185`, when the last member leaves the Group.
+
+**Confidence.** High for the sites, the insert, SAVE, the lookup and its order. Medium for "no other act". The dword stores at displacement 0x44 were sorted by their routine (no script or table of that pass is kept). Of the stores at +0x14 (a unit's owner) and +0x24 (a Player's Group list) in the simulation code, 35 and 2 were read. Of the units among them, every one that stands in a Player's list gets its list and Group with its owner. One object under construction has no class told. 47 and 14 more stores were set aside by the name of their routine. Constants at +0x14 were set aside by value and name. A store through a computed address or by a block copy is not excluded, and no run was made.
+
+**Unknown.** Whether play reaches the return of a hero who was given away. What the original does in play with a file whose two values differ. Run: LOAD one with the owner of a Group set to a later Player, order a move, and read Group +0x44 before and after.
+
+**Extends.** `SAV-GRPOWNER-561`, `SAV-GRPLOAD-560`.

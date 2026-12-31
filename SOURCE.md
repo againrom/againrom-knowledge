@@ -2,12 +2,12 @@
 
 ## Snapshot
 
-Snapshot k720, exported from the private research repository at commit
-`c4201267b38bb6b7a06c376c3df67abf27672476`.
+Snapshot k721, exported from the private research repository at commit
+`0ae32700957b607b794f22590f232c4a1328d66b`.
 
 | Field | Count |
 |---|---:|
-| Claim ids | 9206 |
+| Claim ids | 9210 |
 | Retracted ids | 665 |
 | Format pages | 139 |
 

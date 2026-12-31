@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
+Claims labelled: 9210. Observation: 99. Static analysis: 8230. Mixed: 881.
 
 ## Ledger ai
 
@@ -6552,7 +6552,7 @@ Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
 | R2-SESSION-136 | static analysis | ● active (amended, branch candidate) |
 | R2-SESSION-140 | static analysis | ● active (branch candidate) |
 | R2-SESSION-144 | static analysis | ✔ promoted (branch candidate) |
-| R2-SESSION-145 | static analysis | ✔ promoted (branch candidate) |
+| R2-SESSION-145 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-SESSION-146 | static analysis | ✔ promoted (branch candidate) |
 | R2-SESSION-147 | mixed | ✔ promoted (branch candidate) |
 | R2-SESSION-148 | mixed | ✔ promoted (branch candidate) |
@@ -6730,6 +6730,8 @@ Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
 | R2-SESSION-1277 | static analysis | ✔ promoted (amended, partially retracted) |
 | R2-SESSION-1278 | static analysis | ✔ promoted |
 | R2-SESSION-1283 | static analysis | ● active (branch candidate) |
+| R2-SESSION-1291 | mixed | ✔ promoted |
+| R2-SESSION-1292 | static analysis | ✔ promoted |
 
 ## Ledger sav
 
@@ -6789,8 +6791,8 @@ Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
 | SAV-846 | static analysis | ✔ promoted |
 | SAV-847 | static analysis | ✔ promoted |
 | SAV-848 | mixed | ✔ promoted |
-| SAV-PLAYERIDENT-830 | static analysis | ✔ promoted |
-| SAV-PLAYERPOP-831 | mixed | ✔ promoted |
+| SAV-PLAYERIDENT-830 | static analysis | ✔ promoted (amended) |
+| SAV-PLAYERPOP-831 | mixed | ✔ promoted (amended) |
 | SAV-SACKENTRY-590 | static analysis | ✔ promoted |
 | SAV-SACKREMOVE-591 | static analysis | ✔ promoted |
 | SAV-SACKPLANES-592 | static analysis | ✔ promoted |
@@ -6809,7 +6811,7 @@ Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
 | SAV-PATROLCURSOR-571 | static analysis | ✔ promoted |
 | SAV-GRPSAVENEXT-572 | static analysis | ✔ promoted |
 | SAV-GRPLOAD-560 | static analysis | ✔ promoted |
-| SAV-GRPOWNER-561 | static analysis | ✔ promoted |
+| SAV-GRPOWNER-561 | static analysis | ✔ promoted (amended) |
 | SAV-GRPIDENT-562 | static analysis | ✔ promoted |
 | SAV-GRPAI-563 | static analysis | ✔ promoted |
 | SAV-EQUIPORDER-552 | static analysis | ✔ promoted (amended) |
@@ -7512,6 +7514,8 @@ Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
 | SAV-2223 | static analysis | ● active (branch candidate) |
 | SAV-2225 | mixed | ✔ promoted |
 | SAV-2226 | static analysis | ✔ promoted |
+| SAV-2233 | mixed | ✔ promoted |
+| SAV-2234 | static analysis | ✔ promoted |
 
 ## Ledger session
 
@@ -9175,7 +9179,7 @@ Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
 | UNIT-535 | static analysis | ● active |
 | UNIT-391 | static analysis | ● active |
 | UNIT-392 | static analysis | ● active (amended) |
-| UNIT-499 | static analysis | ✔ promoted |
+| UNIT-499 | static analysis | ✔ promoted (amended) |
 | UNIT-500 | static analysis | ✔ promoted (amended) |
 | UNIT-439 | static analysis | ● active |
 | UNIT-440 | static analysis | ● active (amended) |

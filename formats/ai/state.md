@@ -38,7 +38,11 @@ The measured snapshot contains 129 paths, 76 contents and 75 complete-reader
 acceptances. Its 262 Player records have traversal equal to both identifiers;
 all 764 Group owner keys agree with the enclosing Player. That agreement does
 not distinguish these selectors, and includes preserved generated diagnostics.
-One invalid-header path is an explicit refusal. — SAV-PLAYERPOP-831
+One invalid-header path is an explicit refusal. A later count over 270 contents
+finds all 5448 Group owners equal to the holder and none null (High for the count,
+Medium for the writers). Play puts a unit's Group into the list of the unit's owner
+(Medium that no other act parts them); LOAD makes an owner null that stands later
+in the file (High). — SAV-PLAYERPOP-831, SAV-2233, SAV-2234
 
 ## Saved Group continuation
 

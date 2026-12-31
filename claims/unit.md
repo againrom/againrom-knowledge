@@ -3228,7 +3228,7 @@ pack. Pike worn and no potion confirm this claim; the template bow worn and the 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-499 | Two ROM1 group move setters read byte `+1f` of the record at `[Group+44]+30` with no null test: a null owner faults at address 0x30 after members were stopped. A trigger naming a `+08` two Players share changes the last in list order only. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| UNIT-499 | Two ROM1 group move setters read byte `+1f` of the record at `[Group+44]+30` with no null test: a null owner faults at address 0x30 after members were stopped. A trigger naming a `+08` two Players share changes the last in list order only. | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 | UNIT-500 | A hero loaded dead in stage 2 to 4 is drawn from the `Dying` row of its drawn class, at bone frame stage - 2 when that row has bone phases. The class comes from its weapon, shield and armour, not from the save (Medium: message order). | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### UNIT-499
@@ -3249,6 +3249,8 @@ and whether any document the original writes holds such a Group was not counted.
 
 **Unknown.** A document with a null owner in the original. Run: LOAD one with `Group+44` naming no saved Player, give the Group a scripted move, and
 record the fault address.
+
+**Amended.** `SAV-2233` counted: no save read, of the original or of another program, holds a null owner.
 
 **Amends.** `AI-FORMTRIGGER-316`, `AI-FORMOWNER-314`.
 

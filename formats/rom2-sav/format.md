@@ -629,7 +629,8 @@ The four frozen saves hold one Start_MF hero: attributes 41/34/24/17, Axe
 
 Hero +0x14 and Group +0x44 hold the Player's saved address; Player +0x38
 holds the hero's. That load maps them back to the Player and the hero is
-Medium. — R2-SESSION-145
+Medium for the hero's two words and High for the Group's, read in EN.
+— R2-SESSION-145, R2-SESSION-1292
 
 Each of the five Armor objects carries +0x58 equal to its slot; the item
 identities are Unknown. — R2-SESSION-148
@@ -704,6 +705,15 @@ read, their list and reference callees were not. RU items carry one more runtime
 After its members the Group writes u32 +0x1c, +0x40 and +0x44 (a saved
 Player address) and ends; the Player then writes 36 raw bytes and ends.
 — R2-ENGINE-324
+
++0x44 names the owner; the Group stands in a Player's list. In saves the two agree:
+in 141 distinct saves read, 104 of them by the original, all 3581 Groups name the
+Player whose list holds them (High for the count, Medium for the writers). EN play
+puts a unit's Group into the list of the unit's owner; a Group made without a unit
+names nobody until one goes in. No act that parts the two was found (Medium). A file that parts them loads like this in EN: an owner earlier
+in the file stays, a later or unknown one becomes null, and the members get the
+holder as owner (High). RU was not read for this, and what play then does is
+Unknown. — R2-SESSION-1291, R2-SESSION-1292
 
 In the four frozen saves these are 0, 0 and 254852752 from 4024 (A/C) and
 4025 (B/D); the first Player ends at 4072 and 4073. B/D continue with

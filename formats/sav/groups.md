@@ -51,6 +51,13 @@ Player can therefore differ at that local boundary. A later Player key
 registration does not retroactively repair an earlier Group lookup.
 — SAV-GRPLOAD-560, SAV-GRPOWNER-561, SAV-PLAYERIDENT-830
 
+In saves the two agree. In 270 distinct saves read, 242 of them by the original, all
+5448 Groups name the Player whose list holds them (High for the count, Medium for
+the writers). Play puts a unit's Group into the list of the unit's owner; a Group made without a
+unit names nobody until one goes in. No act that parts the two was found (Medium). A file that parts them loads like this: an
+owner earlier in the file stays, a later or unknown one becomes null (High).
+What play then does with it is Unknown. — SAV-2233, SAV-2234
+
 An actor listed in Groups of two Players ends in the later Player's Group and
 belongs to that Player. The earlier Player's `+20` list keeps its node, so the
 world list gets the actor twice. Its slot runs twice in one pass, and at teardown
