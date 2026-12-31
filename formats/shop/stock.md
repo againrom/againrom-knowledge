@@ -432,8 +432,8 @@ the rate among stocked items is Unknown (`SHOP-147`).
 `timeGetTime()`, `R0124` (the server constructor) with `time(0)`. Nothing derives a seed
 from a mission id, a map name, or saved stock. The shop generator does not reseed. The mission/save
 map loader reaches `R1716`; ordinary homecoming which does not cross that loader continues
-the existing stream. Exact clock value and intervening draws at the first shelf remain Unknown
-(`SHOP-RNG-008`, `SHOP-EFFSEED-072`).
+the existing stream (`SHOP-RNG-008`, `SHOP-EFFSEED-072`). The LOAD of a town save seeds from
+`timeGetTime` and takes one draw for each saved unit before the shop is filled (`SHOP-547`).
 
 ## Cast effects of negative power
 
@@ -467,4 +467,25 @@ A separate wrapper tests the stock pointer at +0x6c before calling the four-shel
 
 ## Draws of one filling (first game)
 
-- First game: a plain shelf takes 100 draws for the place, 100 for a first count that is lost and one for each entry of shape 0, 1 or 2 after joining, all from the C library stream. Shapes 3 and 4, magic things, Books and Scrolls take no draw for a count. (SHOP-525, High)
+- First game: a plain shelf takes 100 draws for the place, 100 for a first count that is lost and one for each entry of shape 0, 1 or 2 after joining, all from the C library stream. Shapes 3 and 4, magic things, Books and Scrolls take no draw for a count. The armour shelf's number of draws follows from the program's sort (SHOP-525, SHOP-546, High)
+
+### The whole filling
+
+One state of the generator, the price ceiling and the installed tables fix the goods of all four shelves (SHOP-546, High). The arms run in this order: weapons, armour, magic things, books and scrolls, six potions.
+
+- **Candidates.** Shape 0 to 4, in it the rows from 1, in it material 0 to 15 by the row's mask. Value is Price * material factor * shape factor, cut to a whole number, and must lie in 0 to the ceiling. Weapons, armour and magic candidates are then sorted by price with the C library's `qsort`, which does not keep the order of equal prices
+- **Weapons and armour.** 100 times a place and a first count of 1 to 3; join; sort by fighter's piece, row, price; then a count by shape, in shelf order
+- **Magic.** A place, then the effect, until 20 pieces stand or 201 tries have failed
+- **Effect.** A mage's weapon draws one of five spells, up to 100 times until one fits; a fit on the 100th try is refused too. Another piece draws a number of 1 to the running total of its column, and for castSpell a spell. Then the strength is drawn
+- **Strength.** One draw of 1 to the greatest strength. For castSpell the budget gives it, at most 100, without regard to the capacity (SHOP-546; the 53-bit reckoning is Medium, ANIM-440). For another effect the budget, the free capacity and the row's maximum give it, and a lower draw is raised to the row's minimum. The five damage effects take two draws more
+- **More effects.** A mage's weapon and a first effect castSpell take neither draw. Any other first effect takes a draw of 0 to 100: below 50 asks for a second effect. A second effect that is castSpell or does not fit ends the piece without another draw. Else a second draw is taken, also when no second effect was asked for: below 25 asks for a third
+- **Books and scrolls.** One power for each Scroll that passes the price test, 1 to min(100, 10 * (ceiling div base price)). Then N of 1 to 8; each Book goes in once; then N places
+- **Potions.** Health Regeneration, Medium Healing, Big Healing, Mana Regeneration, Medium Mana, Big Mana: 1 to 50 each, plus 50
+
+The order of the drawn scrolls and books in the server's list is Unknown: its comparator reads a local that it never sets. In a list parted twice the later partitions find a value above 0 that the sort left there; the rest find a word from before the sort (SHOP-546, SHOP-155).
+
+### What moves the generator between two fillings
+
+- A purchase, a move, a sale, SAVE and, in single player, a visit that finds armour on the shelf take no draw in the server (SHOP-547, Medium: calls through pointers are not followed). An opening with an empty armour shelf and nobody inside fills the shop. SAVE writes no goods and no state (SHOP-547, High)
+- The shop page draws in its frames, the inn's figures draw their waits, and a piece dropped in the shop may draw a remark. All use the same state (SHOP-547, High for the draws, Medium that the pages and the server run on one thread: SESS-082, MAGIC-283)
+- A mission start and every LOAD seed the state from a clock, so the draws made in the town do not reach the goods of the next homecoming. Two LOADs of one town save give different goods (SHOP-547, High)

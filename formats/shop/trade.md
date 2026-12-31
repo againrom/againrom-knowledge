@@ -566,7 +566,7 @@ unequal items the order of a tie follows from the arrival order of the whole lis
 The server sorts drawn stock first by a suitability bit for kinds 1, 2 and
 7, larger first, then by row and price; for a second item of another kind it
 compares an uninitialised key, so that order is not determined by the
-items. (`SHOP-155`)
+items (`SHOP-155`). What each value of that key would do is in `SHOP-546`.
 
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the

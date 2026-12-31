@@ -17224,3 +17224,53 @@ Windows of question 1 in `windows.tsv`, stores at `+0x44` in `census.tsv`.
 **Unknown.** Which installed network map and spell meet it in practice. Run: a hosted session, a client's mage lays a Wall of Fire on a slow strong monster and closes his program; the host's program is watched for the next full ticks.
 
 **Amends.** `MAGIC-1100`. **Extends.** `UNIT-676`, `UNIT-675`, `AI-1896`.
+
+## What a mage asks on the way to a cast (EXP-0833)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1910 | ROM1: a mage walking to cast asks in this order: own death, an idle group, a hold, the end of his step, a new order, facing and reach, the route; mana when the cast starts. The target's death or absence and a wall in sight are not asked. | High / Medium | ✔ promoted (branch candidate) | [EXP-0833](../experiments/EXP-0833-shop-draws/EXP-0833.md) |
+| AI-1911 | ROM1: after a book cast, a second cast order on the way replaces Spell and target at once; the first costs no mana. It acts at a cell's centre after the next group pass, 1 to 16 sub-ticks from the order. After a Scroll the game can end. | High / Medium | ✔ promoted (branch candidate) | [EXP-0833](../experiments/EXP-0833-shop-draws/EXP-0833.md) |
+
+### AI-1910
+
+The order is an order at a unit, command state 0xd. One pass is one sub-tick: the unit's body `R0037` calls the executor `R0016` and then acts on the action word.
+
+| No. | Question | Where | When it is answered with yes |
+|---:|---|---|---|
+| 1 | Is he dead? | `L20857`: health, after his own effects | state and action 0, the executor is not called |
+| 2 | Is his group idle (`manager+0xb388` and the group's byte `+0x45` both 0)? | `L00088..L00089`, only at progress 0 | action 0x1a: he stands, no order is looked at (`AI-491`). The group pass leaves such a group out too. The byte is cleared only for a unit whose player's word `+0x28` is set (`AI-ACTIVITY-324`) |
+| 3 | Is he held by Stone Curse (flag 0x100000 of `+0x144`, `AI-512`, `AI-513`)? | `L05743`, only at progress 0 | progress 4: he stands until the flag goes, then goes on with the same order |
+| 4 | Is he between two cells (progress 3)? | `L00096` | he makes the step and asks nothing more until the cell's centre |
+| 5 | Which order is pending? | `L00548..L00573` | a new order has rewritten the word, the old one is not looked at |
+| 6 | Does he face the target and is the gap within the reach? | `R0041` | the cast is installed; the order ends here: state 0xc, pending 0 |
+| 7 | No: is there a route? | `R0042`, `R0043` | he turns or makes a step |
+| 8 | No route (`mover+0x98`) | `L00010..L00011` | pending 0; `R0004` lets him strike an enemy within the reach of his weapon, but not a player's mage with a reach below 2. State 0xd stays, and the next group pass orders the cast again (`L01993`, `L00071`) |
+| 9 | On the pass after the install: has he the mana? | `L05054` | no: nothing is taken and nothing sent. The next pass asks once more, the third gives the cast up (`MAGIC-312`) |
+
+- **The target.** The group pass tests the pointer against 0 alone (`L06086`). Gate, approach, install and admission read the target's place and size, and none of them its health, its action or whether it is on the map. So he walks to the body or to the last cell and casts there (`MAGIC-949`, seen in play: `MAGIC-1138`). What the spell does to a body is decided at the release (`MAGIC-404`, `MAGIC-872`).
+- **A wall.** It counts for the route alone. The gate asks distance and facing, no sight (`AI-718`). A mage whose target stands behind a wall within the reach starts the cast at once, and the release asks no sight either (`MAGIC-403`). What the released spell does at the wall was not read here. Out of reach he walks around it. With no way around he tries again at each group pass, every 16 sub-ticks, without an end.
+- **Mana** is asked last: a mage without it walks the whole way first. The client does not ask it either (`MAGIC-897`).
+- An order at a cell goes the same way through `R0086` and `R0087`.
+
+**Confidence.** High for each question and its place: the bodies were read whole. Medium for "not asked" on the whole way: the callees of the route search and of the step were not all read, and an effect on the caster can change his state from outside.
+
+**Unknown.** What a player sees when no route exists for a long time. Run: order a cast at a unit on closed ground, out of reach, and log state, pending order and `mover+0x98` for 64 sub-ticks.
+
+**Extends.** `AI-491`, `AI-ACTIVITY-324`, `AI-512`, `AI-513`, `MAGIC-340`, `MAGIC-403`, `MAGIC-949`, `MAGIC-239`, `MAGIC-312`, `AI-1163`, `AI-489`, `AI-718`, `AI-1017`, `SAV-1545`.
+
+### AI-1911
+
+- **The command.** The reception puts the second Spell into `actor+0x44`; the setter `R0011` of the same command stores it in `ord+0x30`, the target in `ord+0x28`, the spell's reach in `ord+0x14`, state 0xd, pending 0, action 0, and clears `+0x44` (`SAV-1545`). The cell setter `R0012` does the same with a cell and state 0xe. So `+0x44` is 0 on the way, at the cast and after it, whichever spell is chosen.
+- **The step.** No setter stores the progress byte. Between two cells the step goes on to the centre (`AI-491`, `MAGIC-341`).
+- **The wait.** Pending 0 has no row in the executor, so the group pass (counter 6 of 16, `L00848`) has to store kind 8 or 9 first. The commands are read after that pass, so it comes 1 to 16 sub-ticks after the order; one run measured 13 (`MAGIC-1138`). Its arms for the states 0xd and 0xe (`L01993` with `R0018`, and `L13503`) test neither the progress byte nor the place in the cell, so it stores the kind during a step as well, and the executor reads it at the centre. A step still under way covers a part of the wait or all of it: he stands at the centre for the rest, or not at all.
+- **The first spell** had not come to the admission, so no mana was taken (`L05057`).
+- **Other orders.** A move acts at the cell's centre without the wait, since its setter stores kind 1 itself (`AI-487`). The old Spell stays in `ord+0x30` and nothing reads it there until the next cast order writes it anew (Medium).
+- **A choice in the book** or a quick key writes a word of the client only (`AI-SPELLGUARD-289`, `AI-QUICKINVOKE-279`). The mage learns of it with the next click on the map.
+- **A Scroll as the first spell** is the exception. The helper `R0014` runs before the setter and compares through `actor+0x64`, which the way to the target has not filled: with 0 there the program ends, with another spell the first Scroll is lost (`AI-1273`, `AI-1403`, `AI-1644`).
+
+**Confidence.** High for the setters, the executor's table and the client's choice. Medium for the whole course: it was composed and not run.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-1545`, `AI-491`, `AI-1093`, `AI-617`, `AI-1360`, `MAGIC-341`, `AI-1273`.

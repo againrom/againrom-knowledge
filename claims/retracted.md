@@ -1,5 +1,11 @@
 # Overturn history
 
+## EXP-0833. The draws that fill a shop
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `TOWN-679` (the seed of a town LOAD only; the order of the steps and the homecoming stand) | Verbatim: "After a town load the last seed found is `time(0)` at `L00376`" | High / Medium | [EXP-0833](../experiments/EXP-0833-shop-draws/EXP-0833.md), `SHOP-547` | A town save has no world half, and LOAD then passes by the constructor that seeds from `time(0)`. The last seed is `timeGetTime` at `L12228`. For a town save three wordings of the body fall with it: that `R1305` "constructs the AI manager (seed `L00376`)", that "the last seed of a load can fall in that step" (`R0912`, which reaches the seed by the command SAVE only, on a half without the constructor), and the seed sites of both steps in the draw table. | **REFUTED** — partially retracted |
+
 ## EXP-0832. The parked Spell of a cast
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

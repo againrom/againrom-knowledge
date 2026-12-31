@@ -4735,7 +4735,7 @@ were by address and by displacement, so a bulk write is not excluded.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-678 | ROM1 school entry sets the `Command1` latch and backdates the wait stamp by 1,000,000 ms, so the first eligible paint starts `Command2` and a fight; the yard paints at most once per idle call, whose rate is Unknown. | High / Medium / Unknown | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
-| TOWN-679 | ROM1: the town shop is generated before town entry. After a town load the last seed found is `time(0)` at `L00376`; after a mission no seed was found between the homecoming arm and the generator, so the running stream continues (Medium). | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+| TOWN-679 | ROM1: the town shop is generated before town entry. After a town load the last seed is `timeGetTime` at `L12228`; after a mission no seed was found between the homecoming arm and the generator, so the running stream continues (Medium). | High / Medium | ● active (amended, partially retracted) | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
 | TOWN-680 | ROM1: town actors take the lowest free id of the one process bitmap `L06793`; the inn rebuild frees and retakes ids. An opcode-`0x10003` node names a group key, not an actor id: the first player's first match wins. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
 | TOWN-681 | ROM1: a sack can reach a cell between two slot calls of an actor there: commands and other actors' deaths run in between. No read route gives such an actor action 2 while its record pointer `+0x3c` is 0 (Medium). | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
 
@@ -4783,10 +4783,10 @@ Windows `evidence/nav/r1-rom1/q06-*.txt`, `evidence/nav/r5-rom1/q06-*.txt`; call
 - Seeds. `srand` `R0291` has three call sites: `L12227` (sound start), `L12228` (server construction `R0967`
   and mission start `R0512`, both `timeGetTime`) and `L00376` (AI manager, `time(0)`).
 - Load of a town save, `R1284`, in order: `R1304` constructs the server (seed `L12228`); `R1305` restores the
-  file and constructs the AI manager (seed `L00376`); then `R0912`, `R1578`, command `0x4a`, a drain,
+  file and, for a save with a world half only, constructs the AI manager (seed `L00376`; see Amended); then `R0912`, `R1578`, command `0x4a`, a drain,
   `R0509`, `R0098`; command `0x3f` (`L09714`) and the drain `L03777`, which runs the generator `R1710`;
   last the post of the town message `0x42e`.
-- The closure of `R0912` also reaches `L00376`, so the last seed of a load can fall in that step, after `R1305`.
+- The closure of `R0912` also reaches `L00376`, but only through the command SAVE, whose half of `R0414` has no seed. That the last seed can fall in that step is withdrawn (see Amended).
 - Homecoming, `L08133`..`L22858`: `R1317`, then `R1411`. When it returns 0 (`L22859`) the arm calls
   `R1414`, sends command `0x3f` (`L13020`) and runs the drain `L03775`, which reaches the generator. The town is
   entered later. When it returns nonzero, or `[L10126]` is above 10, the arm ends without `0x3f` (`L19907`).
@@ -4794,8 +4794,8 @@ Windows `evidence/nav/r1-rom1/q06-*.txt`, `evidence/nav/r5-rom1/q06-*.txt`; call
 
 | step | seed sites | draw sites |
 |---|---|---|
-| load: `R1304`, `R1305` | one each, above | none |
-| load: `R0912` | `L00376` | `L06613` |
+| load: `R1304`, `R1305` | `L12228` in the first; in the second none for a town save (see Amended) | none |
+| load: `R0912` | none on a way that runs (see Amended) | `L06613` |
 | load: `R1578`, `0x4a`, `R0509`, `R0098`, `0x3f` send | none | none |
 | home: `R1317` | none | `L13583`; `L22860` and `L22861` in the shuffle |
 | home: the eight other steps and the `0x3f` send | none | none |
@@ -4812,6 +4812,8 @@ tick and the arm at `L08133` was not searched. Medium that all of this runs on o
 original with breakpoints on `R0291` and `R0179`, and log the calls up to `R1710`.
 
 **Extends.** `TOWN-505`, `SESS-090`, `SHOP-TOWN-022`.
+
+**Amended.** `SHOP-547`: the seed `time(0)` belongs to a LOAD inside a mission. A town save has no world half (`SAV-SHAPE-023`, `SAV-CITY-030`), so `R0414` leaves at `L08272` before the constructor call `L08510`, and the last seed is `timeGetTime` of the new server. `R0912` and the drains reach that call by the command SAVE alone (`L08402`, `R0804`), which opens the archive for writing and so takes the other half of `R0414` at `L08871`. The join on the server draws nothing. Between that seed and the filling stands one draw for each saved unit (Medium for calls through pointers), which answers the Unknown.
 
 ### TOWN-680
 

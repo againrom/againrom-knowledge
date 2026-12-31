@@ -916,9 +916,10 @@ School entry sets the `Command1` latch and backdates the wait stamp by 1,000,000
 `Command2` and a fight. The wait is drawn at entry and at each fight start, the fight length at entry and at each fight end. The
 yard is painted at most once per idle call of the program, and not while a dialog is open; that rate is Unknown. (`TOWN-678`)
 
-The town shop is generated before the town is entered. After the load of a town save the last seed found is `time(0)` in the AI
-manager. After a mission no seed was found (Medium), so the generator continues the running random stream, moved by the draws
-of the world map's music. (`TOWN-679`, Medium for the draws and the absence of a seed)
+The town shop is generated before the town is entered. After the load of a town save the last seed is `timeGetTime` of the new
+server, followed by one draw for each saved unit (`SHOP-547`). After a mission no seed was found (Medium), so the generator continues the running random stream, moved by the draws
+of the world map's music. (`TOWN-679` as amended, partially retracted: it had named
+`time(0)` for the town save; Medium for the draws and the absence of a seed)
 
 Town units take the lowest free id of the one id bitmap the process has; the inn rebuild frees and retakes ids. A map node with
 opcode `0x10003` names a group key, and the first match in player order wins. (`TOWN-680`)

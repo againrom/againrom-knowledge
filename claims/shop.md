@@ -266,6 +266,8 @@ the first building within distance 2.
 
 **Amended.** The source claim and status above retain their amendment scope.
 
+**Amended.** `SHOP-547` closes the state of the first shelf as far as the program fixes it: after the LOAD of a town save it is `timeGetTime` and one draw for each saved unit; after a mission it is the running stream, which that mission's start seeded (Medium that no seed stands between the mission and the homecoming's filling, `TOWN-679`).
+
 ### SHOP-BUY-009
 
 **Buying: `gold −= quantity × unitPrice`, and an unaffordable item aborts the whole commit.** `R1628` walks the customer's tray `instance+0x78`; for each element still owned by the shop (`elem+0x14 == 0`) it computes `(u16)elem+0x42 × elem+0x1c` and compares it with the customer's money at `Player+0x38` — reached as `instance+0x74` → `+0x14` → `+0x38`. the 32-bit compare of the money word at offset 0x38 against the total at `L09672` (continuing on greater-or-equal, `L09673`) and the jump to `L09674` at `L09675` **leaves the loop**, so nothing after the unaffordable element is bought. On success it debits, unlinks the element, sets `elem+0x14` to the `Player` and inserts it into `customer+0x7c`. **⚠ Narrowed by [EXP-0058]: this is a property of the commit routine, and its reachability is UNWITNESSED.** *Origin:* the owner, asked what happens to the rest of a basket when one line is unaffordable, answered that nothing happens — you simply cannot buy it — which reads as *there is no multi-item basket in the UI to reach the abort with*. That does not falsify the branch, which is in the listing; it removes the witness that two elements can be in one tray at once. `R1628` is written as a loop and the abort is real **if** it is ever entered with more than one element. Settling it needs the shop view's trade half, which no experiment has read — **[EXP-0060] read that view's `vt+0x80` (`R0705`, its mission-offer half) and the town view around it, but not the tray**. **⚠ [EXP-0061] settles it, and in the direction the loop did not suggest.** The table holds **five** elements (`SHOP-TRAY-024`), so this really is a loop over several lines — but the client will not send the buy command unless the *whole* basket is affordable (`SHOP-TRAY-026`), and since the server debits monotonically as it walks, an accepted basket makes every prefix affordable. **The `JMP` past the iterator is a guard against a client that lies, not a behaviour a player can produce**
@@ -1443,7 +1445,7 @@ The cursor selector (slot `+0x14`, `R1021`) returns 0 when `[view+0x148] == 0` (
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-118 | On the weapons and armour shelves the candidate walk drops, after the value window, a Weapon whose sutableFor bit 0 is clear and an Armor whose packed class field is 3..5; the Magic Items shelf skips both tests. | High | ✔ promoted | [EXP-0512](../experiments/EXP-0512-shop-generator-pool/) |
+| SHOP-118 | On the weapons and armour shelves the candidate walk drops, after the value window, a Weapon whose sutableFor bit 0 is clear and an Armor whose packed class field is 3..5; the Magic Items shelf skips both tests. | High | ✔ promoted (amended) | [EXP-0512](../experiments/EXP-0512-shop-generator-pool/) |
 | SHOP-119 | Item codes 0x0502 and 0x1502 (Common Iron and Bronze Amulet, named Magic Beard and Beard) are never shelved by the generator, EN or RU, at any ceiling: the armour test drops them and neither can take a first effect. | High | ✔ promoted | [EXP-0512](../experiments/EXP-0512-shop-generator-pool/) |
 | SHOP-120 | Of 416 legal item codes per root the generator's read stages can pass 365 of 367 equipment and 16 of 49 MagicItems codes to the shelf transfer: at most 128 weapon, 204 armour, 245 Magic Items and 16 consumable codes; EN and RU agree. | High / Medium | ✔ promoted | [EXP-0512](../experiments/EXP-0512-shop-generator-pool/) |
 | SHOP-121 | Each shelf test reads an installed field or a program constant; the class range 3..5, sutableFor bit 0, the floor 0, the loop bounds, the spell-id ranges and the shelf counts are constants; an Armors Slot is covered for 0..12. | High | ✔ promoted | [EXP-0512](../experiments/EXP-0512-shop-generator-pool/) |
@@ -1470,6 +1472,8 @@ The wrapper sets the mode before the walk: `R2180` 1 (Shields then Armors), `R01
 Among the stages after the walk, the routines listed remove no code: `R1711` draws index `rand(0..count-1)` (`L13818`..`L13819`); `L13166` merges an equal stackable item into an existing element; `R2182` and `R2183` are `qsort` calls; `R2111`, called in modes 1 and 2 (`L13820`), only writes the stack size `item+0x42` by shape (`rand(1..8)`, `rand(1..4)`, `rand(1..2)`, 1, 1; jump table at `L13821`). Only mode 6 rejects a drawn item, through the first-effect requirement of `R1031`; every exit of that routine after `L13822` returns 1 (`SHOP-MAGIC-007`). Three callees of `R1711` were not read: the clone `vt+0x40` (`L13823`, `L13824`), `R2184`, which moves the drawn list into the shop's shelf (`L13825`; all four generator calls pass a non-null shelf, so it always runs), and `R1721`, which empties the drawn list afterwards (`L13826`, `SHOP-LIFE-013`). Whether any of them drops or replaces an element is outside this claim.
 
 **Confidence.** High. The walk is one listing read end to end; the two tests are its operands; the mode values are immediates in the three wrappers. A raw `E8 rel32` sweep of `.text` finds `R0963` called only by `R1714`, which `R1713` calls from its kind 1 and kind 2 arms, and `R1711` called only by `R1500` (4 sites); no target address occurs as a dword elsewhere in the file. Blind spot: a call whose target is computed at run time. The statement about later stages is bounded to the routines listed in the experiment's `listings.txt`; the three unread callees above carry no grade.
+
+**Amended.** The three callees named as unread are read (`SHOP-546`): the copy, the handing over of the list and its emptying drop and replace no entry.
 
 ### SHOP-119
 
@@ -1865,7 +1869,7 @@ The value `v` therefore has `#{r : v*32768 <= r*(n+1) < (v+1)*32768}` of the 327
 |---|---|---|---|---|
 | SHOP-ROUTE-150 | The EN shop opens on the armour shelf with a tip popup; a click on each of four room areas lists one shelf and names it by tooltip; items show a price, a count and a name tooltip; the buttons show none. | High | ● active | [EXP-0625](../experiments/EXP-0625-rom1-route/) |
 | SHOP-ROUTE-151 | On entering the EN shop in 4 of 14 loaded files a three-page merchant dialogue opened first; while it was open the Undo number still showed the purse of the file loaded before. | High / Medium | ● active | [EXP-0625](../experiments/EXP-0625-rom1-route/) |
-| SHOP-ROUTE-152 | Three loads of one EN save, one cold and two warm, showed three different item sets on the shop's armour shelf. | High | ● active | [EXP-0625](../experiments/EXP-0625-rom1-route/) |
+| SHOP-ROUTE-152 | Three loads of one EN save, one cold and two warm, showed three different item sets on the shop's armour shelf. | High | ● active (amended) | [EXP-0625](../experiments/EXP-0625-rom1-route/) |
 
 ### SHOP-ROUTE-150
 
@@ -1920,6 +1924,8 @@ processes and within one; the digits are High as read from those 3x crops.
 
 **Unknown.** The source of the variation (a draw at load or a state carried from earlier
 loads). Other shelves were compared in one load only.
+
+**Amended.** `SHOP-547` names the source of the variation: each LOAD seeds the generator from the clock and fills the shop from it. No state is carried from an earlier LOAD.
 
 ## The budget of a weighted cast on a mage item
 
@@ -1988,7 +1994,7 @@ Listings EXP-0610 `evidence/probe-en/listings/armor-price.txt`, `shield-price.tx
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-154 | The client orders a shelf by C-runtime `qsort` with keys flag bit 0x2, kind, row group, then price, and no tie-break, so equal-price items take an unstable order; this is consistent with the captured potion order 50, 50, 500, 500. | High / Medium | ● active (amended, branch candidate) | [EXP-0628](../experiments/EXP-0628-town-unknowns/) |
-| SHOP-155 | The server sorts drawn stock by a suitability bit for kinds 1, 2 and 7, then row, then price; for a second item outside those kinds it zeroes the first item's key and compares an uninitialised local. | High | ● active (branch candidate) | [EXP-0628](../experiments/EXP-0628-town-unknowns/) |
+| SHOP-155 | The server sorts drawn stock by a suitability bit for kinds 1, 2 and 7, then row, then price; for a second item outside those kinds it zeroes the first item's key and compares an uninitialised local. | High | ● active (branch candidate, amended) | [EXP-0628](../experiments/EXP-0628-town-unknowns/) |
 
 ### SHOP-154
 
@@ -2037,6 +2043,8 @@ the potion shelf.
 **Confidence.** High for the keys and the store, read as instructions in EN = RU `rom.exe`.
 
 **Unknown.** The stack value the uninitialised slot holds, and so the order it gives.
+
+**Amended.** `SHOP-546` says what each value of the word would do to the books shelf. The word stands in two places. A partition that follows a short sort reads a pointer the sort itself saved there, above 0. The first partition and the short sorts read a word left over from before the sort; that value stays Unknown.
 
 ## Shop entry gate, shop-by-id and the held-item flag (EXP-0681)
 
@@ -4105,7 +4113,7 @@ Pack grid of the shop, code 2, class table `L09923`. RU and EN are one file.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-524 | ROM1 town shop: a Book used there teaches its spell and is gone, or is refused and stays. A castable Scroll only arms a cast: nothing is sent. The next room or hero drops it and the pack shows one less (Medium in play); the server keeps it. | High / Medium | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
-| SHOP-525 | ROM1: all counts of plain arms come from the C library stream. A plain shelf takes 100 draws for the place, 100 for a first count that is lost, then one for each entry of shape 0, 1 or 2; shapes 3 and 4 take none. | High | ✔ promoted (branch candidate) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
+| SHOP-525 | ROM1: all counts of plain arms come from the C library stream. A plain shelf takes 100 draws for the place, 100 for a first count that is lost, then one for each entry of shape 0, 1 or 2; shapes 3 and 4 take none. | High | ✔ promoted (branch candidate, amended) | [EXP-0829](../experiments/EXP-0829-first-town/EXP-0829.md) |
 
 ### SHOP-524
 
@@ -4150,3 +4158,74 @@ One filling (`R1500`) in its order. n(X) is the number of entries of shape 0, 1 
 **Confidence.** High. The routines that draw are read, and their draw calls counted. The copy of a drawn piece (class slot `+0x40`), the makers of the candidates, the maker of the Potions and the join were not read line by line: a search through all direct calls below them finds no way to `R0179` (`draw-closure.tsv` of EXP-0829). A call through a pointer is counted there, not followed.
 
 **Extends.** `SHOP-468`, `SHOP-118`, `SHOP-RNG-008`, `SHOP-GEN-005`, `SHOP-148`.
+
+**Amended.** `SHOP-546` models the sort, so "Not exact" is closed. The numbers of draws of the armour shelf shift a little by it: over 840 random states at seven ceilings a plain shelf takes 225 to 271 draws. The makers of the candidates, the copy and the join are read and draw nothing.
+
+## One filling from one generator state, and what moves that state (EXP-0833)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-546 | ROM1: a shop's whole filling draws from the one C library stream: weapons, armour, magic things, books and scrolls, potions. One state, the price ceiling and the tables fix all four shelves, save the order of drawn scrolls and books. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0833](../experiments/EXP-0833-shop-draws/EXP-0833.md) |
+| SHOP-547 | ROM1: a purchase, a sale, SAVE and, in single player, a visit that finds armour on the shelf draw nothing from the goods' stream in the server (Medium). The town's pages move it (Medium); a mission start and every LOAD seed it from a clock. | High / Medium | ✔ promoted (branch candidate) | [EXP-0833](../experiments/EXP-0833-shop-draws/EXP-0833.md) |
+
+### SHOP-546
+
+RU and EN `rom.exe` are one file; both installed tables give the same shelves. `model.py` of EXP-0833 does the whole of what follows; `shelves.tsv` has its output for seven inputs.
+
+**The numbers.** `rand` (`R0179`): state := state * 214013 + 2531011 (32 bits), value = bits 16 to 30. `R0861(n)` gives value * (n + 1) / 32768 cut down, 0 to n; with n = 0 it gives 0 and takes no draw. `R1715(n)` is `R0861(n - 1) + 1`; with n = 1 it takes no draw, and with n = 0 it gives 1 and does take one.
+
+**The order.** The filler `R1500` leaves at once while a customer is inside. Else it empties the shelves and runs five arms.
+
+| Arm | Candidates | Draws, in order |
+|---|---|---|
+| Weapons (`R0194`) | Weapons, sorted by price | 100 times: place, first count of 1 to 3. Then one count for each entry of shape 0, 1 or 2, in shelf order |
+| Armour (`R2180`) | Shields as walked, then Armors, all sorted by price | the same |
+| Magic (`R2181`) | Shields and Armors, sorted; Weapons added, the whole list sorted again | until 20 pieces stand or 201 tries have failed: place, then the effect's draws. No draw for a count |
+| Books and scrolls (`R1036`) | not sorted; made spell by spell | while they are made, one power for each Scroll that passes the price test, 1 to min(100, 10 * (ceiling div base price)). Then N of 1 to 8. Each Book is put in once without a draw. Then N places |
+| Six potions | none | Health Regeneration, Medium Healing, Big Healing, Mana Regeneration, Medium Mana, Big Mana: one count each, 1 to 50, plus 50 |
+
+- **Walk** (`R1714`, `R0963`): shape 0 to 4 outermost, then the rows from 1, then material 0 to 15 by the row's mask word of that shape. Value = Price * material * shape factor, cut to a whole number, 0 to the ceiling. Then the tests of `SHOP-118`.
+- **Sort.** All sorts are the C library's `qsort` (`L17107`): lists of 8 or fewer go through its selection sort, which moves the greatest to the end; longer ones are parted around the middle element. It does not keep the order of equal prices, so which candidate a place means follows from this routine.
+- **Shelf order** (`R1039`): fighter's pieces first, then row, then price. This sort stands before the count by shape, so it decides which entry gets which count.
+- **Effect of a magic piece** (`R1031`). A weapon for mages only: a spell of 0 to 4 (ids 1, 13, 14, 20, 11), up to 100 tries until one fits the budget, each try one draw; a success on the 100th try is refused too. Any other piece: a number of 1 to the running total of its column in the Magic table, up to 100 times until a row takes it, the 100th refused as well; for castSpell one more draw for the spell (0 to 1: ids 20, 11 for a fighter's piece; 0 to 4 for a mage's); then the strength.
+- **Strength** (`L16745`): one draw of 1 to the greatest strength. For castSpell the budget and the spell's price give it, at most 100, and the capacity does not bound it. For another effect the budget, the free capacity and the row's maximum give it, and a lower draw is raised to the row's minimum. The five damage effects 2c to 30 take two draws more: 1 to that greatest strength (at most 255), then 1 to half of it.
+- **More effects.** A mage's weapon and a first effect castSpell take neither of the two draws. Any other first effect takes the first draw, 0 to 100: below 50 asks for a second effect. A second effect that is castSpell or does not fit ends the piece as it is, without the second draw. Else the second draw is taken, also when no second effect was asked for: below 25 asks for a third, and castSpell or no fit adds none. A refused first effect deletes the piece and costs one failure.
+- **Numbers of draws.** Over 840 random states at seven ceilings from 300 to 10,000,000: weapons 225 to 262, armour 246 to 271, magic 112 to 1308, books and scrolls with the potions 13 to 42.
+
+**Not fixed by the state.** On the books shelf the comparator compares 0 with a local it never writes (`SHOP-155`). With one value for the whole sort: 0 sorts by row and price. A value above 0 keeps the order of arrival in a list of 8 or fewer. A value below 0 moves the first entry of such a list to the end. A longer list is reordered in both cases as the library's partition gives it; it is the usual case, `shelves.tsv` has 7 to 28 entries. The pieces, powers and counts do not depend on it. The page sorts what it shows again by its own keys (`SHOP-154`), so only entries of equal price there can stand differently.
+
+**Confidence.** High for the draws, bounds, order and sorts: the routines were read whole, and below the filler all 23 calls of the two bounded draws found by direct calls and by the class slots of the five made classes are in the table. No `srand` lies there. High for the arithmetic of strengths and prices at 53-bit precision: in 840 fillings no value lay next to a whole number that decides, and in all 743 cases that are whole exactly the model gives the program's number (`exact.tsv`). Medium that this precision is the one in play: the program asks for it once at its start, and foreign libraries were not read. Unknown for the order of drawn scrolls and books. The model was not compared with a running game; the armour prices of `SHOP-ROUTE-152` are all prices of the model's shields at ceiling 1000, which does not test the draws.
+
+**Unknown.** The left-over words the comparator finds. There are two places, 14c and 170 below the stack pointer of the draw `R1711`. The partition of the sort reads the first (calls `L28164`, `L28165`), its short sort the second. The short sort `L17108` saves a register in the first place, the low pointer of its part, a positive number. So every partition after a short sort reads a value above 0, which takes a list that is parted twice. The first partition and the short sorts read what stood there before. Between the start of the draw and the sort no routine of the shop reaches either place (deepest d8 plus arguments; `stack-reach.tsv`), only the C library's memory and lock routines and the system below them; whether these write over what an earlier arm left is not read. Run: in the original stop at `R1039` called from the books arm and read its local at frame `-0c`.
+
+**Extends.** `SHOP-525`, `SHOP-468`, `SHOP-118`, `SHOP-357`, `SHOP-148`, `SHOP-MAGIC-007`, `SHOP-RNG-008`, `SHOP-155`.
+
+### SHOP-547
+
+`census.tsv` of EXP-0833 lists the writers of the state and the draws below each routine named here.
+
+**Writers of the state in the whole program.** The word is `+14` of the thread's block. The block getter has 27 callers, all read: only `rand` and `srand` touch the word, and the initializer of a new thread's block sets 1. `srand` has three callers: `L12227` (sound start, `timeGetTime`), `L12228` (`timeGetTime`) and `L00376` (`time(0)`). Nothing sets the state back to an older value.
+
+| Moment | Effect on the state | Goods |
+|---|---|---|
+| Mission start (`R0512`) | seeded from `timeGetTime`, then from `time(0)`; the mission's draws follow | the shop of the town is not filled |
+| LOAD inside a mission | seeded from `timeGetTime`, then from `time(0)` | not filled |
+| Homecoming after a mission | no seed found (Medium, `TOWN-679`); the running stream goes on, moved by the mission and by the map's music | filled by command 3f |
+| LOAD of a town save | seeded from `timeGetTime` at the making of the server (`L28166`), then one draw for each saved unit (`L14122`), then the filling | filled by command 3f |
+| Purchase, move to the table and back, sale | no draw in the server | not filled |
+| Opening and leaving the page | no draw in single player | filled at an opening only when the armour shelf is empty and nobody is inside (`SHOP-173`) |
+| Waiting in the shop page or in the inn | the shop's page draws once in each frame that reaches its clock (`L28167`), the inn when its figure's wait is set | not filled |
+| Dropping a piece in the shop | one draw for the chance of a remark, sometimes one for its variant (`L09939`, `L09942`) | not filled |
+| SAVE | none | the save holds the price ceiling alone (`SHOP-SAVE-015`) |
+
+- **What follows.** The town's draws end with the next mission start or LOAD, for both seed anew. So the draws made in the town do not carry over into the next homecoming's goods. What a player buys or hires there changes the next mission, and with it that mission's draws. The one exception inside the town is an opening with an empty armour shelf.
+- **`time(0)` and a town LOAD.** `R0124`, which holds that seed, has six callers: five constructors that nothing refers to, and `R0077`. `R0077` has two calls. `L00977` belongs to a mission start, which a town LOAD passes by at `L08428`. `L08510` lies in the reading half of `R0414`, behind the test of the world byte at `L08272`, 0 for a town save. The later steps of a town LOAD (`R0912`, the drains) reach `R0414` by one way only: the server's command SAVE (`L08402`, `R0804`). That opens the archive for writing, so `L08871` takes the writing half, which has no constructor.
+- **One thread.** The word belongs to a thread. The draws of the pages move the state the generator reads only if both run on one thread. `SESS-082` and `MAGIC-283` place both on the main thread, High for the draws reached by direct calls and Medium for the rest.
+- **LOAD does not repeat a shop.** Each LOAD of one town save fills from another reading of the clock. This is the source of the three different shelves of `SHOP-ROUTE-152`.
+- **The unit's draw.** Of the creators and record readers of every serializable class only the creators of Unit, Humanoid and Human draw, once each: a facing of 0 to 128 plus 64.
+
+**Confidence.** High for the writers, the seeds, the branch of a town LOAD and the draws of the units. Medium that pages and generator run on one thread, and that no seed stands between a mission and its homecoming's filling (the code between them was not searched, `TOWN-679`). Medium that nothing else draws between a town LOAD's seed and its filling, and that the server's trade commands take no draw: the search follows direct calls, and 59 to 65 calls through pointers below each trade command are counted, not followed.
+
+**Unknown.** The state at a given homecoming: it depends on the clock and on every frame of the mission. Run: in the original log the state at `R1500` for two LOADs of one town save and give both to `model.py`.
+
+**Amends.** `TOWN-679`. **Extends.** `SHOP-ROUTE-152`, `SHOP-RNG-008`, `SHOP-173`, `SHOP-195`, `SHOP-SAVE-015`, `SAV-1440`, `SESS-082`, `SESS-083`, `SESS-090`, `MAGIC-283`, `SAV-SHAPE-023`.

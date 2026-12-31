@@ -3725,7 +3725,7 @@ owner use was observed.
 |---|---|---|---|---|
 | MAGIC-310 | Phase-0 admission subtracts mana before wind-up (High); its own charged return paths yield 1 (Medium, bounded to the read body). | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0544](../experiments/EXP-0544-order-machine/), [EXP-0545](../experiments/EXP-0545-order-machine-cells/), [EXP-0569](../experiments/EXP-0569-teleport/) |
 | MAGIC-311 | No setter read stores progress or phase for a new order (High); that the running cast stays charged and unrefunded, and that a repeated cast pays again, is composed from bodies read (Medium). | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0544](../experiments/EXP-0544-order-machine/), [EXP-0545](../experiments/EXP-0545-order-machine-cells/) |
-| MAGIC-312 | A player's cast refused for mana stays at progress 2 with pending 0: with completion byte 1 progress clears after three passes and the cast is dropped uncharged; with 0 the retry repeats on every pass (Medium). | Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0544](../experiments/EXP-0544-order-machine/) |
+| MAGIC-312 | A player's cast refused for mana stays at progress 2 with pending 0: with completion byte 1 progress clears after three passes and the cast is dropped uncharged; with 0, which only a save can bring in, the retry repeats on every pass. | Medium | ✔ promoted (branch candidate, amended) | [EXP-0544](../experiments/EXP-0544-order-machine/) |
 | MAGIC-316 | Caster mana word `actor+0x9a` has 17 word stores in 13 segments (census); one subtracting store among the sites read (`L05057`); `R0654` (a quotient of a division by 100, body unread) is not read. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0545](../experiments/EXP-0545-order-machine-cells/) |
 | MAGIC-317 | A scroll cast pays no mana at admission (`actor+0x68` nonzero skips the subtraction); at the end of application the item and the Spell are released and the pointers cleared. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0545](../experiments/EXP-0545-order-machine-cells/) |
 | MAGIC-318 | The application routine `R0003` stores caster health 1 and mana 0 at `L05228`/`L05229` after preparing its pair; the spell-id condition rests on `MAGIC-302`. | High / Medium | ✔ promoted (branch candidate) | [EXP-0545](../experiments/EXP-0545-order-machine-cells/) |
@@ -3844,9 +3844,9 @@ because the executor reads pending only at progress 0, a later order waits for i
 **Confidence.** Medium: a composition of read bodies and `MAGIC-CADENCE-127`, without a
 native run.
 
-**Unknown.** The constructor's value of `actor+0x136` and other writers outside the windows
-read, which decide whether a never-cycled hero takes the repeating branch; whether input
-refuses a cast order for missing mana before the command record is sent.
+**Unknown.** Nothing. The two open points, the constructor's value of `actor+0x136` with its other writers and the client's look at the mana, are answered below.
+
+**Amended.** `AI-1910`. The constructor stores 1 in `actor+0x136` (`L16198`). A search for every instruction with that displacement finds two stores of 0, both at an admission (`L14660`, `L14666`), and stores of 1 at the recovery's end and in two resets. So a unit without a cast in flight has 1 (Medium: the search does not see a write over a whole block of memory), and a refused cast is given up on the third pass, also by a mage who never cast. The case of byte 0 needs a value a save brings in. The client sends the order without a look at the mana (`MAGIC-897`).
 
 ### MAGIC-316
 

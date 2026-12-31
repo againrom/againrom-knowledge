@@ -696,7 +696,8 @@ the group pass also writes their pending kind (Medium, `AI-491`). The scroll
 pre-arm helper tests the action word and completion, not the cast, so the
 install-to-admission gap and the exit tick are unprotected (`AI-490`). A
 player's cast refused for mana stays at progress 2 with pending 0 and is
-dropped or retried by the completion byte (`MAGIC-312`). The setter of
+dropped on the third pass; the completion byte is 1 in a unit without a cast in
+flight, so the endless retry needs a byte that a save brings in (`MAGIC-312`, `AI-1910`). The setter of
 opcode 0x1b stores pending 0, as no direct callee read names `ebx` (`AI-514`),
 and the setter of 0x1d reaches a member routine that stores command state 0xa and
 pending 0 on every path (`AI-515`); the group-pass stores read are pending 4 and 1
@@ -1864,3 +1865,22 @@ These lines are about the second game and are not evidence for this page.
 - First game: the inn, the school and the square give no way to take a carried thing in hand: no pack is shown and a worn thing cannot be lifted there. The figure panel never shows a hired man; his picture in the inn takes no click. A thing a map left in the hand goes to the own hero's pack at the first room; with a command armed it stays, and a figure there takes it. LOAD and the next mission empty the hand. (TOWN-1015, High / Medium)
 - First game: a Book used in the town shop teaches its spell and is gone; a warrior or a known spell refuses it and it stays. A castable Scroll only arms a cast and stays. The next room or hero drops the cast; the pack then shows one Scroll less, the server keeps it. (SHOP-524, High / Medium)
 - First game: a mouse release while the town or one of its rooms is up gives no order on the mission map. The page takes the pointer, and the map handler works only when the page word is 1. (MENU-774, High)
+
+## On the way to a cast (first game)
+
+A mage ordered to cast at a unit out of reach asks once in each sub-tick, in this order (AI-1910, High / Medium):
+
+1. Own health at or below 0: he falls, the order is not looked at.
+2. His group is idle, at a cell's centre: he stands, no order is looked at (AI-491). The mark is cleared only for units of a player whose word +0x28 is set (AI-ACTIVITY-324).
+3. Held by Stone Curse, at a cell's centre: he stands, and goes on with the same order when it ends (AI-512, AI-513).
+4. Between two cells: he finishes the step.
+5. A new order: it has taken the place of the old one.
+6. Facing the target and within reach: the cast begins, and the order ends with it.
+7. Else he turns or steps along his route.
+8. No route: he may strike an enemy within his weapon's reach; at the next group pass, every 16 sub-ticks, the cast is ordered again. There is no end to this.
+9. Mana is asked on the first sub-tick of the cast. Without it nothing is spent, and the third sub-tick gives the cast up.
+
+- The target's death or absence is not asked on the way: he casts at the body or at the last cell (AI-1910, MAGIC-949)
+- A wall counts for the route only. Within reach he starts the cast without a look at it (AI-1910, Medium: some callees of the route are unread), and the release asks no sight either (MAGIC-403). What the released spell does at the wall is not covered here
+- A second cast order on the way replaces spell and target at once, and the first spell costs no mana. It acts at a cell's centre after the next group pass, which comes 1 to 16 sub-ticks after the order. A step under way covers a part of that time or all of it, so he may not stand at all. A choice in the book without a click on the map changes nothing (AI-1911, High / Medium)
+- A Scroll as the first spell is excepted: a second cast order can lose it or end the program (AI-1273, AI-1644, AI-1911)
