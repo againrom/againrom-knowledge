@@ -2660,7 +2660,7 @@ school and the map from the town and click the rectangle of C.
 | MISSION-181 | With the hall of fame open an Escape key-down posts nothing: the main frame's arm forwards it to the root, and neither the hall and its button nor the main menu, map view or right column acts on it (child list Medium). | High / Medium | ✔ promoted (partially retracted) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-182 | The pack and spellbook keep their open or closed state between missions: no mission start or end was found to change it (Medium). A fresh process has both closed, entering a shop or inn closes the book, a mission LOAD sets both. | High / Medium | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | MISSION-183 | The mission menu's Game Options button is built enabled in every phase; the arm it reaches asks only for state word 1, which the menu's own close restores. The 19 control rectangles read again equal `MENU-073` (Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
-| MISSION-184 | In mode 0 every teardown of an actor of type `0x21..0x3f` whose Player has `+0x28` = 0, companion or primary, sends the loss message with no latch test; the client's latch `frame+0x3c0` lets one failure panel open per mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-184 | In mode 0 every teardown of an actor of type `0x21..0x3f` whose Player has `+0x28` = 0, companion or primary, sends the loss message with no latch test; the client's latch `frame+0x3c0` lets one failure panel open per mission. | High | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | MISSION-185 | The decay walk runs before the world step in the same stepper call, when the sub-tick counter modulo 16 is 12, so a body torn down in a call is first walked 1 to 16 calls later. The teardown itself runs the decay routine once. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-186 | A request below the main mission writes nothing and the party walks to the main object: from that object no arrival follows (Medium), after a side mission the side map opens again. A higher request becomes main and selected first. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 
@@ -2790,6 +2790,8 @@ Windows `evidence/nav/r2-rom1/q7-*.txt`; the latch census is `q7-latch.txt` (5 a
 
 **Extends.** `MISSION-098` (its Medium on the teardown site), `HERO-207` (which states the branch), `MISSION-DEFEAT-045`,
 `HERO-JOIN-120`, `VIDEO-MUSIC-061`.
+
+**Amended.** EXP-0834: a death by the own side's spell, or by one's own, is such a teardown. The teardown reads neither the noted attacker `+0x40` nor his player, so the loss is the same whoever killed him (High).
 
 ### MISSION-185
 

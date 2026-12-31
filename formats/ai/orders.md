@@ -758,7 +758,7 @@ unless the member reset's claim release clears `mover+0x76` on the refused pass 
 the same `ord+0xa`, `ord+0x6c` when `grpAI+0x44` is set, nothing else, `AI-660`); each re-issued walk is refused
 again and, from the second refusal, the tail's reacquisition installs a strike when facing and reach hold
 (`AI-659`, `AI-524`, `AI-541`). There is no group-pass attack-move. Being struck changes no step of this for a
-human participant's member; the withdrawal tail after the arm replaces the walk with a flee walk (`AI-661`).
+human participant's member; the withdrawal tail after the arm replaces the walk with a flee walk (`AI-661`). The change of relation by a hit opens the filter of candidates for a neutral attacker only: it tests bit 0.
 Swarm and Roam with an empty candidate set reach this through the order 4 arm, which ignores its cell
 argument; Guard and script Swarm re-issue without a latch, Guard reaching `R0004` on its first refusal (`AI-662`).
 A latched member meets a hostile in reach only at a group pass: the acquisition stores `ord+8` = 6 and
@@ -1884,3 +1884,7 @@ A mage ordered to cast at a unit out of reach asks once in each sub-tick, in thi
 - A wall counts for the route only. Within reach he starts the cast without a look at it (AI-1910, Medium: some callees of the route are unread), and the release asks no sight either (MAGIC-403). What the released spell does at the wall is not covered here
 - A second cast order on the way replaces spell and target at once, and the first spell costs no mana. It acts at a cell's centre after the next group pass, which comes 1 to 16 sub-ticks after the order. A step under way covers a part of that time or all of it, so he may not stand at all. A choice in the book without a click on the map changes nothing (AI-1911, High / Medium)
 - A Scroll as the first spell is excepted: a second cast order can lose it or end the program (AI-1273, AI-1644, AI-1911)
+- A click on a unit with a book spell orders a cast at the unit (0x1e) for Fire Arrow, Fire Sacrifice, Lightning, Prismatic Spray and Stone Curse. For Fire Ball, Wall of Fire, Freezing Cloud, Poison Cloud, Acid Stream, Light, Wall of Earth and Meteor Storm it orders a cast at the cell under the pointer (0x1f). Neither order asks the relation (AI-1915, High)
+- The caster as his own target skips facing and reach for an order at a unit only. At a cell, his own too, both are asked (AI-1915, High)
+- Shield and Fire Sacrifice have range 0: ordered at another unit from the book or a scroll they are not cast, and no mana goes. A weapon's spell that comes with a blow passes no gate of the spell's range (AI-1917, High)
+- First game, a spell at one's own side: experience AI-1916; the Cast controls AI-1918 (High / Medium).

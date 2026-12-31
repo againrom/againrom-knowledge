@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9202. Observation: 99. Static analysis: 8224. Mixed: 879.
+Claims labelled: 9206. Observation: 99. Static analysis: 8228. Mixed: 879.
 
 ## Ledger ai
 
@@ -63,7 +63,7 @@ Claims labelled: 9202. Observation: 99. Static analysis: 8224. Mixed: 879.
 | AI-870 | static analysis | ● active (amended) |
 | AI-871 | static analysis | ● active (amended) |
 | AI-872 | static analysis | ● active |
-| AI-826 | static analysis | ● active |
+| AI-826 | static analysis | ● active (amended) |
 | AI-827 | static analysis | ● active |
 | AI-828 | static analysis | ● active (amended) |
 | AI-829 | static analysis | ● active (amended) |
@@ -500,7 +500,7 @@ Claims labelled: 9202. Observation: 99. Static analysis: 8224. Mixed: 879.
 | AI-658 | static analysis | ● active |
 | AI-659 | static analysis | ● active |
 | AI-660 | static analysis | ● active |
-| AI-661 | static analysis | ● active |
+| AI-661 | static analysis | ● active (amended) |
 | AI-662 | static analysis | ● active |
 | AI-484 | static analysis | ✔ promoted (amended) |
 | AI-485 | static analysis | ✔ promoted |
@@ -774,6 +774,10 @@ Claims labelled: 9202. Observation: 99. Static analysis: 8224. Mixed: 879.
 | AI-1897 | static analysis | ✔ promoted (branch candidate) |
 | AI-1910 | static analysis | ✔ promoted (branch candidate) |
 | AI-1911 | static analysis | ✔ promoted (branch candidate) |
+| AI-1915 | static analysis | ✔ promoted (branch candidate) |
+| AI-1916 | static analysis | ✔ promoted (branch candidate) |
+| AI-1917 | static analysis | ✔ promoted (branch candidate) |
+| AI-1918 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger alm
 
@@ -2616,7 +2620,7 @@ Claims labelled: 9202. Observation: 99. Static analysis: 8224. Mixed: 879.
 | MISSION-181 | static analysis | ✔ promoted (partially retracted) |
 | MISSION-182 | static analysis | ✔ promoted (amended) |
 | MISSION-183 | static analysis | ✔ promoted |
-| MISSION-184 | static analysis | ✔ promoted |
+| MISSION-184 | static analysis | ✔ promoted (amended) |
 | MISSION-185 | static analysis | ✔ promoted |
 | MISSION-186 | static analysis | ✔ promoted (amended) |
 | MISSION-222 | static analysis | ✔ promoted |

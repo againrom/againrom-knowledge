@@ -36,7 +36,7 @@ current account.
 | ID | Claim | Confidence | Status | Evidence |
 |----|-------|------------|--------|----------|
 | MAGIC-REACH-178 | Fire Ball's calculated range and the order's range are separate stored values. | High / Unknown | ● active (amended) | [EXP-0369](../experiments/EXP-0369-cast-reach/) (`evidence/measurements.json`, `verification.md`), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
-| MAGIC-REACH-179 | Unit-target cast order8 has a facing gate followed by a footprint-gap comparison, with a self-target bypass. | High / Medium | ● active (amended) | [EXP-0369](../experiments/EXP-0369-cast-reach/) (`evidence/orders.tsv`, `evidence/instructions.tsv`), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| MAGIC-REACH-179 | Unit-target cast order8 has a facing gate followed by a footprint-gap comparison, with a self-target bypass. | High / Medium | ● active (amended) | [EXP-0369](../experiments/EXP-0369-cast-reach/) (`evidence/orders.tsv`, `evidence/instructions.tsv`), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | MAGIC-REACH-180 | Point-target cast order9 uses whole-cell maximum-axis distance, and neither selected predicate directly reads altitude. | High | ● active | [EXP-0369](../experiments/EXP-0369-cast-reach/) (`evidence/`, `EXP-0369.md`) |
 | MAGIC-REACH-181 | Ordinary client Fire Ball selects a point even over an actor, and the selected cursor arm has a separate aggregate visibility-field gate. | High / Medium | ● active | [EXP-0369](../experiments/EXP-0369-cast-reach/) (`evidence/measurements.json`, `verification.md`) |
 | MAGIC-CONSUME-142 | Shipped non-spell Potions have three effects on state, not one universal timer. | High / Medium | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
@@ -64,7 +64,7 @@ current account.
 | MAGIC-EFFECT-015 | What an arm builds: the `Effects` column supplies the kind, the arm supplies the number, and only the first record of the column is ever parsed. | High / Medium | ● active (amended) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/) · [EXP-0332](../experiments/EXP-0332-area-damage-overlap/) |
 | MAGIC-ATTACH-016 | `actor+0x144` is a bitmask of timed-effect ids (including non-spell Potion id 0), same-id timed effects do not stack, and Bless and Curse annihilate each other. | High | ● active (amended, partially retracted, superseded) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/), [EXP-0179](../experiments/EXP-0179-effect-action/)  · [EXP-0275](../experiments/EXP-0275-consumable-use/) · [EXP-0332](../experiments/EXP-0332-area-damage-overlap/) |
 | MAGIC-TARGET-017 | Two different columns decide what a spell is aimed at, they disagree on one shipped row, and Prismatic Spray has a separate selector. | High | ● active (partially retracted) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/) |
-| MAGIC-TRAIN-018 | Casting trains the spell's own school by half its mana cost, and only for a hero. | High | ● active (amended, partially retracted) | **[EXP-0067](../experiments/EXP-0067-spell-catalogue/)**, **[EXP-0135](../experiments/EXP-0135-skill-raise/)**, **[EXP-0191](../experiments/EXP-0191-itemcast-training/)** |
+| MAGIC-TRAIN-018 | Casting trains the spell's own school by half its mana cost, and only for a hero. | High | ● active (amended, partially retracted) | **[EXP-0067](../experiments/EXP-0067-spell-catalogue/)**, **[EXP-0135](../experiments/EXP-0135-skill-raise/)**, **[EXP-0191](../experiments/EXP-0191-itemcast-training/)**, [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | MAGIC-SING-019 | Eight spells do something no other spell does, and each is a named instruction rather than a shape. | High / Medium | ● active (amended, partially retracted) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/), [EXP-0191](../experiments/EXP-0191-itemcast-training/) |
 | MAGIC-AUTOCAST-020 | A weapon-borne spell has two triggers, not one, and they are exact complements — the caster's attack is *replaced* by the cast while the fighter's carries it as a rider. | High | ● active | [EXP-0137](../experiments/EXP-0137-staff-autocast/) |
 | MAGIC-AUTOCAST-021 | A caster attacking with a spell-carrying weapon cannot miss and cannot be absorbed, and the reason is structural: the routine that rolls is never entered. | High | ● active (amended) | [EXP-0137](../experiments/EXP-0137-staff-autocast/) |
@@ -98,6 +98,8 @@ current account.
 **Evidence.** [EXP-0369](../experiments/EXP-0369-cast-reach/) (`evidence/orders.tsv`, `evidence/instructions.tsv`)
 
 **Amended.** `MAGIC-1109` lists each way to cast and the measure it uses; all ways that aim at a unit reach the row `L00108` of this card.
+
+**Amended.** `AI-1917`: the least gap of two units is 1, so Shield and Fire Sacrifice, whose reach is 0, pass this gate at the caster alone.
 
 ### MAGIC-REACH-180
 
@@ -421,6 +423,8 @@ The words were Unknown. `DAT-CELLTEXT-033` gives the word for each value.
 **Evidence.** **[EXP-0067](../experiments/EXP-0067-spell-catalogue/)**, **[EXP-0135](../experiments/EXP-0135-skill-raise/)**, **[EXP-0191](../experiments/EXP-0191-itemcast-training/)**
 
 **Amended.** The table ledger carried the status "● active (partially retracted)". `retracted.md` records a correction against this claim. By `MAGIC-639`: "a book carrier's melee kill arrives with spell id 0" holds when the attacker's live kind `+0xbb` is 0; with a worn element kind 1..5 the kill pays Fire.
+
+**Amended.** `AI-1916`: Prismatic Spray calls the release once for each ray (`L03043`), and each call makes the award. From the book it offers 40 for each ray, up to seven times.
 
 ### MAGIC-SING-019
 
@@ -3274,7 +3278,7 @@ The provisional `w64-queued-cast` label is an attack setter, not cast evidence.
 |---|---|---|---|---|
 | MAGIC-300 | The seven row-driven harmful ROM1 book ids copy freshly scaled Spell bytes into DirectDamage before delivery; target application reads that payload, not the popup aggregate. | High / Medium | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
 | MAGIC-301 | The decoded ROM1 DirectDamage unit path narrows scaled damage to bytes, draws inclusive CRT spread, then applies signed resistance with a 0.75 bias; buildings use a separate minus-five rule. | High / Medium | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
-| MAGIC-302 | ROM1 Fire Sacrifice, Poison Cloud and Heal bypass the ordinary row-driven harmful damage rule; their decoded arms use caster HP/mana, periodic magnitude, or a shifted healing interval. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
+| MAGIC-302 | ROM1 Fire Sacrifice, Poison Cloud and Heal bypass the ordinary row-driven harmful damage rule; their decoded arms use caster HP/mana, periodic magnitude, or a shifted healing interval. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | MAGIC-303 | ROM1 popup duration is Spell+10; status arms recompute Effect+42, while template counters and AreaEffect+4c give separate lifetimes for several offered ids. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
 | MAGIC-304 | The decoded ROM1 ordinary timer decrements counters only at 9600 or below; active ordinary areas decrement by one before pulsing, so a stored duration word alone does not prove elapsed lifetime. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
 | MAGIC-305 | The two installed ROM1 EN/RU executables and all 28 parsed Spells rows match, including Effects strings; their whole Data.bin payload hashes differ. | High | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
@@ -3447,6 +3451,8 @@ would settle those joins. Runtime target eligibility was not observed.
 **Amended.** `MAGIC-465` reads the Heal arm's diplomacy branch: it exits to the epilogue when the low bit of the caster-to-target byte is 1 (Medium: polarity from `AI-FILTER-001`).
 
 **Amended.** By `MAGIC-485`: the Heal gate read as "nonzero maxMana" tests s16 `+0x98`, the health regeneration period; Catapult and Ballista ship a zero period, so the gate skips them unless `+0x98` is written later (writers not censused, Medium).
+
+**Amended.** `AI-1915`: Fire Sacrifice hits two rings of 8 and 12 squares (table `L28182`), not the caster's own square. The arm also makes a second effect of amount 100 and attaches it to nobody.
 
 ### MAGIC-303
 
@@ -5983,7 +5989,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 |---|---|---|---|---|
 | MAGIC-463 | A staged AreaEffect built in a world step's actor pass is first driven in a later step's area pass: stage k on relative step 1 + 3k (Medium); a DirectDamage occupant loses health in the stage call (Medium). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
 | MAGIC-464 | A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health (seen in an EN run). Health at or below -10 sets action 0x10 only after the death countdown; that step unlinks every effect (read). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
-| MAGIC-465 | A hero mage's book Heal at a hostile Player's unit has paid mana at admission and, when `ebp-0x10` is 0, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (Medium). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
+| MAGIC-465 | A hero mage's book Heal at a hostile Player's unit has paid mana at admission and, when `ebp-0x10` is 0, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (High, `AI-1917`). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 
 ### MAGIC-463
 
@@ -6042,6 +6048,8 @@ Listings `evidence/nav/p1/q4-apply-prelude-R0003.txt` and `evidence/nav/p1/q4-he
 **Unknown.** Settle with the original: a hero mage orders Heal at a living unit of a hostile Player; record the mana word `+0x9a` and the Heal school's experience before the order and after recovery, and the target's health.
 
 **Amended.** `MAGIC-682`: `[ebp-0x10]` is stored 0 for a caster whose `+0x4c` bit 2 is set (`L05222..L21837`), so a book caster with `+0x68` zero makes the training call; the span `L21838..L05223` is this claim's read (with `MAGIC-TRAIN-018`), not windowed in `MAGIC-682`, and the link from the id-6 table entry to the arm is Medium (`MAGIC-404` gives `L03244`).
+
+**Amended.** `AI-1917`: no routine from the order to the release asks the relation, so a book Heal reaches the hostile unit, and `ebp-0x10` is 0 for a mage. The mana and the offer for the cast stand, nothing is healed: High.
 
 ## EXP-0680 Q1 claims
 

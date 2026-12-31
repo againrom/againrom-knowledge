@@ -424,7 +424,8 @@ paths that leave when the target's slot `+0x2c` returns zero or the rolled amoun
 cast function's callers are unread (Medium for any change outside the arm). Slot `+0x64` of the
 three classes holding the hit routine is a stub in one; in two it is a routine whose four helpers
 and slot `+0x5c` are unread, so a hook or attacker store below it is not excluded (Medium).
-The caster's and the attacker's classes are not matched to the three. — AI-826, AI-827
+The caster's and the attacker's classes are not matched to the three. The target's slot `+0x2c` returns 1 for a unit, and the caster's
+slot `+0x64` ends in the experience sink. So Drain Life leaves a neutral neutral and gains no credit for a kill (High). — AI-826, AI-827, AI-1915
 
 **Joining and provocation.** A group joining a fight writes the ordinary engage (kind 5 toward the
 scored target, stop distance = reach). A Darkness hit writes no pursuit; a pursuit of the caster
@@ -453,8 +454,8 @@ The tail has no test between the caster and the unit (High). The three area loop
 area object, whose `+0x3c` holds the caster when the caster's own `+0x3c` is nonzero at the cast
 (AI-867). A caster standing in its own Darkness credits itself, and the hook sets its turn flag, its own cell
 as the remembered cell and the stamp count 0; the diplomacy flip then finds the locked diagonal and
-writes nothing. That the area still holds the caster in later stages and the diagonal byte are
-Medium. — AI-829
+writes nothing. The three loops compare no unit with the caster, so a later stage reaches him too (High).
+— AI-829, AI-1915
 
 Two of the three rel32 calls of the cast arm (`L00008`, `L03044`) pass as their first argument the actor that holds
 the spell object; the third (`L03043`) passes its caller's argument (Medium). So the area carries that actor only when
@@ -1284,6 +1285,8 @@ In EN runs of the original:
 - First game, seen once each: when the target dies on the walk the caster goes on and casts at the body; when it teleports into reach he finishes his step, turns and casts at its new cell (MAGIC-1138, High / Medium).
 - First game: on the way to a cast at a unit the caster asks in this order: own health, an idle group, a hold, the end of his step, a new order, facing and reach, the route; mana only when the cast begins. The order and the start of the cast ask neither the target's death or absence nor a wall in the line of sight; with no route the next group pass orders the cast again (AI-1910, High / Medium).
 - First game: a second cast order on the way replaces spell and target at once, and the first spell costs no mana. It acts at the centre of a cell after the next group pass, 1 to 16 sub-ticks from the order; a step under way covers a part of that time or all of it (AI-1911, High / Medium). A Scroll as the first spell is excepted: it can be lost, or the program ends (AI-1273, AI-1644).
+- First game: a person's unit or an ally of the computer that a spell of its own side hits does not strike back. The unit goes on with its order. A neutral finds the caster and all his player's units among its enemies from the first hit (AI-1915, Medium).
+- First game, a spell at one's own side: experience AI-1916; helping spells AI-1917; the Cast controls AI-1918 (High / Medium).
 - First game: a hand cast over an ordered attack ends in state 0xc with pending 0 for both aims; a cell aim resets by its own copy of the code. The old victim is attacked again only if he is the nearest visible enemy in reach (AI-1670, High / Medium, amending AI-1636).
 - First game, seen: after a cast on himself or on a cell the mage does not resume the ordered attack. He takes the nearest enemy, or stands if none is in reach (AI-1853, High / Medium).
 - First game: `mover+0x98` is 0 at every SAVE: the executor tail clears it in the pass that set it. 31 original files hold 0 in all 1,274 mover records. SAVE and LOAD copy the word; no routine of theirs tests it (AI-1671, High / Medium).

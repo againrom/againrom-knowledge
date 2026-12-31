@@ -319,6 +319,17 @@ is set). In mode 5 the click's own tail then closes the book and clears the
 mode (High). In mode 0 the click's own code leaves the book open and the
 current spell as it is; whether a repeated cast follows is Medium. The cast
 cursor in mode 0 is the hover's (Medium). — AI-1283. The mode reset disarms a scroll separately from the book index.
+With no spell chosen (-1) the click sends nothing, clears the mode and leaves the book open. — AI-1283, AI-1918
+
+| Act (first game) | Book shut | Book open |
+|---|---|---|
+| Cast button | mode 5, the book opens; nothing when its cell is pressed already | nothing |
+| C | mode 5, the book opens | nothing |
+| F5 to F8 | chosen spell := the slot's; mode 5 if the mage knows it; the book stays shut | chosen spell := the slot's |
+| B, Q, Space, book button | the book opens, the mode stays | the book shuts, the mode stays |
+| pick in the book | - | chosen spell := the cell's, if known |
+
+— AI-1918 (High)
 
 In the mission view's code only the command-panel mode setter stores a nonzero
 mode (direct-displacement sweep). C reaches the setter, which stores 5 (Medium
@@ -1167,6 +1178,9 @@ An alliance tick gives the other player the line of texts 142 and 143 with sound
 - First game, seen once each: when the target dies on the walk the caster goes on and casts at the body; when it teleports into reach he finishes his step, turns and casts at its new cell (MAGIC-1138, High / Medium).
 - First game: on the way to a cast at a unit the caster asks in this order: own health, an idle group, a hold, the end of his step, a new order, facing and reach, the route; mana only when the cast begins. The order and the start of the cast ask neither the target's death or absence nor a wall in the line of sight; with no route the next group pass orders the cast again (AI-1910, High / Medium).
 - First game: a second cast order on the way replaces spell and target at once, and the first spell costs no mana. It acts at the centre of a cell after the next group pass, 1 to 16 sub-ticks from the order; a step under way covers a part of that time or all of it (AI-1911, High / Medium). A Scroll as the first spell is excepted: it can be lost, or the program ends (AI-1273, AI-1644).
+- First game: with the book open the Cast button and C do nothing and a hot key only changes the chosen spell. With it shut and no scroll armed the button and C arm the order and open the book; a hot key arms its spell and leaves the book shut (AI-1918, High).
+- First game: with a scroll armed the button does nothing, C with the book shut opens the book, and a hot key or a pick changes the chosen spell only. The scroll stays armed, and the click casts its spell (AI-1918, High).
+- First game, a spell at one's own side: cast, harm and war AI-1915; experience AI-1916; helping spells AI-1917 (High / Medium).
 - First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast, seen in play for both with made scrolls (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113). A scroll for units clicked on empty ground sends nothing, yet leaves the strip while the server keeps it; the next drag then moves the wrong thing (the drag seen once, with made scrolls; ITEM-567, High / Medium).
 - First game: a Heal gives a wounded man above -10 who passes the arm's exits (hostile bit, word `+0x98` = 0) at least 1 health; 0 only when he is full at its arrival. At or below -10 it gives nothing, yet the mana is gone and the mage's Water is trained; a mage who heals by himself began one in one of two tries (MAGIC-1147, MAGIC-682, High / Medium). The player's Heal clicked at once after a clubman's health is written to -10 or below is carried out; clicked 0.8 s or 2 s later it is a Move to his place (MAGIC-1154, High / Medium).
 - First game, mission 100, seen once: the hero whom the map places with health 0 has the class of her staff at the first paint, stands for that sub-tick and then begins the fall (ANIM-797, Medium; ANIM-602).

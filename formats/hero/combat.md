@@ -275,7 +275,7 @@ experience, per LANDED blow and only to a human class (the monster slot is a stu
   victim's row toward the payer, diplomacy[victimPlayer][payerPlayer], has bit 1 (HERO-XPCELL-202);
   neither refusal applies once the victim's health is below 0, so a strike leaving -9..-1 is paid
   across both, and a kill award, when the death processor pays it, passes neither refusal
-  (HERO-XPKILL-203, Medium for the writer census) -- and, past that, capped and credited to ONE slot by
+  (HERO-XPKILL-203, Medium for the writer census; for spells AI-1916: Drain Life is asked with the health before its loss) -- and, past that, capped and credited to ONE slot by
   the [experience rules](experience.md), which is where it becomes a skill level; a mage's spell
   kill pays the Fire slot for damage kinds 1..5 (MAGIC-473; High as code; Medium for the school paid in play). Such a blow pays min(chop(chop(0.5*V*d/M + 1) * (Mind/30 + 0.25)), one level step), d being the whole damage.
 ```

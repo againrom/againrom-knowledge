@@ -925,10 +925,10 @@ Listings `evidence/nav5/listings/h-R0393.txt`; `evidence/nav2/listings/h-R0009.t
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-826 | The Drain Life arm `L03256` has no health store, hook call, flip or `victim+0x40` store on the paths leaving at `L18081` or `L03258`; target slot `+0x2c` and other callees are unread (Medium beyond the arm). | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
+| AI-826 | The Drain Life arm `L03256` has no health store, hook call, flip or `victim+0x40` store on the paths leaving at `L18081` or `L03258`; target slot `+0x2c` returns 1 for a unit (amended); the other callees are unread (Medium). | High / Medium | ● active (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | AI-827 | Slot `+0x64` of the three vtables holding the hit routine is `R0869` (no store, no call) in one and `R0870` in two; `R0870` calls four helpers and slot `+0x5c`, all unread (Medium). | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-828 | The stamp adds 1 to the count of cell `ord+0x58` in a sight map for an AI owner, cleared after 21 stamps; its occupant passes the hostility filter and cap `actor+0x12c`; `R0145`, `R0135`, `R0028` unread here; older bodies amended. | High / Medium | ● active (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
-| AI-829 | The Darkness tail compares no caster with unit and the hook and flip write the stores listed (High); that the loops pass the caster is High for the first stage, Medium for later stages; the locked diagonal is Medium. | Medium | ● active (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
+| AI-829 | The Darkness tail compares no caster with unit and the hook and flip write the stores listed (High); that the loops compare no unit with the caster is High (amended, `AI-1915`); the locked diagonal is Medium. | Medium | ● active (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | AI-830 | Par0 18 (Dwell) takes the out-of-table exit `L00407`, which stores and calls nothing; no opcode-6 node of the 38 EN and 33 parsable RU maps carries it; a separate consumer is not excluded (Medium). | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-831 | `Guard range` labels Guard (Par0 1) and Dwell (18) only; Guard's setter `R0125` keeps a larger nonzero byte, raises a zero byte to `+0xa9b8` when lower, and sets state 0xb at own cell; the notice circle is Medium. | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-832 | ROM1 RU patrol passes the first scan winner to attack planning. Pending 0 or 0xb allows the waypoint test. Absence of group control remains Medium. | High / Medium | ✔ promoted (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/), [EXP-0826](../experiments/EXP-0826-killed-target/EXP-0826.md) |
@@ -952,6 +952,8 @@ A roll that removes health always takes the positive path; the skip path is the 
 **Amends.** `AI-650`'s Drain Life row: the arm's own body is read whole and the skip path is stated (the callee of slot `+0x64` is `AI-827`).
 
 **Unknown.** Settle with the original: `rom.exe` EN, a mission where the player's mage holds Drain Life and a unit of a neutral owner (diplomacy byte of that owner toward the player with bit 0 clear) stands within range; cast once, save, and compare the victim's order block bytes `+0x54`, `+0x58`, `+0x5a`, the actor's `+0x40`, and the diplomacy cell, before and after, against the same cast of Fire Ball on a second identical unit. The skip case itself needs a target whose health word is below -9.
+
+**Amended.** `AI-1915` and `AI-1916`: the target slot `+0x2c` returns 1 for a unit (`MAGIC-404`), the caster's slot `+0x64` ends in the sink, and neither notes the caster on the victim or changes a relation. So Drain Life leaves a neutral neutral and gains no credit for a kill (High). A report through the other callees was not found: its three callers lie elsewhere.
 
 ### AI-827
 
@@ -1008,6 +1010,8 @@ Listings `evidence/code-en/listings/darkness-tail.txt` (`R0267`), `hook.txt`, `f
 **Amended.** By `AI-984`: the diagonal is forced to 2 by the map loader (`L00255`, `AI-DIPLO-005`), High for a player loaded from the map; the hook's stores replace any earlier remembered cell.
 
 **Unknown.** Settle with the original: `rom.exe` EN, an AI-owned caster of Darkness (Dragon face or Daemon) at the centre of its own cloud; save at the cast and one pass later and compare the caster's order block bytes `+0x54`, `+0x58`, `+0x5a`, its `+0x40` and `+0x48`, and the diplomacy cell of the caster's owner against itself.
+
+**Amended.** `AI-1915`: the three loops were read whole. They compare no unit with the caster, so a later step hits him too when he stands on its square (High). Fire Sacrifice leaves his own square out by its table.
 
 ### AI-830
 
@@ -1438,7 +1442,7 @@ Existing-Player search `L00181..L00182` compares the incoming CString with Playe
 | AI-QUICKOWNER-280 | The reached quick-slot owner is the spellbook controller constructed by `R0083` and retained at `campaign+0xec`, not an actor/group-relative array. | High / Medium | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-QUICKSAVE-281 | Original writer `R0084` emits controller offsets `+0x64..+0x70` in order as `SpellBook/Shortcuts`, kind 6 and 16 payload bytes: F5, F6, F7, F8 signed zero-based spell indices, with `-1` unbound. | High | ● active (amended) | [EXP-0273](../experiments/EXP-0273-quick-slots/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | AI-1282 | With the book open, the F5-F8 arm of `R0819` sends `0x417` to the popup and calls nothing else; `R0096` stores the slot's spell at `+0x60`, as book-cell click `R1209` stores its cell; neither body writes `view+0x99c` or `+0x74`. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
-| AI-1283 | A map click under the cast cursor builds order `0x1e`/`0x1f` (`0x25`/`0x26` with an item) for `+0x60`; the click's own tail closes the book only when `view+0x99c` is 5. Mode 0: book stays open is Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
+| AI-1283 | A map click under the cast cursor builds order `0x1e`/`0x1f` (`0x25`/`0x26` with an item) for `+0x60`; the click's own tail closes the book only when `view+0x99c` is 5. Mode 0: book stays open is Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | AI-1284 | In the mission view's code, direct-displacement sweep of `.text`, the only nonzero store of `view+0x99c` is `R0097`; the `0x40f` toggle writes no mode. Block copies, computed addresses and the `0049xxxx` object are outside. | High / Medium | ● active (branch candidate, amended) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
 
 ### AI-STRUCTUSE-306
@@ -1548,6 +1552,8 @@ Population: windows `click-0` and `click-1` (`R0211` to its `ret 4` at `L21273`)
 **Amends.** `AI-QUICKINVOKE-279` (what follows the open-book selection).
 
 **Amended.** EXP-0807. The mode-zero hover can reuse +0x60 if the book remains attached. Mode 5 closes it and resets mode. L00204 clears a scroll override, leaving the book index alone. Medium for a repeated B cast because the router and submit have indirect calls.
+
+**Amended.** `AI-1918`: with no spell chosen the way to `L21277` passes the close of the book too. An armed order goes, and the book stays open.
 
 ### AI-1284
 
@@ -9183,7 +9189,7 @@ only nonzero writer besides the dead store.
 | AI-658 | A Move member whose walk's static search returns no route is stood down and latched by path (b) of the next order 4 pass, then acquires through `R0022` and walks no more, unless the claim release clears `mover+0x76` (Medium). | High / Medium | ● active | [EXP-0591](../experiments/EXP-0591-refused-move-passes/) |
 | AI-659 | A Move member refused by the near search keeps `mover+0x90` = 0: each order 4 pass re-issues the walk, each walk is refused again, and from the second refusal `R0004` reacquires and installs a strike if the gate is open. | High / Medium | ● active | [EXP-0591](../experiments/EXP-0591-refused-move-passes/) |
 | AI-660 | The order 4 re-issue stores `ord+8` = 1, `ord+0xa` from itself and, with `grpAI+0x44` set, `ord+0x6c` = 1, and nothing else; a member left at `ord+8` = 0 runs no row until it; it precedes that tick's executor pass. | High / Medium | ● active | [EXP-0591](../experiments/EXP-0591-refused-move-passes/) |
-| AI-661 | For a human participant's refused member the struck hook's stores change no step of the sequence; the walker tail's withdrawal, run after the arm on the same pass, replaces the walk with a flee walk. | High / Medium | ● active | [EXP-0591](../experiments/EXP-0591-refused-move-passes/) |
+| AI-661 | For a human participant's refused member the struck hook's stores change no step of the sequence; the walker tail's withdrawal, run after the arm on the same pass, replaces the walk with a flee walk. | High / Medium | ● active (amended) | [EXP-0591](../experiments/EXP-0591-refused-move-passes/), [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
 | AI-662 | Swarm and Roam with an empty candidate set reach the Move sequence through the order 4 arm, which ignores its cell; Guard re-issues the walk without a latch and reaches `R0004` on the first refusal; script Swarm's state is not read. | High / Medium | ● active | [EXP-0591](../experiments/EXP-0591-refused-move-passes/) |
 
 ### AI-658
@@ -9328,6 +9334,8 @@ participant's member carries (`AI-CLASS-030`, `AI-548`) and for the effect of
 
 **Unknown.** What `R0126` changes for the candidate filter of `R0004`
 and `R0022`.
+
+**Amended.** `AI-1915` closes the Unknown. The filter `R0021` tests bit 0 (`L28168`), and `R0126` sets it only in a cell whose bits 0 and 1 are both clear. So after a hit a neutral attacker passes the filter; an ally or a unit of the own side does not.
 
 ### AI-662
 
@@ -17274,3 +17282,150 @@ The order is an order at a unit, command state 0xd. One pass is one sub-tick: th
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SAV-1545`, `AI-491`, `AI-1093`, `AI-617`, `AI-1360`, `MAGIC-341`, `AI-1273`.
+
+## What a spell does to one's own side (EXP-0834)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1915 | ROM1: an attack spell but Fire Sacrifice, ordered at a companion, an ally, a neutral or the caster, is cast for full mana and harms as on an enemy. The first hit turns a neutral's side to war; Drain Life, Light, Wall of Earth do not. | High / Medium | ✔ promoted (branch candidate) | [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
+| AI-1916 | ROM1: harm to a person's unit offers no experience, to the computer's ally only when he is below health 0 at the offer, to a neutral as to an enemy. Any death pays the last one noted on the dead, if he lives and is of type 0x21..0x3f. | High / Medium | ✔ promoted (branch candidate) | [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
+| AI-1917 | ROM1: a helping spell works on anyone it is ordered at, an enemy too, without war. Only Heal refuses a target at war with its caster's side, after the mana is gone. Shield, range 0, ordered from book or scroll is never cast on another unit. | High / Medium | ✔ promoted (branch candidate) | [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
+| AI-1918 | ROM1: with the book open the Cast button and C do nothing, and a hot key only changes the chosen spell. With it shut and no scroll armed the button and C arm the order and open the book; a hot key arms its spell and leaves the book shut. | High | ✔ promoted (branch candidate) | [EXP-0834](../experiments/EXP-0834-spell-after-order/EXP-0834.md) |
+
+### AI-1915
+
+All the headline says is High. What the one who was hit does next is Medium.
+
+No routine from the store of the order to the loss of health asks for relation, owner or identity. Three exceptions: the caster as his own target skips the gate of an order at a unit, Heal asks the relation (`AI-1917`), and Prismatic Spray asks it when it chooses its other victims (`AI-SPRAY-267`).
+
+| Step | Where | What is asked |
+|---|---|---|
+| order at a unit, book 0x1e or scroll 0x25 | `L28161`, `L00038`, setter `R0011` | nothing about the target |
+| order at a cell, 0x1f or 0x26 | `L13144`, setter `R0012` | Spell Target 2 |
+| gate at a unit | `L00108`, `R0041` | facing `L00577`, gap at most the reach `L00578`; skipped when target and caster are one (`L05041`) |
+| gate at a cell | `L05042`, `R0086` | facing `L06109`, the larger of the two whole-cell differences at most the reach `L06111` (`AI-446`, `MAGIC-REACH-180`); not skipped at the caster's own cell |
+| mana | `R0268`: test `L05054`, loss `L05057` | a mage without a scroll in use |
+| release | `R0003` | the target's place and size |
+| harm | `R0564` with resolver `R0265`; area square `R0267`; Drain Life `L03256`; poison tick `R0565` | resistance, for Fire Ball the size; Drain Life neither |
+
+By kind of spell:
+
+| Kind | Loss of health | Report of the hit | The noted one, `victim+0x40` |
+|---|---|---|---|
+| bolts 1, 13; each ray of 14 | `L05511` | resolver `L00875`, point carrier `L00876` | `L04123`, `L19088` |
+| area 2, 3, 4, 9, 21 | `L05511` | resolver, then the square `L00877` | `L04123`, `L05469` |
+| cloud 7, 17 | none | `L00877` | `L05469` |
+| cloud 8 | tick `L16826` | the cloud's square `L00877`, not the tick | `L05469` |
+| wall 19, Light 12 | none | none: exits `L05451`, `L05468` | none |
+| Drain Life 11 | `L16319` | none | none |
+| curses 20, 27, 28 | none | point carrier `L00876` | `L19088` |
+
+- **Which order a click sends.** On a unit with a book spell: `0x1e` for Fire Arrow, Fire Sacrifice, Lightning, Prismatic Spray and Stone Curse; `0x1f` for Fire Ball, Wall of Fire, Freezing Cloud, Poison Cloud, Acid Stream, Light, Wall of Earth and Meteor Storm (`L21590`, table `L00200`, `AI-1306`). The cell sent is the one under the pointer (`L01593`..`L01605`), not one read from the unit. On empty ground a spell of the first list with the order armed sends nothing, and the order still goes (`L28169`, `L28027`).
+- **Fire Sacrifice** has range 0 and goes at a unit, so the gate refuses every unit but the caster.
+- **Relation.** The report `R0226` calls the change `R0126`: each of the two cells by itself gets bit 0 when its bits 0 and 1 are both clear (`L00251`, `L00252`). So both sides of a neutral turn at once, whatever his health. A cell with bit 1 stays, so an ally on both sides stays one; of a one-sided alliance only the other direction turns. A player's cell toward himself is 2 from the map loader (`L00255`). The change has two callers: the report and Prismatic Spray (`L00878`); the report has three.
+- **Without harm.** A hit that resistance brings to 0 still reports.
+- **Prismatic Spray.** The unit aimed at is the first victim, whoever he is. The report runs before the other victims are chosen, so the people of a neutral can be chosen in the same cast. The others must be at war with the caster's side (`AI-SPRAY-267`).
+- **Areas.** Everybody a loop finds on the squares is hit, the caster and his party too. The three loops (`R0629`, `R0639`, `R0630`), read whole, hold no test of the unit found. Fire Sacrifice leaves the caster health 1 and mana 0. Its two rings of 8 and 12 squares leave his own square out, so it does not hit him.
+- **Not in the book:** 11, 17, 27, 28.
+- **What the one who was hit does next.** The report writes three hit fields and no order (`AI-765`). The unit of a person does nothing about it: his order goes on, and a mage without a target may cast his automatic Heal (`AI-1113`, `AI-1294`). The computer's ally gets a remembered cell of the attacker and one idle turn to a drawn side (`AI-779`); the lists of enemies and of both withdrawal tests drop a unit whose cell lacks bit 0 (`L28168`), so he neither strikes back nor flees from the caster. The neutral now finds the bit set: the caster and all his player's units are enemies for his whole side.
+- **In play.** Bolts, Spray and Stone Curse go at a companion or a neutral only with the order armed; with the book merely open the pointer over them is the move sign (`AI-1918`).
+
+**Confidence.** High for the cast, the mana, the harm and the relation: each routine of the tables was read whole, a refusal by the server and a loss dropped for a friend are excluded there, and the callers of report, change and release were counted. Medium for what the one who was hit does next, a person's unit, the computer's ally and the neutral alike, composed from older claims, and for an area ordered at the caster's own square: he must first face one fixed side, and the turn was read, not run.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `AI-661`, `AI-826`, `AI-829`, `MAGIC-302`. **Extends.** `AI-650`, `AI-1218`, `AI-SPRAY-267`, `MAGIC-1109`.
+
+### AI-1916
+
+Medium: who counts as an ally or a neutral in play. The rest of the headline is High.
+
+Three offers come from a spell. The sink `R0810` scales each by Mind / 30 + 0.25 and caps it. It pays a receiver of type 0x21..0x3f only.
+
+| Offer | Where | Amount |
+|---|---|---|
+| for the cast | `L02776`, once in each release | trunc(mana cost x 0.5 + 0.5), no victim; mage from the book only |
+| for harm | slot `+0x64`, `R0870` | trunc(V x 0.5 x loss / greatest health + 1); nothing when the victim's player has `+0x28` = 0 (`L28170`), nor in a network game when he has the mark `+0x5c` |
+| for a death | `L17689`, `R1054` | trunc(V x 0.5) |
+
+- **The cast** is offered whatever the target. Prismatic Spray releases once for each ray (`L03043`), so from the book it offers 40 for each, up to seven times.
+- **Two gates** in the sink: the same player (`L04118`), and bit 1 in the cell of the victim's side toward the payer (`L17666`). Both are skipped when the victim's health is below 0 at that moment (`L17680`).
+
+| Spell | Loss | Offer | Health the gates see |
+|---|---|---|---|
+| bolt, ray, direct area | `L05511` | `L21198` | after the loss |
+| poison tick | `L16826` | `L05847`, while the caster has health 0 or more | after the loss |
+| Drain Life | `L16319` | `L16327` | before the loss |
+| Slow, Stone Curse, Curse | none | `L28171`, `L14924`, `L28172` | the present one; the amount stands for a loss of trunc(0.03 x greatest health) |
+
+| Victim | For harm | For his death |
+|---|---|---|
+| companion, or the caster himself | none: his player is a person | paid for a companion. A dead payer gets nothing (`L24742`) |
+| ally led by the computer | none while he stays at health 0 or more; the hit that brings him below 0 pays, except by Drain Life | paid |
+| neutral | as for an enemy. The alliance bit alone refuses, not the peace | paid |
+
+- **The death** is paid when the body leaves the live list (`R0427`), at health -10 or less, so no gate holds. The payer is `victim+0x40`, the last one noted, not the one who took him below 0 (`MAGIC-1139`). Drain Life notes nobody.
+- **V** is the word `+0x1c`. A creature has it from its Units row. A person has 1% of his skill experience, as of his making or the last use of an item (`HERO-453`). A companion with 100000 experience then is worth 1000 and offers 500.
+
+**Confidence.** High for the places, the order of loss and offer and the gates, read whole. Every call of slot `+0x64` in the release was found by its operand: Drain Life and the three curses. Medium for who is an ally or a neutral in play: a map can give one direction only, and the victim's direction decides.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `HERO-XPKILL-203`, `MAGIC-TRAIN-018`. **Extends.** `HERO-XPCELL-202`, `MAGIC-ITEMTRAIN-116`, `HERO-453`, `MAGIC-1139`.
+
+### AI-1917
+
+| Spell | Range | On a companion, ally, neutral | On a unit at war | On himself |
+|---|---:|---|---|---|
+| Heal | 6 | heals | nothing is healed; mana and the offer for the cast stand | heals |
+| Protection from Fire, Water, Air, Earth | 5 | works | works for him | works |
+| Bless, Haste, Invisibility | 5 | works | works for him | works |
+| Shield | 0 | he walks up and does not cast; no mana goes | the same | works |
+
+- **The one test.** In the release `R0003` the relation is read at `L05219` alone, in the arm of Heal. Bit 0 of the cell of the caster's side toward the target refuses (`L28173`), after the mana (`L05057`) and the offer (`L02776`). Heal also gives nothing at health -10 or less.
+- **No war.** The point carrier reports only when its byte `+0x41` is set (`L16825`). The maker sets it only for a spell whose Defensive is not 1 (`L06026`). All nine are Defensive 1. So the target is not noted, nobody turns to war, and no arm of the nine offers anything but the cast.
+- **Shield.** Its row holds range 0, and `R0625` adds power to a range that is not 0 only. The gap of two units is 1 at the least (`L02065`), so the gate refuses every other unit. The caster skips the gate at himself. Fire Sacrifice, also range 0, goes the same way. This holds for an order from the book or a scroll.
+- **A cast that begins as a blow** passes no gate of the spell's range. A weapon's spell is released through `R0002` in two places. `L00007` is the release of the ordered cast too; a mage's blow comes to it when the actor's tick turns state 3 to 0xd (before `L14860`, and at `L28174`..`L15270`). `L03045` is in the strike. Parts: `MAGIC-AUTOCAST-020`, `MAGIC-403`, `MAGIC-516`, `MAGIC-SPRAY-135`; the computer's mage and Shield: `AI-1558`. Which items carry which spell was not followed.
+- **Range.** Above 0 it grows by power / 30.
+
+| Way | The pointer over a unit |
+|---|---|
+| order armed: Cast button, C, a hot key with the book shut, a scroll | the cast sign over everybody whose square is seen |
+| book open, no order armed | the same for these spells: table `L01567` is 0 for the nine |
+| book shut, no order armed | no cast |
+
+All these ways send the same order, 0x1e, or 0x25 with a scroll.
+
+**Confidence.** High for the tests and the ranges: the arms, the gate and the pointer routine were read whole, and the table is equal in both editions. Medium that he stands beside the target and tries at each group pass without an end (Shield): the retry is `AI-1910`'s and was not run.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MAGIC-465`, `MAGIC-REACH-179`. **Extends.** `MAGIC-TARGET-017`, `AI-1306`, `MAGIC-404`.
+
+### AI-1918
+
+Fields: armed order `view+0x99c` (0 none, 5 cast), chosen spell `book+0x60`, armed scroll `book+0x74` (-1 none), pressed cell `panel+0x60`. A selected mage who knows spells is assumed; without him the setter `R0097` changes nothing for the order.
+
+| Act | Book shut | Book open |
+|---|---|---|
+| Cast button, press `R0101` | pressed cell := 4; message 0x40c; the frame calls `R0097(5)`: order := 5, the book opens. If the cell is pressed already (`L28175`), nothing | nothing (`L28176`) |
+| C, `L06244` | `R0097(5)`: order := 5, pressed cell := 4 by message 0x40d, the book opens. If the order is 5 already, the book opens | nothing (`L28177`) |
+| F5 to F8, `L00191` | 1. message 0x417: chosen spell := the slot's spell, unless the slot is empty. 2. if that spell is in the book (`L00203`), `R0097(9)`: order := 5, pressed cell := 4. The book stays shut | step 1 alone (`L21268`); the order stays as it was |
+| Ctrl with F5 to F8 | step 1 is an assignment of the chosen spell to the slot; step 2 follows | the assignment alone |
+| B, Q, Space, book button, `L01239` | the book opens; the order stays | the book shuts; the order stays |
+| pick in the book, `R1209` | - | chosen spell := the cell's, if the mage knows it. Nothing else |
+
+- **After C or the button**, with no scroll armed, the spell chosen last is armed. A pick, or a hot key, changes it; the next click on the map casts it.
+- **With a scroll armed** (`R0097(0xa)`, call `L00214`) the order is 5 and the cell is pressed already. The button does nothing. C with the book shut opens the book. A hot key or a pick changes the chosen spell only. The scroll stays armed in every case: the setter drops it only on leaving order 5 with the book open (`L28178`..`L28179`). So also after a hot key with the book shut the click casts the scroll's spell, not the hot key's (`L21275`).
+- **Held keys.** With the book open and no order armed the pointer passes `L00633`..`L07916` before the test of the cast sign (`L28180`). Alt (`L00632`) gives the move sign. Ctrl (`L00627`) gives the weapon attack over a unit and the swarm sign elsewhere, so it forces no cast at a friend. With the order armed (`L01514`..`L28181`) no held key is read (`AI-CURSOR-226`, `AI-CURSOR-227`, `AI-CURSOR-052`, `AI-KEYMOD-059`).
+- **After the hot key with the book shut** the Cast button is already pressed and does nothing, and C opens the book with the order kept.
+- **After B** the book is open and no order is armed. A pick then casts by the plain pointer: over a unit not at war Fire Arrow, Lightning, Prismatic Spray and Stone Curse show the move sign and the click moves (`L01568`). C and the button do not help while the book is open: shut it first.
+- **The click** (`R0211`) of a cast with the order armed shuts the book, sets the order to 0, drops an armed scroll and lifts the button by message 0x40b. The chosen spell stays. Without an armed order nothing of this happens.
+- **No spell chosen yet** (-1): the click sends nothing and takes the way past the book (`L21277`), so the order goes and the book stays open.
+- **Right button** (`R0318`): the order goes, and the book shuts if the order was 5.
+
+**Confidence.** High: the press, the frame's arm, the key arms, the setter, the click and the book's routines were read whole; the setter's 14 callers and all calls of the book test were listed. That the button closes the book or arms with it open is excluded at `L28176`.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `AI-1283`. **Extends.** `AI-1282`, `AI-1284`, `MENU-054`, `MENU-055`, `MENU-COMBAT-019`, `MENU-CAST-153`, `AI-CURSOR-226`.

@@ -61,6 +61,7 @@ gate    typeID (+0x0e) in [0x21, 0x3f]             player-character mode, not ev
         source, if given and its signed health >= 0 (HERO-XPKILL-203; a body passes, MAGIC-922):
           same owner (+0x14)                        -> nothing
           diploMatrix[srcPlayer][myPlayer] & 2       -> nothing   (HERO-XPCELL-202)
+        a spell of direct damage and a poison tick offer after the loss, Drain Life before it (HERO-XPKILL-203, AI-1916)
 amount  ftol( amount * (mind/30 + 0.25) )           signed; zero is not an early refusal
 slot    +0x4c & 4 ? the caller's slot, which must be > 0
                   : the caller's slot must be 0, and the slot used is +0xb6 (active), > 0

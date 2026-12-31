@@ -152,7 +152,8 @@ the teardown, or a panel delay that was not measured (`MISSION-098`). Within a f
 The teardown's message has no latch test and no test for the primary. In mode 0 each teardown (health -10 or less) of an actor of
 type `0x21..0x3f` whose Player has `+0x28 == 0` sends it, so a companion's teardown loses the mission and several teardowns
 send several messages. An actor at -9 to 0 sends nothing yet. The guard is on the client: the panel arm returns when `frame+0x3c0` is set and sets it otherwise, so
-one failure panel opens per mission. The latch is cleared at a mission entry and at a town entry. — MISSION-184
+one failure panel opens per mission. The latch is cleared at a mission entry and at a town entry. The teardown does not read who killed him: a death by the own side's
+spell loses the mission like any other. — MISSION-184
 
 ## `30.alm`, worked end to end
 

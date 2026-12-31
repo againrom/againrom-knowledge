@@ -585,7 +585,7 @@ resets those fields to 1 and 0, then uses fire DirectDamage. Poison 8 scales
 its signed template health magnitude and applies water resistance with
 a0.5 bias on periodic HP subtraction; its decoded branch has no random
 draw. Heal 6 requests B+1..B+S for positive S, then caps against missing
-HP. None of these is the generic harmful row-pair path. — MAGIC-302
+HP. None of these is the generic harmful row-pair path. Fire Sacrifice hits two rings of 8 and 12 squares round the caster, not his own square. — MAGIC-302
 
 Heal applies only to a target with signed health above −10 and a nonzero health regeneration period
 `+0x98`; of the installed units only Catapult and Ballista hold 0, and the gate skips them. No store by a
@@ -817,7 +817,7 @@ power range the word can wrap; that case is Unknown. — MAGIC-446, TERR-FOG-081
 
 A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health; health at or below -10 sets the terminal action only once the death countdown has ended (High for the branches; per-call counts Medium). In one EN run a body at -3 lost 2 at every eighth tick, nothing in between, and died on the tick after -9 (Medium). — MAGIC-464
 
-A hero mage's book Heal at a hostile unit has paid its mana at admission and, under the prelude's gate, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (Medium: polarity from the diplomacy filter, admission target tests unread). A zero amount still calls the healing helper. — MAGIC-465
+A hero mage's book Heal at a hostile unit has paid its mana at admission and, under the prelude's gate, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (High: no routine from the order to the release asks the relation, AI-1917). A zero amount still calls the healing helper. — MAGIC-465
 
 ## Weapon spell on a Building and the kill byte
 

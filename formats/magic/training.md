@@ -144,3 +144,14 @@ The **generated** starting kit gives a caster a staff and only a staff (`Wood St
 {castSpell=Fire_Arrow:20}` above tier 10, `:10` at or below, plain or `Uncommon` by gender) and a
 non-caster one of five swords/axes/maces/pikes/bows. That is a distribution, not a rule: nothing on
 the equip path refuses an item on account of class.
+
+## Experience offered by a spell, by its target (first game)
+
+| Offer | When | Amount before Mind and cap |
+|---|---|---|
+| for the cast | each release of a mage's book spell, whoever is the target. Prismatic Spray releases once for each ray (MAGIC-TRAIN-018, partially retracted in the ledger; this part stands) | trunc(mana cost x 0.5 + 0.5) |
+| for harm | the victim's player is led by the computer. Below health 0 at the offer, or neither the same player nor allied toward the payer | trunc(V x 0.5 x loss / greatest health + 1) |
+| for a curse, Slow or Stone Curse | the same | as for a loss of trunc(0.03 x greatest health) |
+| for a death | always, to the last one noted on the dead, if he lives and is of type 0x21..0x3f | trunc(V x 0.5) |
+
+Direct damage and the poison tick take the health first, Drain Life offers first. (AI-1916, High / Medium)
