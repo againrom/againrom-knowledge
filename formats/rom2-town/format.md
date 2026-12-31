@@ -1455,6 +1455,8 @@ weapon bytes +0x69..+0x6b by displacement; eight other rows are unclassified, so
 allocation leaves (Medium). RU L2.08633 and EN L2.05912 are each the immediate of 17 `mov ecx` instructions (14 before
 the row getter); EN L2.08633 is not referenced. That it is the Spells table is Medium.
 
+- Second game (EN): the death of a unit comes only at health -10 or less, where the award passes over owner and ally; so the kill of a companion or an ally pays the one noted last on him, that of a summoned creature nobody (R2-ENGINE-1158, High for this point).
+
 Second scroll (R2-ENGINE-3569, amending R2-ENGINE-2976): EN, the target form installs the order 0xd setter as the cell
 form installs 0xe. EN, each scroll read takes one scroll out and none returns (with no earlier spell at +0x64). EN, a
 second read while walking to an out-of-reach target replaces the first cast and loses the first scroll; mana is
@@ -2021,7 +2023,8 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: closing the program inside a town writes famehall.dat and the settings, log lines only in the server-only mode, and makes no save and no character file (Medium: indirect calls were not followed); goods on the deal table or in the hand, a typed text and all since the last save are lost (R2-ENGINE-6732, High / Medium).
 - Second game: the parts of a shop answer a number: 2 the hero's row, 4 the deal table, 5 to 8 the shelves, 100 the keeper, 101 the buttons; the order that moves an item carries the numbers of both places and is not sent when an item is put back on the shelf it came from; 100 and 101 move no goods; when the pointer comes to the keeper the lit button is taken back (R2-ENGINE-6734, High / Medium).
 - Second game: the objectives window makes its rows and marks once, when it opens; a change that comes while it is open, possible in a network game, is not shown until it is opened again (Medium), while the quest list on the map reads the quests at each paint (R2-ENGINE-6735, High / Medium).
-- Second game EN shop: each opening starts anew: shelves refilled, deal table empty, no category, first cell 0, no lit button. The hero row opens at the first member's place, not always the shown hero's; the keeper's counter is kept too (R2-ENGINE-6850, High / Medium).
+- Second game EN shop: each opening starts anew: shelves refilled, deal table empty, first shelf chosen, first cell 0, no lit button. The hero row opens at the first member's place, not always the shown hero's; the keeper's counter is kept too (R2-ENGINE-6850, High / Medium).
+- Second game (EN = RU): a shop always opens with its first shelf, fixed by the program: town 1 Armor, Kaarg Armors, the Druids Armors and weapons. Neither the last visit nor the goods decide (R2-ENGINE-6850, High).
 - Second game EN first Inn: each visit starts lists, chosen person, buttons, candle and cauldron anew. The keeper's running gesture is kept and restarts from its first picture without the starting sound (as seen: Medium) (R2-ENGINE-6851, High / Medium).
 - Second game EN town squares: nothing of an episode survives leaving. Each entry clears all running marks, sets every episode to rest and draws new waiting times; a cut episode neither goes on nor sounds again. Only town 1 starts one at once (R2-ENGINE-6852, High / Medium).
 - Second game EN dialogue figure: made anew on each page whose header has npc=. A page without npc= leaves the figure of the page before. The place for it is made only when the first page has npc=; a later npc= without it is a fault (Medium) (R2-ENGINE-6862, High / Medium).

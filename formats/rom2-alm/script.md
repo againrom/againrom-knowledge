@@ -1283,6 +1283,8 @@ table dwords, and the `+0x68` calls of the record send (EN `L2.13446`, RU `L2.09
 (RU `+0x5c4`), the table of an object whose class is not read (Medium: the call form and R2-ENGINE-2461's constant
 compares read an interface; R2-ENGINE-4502, amending R2-ENGINE-1158 and R2-ENGINE-2461).
 
+- Second game (EN): the death of a unit comes only at health -10 or less, where the award passes over owner and ally; so the kill of a companion or an ally pays the one noted last on him, that of a summoned creature nobody (R2-ENGINE-1158, High for this point).
+
 ## Outpost map action events and index tests (additions)
 
 An Outpost runs its configured map action at two sites only by the direct-call and dword scans (Medium: a computed call is not excluded): at the end of the type-10 group function that builds it,

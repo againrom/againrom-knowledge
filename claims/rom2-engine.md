@@ -2380,7 +2380,7 @@ EN `allods2.exe`, LOAD `L2.00826`, client part: the .reg record behind the saved
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-6850 | ROM2 EN shop: each opening starts anew: shelves refilled, deal table empty, no category, first cell 0, no lit button. The hero row opens at the first member's place, not always the shown hero's; the keeper's counter is kept too. | High / Medium | ● active (amended, branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) |
+| R2-ENGINE-6850 | ROM2 EN shop: each opening starts anew: shelves refilled, deal table empty, shelf 0 chosen, first cell 0, no lit button. The hero row opens at the first member's place, not always the shown hero's; the keeper's counter is kept too. | High / Medium | ● active (amended, branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md), [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-6851 | ROM2 EN first Inn: each visit starts lists, chosen person, buttons, candle and cauldron anew. The keeper's running gesture is kept and restarts from its first picture without the starting sound (as seen: Medium). | High / Medium | ● active (branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) |
 | R2-ENGINE-6852 | ROM2 EN town squares: nothing of an episode survives leaving. Each entry clears all running marks, sets every episode to rest and draws new waiting times; a cut episode neither goes on nor sounds again. Only town 1 starts one at once. | High / Medium | ● active (branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) |
 | R2-ENGINE-6853 | ROM2 EN: leaving a mission or a new map clears no armed order or lit button (in play: Medium); opening an Inn or shop does. The face turned by Tab is not reset between missions. Allowed buttons are recounted at a selection. | High / Medium | ● active (amended, branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md) |
@@ -2400,7 +2400,7 @@ EN `allods2.exe`. The three pages are made once; the slots +0x80 and +0x84 open 
 
 | Part | At an opening |
 |---|---|
-| shelf | first cell 0, category +0x132 = 0x64, no cell under the pointer (`L2.00965`); the shelf lists were emptied at the closing (`L2.22765`) and are filled from the shop's goods |
+| shelf | first cell 0, shelf 0 chosen (last amendment), no cell under the pointer (`L2.00965`); the shelf lists were emptied at the closing (`L2.22765`) and are filled from the shop's goods |
 | deal table | emptied (`L2.07495`), first cell held at 0 (`L2.04813`); the sums +0x150 to +0x15c are counted at each paint (`L2.00847`) |
 | buttons | lit +0xf8 and held +0xfc = -1 (`L2.22521`) |
 | sounds | loaded again (`L2.22130`), freed at the closing |
@@ -2422,6 +2422,16 @@ The ends `L2.25046`, `L2.25047`, `L2.25048`, `L2.25049` and the wrappers `L2.250
 **Evidence.** [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) question 1; `evidence/reads.tsv` 101 to 117; `evidence/shapes.tsv`; `evidence/twins.tsv` (`L2.00767` and `L2.00966` have no equal RU body, RU not read there).
 
 **Amended.** EN reopens the shown pack at member zero's stored offset, subject to row bounds. Stepping heroes rebinds the offset. High / Medium for this extension. [EXP-2409 Q15](../experiments/EXP-2409-runs-2e/EXP-2409.md#q15) gives the conditions and remaining limits.
+
+**Amended.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 5 corrects "no category" (High, EN = RU). The entry sets the shelf word `+0x132` to 0x64 and then calls the shelf choice with 0. So each shop opens with shelf 0, fixed by the program.
+
+| Town | Entry | Choice | First shelf |
+|---|---|---|---|
+| 1 | `L2.00767` | `L2.04812` | Armor |
+| 2, Kaarg | `L2.00954` | `L2.00955` | Armors |
+| 3, Druids | `L2.01200` | `L2.07609` | Armors and weapons |
+
+Neither the last visit nor the goods decide. The word has six writers, the three entries and the three choices; a choice is called by its entry and by the click on a shelf (`L2.26920`, `L2.26921`, `L2.26922`). RU entries: equal but for one offset.
 
 ### R2-ENGINE-6851
 
@@ -6303,7 +6313,7 @@ EN `allods2.exe`. The picture class is equal in RU under the address mask but fo
 |---|---|---|---|---|
 | R2-ENGINE-6550 | ROM2 (EN; RU compared) main menu: each opening reads all 27 pictures anew and each close frees them. The picture at (480,360) has one frame and never moves. A second set of eight larger button rectangles is used by nothing (Medium). | High / Medium | ● active (branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
 | R2-ENGINE-6551 | ROM2 EN: files read through the game's archive reader are read-only. Copy, set length, write and lock raise file error 5, flush and abort do nothing, an opening for writing is refused; no such use was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
-| R2-ENGINE-6552 | ROM2 EN generator: each opening shows the first figure and keeps the difficulty. A default name becomes line 20 of `npcnames`, an empty one stays. Outside the campaign a return loses the name, not the clan line. | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
+| R2-ENGINE-6552 | ROM2 (EN = RU) generator: each opening shows the first figure and keeps the difficulty. A default name becomes line 20 of `npcnames`. A return from the sheet outside the campaign keeps the clan line, not name, statistics, skill or face. | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md), [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-6553 | ROM2 EN: the client's pages are made once. Of the read ones the spell book keeps its picked spell into the next mission and the next game; only the right button clears it, and a LOAD puts back the saved one (as seen: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md), [EXP-2406](../experiments/EXP-2406-runs-2b/EXP-2406.md) |
 | R2-ENGINE-6554 | ROM2 (EN; RU compared) drop-down: the arrow has two pictures, plain and pointed at; held and open show one of these. The list hangs below a line 24 high. The page picks each row from a stored setting; an unknown speed gives the first. | High / Medium | ● active (branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
 | R2-ENGINE-6555 | ROM2 EN command line: -latency (50 to 10000 ms, else 0) goes to the server at a join; -timeout (1 to 120 s, else 15) limits the waits for join, mission entry and upload. Without it a DirectPlay limit is 3 s, 16 on modem and TCP/IP. | High / Medium | ● active (amended, branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
@@ -6393,6 +6403,16 @@ EN `allods2.exe`.
 **Amended.** R2-ENGINE-6791: a default name becomes line 20 of `npcnames`, always the same, in EN and RU; the words on a random name are withdrawn. The RU routines named as not read differ in field offsets only.
 
 **Evidence.** [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md); reads 401 to 416; `evidence/twins.tsv`.
+
+**Amended.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 4 (High, EN = RU): the other fields at a return from the sheet.
+
+| Field | After the return |
+|---|---|
+| statistics, skill | the figure's own again: OK sets the list's `+0x4c` and `+0x5c` to 0 (`L2.12248`) and builds a new hero from the figure's pattern (`L2.04094`), at every OK, in the campaign too |
+| points left | 0 at each opening of the sheet (`L2.01208`) |
+| picture | the first face of the list (`L2.01208`, R2-ENGINE-5900) |
+
+This closes the RU gap of `L2.01100`, `L2.01117` and `L2.01237` in the Confidence paragraph; `L2.01084` was not compared here. The RU OK arm (`L2.26923`) is written differently, does the same steps and sets the player number to 0 when the clan line has no ":".
 
 ### R2-ENGINE-6553
 
@@ -45321,7 +45341,7 @@ questions 2 and 3; `evidence/run-2-player.tsv`, `evidence/run-3-player.tsv`,
 |---|---|---|---|---|
 | R2-ENGINE-1156 | The ROM2 award (RU L2.00055) stores skill XP after a class gate, +0x1a0, Mind scaling, the kind cut, owner gates, ceil(X/8) unless the skill is main or 5, and the cap; field writers Medium; main skill unchanged: Medium. | High / Medium | ● active | [EXP-2156](../experiments/EXP-2156-rom2-skill-award/) |
 | R2-ENGINE-1157 | The ROM2 award's +0x1a8 list: kind + 0x10000 x count dwords, five entries; slot +0x68 updates it after the award call, paid or not; by the code read, for an empty start, the cut 10/(n+10) starts at the third call for a kind. | High / Medium | ● active (amended) | [EXP-2156](../experiments/EXP-2156-rom2-skill-award/) |
-| R2-ENGINE-1158 | One ROM2 kill route (one of 4+ slot +0x68 sites in the unit range): killer class 0x21..0x3f, health not below 0, offers trunc(V x 0.5) via slot +0x68; owner gates skipped if victim health below 0 (unread); 9 of 109 slot calls classified. | High / Medium | ● active (amended) | [EXP-2156](../experiments/EXP-2156-rom2-skill-award/) |
+| R2-ENGINE-1158 | One ROM2 kill route (one of 4+ slot +0x68 sites in the unit range): killer class 0x21..0x3f, health not below 0, offers trunc(V x 0.5) via slot +0x68; owner gates are passed for a dead victim (EN); 9 of 109 slot calls classified. | High / Medium | ● active (amended) | [EXP-2156](../experiments/EXP-2156-rom2-skill-award/), [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-1159 | ROM2 dword L2.02343 past the threshold table is the first of an object built by L2.06401 (Medium: constructor, other readers unread); the loop reads it only for E at or above T(149); two Heal windows hold no slot call, call unread callees. | High / Medium | ● active | [EXP-2156](../experiments/EXP-2156-rom2-skill-award/) |
 | R2-ENGINE-1104 | ROM2 EXE sweeps find one direct immediate order-0xc store per root; unit-writer closure is open. | High / Medium | ● active | [EXP-2152](../experiments/EXP-2152-rom2-order-machine-4/) |
 | R2-ENGINE-1105 | Read ROM2 bodies set unit +0x5c for strikes/casts and clear it during construction/copy. | High / Medium | ● active | [EXP-2152](../experiments/EXP-2152-rom2-order-machine-4/) |
@@ -45480,7 +45500,7 @@ the slot on the object at +0x5c4 of their frame object; their class is not ident
 L2.06434..L2.06435 and L2.06436..L2.06437 and are not classified.
 
 **Confidence.** High for the two kill-route calls and their arguments (EXP-2103 `ru-kill.txt`, EN equal) and for
-the predicate's body. Medium for the payment of an own or allied unit's kill (health word at state 0x10 unread).
+the predicate's body. Medium for the payment of an own or allied unit's kill (health word at state 0x10 unread; EN: closed by the last amendment).
 Medium for the census: a linear sweep that does not see computed or indexed slots, and 100 sites are
 not classified, so other award callers are not excluded. Medium that +0x48 holds the killing spell (its writers
 were not read).
@@ -45504,6 +45524,8 @@ reference, only their table dwords.
 
 **Evidence.** EXP-2156 `evidence/generated/scan/ru-slotcalls-award-slots.tsv`, `en-slotcalls-award-slots.tsv`,
 `win/ru-pred-L2.02362.lst`; EXP-2103 `out/code/listings/ru-kill.txt`; EXP-2060 `out/listings/ru-creature-award.txt`.
+
+**Amended.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 1 closes the point "the health word at state 0x10 is unread" (High, EN): the unit step calls the death routine `L2.01806` only at health -10 or less (`L2.26924`), so the gates on owner and ally are passed over. The kill of a companion or an ally is paid, that of a summoned creature (`+0x1a0`) is not (R2-ENGINE-7937). The offer goes to the one noted last on the victim. In EN the direct stores of `+0x40` into a unit are the four hits (`L2.04116`, `L2.03442`, `L2.05842`, `L2.08489`), the settlement, LOAD and the making (Medium: copies and computed addresses are outside the scan).
 
 ### R2-ENGINE-1159
 
@@ -46437,7 +46459,7 @@ The text's actions (M move, A attack, G guard, D defend, S move in combat readin
 | R2-ENGINE-1188 | ROM2 Defend list L2.03475 is rebuilt on every call from units within r of the defended unit's cell (r = byte +8 of its +0x1c0 object), then filtered; this path reads the map's shared scratch list, not a list stored for the unit. | High / Medium | ● active (amended) | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/) |
 | R2-ENGINE-1189 | With an empty Defend list ROM2 order 8 reads as calling L2.01733(defender, 0), whose idle planner stores no order itself; selected branch prepares 6, default 0xb, 0 or a mage helper (Medium); RU L2.02907 has one direct caller, L2.06587. | High / Medium | ● active | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/) |
 | R2-ENGINE-1190 | ROM2 view mode +0x9b4 sets the cursor (1 cc4, 2 cbc, 4 cc8, 5 cd4, 6 cc0, 8 cd0; 3 and 7 none); a click sends by cursor, and a nonzero mode then stores 0 (0x40b post Medium); no setter path holds mode 8, and nothing else chooses cursor cd0. | High / Medium | ● active (amended, branch candidate) | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/), [EXP-2403](../experiments/EXP-2403-gaps-2b/EXP-2403.md), [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md) |
-| R2-ENGINE-1191 | ROM2 EN order panel (app +0xdc) has 8 buttons (hit-test geometry); a press (0x201, read as left) on button i sends 0x40c(i), the view calls L2.04359(i+1), which stores the mode under its mask; k = 3, 7 and 8 reach a sender, then mode 0. | High / Medium / Unknown | ● active (amended) | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/), [EXP-2403](../experiments/EXP-2403-gaps-2b/EXP-2403.md), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md) |
+| R2-ENGINE-1191 | ROM2 EN order panel (app +0xdc), 8 buttons: a left press on button i sends 0x40c(i), not Cast with the spell book open; the view calls L2.04359(i+1), which stores the mode under its mask; k = 3, 7 and 8 reach a sender, then mode 0. | High / Medium / Unknown | ● active (amended) | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/), [EXP-2403](../experiments/EXP-2403-gaps-2b/EXP-2403.md), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md), [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-1192 | RU prepared 4 reads as calling L2.01578 toward command +0x18; 0xc as walking to cell +0xa, waiting a call, clearing prepared (handler map Medium); the 0x1a planner stores the last appended cell, if L2.06588 counts nodes in +0xc. | High / Medium | ● active (amended) | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/) |
 | R2-ENGINE-1193 | ROM2 EN L2.06589 clears the Shift, Ctrl and Alt flags and sends nothing to app +0xcc in its own body (calls unread routines); view slot +0x6c is L2.04345; cells 0xbc..0xc0 are 0x12 x4, 0x11 (both roots); EN forwards 0xc0, drops 0xbc..0xbf. | High / Medium / Unknown | ● active | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/) |
 | R2-ENGINE-1194 | ROM2 RU E routine L2.06590 has the structure of EN L2.06530 (class handle and callee are twins by offset, Medium); RU Alt routine L2.06591 differs from EN L2.01073 only in operands; RU speed cells give 8..32 as EN. | High / Medium | ● active | [EXP-2160](../experiments/EXP-2160-rom2-order-senders/) |
@@ -46642,6 +46664,8 @@ Modes 3 and 7 set no cursor. Buttons 2, 6 and 7 (k = 3, 7 and 8) reach a sender 
 **Amended.** [EXP-2410](../experiments/EXP-2410-cited-second/EXP-2410.md): a move with the button held (High, EN; RU differs in one offset). `L2.06641` hands it to the press `L2.06639`. In the margin or on a cell that is off the light goes out and 0x40c(-1) is sent at every motion; the click sound is asked for each time. The setter `L2.04359(0)` finds bit 31 missing from the mask and stores nothing, so an armed order stays armed; from an armed cast with the book open it only closes the book. That closes the Unknown on the miss. Inside the lit cell nothing is sent again. The cells of Guard, Stand Ground and Retreat go dark once the order is sent, so there every further motion sends the order again.
 
 **Amended.** [EXP-2426](../experiments/EXP-2426-second-game-pages/) Q16, High. RU press L2.26898 matches EN L2.06639. View L2.26899 / RU L2.26900 requests entry 8 (click04.wav), then calls L2.04359 / RU L2.06495 with index plus one, including a miss. This resolves the argument and RU press.
+
+**Amended.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 3 (High, EN = RU): with the spell book open a press on the Cast button returns before any store: no light, no 0x40c. Key C does nothing then either (R2-ENGINE-5941).
 
 ### R2-ENGINE-1192
 
@@ -53255,7 +53279,7 @@ folder would settle it.
 | R2-ENGINE-1575 | ROM2 Poison Cloud's RU apply arm stores no word +0x42 in the 256 instructions read; the Effects string gives 128 through the constructor (Medium); the callees `L2.01694`, `L2.03788` that R2-ENGINE-700 names are unread. | High / Medium | ● active (branch candidate) | [EXP-2191](../experiments/EXP-2191-rom2-rules-shown/RESULTS.md) |
 | R2-ENGINE-1576 | ROM2 Poison Cloud (RU) applied again to a unit that carries it ends with remaining duration 128, the maximum of the standing value and 128, never a sum; the less negative magnitude stays; renewal does not start. | Medium | ● active (amended, branch candidate) | [EXP-2191](../experiments/EXP-2191-rom2-rules-shown/RESULTS.md) |
 | R2-ENGINE-1577 | ROM2 computer mage Shield on itself: from the support choice's Shield arm to the end of the recovery draw the read path draws once, `R2.0021(3)` of the step that calls the apply; callers, list helpers and callees unread. | Medium | ● active (branch candidate) | [EXP-2191](../experiments/EXP-2191-rom2-rules-shown/RESULTS.md) |
-| R2-ENGINE-1578 | ROM2 the single-target spell object calls the hit hook `L2.02074` only when its byte +0x41 is set, which the apply stores as Defensive equal to 0; Shield through it skips it; the hook has no direct draw call (callees unread). | High / Medium | ● active (amended, branch candidate) | [EXP-2191](../experiments/EXP-2191-rom2-rules-shown/RESULTS.md) |
+| R2-ENGINE-1578 | ROM2 the single-target spell object calls the hit hook `L2.02074` only when its byte +0x41 is set, which the apply stores as Defensive equal to 0; Shield through it skips it; the hook has no direct draw call (callees unread). | High / Medium | ● active (amended, branch candidate) | [EXP-2191](../experiments/EXP-2191-rom2-rules-shown/RESULTS.md), [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-1530 | ROM2 occupant kind is byte +0x4a for Unit, Human and Humanoid (EN L2.07941, RU L2.04693) and 0 for Token, Building, Pointer and Effect; placement writes kinds 1 and 2 at cell entry +4, kind 3 at +8, others nowhere (EN body). | High / Medium | ● active (amended, branch candidate) | [EXP-2188](../experiments/EXP-2188-rom2-area-spells/RESULTS.md) |
 | R2-ENGINE-1531 | ROM2 Blizzard's damage object (EN L2.03443, RU L2.01702) takes the actor arm when target slot +0x2c is 1 (Unit, Human, Humanoid), else the structure arm when slot +0x34 is 1 (Building, Pointer), else nothing (Token, Effect). | High / Medium | ● active (branch candidate) | [EXP-2188](../experiments/EXP-2188-rom2-area-spells/RESULTS.md) |
 | R2-ENGINE-1532 | ROM2 Building cell registration EN L2.04916 / RU L2.04915 writes cell entry +0xc when empty; its one direct caller registers each footprint cell whose bit in dword +0x68 is set, rows +0x61 by columns +0x60 (EN equals RU). | High / Medium | ● active (branch candidate) | [EXP-2188](../experiments/EXP-2188-rom2-area-spells/RESULTS.md) |
@@ -53417,14 +53441,15 @@ step `L2.08110` calls `[eax+0x3c]` at `L2.08164` and its branch at `L2.08165` li
 read, the window ending at the hook call, not the whole body) and for the route: the Distribution value of the Shield row
 that selects this object (R2-ENGINE-1262) is not read. `L2.05827` is unread.
 
-**Unknown.** Whether the hook runs for a Shield cast at a target that is not the caster's own; the row's
-Distribution value.
+**Unknown.** None left: see the last amendment.
 
 **Evidence.** [EXP-2191](../experiments/EXP-2191-rom2-rules-shown/RESULTS.md) question 2.
 
 **Amended.** R2-ENGINE-2652: RU `L2.05827` is read; it equals EN `L2.01852` in 245 of 245 instructions under the address mask.
 
 **Amended.** [EXP-2410](../experiments/EXP-2410-cited-second/EXP-2410.md): the byte +0x0a of the spell object (High, EN = RU). It is written as 1 when the row's Defensive cell is 1 and as 0 otherwise, an empty cell too (`L2.07100`). The four readers read here test it against 0: `L2.06363`, `L2.04141`, `L2.04142` and the apply `L2.26494`, which stores its negation at effect +0x41. No census of readers of the byte was made. The release `L2.03442` tests +0x41 against 0 before it notes the caster for the credit of a kill.
+
+**Amended.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 2 (High, EN = RU): the hook does not run for Shield at any target. `+0x41` comes from the row's Defensive alone, and the Distribution of the row is 1. An order never brings Shield to another unit (R2-ENGINE-7938). EN twins read: `L2.03442`, `L2.04120`.
 
 ### R2-ENGINE-1530
 
@@ -98619,8 +98644,10 @@ P is the price, w column 0 of the effect's row, c1 and c2 its columns 1 and 2.
 | R2-ENGINE-5938 | ROM2 EN run: mission 43 opens before 40; its event 8 (chat code) shows part 1, no portrait; the first Ok, where part 2 (speaker 23) is due, ends the program (that speaker 23 is the cause: Medium) with a runtime error, exit code 3. | High / Medium | ● active (branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
 | R2-ENGINE-5939 | ROM2 EN run, mission 96, reason 5: the failure page shows its title, an empty body and the two buttons. The text word behind the three entries was 0 on two starts of the mission. | High / Medium | ● active (branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
 | R2-ENGINE-5940 | ROM2 EN run, mission 96: the three peasants the script lays Stone Curse on stand still in state 27 and are drawn in their own colours, skin and team colour included. None is grey. | Medium | ● active (partially retracted, amended, branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md), [EXP-2416](../experiments/EXP-2416-rom2-runs-5/EXP-2416.md) |
-| R2-ENGINE-5941 | ROM2 (EN = RU): an attack spell lit in the open book is not cast at a unit not at war: the click selects him, with Ctrl the mage strikes with his weapon. Armed by Cast, C or a hot key with the book shut, or by a scroll, it goes at anyone. | High / Medium | ● active (amended, branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
+| R2-ENGINE-5941 | ROM2 (EN = RU): an attack spell lit in the open book is not cast at a unit not at war: the click selects him, with Ctrl the mage strikes with his weapon. Armed by Cast, C or a hot key with the book shut, or by a scroll, it goes at anyone. | High / Medium | ● active (amended, branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md), [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-5942 | ROM2 EN run: the dword L2.11694, which picks the arm of the 15-character name compare, is 0 in the start menu and in a mission after LOAD. | High | ● active (branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
+| R2-ENGINE-7937 | ROM2 (EN = RU): an attack spell at a unit not at war is cast as at an enemy. Companion, ally and caster keep their relation and do not strike back. A neutral it reaches turns to war (not by Wall of Earth) and can attack (Medium: his route). | High / Medium | ● active (branch candidate) | [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
+| R2-ENGINE-7938 | ROM2 (EN = RU): Shield and Summon ordered at another unit are never cast: their range is 0, the least distance is 1. The mage walks up, no mana goes (what he does beside him: Medium). At himself both are cast; other helps reach anyone. | High / Medium | ● active (branch candidate) | [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 
 ### R2-ENGINE-5930
 
@@ -98858,7 +98885,7 @@ EN `allods2.exe`, launch 7, mission 72; mage of the player with Stone Curse arme
 
 **Setup:** mission 72 was entered by a write of the mission number.
 
-**Unknown.** The effect of such a cast on a companion in play. Run: EN original, mission 10, Fire Arrow on a hot key, book shut, press the key and click a companion; read his health.
+**Unknown.** None by reading: the effect of such a cast is R2-ENGINE-7937, that of Shield R2-ENGINE-7938. Not run.
 
 **Amends.** R2-ENGINE-5527.
 
@@ -98895,7 +98922,17 @@ With the book open the button, the key and the hot key set no mode (`L2.26913`, 
 - Not at war: companion, ally, neutral and the caster himself are alike. Only bit 0 of the player's relation to the owner is asked (`L2.26917`).
 - The server stores order 0xd and asks for no relation (`L2.04334`, `L2.04338`).
 
-High for pointer, click and order. Not run: what the spell then does to a companion.
+High for pointer, click and order. What the spell then does: R2-ENGINE-7937.
+
+**Amended.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 3: the open book (High, EN = RU).
+
+| Act | Book open | Book shut |
+|---|---|---|
+| Cast button (`L2.06639`), key C (`L2.26914`) | nothing | order mode 5, and the book opens |
+| hot key of a spell (`L2.26925`) | lights the spell in the book (0x417, `L2.26926`); picked, not armed; the book stays | order mode 5 with that spell; the book stays shut |
+| Ctrl and the hot key | the key gets the lit spell, else the one under the pointer; the other eight keys lose it | not asked |
+
+A spell picked after Cast or C, in the book they opened, is armed: the pick `L2.04314` leaves the mode. Another order button ends mode 5 and closes the book.
 
 ### R2-ENGINE-5942
 
@@ -98910,6 +98947,85 @@ EN `allods2.exe`, launch 1c: two reads, one before the menu came up and one in m
 **Builds on.** R2-ENGINE-2483.
 
 **Evidence.** [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md); `evidence/runs/dword-L2.11694.txt`.
+
+### R2-ENGINE-7937
+
+Addresses EN. The way from the store of the order to health, mana, relation and experience.
+
+**By target**, every attack spell that reaches him:
+
+| Target | Cast, mana | Harm, if the spell does any | Relation after | Experience for the harm | For his death, to the last noted |
+|---|---|---|---|---|---|
+| companion, same player | made, paid | as to an enemy | unchanged | none | offered |
+| ally led by the computer | made, paid | as to an enemy | unchanged; of a one-sided alliance the side at 0 turns | none, but for a hit after which he is below health 0; with Drain Life only for a hit on one already below 0 | offered |
+| neutral | made, paid | as to an enemy | war on both sides | as for an enemy | offered |
+| the caster himself | made at once, without turn or range; paid | as to an enemy | unchanged | none | none |
+
+**By spell:**
+
+| Kind | Spells | What happens |
+|---|---|---|
+| bolt | Fire Arrow, Ice Missile, Lightning, Diamond Dust | harm, less the resistance; a neutral turns at the first one, a miss too |
+| chain | Prismatic Spray | the first ray strikes the unit aimed at; the next, up to P/20 + 2 in all and 7 at most, go to the nearest enemies in sight, never to a friend |
+| area | Fire Ball, Wall of Fire, Blizzard, Acid Stream | everybody on the squares, the caster too; a neutral turns at once |
+| cloud | Poison Cloud, Darkness | the same squares; the caster's side turns at once, the neutral's when he is below half health or was reported more than ten times |
+| drain | Drain Life | the target loses the number, the caster gains it; at himself nothing is left of it; if nothing is drained there is no report and nobody turns |
+| curse | Stone Curse, Curse, Slow | the effect is laid on him; no harm; a neutral turns at once |
+| wall | Wall of Earth | nothing to those who stand there |
+
+- **No test.** The store `L2.04334`, `L2.04338`, the take-up `L2.06363`, the approach `L2.05525`, the mana `L2.03854`, the release `L2.01692` and the hits `L2.03443`, `L2.04116`, `L2.03442`, `L2.05842` ask for no relation. Only the arm of Heal does (R2-ENGINE-2235).
+- **One order, one cast.** `L2.05529` sets the order to idle.
+- **Scroll:** the same way, without mana and without experience for the cast.
+- **Relation.** `L2.04202` sets bit 0 only in a byte whose two low bits are 0. The byte of a player toward himself is 0x12.
+- **Offers.** All pass the award `L2.08676`: scaled by Mind, cut for a repeated kind and off the main skill, capped (R2-ENGINE-480, R2-ENGINE-486, R2-ENGINE-487). For the cast trunc(cost x 0.5 + 0.5), whoever the target is. For harm trunc(V x 0.5 x loss / greatest health + 1), only from a target led by the computer. A summoned one gives nothing.
+- **Gates.** The same owner, or an owner whose side marks the caster's as ally, gives nothing unless the victim's health is below 0 at the offer. `L2.03443` and the poison tick `L2.05846` store the loss before the offer; Drain Life offers first (`L2.26927`, stored `L2.26928`).
+- **Death.** It comes at health -10 or less, so both gates are open. trunc(V x 0.5) is offered to the one noted last on the victim (`+0x40`) if he is of class 0x21 to 0x3f and not below health 0, not by itself to this caster (R2-ENGINE-1158). Every hit by anyone notes anew.
+- **V, the worth `+0x1c`.** A creature's comes from its Units row. A person's is trunc(0.01 x the sum of his skill experience) as `L2.21169` last stored it, so his death offers about a two-hundredth of his experience (R2-ENGINE-2258; when it is stored: Medium).
+- **A story person** of the player killed so fails the mission (R2-ENGINE-625).
+
+**What the one who was hit does next.** The hit writes hit memory on him, no order (R2-ENGINE-987, R2-ENGINE-1491).
+
+| Hit | Next |
+|---|---|
+| companion, or the caster himself | nothing: his order goes on; standing he gets no act (`L2.05344`). A mage may cast his automatic support, Heal on himself first |
+| ally led by the computer | no blow at the caster: every list of enemies keeps only units his side is at war with (`L2.05839`). He keeps a target he has. Else on Guard B, wounded, and with the group's turn less than 10 ticks after the hit (turns come every 16), he walks to a cell up to 10 away from the caster, then back to his post. Else he turns to a drawn side |
+| neutral, his side now at war | at the next turn the caster (his cell is searched for 21 turns, seen or not) and all of his player's units in sight count as enemies. Each member of the group goes at the one with the least score inside the group's circle. A caster outside the circle is dropped; then as the ally |
+| neutral, his side not yet at war (cloud) | as the ally |
+
+A Stone Curse holds him first. Guard B `L2.04960` steps away before it looks at a target when a route failed shortly before (R2-ENGINE-874). The map build gives every computer group Guard B (R2-ENGINE-5851); a script can give another route, and none of the others steps away (R2-ENGINE-882).
+
+**Confidence.** High for cast, mana, harm, relation, gates and the routes read: every routine on the way read, EN and RU equal but for offsets and the RU skip of R2-ENGINE-4426. Excluded: a refusal by the server and a cast without harm (no such test in the routines named); a friend turned enemy (`L2.04202` has one caller, `L2.26929`; the report `L2.04120` five call sites, all read: `L2.13665`, `L2.13666`, `L2.05845`, `L2.13667`, `L2.13668`). The release has three callers; `L2.05839` has 13: 12 keep the units the asker's side is at war with, one (`L2.26930`) keeps the others. Medium: which route a group follows when it is hit; that nothing else writes `+0x40` before a death (a scan of direct stores in `L2.11305` to `L2.04218` finds the four hits, the settlement, LOAD and the making; copies and computed addresses are outside it). Not run.
+
+**Unknown.** The route of a given map's neutral group at the hit. Run: EN original, the neutral unit of R2-ENGINE-5527's run, Fire Arrow on a hot key, book shut; save one second and five seconds after the hit; read both relation bytes, his command `+0x20` and `+8` and the group's route byte.
+
+**Builds on.** R2-ENGINE-024, R2-ENGINE-480, R2-ENGINE-486, R2-ENGINE-487, R2-ENGINE-488, R2-ENGINE-502, R2-ENGINE-844, R2-ENGINE-874, R2-ENGINE-882, R2-ENGINE-987, R2-ENGINE-988, R2-ENGINE-989, R2-ENGINE-1158, R2-ENGINE-1491, R2-ENGINE-1492, R2-ENGINE-2235, R2-ENGINE-2258, R2-ENGINE-5041, R2-ENGINE-5851, R2-ENGINE-5941.
+
+**Evidence.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 1; `outcomes.tsv` holds each spell by target and the harm at powers 20, 50 and 100, the offers by path and the next act.
+
+### R2-ENGINE-7938
+
+Addresses EN.
+
+| Spell | Max Range in the Spells table | At himself | At another unit |
+|---|---:|---|---|
+| Shield, Summon | 0 | cast | never cast, over companion, ally, neutral or enemy; no mana |
+| four Protections, Bless, Haste, Invisibility | 5 | cast | cast at anyone, an enemy too |
+| Heal | 6 | cast | cast at companion, ally, neutral; where the caster's side is at war with him: no healing, the mana is gone |
+
+- **Range.** Two places write it from the row, and both give the table's 0: the making (`L2.07100`) and `L2.03926`, which adds a thirtieth of the power to a range above 0 (Teleport a third) and leaves a 0. The constructor `L2.01059` first writes 1, which would admit a unit that touches; its next call, `L2.07100`, writes over it. A LOAD keeps the saved byte (R2-ENGINE-5349); a save of the original holds 0 there, by the same two writers. The distance `L2.06209` is 1 for units that touch (R2-ENGINE-4415). So `L2.05530` never passes, and `L2.05525` calls the step `L2.05531` each time.
+- **At himself** `L2.05525` asks no range.
+- **The client** shows the spell and sends the order over every unit, for all four ways of arming (R2-ENGINE-5941). A scroll's Shield has range 0 too.
+- **Ways that work:** a click on the mage himself; a double click in the book (`L2.04316`, `L2.02151`), which aims each chosen caster at himself.
+- **Relation:** none of these spells changes one; they carry Defensive, and the carrier reports only without it (R2-ENGINE-1578). Summon lays nothing on a unit.
+- The arm of Shield `L2.08149` would lay the effect on any unit given to it.
+
+**Confidence.** High that no cast and no mana follow: the table's 0, both writers from the row, the first 1 of the constructor overwritten at once, the least distance and the one test read; one caller of `L2.05525`. Medium that he stays beside the unit until another order: `L2.02477` ends no order 0xd, but the last step was not followed through the route search.
+
+**Unknown.** His last step beside the unit. Run: EN original, mission 10, Shield on a hot key, book shut; key, click on a companion four cells away; read order and mana for a minute.
+
+**Builds on.** R2-ENGINE-926, R2-ENGINE-1578, R2-ENGINE-2235, R2-ENGINE-4415, R2-ENGINE-5349, R2-ENGINE-5941.
+
+**Evidence.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 2; `outcomes.tsv`.
 
 ## ROM2 EN route words
 

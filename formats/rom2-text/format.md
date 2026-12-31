@@ -733,3 +733,5 @@ In mission mode F1 opens help. The focused text scrolls with Up, Down, Page Up a
 Delete wraps the label between patch rows 50 and 51 at 216 pixels before overflow. Yes and No use main rows 75 and 76. The Save name field spans (40,68)..(448,92). The ten-row description is retracted. Its list ends at y 263 after seven rows (R2-ENGINE-2804).
 
 Named incoming chat requests entry 15, order message 0x40c entry 8 including a miss (R2-ENGINE-6053, R2-ENGINE-1191).
+
+- Second game (EN = RU): a press on the Cast button of the order panel does nothing while the spell book is open: no light, no message (R2-ENGINE-1191, High).

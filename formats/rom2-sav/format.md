@@ -2477,6 +2477,8 @@ weapon bytes +0x69..+0x6b by displacement; eight other rows are unclassified, so
 allocation leaves (Medium). RU L2.08633 and EN L2.05912 are each the immediate of 17 `mov ecx` instructions (14 before
 the row getter); EN L2.08633 is not referenced. That it is the Spells table is Medium.
 
+- Second game (EN): the death of a unit comes only at health -10 or less, where the award passes over owner and ally; so the kill of a companion or an ally pays the one noted last on him, that of a summoned creature nobody (R2-ENGINE-1158, High for this point).
+
 Second scroll (R2-ENGINE-3569, amending R2-ENGINE-2976): EN, the target form installs the order 0xd setter as the cell
 form installs 0xe. EN, each scroll read takes one scroll out and none returns (with no earlier spell at +0x64). EN, a
 second read while walking to an out-of-reach target replaces the first cast and loses the first scroll; mana is
