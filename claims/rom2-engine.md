@@ -1022,7 +1022,7 @@ EN addresses; painter and table maker are equal in RU under the address mask. Th
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-7100 | ROM2: a script's defence or absorption (action 34) on a person or humanoid ends at the next derive, which rebuilds both words from Reaction and modifiers; a creature's derive writes only +0xa0 and leaves both. EN = RU. | High / Medium | ● active (branch candidate) | [EXP-2402](../experiments/EXP-2402-gaps-2a/EXP-2402.md) |
+| R2-ENGINE-7100 | ROM2: a script's defence or absorption (action 34) on a person or humanoid ends at the next derive, which rebuilds both words from Reaction and modifiers; a creature's derive writes only +0xa0 and leaves both. EN = RU. | High / Medium | ● active (amended, branch candidate) | [EXP-2402](../experiments/EXP-2402-gaps-2a/EXP-2402.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 | R2-ENGINE-7101 | ROM2: a caster can be hit by his own area spell: the hook applies the effect before any caster, owner or relation test. A lasting area reaches a walking caster, never a flying one; an instant or row area reaches both. EN = RU. | High | ● active (branch candidate) | [EXP-2402](../experiments/EXP-2402-gaps-2a/EXP-2402.md) |
 | R2-ENGINE-7102 | ROM2: units of movement kinds 1 and 2 cross a bridge laid over nonzero type-3 cells: the building's own start clears plane bits 1 and 4 and turns terrain byte 5 to 0x20. Medium that no cell entry exists before that pass. EN = RU. | High / Medium | ● active (branch candidate) | [EXP-2402](../experiments/EXP-2402-gaps-2a/EXP-2402.md) |
 | R2-ENGINE-7103 | ROM2 EN: only a server without a player (mode 3) writes character files, on a map with word 0x84 above 1 and with -saveonserver, -internetserver or its box set. Campaign (word 1 in its maps) and host never do. RU: Medium. | High / Medium | ● active (branch candidate) | [EXP-2402](../experiments/EXP-2402-gaps-2a/EXP-2402.md) |
@@ -1058,6 +1058,12 @@ EN addresses, RU in brackets. The bodies are equal under the address mask, excep
 **Amends.** R2-ENGINE-1749, R2-ENGINE-1450, R2-ENGINE-321: how long the stored words of action 34 stand.
 
 **Builds on.** R2-ENGINE-1237, R2-ENGINE-2213, R2-ENGINE-2234, R2-ENGINE-2966, R2-ENGINE-4672.
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 1: the formula of the first row holds in the saves. Of 435 person records in 55 files the original wrote, 410 hold it and 25 hold half of it after a first fall (R2-ENGINE-2213). Everything but Reaction stands in the record only inside +0xfe: shield, armour, weapon word and effects of tag 15. The worn things are saved beside it, and LOAD derives nothing (R2-ENGINE-946).
+The living person of Humans row 30 in mission 110 (`game0054.sav`, `game0055.sav`) holds live 285, +0xfe 272: Reaction 39 / 3 = 13, shield 87, armour 185. The 8 of his Halberd (word +0x6e) is missing. It was already missing in the other program's record: its file before that holds +0xfe 272 beside live 293 with the same Halberd (High).
+No read routine of the original loses it: weapon, shield and armour add and take one stored word each, and a revival, LOAD or an effect other than tag 15 leaves +0xfe alone (High). So the original's next derive gives 285, and with it the maximum health 13684 of R2-ENGINE-290.
+The weapon's term rests on the code (`L2.26906`, `L2.26907`): in the original's own play all 182 persons with a weapon have the word 0.
+Second case: a dead Swordsman in six records holds 24 with +0xfe 38 and no worn thing: 10 + 38, halved. The 38 is his shield 10 and five pieces 28; that record too came from the other program's file. A death in the original takes all of it off and leaves 10 and 0.
 
 ### R2-ENGINE-7101
 
@@ -11686,9 +11692,9 @@ EN `allods2.exe`; plan 12, RU equal under the mask.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-5880 | ROM2: a creature's damage pair stays coded in unit bytes +0xb4/+0xb5; the blow's resolver decodes it at each blow into two locals and stores nothing back. No other server decoder was found (Medium). | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
-| R2-ENGINE-5881 | ROM2: a Units row's weapon of attack type below 10 is added once, by the template loader's end, as raw bytes modulo 256 onto the already coded pair (effects of the 46 rows' braced weapons not computed); no recode: a point counts 15 there. | High | ● active (amended) | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5881 | ROM2: a Units row's weapon of attack type below 10 is added once, by the template loader's end, as raw bytes modulo 256 onto the already coded pair (effects of the 46 rows' braced weapons not computed); no recode: a point counts 15 there. | High | ● active (amended, branch candidate) | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 | R2-ENGINE-5882 | ROM2: a creature that takes off or loses its weapon keeps the weapon's damage in the pair +0xb4/+0xb5; only the modifier bytes +0xf4/+0xf5 fall. No row value returns; that nothing else lowers it is Medium. | High / Medium | ● active (amended) | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
-| R2-ENGINE-5883 | ROM2: SAVE and LOAD of a unit are one routine that moves the 24-byte block +0xa6 raw: the file holds the coded pair with the weapon's bytes already in it, and LOAD puts the same bytes back without equip, fold or recode. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5883 | ROM2: SAVE and LOAD of a unit are one routine that moves the 24-byte block +0xa6 raw: the file holds the coded pair with the weapon's bytes already in it, and LOAD puts the same bytes back without equip, fold or recode. | High / Medium | ● active (amended, branch candidate) | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 | R2-ENGINE-5884 | ROM2 mission 77: by the code each A_Skeleton.5 holds the damage bytes 148, 20 (0x94, 0x14) after the map build, a blow of 300 to 600 before armour; a prediction: none of the 25 saves read holds such a unit (Medium). | Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
 | R2-ENGINE-5885 | ROM2 creature record: only the physical pair +0xb4/+0xb5 is scaled; armour, absorption, to-hit and health are plain signed words, the second pair raw bytes, the elemental pair negated bytes. No other code was found. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
 | R2-ENGINE-5886 | First game: no routine found that reads a unit's damage bytes +0xb4/+0xb5 tests bit 7 or scales by 15; the row loader stores the low bytes raw and the resolver uses them as they are. EN and RU rom.exe are one file. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
@@ -11754,6 +11760,8 @@ so no original run confirms the table.
 
 **Amended.** R2-ENGINE-6173 computes the braced weapons: their only key is castSpell, which adds nothing to the pair.
 
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 2: seen in files of the original. 95 creature records of eight rows hold the row's pair plus the weapon's, for example 25, 24 to 32, 31 (row 153). Eleven stand in missions the original itself entered from a town file.
+
 ### R2-ENGINE-5882
 
 RU `allods2.exe`; EN addresses in brackets.
@@ -11810,6 +11818,8 @@ slot, and no save after a LOAD is known in the population.
 **Builds on.** R2-ENGINE-3571, R2-ENGINE-5881, R2-SESSION-320, R2-SESSION-348.
 
 **Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/03/code-L2.01161.txt`, `code-L2.04276.txt`, `code-L2.04277.txt`, `01/code-L2.04278.txt`, `04/code-L2.14454.txt`, `code-L2.03189.txt`; `derived/save-pairs.tsv`, `save-summary.tsv`, `pairs-ru-en.tsv`.
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 2: in 55 files the original wrote, 1754 of 1756 creature records equal reader plus weapon, 95 of them with a nonzero weapon pair. The other two are a dead F_Skeleton.5 with 6, 191, low bytes the original's reader cannot make (it gives 145, 252). They came by LOAD from another program's file and went out by SAVE unchanged, so no recode happens on that way. High.
 
 ### R2-ENGINE-5884
 
@@ -14831,7 +14841,7 @@ So a living fighter with a mana pool gains min(30 or 100, maximum - mana), and t
 | R2-ENGINE-2210 | The unit strike measures a mid-step target at its fine coordinate (256 x cell + fine byte); the blow goes on when range >= distance (jge). | High / Medium | ● active | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
 | R2-ENGINE-2211 | The strike check sets the attacker's own Invisibility to duration 1 after range admission and strike init; the timer ends it at the next actor step, before the blow and its reach test (Medium). A cast at another unit does the same. | High / Medium | ● active (amended) | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
 | R2-ENGINE-2212 | Script-stored defence +0xbe and absorption +0xc0 are read signed (movsx) by the hit resolver, which does not clamp them: hit when attack + r > defence; negative absorption adds damage, skipped with no attacker; result floored at 0. | High / Medium | ● active | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
-| R2-ENGINE-2213 | First fall halves signed +0xbe toward zero, once (byte +0x13c); revival doubles it, so a creature loses 1 of an odd value. A person's derive, at revival or a change of worn things, rebuilds +0xbe in full. | High / Medium | ● active (amended) | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
+| R2-ENGINE-2213 | First fall halves signed +0xbe toward zero, once (byte +0x13c); revival doubles it, so a creature loses 1 of an odd value. A person's derive, at revival, rebuilds +0xbe in full; a change of worn armour alone need not derive. | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 | R2-ENGINE-2214 | The main character's corpse enters ageing at -50 in EN and RU (High) and the RU server (Medium), kind 4 at once; if its class is 0x21..0x24 (Medium) it loses 1 on even counters to -61 and holds kind 4. | High / Medium | ● active (amended) | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
 
 ### R2-ENGINE-2210
@@ -14941,6 +14951,9 @@ The revival routine has two direct callers per root (pass 2). One is RU `L2.1056
 
 **Amended.** EXP-2402. **Script:** no shipped map does it. The only action 34 of the installed maps is `74.alm` node 21 with parameter 6, health (46 campaign and 13 loose maps in EN, 46 and 37 in RU). **Things worn:** yes, for a person. The item message finds its unit through `L2.04953` [RU `L2.06757`], which refuses only state 0x10, so a fallen person can change what he wears.
 The change ends in a derive, and a person's derive builds +0xbe anew (R2-ENGINE-7100): the halving is gone at once. The revival then doubles the word and derives again, so a person always comes back with the full defence (`L2.26432`, `L2.13964`). A creature keeps the halved word until the revival; only there does an odd value lose 1. High for the maps and the test, Medium that a player's client offers the pack of a fallen person.
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 1: a derive does not follow every change of worn things. Armour and shield change the live word and +0xfe by the same amount (R2-ENGINE-6324). They derive only when load / capacity changes (`L2.26908`) or the piece has an effect. A weapon changes +0xfe alone and always derives (`L2.13958`, `L2.13959`). So a fallen person who changes a plain light piece keeps the halved word, moved by the whole piece (High for the code, EN = RU; in play as above).
+In 55 different files that the original wrote, 435 person records hold +0xbe = max(0, Reaction / 3 + +0xfe) in 410 cases and half of it in 25, all fallen or dead.
 
 ### R2-ENGINE-2214
 
@@ -92557,7 +92570,7 @@ word +2 reads 0, which R2-ENGINE-1623's tail store does not explain here.
 | R2-ENGINE-5524 | ROM2 EN: a shop purchase enters the bag at the bag's insert index +0x1c, not at its end (Medium: a sort is not excluded). In a run with a saved index of 2, each of four buys stood third in the hero strip, before the earlier buys. | High / Medium | ● active (amended, branch candidate) | [EXP-2349](../experiments/EXP-2349-rom2-runs-1/EXP-2349.md) |
 | R2-ENGINE-5525 | ROM2 EN run: Fire Wall and Fire Ball entered only cells with a tree into view +0xa94, two each; each entry left at count 22, about 0.65 s later. Burnt trunks stood there later, also after a LOAD in the same process. Open ground gave none. | High / Medium | ● active (amended, branch candidate) | [EXP-2349](../experiments/EXP-2349-rom2-runs-1/EXP-2349.md) |
 | R2-ENGINE-5526 | ROM2 EN run, mana raised to 200 by a memory write: a Blizzard makes 32 pulses about 93 ms apart. Saved after 7 and loaded in the same process, it goes on at count 7 and makes the other 25. The open game menu stops the pulses. | High / Medium | ● active (branch candidate) | [EXP-2349](../experiments/EXP-2349-rom2-runs-1/EXP-2349.md) |
-| R2-ENGINE-5527 | ROM2 EN run, Stone Curse chosen: a plain click on a neutral unit selects it; a click with Ctrl held gave the Earth skill message and the failure page. No fall of mana by 40, no cursed unit seen. Three tries on the caster gave no cast. | Medium | ● active (amended, branch candidate) | [EXP-2349](../experiments/EXP-2349-rom2-runs-1/EXP-2349.md) |
+| R2-ENGINE-5527 | ROM2 EN run, Stone Curse chosen: a plain click on a neutral unit selects it; a click with Ctrl held gave the Earth skill message and the failure page. No fall of mana by 40, no cursed unit seen. Three tries on the caster gave no cast. | Medium | ● active (amended, branch candidate) | [EXP-2349](../experiments/EXP-2349-rom2-runs-1/EXP-2349.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 
 ### R2-ENGINE-5520
 
@@ -92824,6 +92837,8 @@ read, and one spell was used.
 **Amended.** R2-ENGINE-5941 a run on a unit of the own party: Ctrl gives attack order 3 with the held weapon and no cast, and the mana does not fall. Its two tries were on a neutral unit; this run does not explain the Earth skill message seen there, and whether the same order was given there is not known.
 
 **Amended.** EN Stone Curse book slot 21 (zero based) fails the double click flag. Aimed input admits the slot, but reaching the target sender for a companion remains Unknown. [EXP-2404 Q39](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q39).
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 3: in these tries the spell was lit in the open book. There the Cast button and key C do nothing, so the hand stayed; the plain click selects any unit not at war; Ctrl gives the weapon attack 0x19, not a cast. With the book shut both arm the spell, and a click casts it at him (R2-ENGINE-5941).
 
 ## Computer mage draws, null book, dead hero lines and wrapped sight (EXP-0751)
 
@@ -97101,7 +97116,7 @@ EN `allods2.exe`: sack maker `L2.11877`, class draw `L2.07627`, item draw `L2.07
 | R2-ENGINE-5820 | ROM2 shop: Shift counts at the first motion with the left button down and an empty hand, not at the press or release. With it the whole stack goes into the hand, without it one unit; a double click takes 1. EN; RU differs in offsets only. | High | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
 | R2-ENGINE-5821 | ROM2 spell book popup, in order: name#description with mana cost, Damage, Range, Duration, one special line. Damage is summed over the selected casters, the mana cost is the last one's (Medium). EN; RU differs in offsets only. | High / Medium | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
 | R2-ENGINE-5822 | ROM2 main menu paint: background, the lit button's picture at its rectangle, the caption at (232,200), the animation at (480,360). A held button is drawn pressed only while the pointer is on it. EN; RU differs in offsets only. | High | ● active (amended, branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
-| R2-ENGINE-5823 | ROM2 EN mission pointers: 28 pictures; one routine picks by screen edge, order mode, armed spell, Ctrl, Alt and the thing pointed at. The eight order buttons are bitmaps with pieces over them. RU agrees on edges and panels (R2-ENGINE-7616). | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md), [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) |
+| R2-ENGINE-5823 | ROM2 EN mission pointers: 28 pictures; one routine picks by screen edge, order mode, armed spell, Ctrl, Alt and the thing pointed at. The eight order buttons are bitmaps with pieces over them. RU agrees on edges and panels (R2-ENGINE-7616). | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md), [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md), [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 | R2-ENGINE-5824 | ROM2 EN: a defeat does not wait for an open dialogue. Its message tests no busy bit: the failure report goes over the open box at once; box and queue stay. Which one takes a click first is Medium. The RU arm was not read. | High / Medium | ● active (amended, branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
 | R2-ENGINE-5825 | ROM2 client messages 0x7a and 0x6a concern sacks on the ground, not units: 0x7a makes one or sets its picture size, 0x6a removes an object by key, and its two callers pass a sack. EN arms; the RU senders are masked-equal. | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md), [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md) |
 | R2-ENGINE-5826 | ROM2 (EN = RU) scroll bar: the window frame is repainted, then arrow, track, thumb, arrow from scrlbars.256, each over a shadow at (+4,+4). A list has no well picture: each visible row gets four lines, dark at top and left. | High | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
@@ -97287,6 +97302,8 @@ Ground, Retreat. Guard, Stand Ground and Retreat act at once (`L2.04359`, modes 
 **Amended.** [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) question 2 (High): the last sentence of the paragraph before is partially retracted. The RU choice routine is read to its end, and in both editions the open pack and the open book put the default pointer over the arrow (`R2-ENGINE-7616`). See [`retracted.md`](retracted.md).
 
 **Amended.** EXP-2420, question 10: "a box being dragged shows default" holds in the order-mode branch and with no spell; the branch for an armed or picked spell in the open book keeps its own picture through the drag (R2-ENGINE-7719).
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 3 completes the line "Armed spell, book open" (High, EN = RU): over a unit not at war seven attack spells that need a unit show the hand, not the spell (`L2.26909` to `L2.26910`, table `L2.26911` [RU `L2.26912`]). A scroll in the hand is exempt. Order mode 5 shows the spell over everybody and asks no key. The table by spell and the three ways of arming are in R2-ENGINE-5941. The branches after the edges are equal in RU but for the places on the stack.
 
 ### R2-ENGINE-5824
 
@@ -98602,7 +98619,7 @@ P is the price, w column 0 of the effect's row, c1 and c2 its columns 1 and 2.
 | R2-ENGINE-5938 | ROM2 EN run: mission 43 opens before 40; its event 8 (chat code) shows part 1, no portrait; the first Ok, where part 2 (speaker 23) is due, ends the program (that speaker 23 is the cause: Medium) with a runtime error, exit code 3. | High / Medium | ● active (branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
 | R2-ENGINE-5939 | ROM2 EN run, mission 96, reason 5: the failure page shows its title, an empty body and the two buttons. The text word behind the three entries was 0 on two starts of the mission. | High / Medium | ● active (branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
 | R2-ENGINE-5940 | ROM2 EN run, mission 96: the three peasants the script lays Stone Curse on stand still in state 27 and are drawn in their own colours, skin and team colour included. None is grey. | Medium | ● active (partially retracted, amended, branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md), [EXP-2416](../experiments/EXP-2416-rom2-runs-5/EXP-2416.md) |
-| R2-ENGINE-5941 | ROM2 EN run: with Stone Curse armed, a plain click on a unit of one's own party selects him. With Ctrl held the pointer is a sword and the click gives attack order 3: the mage strikes with his staff, and no mana is taken. | High / Medium | ● active (branch candidate, amended) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
+| R2-ENGINE-5941 | ROM2 (EN = RU): an attack spell lit in the open book is not cast at a unit not at war: the click selects him, with Ctrl the mage strikes with his weapon. Armed by Cast, C or a hot key with the book shut, or by a scroll, it goes at anyone. | High / Medium | ● active (amended, branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 | R2-ENGINE-5942 | ROM2 EN run: the dword L2.11694, which picks the arm of the 15-character name compare, is 0 in the start menu and in a mission after LOAD. | High | ● active (branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
 
 ### R2-ENGINE-5930
@@ -98837,11 +98854,11 @@ EN `allods2.exe`, launch 7, mission 72; mage of the player with Stone Curse arme
 - **Ctrl held.** Over him the pointer is a sword. The click gives order 3 with the companion as target. The mage shoots with his staff, about 3 health a hit. His mana stayed at 121 through both tries (price of the spell: 40), and the Stone Curse arm `L2.04135` did not run.
 - He goes on with the attack until another order.
 
-**Confidence.** High for the pointer, the order and the mana (two tries with Ctrl, one plain click with the icon lit). Medium that every play does the same: these are runs, not a read of the code. Medium for other attack spells.
+**Confidence.** High for the pointer, the order and the mana (two tries with Ctrl, one plain click with the icon lit). High for every play and every spell of the book by the read below.
 
 **Setup:** mission 72 was entered by a write of the mission number.
 
-**Unknown.** Whether any input casts an attack spell at a unit of the own party.
+**Unknown.** The effect of such a cast on a companion in play. Run: EN original, mission 10, Fire Arrow on a hot key, book shut, press the key and click a companion; read his health.
 
 **Amends.** R2-ENGINE-5527.
 
@@ -98850,6 +98867,35 @@ EN `allods2.exe`, launch 7, mission 72; mage of the player with Stone Curse arme
 **Evidence.** [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md); `evidence/runs/curse-on-companion.txt`.
 
 **Amended.** EN Stone Curse book slot 21 (zero based) fails the double click flag. Aimed input admits the slot, but reaching the target sender for a companion remains Unknown. [EXP-2404 Q39](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q39).
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 3 reads the rule; EN = RU. The way of arming decides.
+
+**Three ways of arming.**
+
+| Way | Over a unit | On a cell |
+|---|---|---|
+| picked: the book is open and the spell lit, no order mode | by the table below; Ctrl gives the sword and order 0x19 with the weapon, for every spell | see the line on bare ground |
+| armed, order mode 5: the Cast button or key C with the book shut, or the spell's hot key with the book shut | spell pointer over every unit in sight, with or without Ctrl; the click sends the cast | the same |
+| scroll used from the pack, order mode 5 | the same, with order 0x25 for 0x1e | the same, with 0x26 for 0x1f |
+
+With the book open the button, the key and the hot key set no mode (`L2.26913`, `L2.26914`, `L2.26915`, `L2.26916`).
+
+**A picked spell, no key held.** Two client tables by place in the book decide: needs a unit (`L2.04309`) and attack spell (`L2.26911`), equal in EN and RU.
+
+| Group | Spells | Unit not at war | Unit at war |
+|---|---|---|---|
+| attack, needs a unit | Fire Arrow, Ice Missile, Lightning, Prismatic Spray, Diamond Dust, Drain Life, Stone Curse | hand; the click selects him, no order | spell pointer, order 0x1e |
+| attack, takes a cell | Fire Ball, Wall of Fire, Poison Cloud, Blizzard, Wall of Earth | spell pointer, order 0x1f at his cell | the same |
+| no attack, needs a unit | Protection from Fire, Water, Air and Earth, Heal, Bless, Haste, Invisibility, Shield, Summon | spell pointer, order 0x1e | the same |
+| no attack, takes a cell | Control Spirit, Teleport | spell pointer, order 0x1f at his cell | the same |
+
+- An armed spell sends the same order by its group: 0x1e at the unit or 0x1f at the cell; the seven of the first group send 0x1e at anyone.
+- On bare ground a spell that needs a unit is not cast: picked, the click is a move (0x16); in order mode 5 nothing is sent. A spell that takes a cell is cast there.
+- Acid Stream, Darkness, Light, Curse and Slow have no place in the book.
+- Not at war: companion, ally, neutral and the caster himself are alike. Only bit 0 of the player's relation to the owner is asked (`L2.26917`).
+- The server stores order 0xd and asks for no relation (`L2.04334`, `L2.04338`).
+
+High for pointer, click and order. Not run: what the spell then does to a companion.
 
 ### R2-ENGINE-5942
 
@@ -99924,7 +99970,7 @@ EN `allods2.exe`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-7719 | ROM2 (EN, RU): a dragged selection box shows the default pointer, except in the branch for a spell picked in the open book (Medium: child 3 as book), which keeps its picture. That play reaches a drag there is Medium. | High / Medium | ● active (branch candidate) | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md) |
+| R2-ENGINE-7719 | ROM2 (EN, RU): a dragged selection box shows the default pointer, except in the branch for a spell picked in the open book (Medium: child 3 as book), which keeps its picture. That play reaches a drag there is Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-2420](../experiments/EXP-2420-client-questions/EXP-2420.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 
 ### R2-ENGINE-7719
 
@@ -99939,11 +99985,13 @@ EN `allods2.exe`; RU addresses in brackets.
 
 **Confidence.** High for the two tests and the jump, in both editions. Medium that the child asked for by `L2.03135` is the spell book. Medium that a box can be on screen in this state in play: the writer of view +0x80 was not re-read and no run was made.
 
-**Unknown.** Which selections set +0x148 and +0x150. Run: see the experiment's run list.
+**Unknown.** Whether play reaches a drag there. Run: see the experiment's run list.
 
 **Amends.** R2-ENGINE-5823.
 
 **Builds on.** R2-ENGINE-5823, R2-ENGINE-5908, R2-ENGINE-7420.
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 3: every accepted chosen unit adds its spell mask +0x18 to view +0x148 and its scroll mask +0x20 to +0x150 (`L2.03144`: `L2.26918`, `L2.26919`). So a selection with one spell or one spell scroll sets them. High.
 
 ## The menu corner of the figure panel in a shop on a map
 

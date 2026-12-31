@@ -7,6 +7,12 @@
 | `AI-1360` (the place of the parked Spell only; the scroll item, the setters' write set and the helper stand) | Verbatim: "and the parked Spell in `+0x44`" | High / Medium | [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md), `SAV-1545` | The cast setter of the same command moves the Spell to order `+0x30` and stores 0 in `+0x44` before any later order can arrive. | **REFUTED** — partially retracted |
 | `SAV-1545` (that the named routines store this field only; they were unread, as it said; the setter's move, the cull and `R1136` stand) | Verbatim: "`+0x44` stores in `R0012`, `R0108`, `R0157`, `R0164`, `R0187`, `R1138` and the constructors were not read" | Medium | [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md) | `R0108` and `R0157` read the owner of the group, `R0187` stores into the order record, `R0164` and `R1138` do not touch the field. `R0012` and the constructors store 0. | **NARROWED** — five of the named routines do not store this field |
 
+## EXP-2427. A change of worn things without a derive
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-2213` (the change of worn things only; the halving, the revival and its derive stand) | Verbatim: "at revival or a change of worn things, rebuilds +0xbe in full" and "The change ends in a derive" | High / Medium | [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md), R2-ENGINE-6324 | A weapon change always derives. Armour or a shield derives only through a changed load / capacity or an effect of the piece; else the live word moves by the piece and stays halved. | **REFUTED** - partially retracted |
+
 ## EXP-0831. The builders of the text sites
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

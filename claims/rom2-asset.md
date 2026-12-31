@@ -5083,7 +5083,7 @@ is taken from R2-ENGINE-319, and no census of every writer of byte +0x4a was mad
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-343 | Of 180 ROM2 Units rows (EN equals RU) 165 carry attackKind -1 and 15 kind 3; the R2-ENGINE-1607 decode, at Medium, gives the row's min and max for 167 rows, other digits for 12 (Spider.5 45..2010 if flag clear), none for F_Skeleton.5. | High / Medium | ● active (amended) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
+| R2-ASSET-343 | Of 180 ROM2 Units rows (EN equals RU) 165 carry attackKind -1 and 15 kind 3; the R2-ENGINE-1607 decode gives the row's min and max for 167 (Medium), other digits for 12, and 255..4035 for F_Skeleton.5, whose maximum is below its minimum. | High / Medium | ● active (amended, branch candidate) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md), [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) |
 
 ### R2-ASSET-343
 
@@ -5097,7 +5097,7 @@ between the roots apart from the locale column.
 Stored bytes follow R2-ENGINE-483 (kind -1: raw min and spread when min < 128 and spread <= min + 255, else
 min(min/15, 127) | 0x80 and min(spread/15, 255); kind 3: raw) and the sheet decodes them as R2-ENGINE-1607
 (truncating division). Result: 153 of 165 kind -1 rows and 14 of 15 kind 3 rows read as the row's min..max; F_Skeleton.5
-(min 262, max 197, spread -65) has no model here; these 12 rows would differ (Medium):
+(min 262, max 197, spread -65) reads 255..4035 (Amended below); these 12 rows would differ (Medium):
 
 | Row | attackKind | Row min..max | Sheet min..max |
 |---|---:|---|---|
@@ -5128,6 +5128,9 @@ F_Skeleton.5 stores a max below its min in the table; the reader's byte store of
 
 **Amended.** R2-ENGINE-5881, R2-ENGINE-5887: the digits are the row's pair. The blow of a row with a weapon of attack type below 10 adds the weapon's bytes to the coded pair, and
 the sheet shows that sum (with the second and elemental parts) only to the creature's owner (Medium).
+
+**Amended.** [EXP-2427](../experiments/EXP-2427-char-figures/EXP-2427.md) question 2 closes F_Skeleton.5 (High, EN = RU). The reader divides the spread -65 by 15 with sign and keeps the low byte of -4: the pair is 145, 252. The blow reads both bytes without a sign: 255 plus a draw of 0 to 3780, so 255 to 4035 before armour, mean 2145; the row has no weapon. The sheet decodes the same 255-4035 (Medium as for the other rows). Nothing swaps, clamps or refuses the pair, and nothing divides by it.
+He stands once on mission map 110 in both editions, four times on loose `havec_2.alm` in EN and 22 times on five loose maps in RU.
 
 ## ROM2 map loot, group and shop records
 
