@@ -291,7 +291,7 @@ tick it precedes `R0193`, whose actor slots run the executor and then the cast a
 `R0009` the outer selector writes kind 5 (`AI-1094`, Medium). From admission to recovery end a cast holds phase 5,
 then phase 7, with completion 0, and the release ignores the application's return (`MAGIC-540`); an admission
 refused for mana leaves phase 0 and retries until `ord+0x15` exceeds 2 with completion 1, which is set to 1 at the end of recovery and by the cancel routine `R1380` (`MAGIC-541`, Medium). A creature's draw during its own cast
-writes only order-record fields, which the executor reads after recovery (`AI-1093`).
+writes only order-record fields, which the executor reads after recovery; its Spell never passes through `actor+0x44` (`AI-1093`).
 
 A victim killed at health -10 or less keeps owner `+0x14` through the teardown, the reap and the dead list, and the
 first AI call that reads its action word is an attacker's `R0008` at the next AI slot, 1 to 16 counter values
@@ -310,7 +310,7 @@ each tick at health 0 or below and keeps the unit in its cell record until the t
 and clears the slot at health -10 or below; a body at -1 to -9 decays to -10 (`HERO-DECAY-069`), one at exactly 0
 stays (`HERO-ZERO-070`); Medium for the callers of `R0865` not read (`AI-1260`, amending `AI-866`).
 
-The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146). The attack arm stores a member that the scorer `R0225` passes as state 3, or 0xc for the target or a zero matrix byte (AI-1161; Medium that no operand depends on the book). The nine callees that AI-862 lists as unread take no spell cell (AI-1162, Medium). The kept list of `R0393`, when empty, falls to the id-28 lookup (MAGIC-568). `mover+0x6c` has five stores of 1 and no reader found (Medium) (MOVE-250).
+Both cast setters (`R0011` at a unit, `R0012` at a cell) move each member's parked Spell `actor+0x44` into `ord+0x30` and store `+0x44` = 0; in an order's cast the field is 0 from the setter on, through walk, wind-up and recovery; in play only a refused book order at a cell leaves it set, for the next cast order alone to read, and that order has already put its units into a new Group of order 0 (SAV-1545 as amended, High / Medium). A creature's cast and an automatic cast neither fill nor clear it (AI-1093 as amended). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146). The attack arm stores a member that the scorer `R0225` passes as state 3, or 0xc for the target or a zero matrix byte (AI-1161; Medium that no operand depends on the book). The nine callees that AI-862 lists as unread take no spell cell (AI-1162, Medium). The kept list of `R0393`, when empty, falls to the id-28 lookup (MAGIC-568). `mover+0x6c` has five stores of 1 and no reader found (Medium) (MOVE-250).
 
 A Control Spirit raise from a corpse whose health maximum is 0 or 1 leaves the Ghost at health 0, with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; MAGIC-570). A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571).
 
@@ -489,9 +489,9 @@ and stored new addresses (MOVE-436).
 - The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
   routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
   release is Medium (MOVE-332, MOVE-309).
-- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player's path the
-  dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360, AI-351). In one EN run `+0x44` read 0 on the approach, before Stand
-  Ground, so the parked Spell was not found there (AI-1360).
+- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and its Spell in order `+0x30`; `actor+0x44` is already 0,
+  since the cast setter emptied it (SAV-1545 as amended). On the player's path the dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360 as amended, AI-351).
+  One EN run read `+0x44` = 0 on the approach (AI-1360).
 - The near search aimed at a cell whose dynamic plane byte meets the mover mask (the equivalence with terrain closure
   is Medium, AI-943) never labels it; picker A returns the least-labelled cell of the first ring 1..7 holding a label,
   else no route is built (AI-1362).
@@ -855,7 +855,7 @@ In EN runs of the original:
 - One book order of an attack spell is one cast (a Heal order gave three casts); a target written dead on the walk gets one cast at its body (AI-1642, Medium). A target that is gone still takes one cast at its last cell (MAGIC-949).
 - A Move whose member cell was written to 0 during the walk goes on past the ordered cell; the read aim is cell 0,0, not reached in the run (AI-1643, Medium).
 - A Stand Ground on the way to the target of a scroll ended the program at `L21185`: the return of the scroll reads through `+0x64`, which was 0 (AI-1644,
-  AI-1360, High / Medium). During the approach +0x64 is 0 or the Spell of the last book cast, and the parked Spell stands in the order. A scroll from a shop or a sack behaves the same; it comes back only after a book cast of the same spell.
+  AI-1360 as amended, High / Medium). During the approach +0x64 is 0 or the Spell of the last book cast, and the parked Spell stands in the order. A scroll from a shop or a sack behaves the same; it comes back only after a book cast of the same spell.
 - With a mage that can heal near, a Ghost of maximum 0 ends the program: the heal search divides by the maximum at `L00068` (MAGIC-916, MAGIC-570, High /
   Medium). A Ghost of health 0 is at stage 1 at once and at stage 5 when its wind-down count ends. With no healer near it enters stage 1, then 5; a blow can reach it, and an enemy chooses it only when he has no other victim in reach.
 - A book Heal at a unit at -12 reached the apply and the training call and healed nothing; mana was seen to leave only at a cast whose apply was not reached

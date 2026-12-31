@@ -6083,7 +6083,7 @@ rather than for an unread find/unlink. The High / Medium index grade stands.
 | AI-609 | Immediate stores of the cast-start fields sit in the executor installs, the manual setters, `R0018`, `R0008`, `R0209`, `R0037` and two wrappers; gap stores (`L15262`, `R1677`) are unreduced (Medium). | High / Medium | ● active (amended) | [EXP-0556](../experiments/EXP-0556-cast-starts/) |
 | AI-610 | Callers of the cast starts by decoded rel32 site: manual setters only from `R0061`; `R0018` from the group pass, creature selectors, heal arms and escort healer; wrappers `R1137`/`R1138` from cell and script code (Medium). | High / Medium | ● active (amended) | [EXP-0556](../experiments/EXP-0556-cast-starts/) |
 | AI-611 | Six cast-field stores in gap code (`L15263`, `L15264`, `L15265`, `L15266`, `L15267`, `L15268`) have no decoded rel32 site from outside the gap into their pieces; reach by dword or register stays open (Medium). | Medium | ● active (amended) | [EXP-0556](../experiments/EXP-0556-cast-starts/) |
-| AI-617 | The scroll arm of `R0061` (commands 0x25, 0x26) tests the item, stores `actor+0x68` and `+0x44`, undoes both for a non-cell Spell, then calls a setter (Medium). | High / Medium | ● active (amended) | EXP-0559 |
+| AI-617 | The scroll arm of `R0061` (commands 0x25, 0x26) tests the item, stores `actor+0x68` and `+0x44`, undoes both for a non-cell Spell, then calls a setter (Medium). | High / Medium | ● active (amended) | EXP-0559, [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md) |
 | AI-618 | The wrappers `R1137`, `R1138` store the cast action word in a newly built actor; callers are `R0458`, `R1139`, a `R0262` arm and two gap pieces, one read from a mid-function jump target (Medium). | High / Medium | ● active (amended) | EXP-0559 |
 | AI-619 | Seven gap stores are setters or install copies, no outside rel32 caller except `L00012 -> R0005` (reach to `L15264` not shown); `R1677` stores a stack argument (Medium). | High / Medium | ● active (amended) | EXP-0559 |
 | AI-620 | No dword in any section equals 28 cast-entry addresses except `R0037`, held by three `.rdata` slots (Medium for other reach). | High / Medium | ● active (amended) | EXP-0559 |
@@ -7431,6 +7431,10 @@ Population: the lawful ROM1 `rom.exe` (EN; the RU `ROM.EXE` has the same SHA256)
 **Amended.** MAGIC-TELEPORT-365 reads a complete sender of cell command 0x26: R0090 changes the opcode on nonnegative selected +0x74 and stores item-selected +0x78 at command +0x10. Opcode 0x25 sender R0091, item selection provenance and lower serialization remain unread. The existing reception grades and clauses stand.
 
 **Amended.** By `ITEM-259`: the body of `R2173` is read in the EN image; it returns 0 when the dword `+0xc` of its list is zero and otherwise the dword at node `+8` of `[list+4]`. The Medium for the other helpers (`R0095`, `R0463`, `R0930`) stands, and the unit taken from the pack is not returned only at Medium (the exit `L08617` lies outside the window and is read through `ITEM-250`).
+
+**Amended.** EXP-0832. The arm fills `+0x44` for the last listed member only. The setter it calls empties the field of every member: that member casts the scroll's
+Spell, and a member without a Spell stands. A member that still holds one from an earlier refused book order at a cell casts that one (`SAV-1545`). A refused
+0x26 clears the last member's field; a refused book order 0x1f in the arm `L28151` clears nothing.
 
 ### AI-618
 
@@ -12323,7 +12327,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 |---|---|---|---|---|
 | AI-1091 | After a row 5 refusal an off-centre actor steps at progress 3; the next refused progress-0 pass calls R0043 with the same victim, which skips the victim-change block when mover+0x7c holds it. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 | AI-1092 | ROM1 pickup after ordinary centred arrival with mover +0x98 clear ends before idle acquisition in all 16 counter phases. A failed search is a different branch. | Medium | ● active (partially retracted, amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/), [EXP-0822](../experiments/EXP-0822-unknown-rows/EXP-0822.md) |
-| AI-1093 | A cast in flight lives in actor +0x54, +0x58, +0x5c or +0x60/+0x61, +0x64, +0x68, +0x6c and +0x136; a draw during the creature's own cast writes only order fields, read after recovery. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| AI-1093 | A cast in flight lives in actor +0x54, +0x58, +0x5c or +0x60/+0x61, +0x64, +0x68, +0x6c and +0x136; a draw during the creature's own cast writes only order fields, read after recovery. | High / Medium | ● active (amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/), [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md) |
 | AI-1094 | After R0393 hands back to R0009 the outer selector writes kind 5 and inner picks survive; in one tick the group pass runs before R0193, whose actor slots run the executor then the cast arm. | Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 
 ### AI-1091
@@ -12372,6 +12376,9 @@ Committed listing `EXP-0595` `generated/run1/actor-tick.txt`, the lines `MAGIC-5
 **Unknown.** Settle with the original: a computer-owned Dragon casting at a unit; per actor tick from the cast install to recovery end record `actor+0x54`, `+0x58`, `+0x5c`, `+0x64`, `+0x6c`, `+0x136`, `ord+0x08`, `ord+0x09`, `ord+0x30`, and whether a group pass inside that span writes `ord+0x08`.
 
 **Amends.** None. **Extends.** `AI-376`, `AI-377`, `AI-762`, `AI-764` (their strike reading carried to a cast through the shared tick and slot), `MAGIC-240`, `AI-354`, `AI-678`.
+
+**Amended.** EXP-0832. `actor+0x44` is no field of a cast in flight. In the cast of an order it is 0 from the setter on, through the walk, the wind-up and the recovery.
+A creature's or an automatic cast neither fills nor clears it, so a Spell left by a refused order stays through such a cast: the choice goes from the Spellbook to order `+0x30` (`R0018`; `SAV-1545`).
 
 ### AI-1094
 
@@ -14898,7 +14905,7 @@ hero 3 cells away, logging `R0106`'s return and the list count; then end its pur
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1360 | A Stand Ground setter replacing pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player path the dispatcher helper `R0014` runs first and may clear `+0x64`, `+0x68`. | High / Medium | ● active (amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| AI-1360 | A Stand Ground setter replacing pending row 8 or 9 leaves the scroll item in `actor+0x68` and its Spell in order `+0x30`, with `actor+0x44` already 0; on the player path the helper `R0014` runs first and may clear `+0x64`, `+0x68`. | High / Medium | ● active (partially retracted, amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md) |
 
 ### AI-1360
 
@@ -14906,15 +14913,15 @@ Composed from older claims; no new window. Older claims used: `AI-351`, `AI-352`
 `AI-1273`, `AI-531`, `TRIG-LISTREAD-131` (`older-claims.tsv`, row `R0060, R0063`).
 
 - Pending rows 8 and 9 are the cast at an actor and at a cell. A scroll order writes `actor+0x68` = the scroll item
-  (`L00039`) and parks the new Spell in `actor+0x44` (`L00040`); the install later moves it to the active field
-  `+0x64` (`AI-357`).
+  (`L00039`) and parks the new Spell in `actor+0x44` (`L00040`); the cast setter of the same command moves it to order `+0x30` and
+  stores 0 in `+0x44` (`SAV-1545`), and the install later copies it to the active field `+0x64` (`AI-357`).
 - The two order 3 setters, `R0060` (the player's Stand Ground, `L00127`; the `StandGround` key, `L00128`) and
   `R0063` (six call sites in five routines), store per member `ord+0x08` = 0, `ord+0x14`, `ord+0x38`, `ord+0x50`,
   `ord+0x60`, `actor+0x50`, `actor+0x54`, the post word and `mover+1` (`AI-351`, `AI-352`). Their member walkers'
   helpers `R0072` (`AI-531`), `R0073` and `R0074` (`TRIG-LISTREAD-131`) store nothing outside their frames.
-  No store of `actor+0x44`, `+0x64` or `+0x68` is in that write set, so after a setter the scroll item and the parked
-  Spell stay where the scroll order put them. With `ord+0x08` = 0 the executor runs no pending arm (`AI-350`), so the
-  parked Spell is not installed by that order.
+  No store of `actor+0x44`, `+0x64`, `+0x68` or order `+0x30` is in that write set, so after a setter the scroll item stays in
+  `+0x68`, the Spell in order `+0x30`, and `+0x44` stays 0. With `ord+0x08` = 0 the executor runs no pending arm (`AI-350`), so the
+  Spell is not installed by that order.
 - The player's command reaches `R0060` through the dispatcher, which calls `R0014` for every commanded member before
   the opcode arm (`AI-490`). With `actor+0x68` set to a kind 0x29 scroll whose byte `+0x44` is not 2, and the action word
   not 0xd or 0xe with completion 0, the helper compares byte `+8` of `[actor+0x64]` with the effect word `+0x40`: equal,
@@ -14940,6 +14947,9 @@ EXP-0809. `+0x64` during the approach is 0 for a mage who has not cast since his
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-1361 | No direct call of the teardown or decay unlinks a dead actor; the world step unlinks one at `L01926` (AI-719), so membership after that pass is not established. A live-session Load click empties the list before the file read. | Medium | ● active (amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
+
+EXP-0832. The clause that the parked Spell stays in `+0x44` is withdrawn, in the headline and the body. The store that empties the field is the cast
+setter's own (`L19559`, `L20872`), and no store of the program fills it during the approach (`SAV-1545`).
 
 ### AI-1361
 

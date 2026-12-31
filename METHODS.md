@@ -632,7 +632,7 @@ Claims labelled: 9196. Observation: 99. Static analysis: 8218. Mixed: 879.
 | AI-1147 | mixed | ✔ promoted |
 | AI-1091 | static analysis | ● active |
 | AI-1092 | static analysis | ● active (partially retracted, amended) |
-| AI-1093 | static analysis | ● active |
+| AI-1093 | static analysis | ● active (amended) |
 | AI-1094 | static analysis | ● active |
 | AI-1161 | static analysis | ● active |
 | AI-1162 | static analysis | ● active |
@@ -690,7 +690,7 @@ Claims labelled: 9196. Observation: 99. Static analysis: 8218. Mixed: 879.
 | AI-1381 | static analysis | ● active (amended) |
 | AI-1382 | static analysis | ● active |
 | AI-1383 | static analysis | ● active (amended) |
-| AI-1360 | static analysis | ● active (amended) |
+| AI-1360 | static analysis | ● active (partially retracted, amended) |
 | AI-1361 | static analysis | ● active (amended) |
 | AI-1362 | static analysis | ● active |
 | AI-1363 | static analysis | ● active (amended) |
@@ -7268,7 +7268,7 @@ Claims labelled: 9196. Observation: 99. Static analysis: 8218. Mixed: 879.
 | SAV-1256 | static analysis | ● active (branch candidate) |
 | SAV-1257 | mixed | ● active (branch candidate) |
 | SAV-1262 | static analysis | ● active (branch candidate) |
-| SAV-1263 | static analysis | ● active (branch candidate) |
+| SAV-1263 | static analysis | ● active (amended, branch candidate) |
 | SAV-1264 | static analysis | ● active (branch candidate, amended) |
 | SAV-1269 | static analysis | ● active (branch candidate) |
 | SAV-1270 | static analysis | ● active (branch candidate) |
@@ -7360,7 +7360,7 @@ Claims labelled: 9196. Observation: 99. Static analysis: 8218. Mixed: 879.
 | SAV-1457 | static analysis | ● active |
 | SAV-1458 | static analysis | ● active (amended, partially retracted) |
 | SAV-1459 | static analysis | ● active |
-| SAV-1545 | static analysis | ✔ promoted |
+| SAV-1545 | static analysis | ✔ promoted (amended) |
 | SAV-1546 | static analysis | ✔ promoted |
 | SAV-1590 | static analysis | ● active (amended) |
 | SAV-1575 | static analysis | ● active (amended) |

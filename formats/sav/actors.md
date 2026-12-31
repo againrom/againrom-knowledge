@@ -206,6 +206,13 @@ described file with state 13 (sub-phase 7, countdown 9, `+0x64` set) has no prov
 one Teleport cast: sub-phase 5, countdown 6 to 2, `+0x64` set, then action 0 with sub-phase 7 (Medium for the files' origin). By
 the program a cast without an item keeps `+0x64` after recovery. — SAV-1755, SAV-1263, UNIT-373
 
+`+0x44` is 0 in a save at every moment of an order's cast: the walk, the wind-up, the recovery and a refusal for mana.
+The exception in play is a book order refused at a cell. It leaves the refused Spell's key there until the next cast order, also
+through automatic casts, which do not touch the field. The unit's order block stays as it was, but the unit stands in a new Group of order 0. LOAD maps the key to the Spell or to 0. No read routine acts on it
+before the next cast order (Medium for the whole program). The file with state 13 holds a nonzero `+0x44` in two mages, each
+equal to order `+30` and each the Heal (id 6) of the unit's own book. Such a refusal can leave that Spell. One mage has a cell and no target
+in the order, which a single refusal does not give, so whether refusals or another writer made it is Unknown. — SAV-1545 as amended, SAV-1263
+
 ## Skills and experience
 
 | Source | Wire position | Meaning |
@@ -381,7 +388,7 @@ the Dead actors section names a map repair:
 
 | Field | Play writers read | Play readers read | Claim |
 |---|---|---|---|
-| Unit `+44` | scroll setter moves it into order `+30` and stores 0; cull and a Spellbook-deleting routine store 0; other writers exist (a saved book cast holds a nonzero value) | the setter | SAV-1545 |
+| Unit `+44` | order reception stores the Spell; both cast setters move it into order `+30` and store 0; a refused scroll, the constructors, the destructor, a hero's import, the mission end and a LOAD without a map store 0; a refused book order at a cell leaves it set | the reception and the two setters (Medium for no other) | SAV-1545 as amended |
 | Unit `+60`, `+61` | kind-9 install copies order `+3c`/`+3d`; caster wrapper from its arguments | phase-0 admission, release | SAV-1546 |
 | Mover `+72`, `+82..+89` | step-entry and claim routines copy Position cell and sub-cell bytes | `+72` read; `+82..+89` none in the census | MOVE-240 |
 | Mover `+06`, `+70`, `+9c`, `+94`, `+96` | stepper: next cell, own cell, 0; near search: goal and own cell | not established for `+94`/`+96` | MOVE-241 |

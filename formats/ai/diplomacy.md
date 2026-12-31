@@ -277,9 +277,9 @@ as target, had an empty Withdraw list after the filter in 59 of 59 tests, and st
 - The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
   routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
   release is Medium (MOVE-332, MOVE-309).
-- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player's path the
-  dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360, AI-351). In one EN run `+0x44` read 0 on the approach, before Stand
-  Ground, so the parked Spell was not found there (AI-1360).
+- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and its Spell in order `+0x30`; `actor+0x44` is already 0,
+  since the cast setter emptied it (SAV-1545 as amended). On the player's path the dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360 as amended, AI-351).
+  One EN run read `+0x44` = 0 on the approach (AI-1360).
 - The near search aimed at a cell whose dynamic plane byte meets the mover mask (the equivalence with terrain closure
   is Medium, AI-943) never labels it; picker A returns the least-labelled cell of the first ring 1..7 holding a label,
   else no route is built (AI-1362).
@@ -626,7 +626,7 @@ In EN runs of the original:
 - One book order of an attack spell is one cast (a Heal order gave three casts); a target written dead on the walk gets one cast at its body (AI-1642, Medium). A target that is gone still takes one cast at its last cell (MAGIC-949).
 - A Move whose member cell was written to 0 during the walk goes on past the ordered cell; the read aim is cell 0,0, not reached in the run (AI-1643, Medium).
 - A Stand Ground on the way to the target of a scroll ended the program at `L21185`: the return of the scroll reads through `+0x64`, which was 0 (AI-1644,
-  AI-1360, High / Medium). During the approach +0x64 is 0 or the Spell of the last book cast, and the parked Spell stands in the order. A scroll from a shop or a sack behaves the same; it comes back only after a book cast of the same spell.
+  AI-1360 as amended, High / Medium). During the approach +0x64 is 0 or the Spell of the last book cast, and the parked Spell stands in the order. A scroll from a shop or a sack behaves the same; it comes back only after a book cast of the same spell.
 - With a mage that can heal near, a Ghost of maximum 0 ends the program: the heal search divides by the maximum at `L00068` (MAGIC-916, MAGIC-570, High /
   Medium). A Ghost of health 0 is at stage 1 at once and at stage 5 when its wind-down count ends. With no healer near it enters stage 1, then 5; a blow can reach it, and an enemy chooses it only when he has no other victim in reach.
 - A book Heal at a unit at -12 reached the apply and the training call and healed nothing; mana was seen to leave only at a cast whose apply was not reached

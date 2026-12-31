@@ -16683,7 +16683,7 @@ The series' &YA1 top-level keys are Character, CurrentState, Fog, GameOptions, I
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1262 | LOAD restores the cast fields +0x54, +0x58, +0x6c, +0x134 to +0x136 and the order bytes raw, maps +0x5c, +0x64 and +0x44 to a new pointer or 0, and keeps order +0x30 raw on a map miss. | High | ● active (branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
-| SAV-1263 | The stimulus SAV keeps Human 4, a mage, at progress 2 with ord+0x5c 1, ord+0x15 0xc and +0x136 0 but stores +0x64 0 and +0x5c 0; game0030 stores Spell 17's key in +0x64 at phase 7. | High / Medium | ● active (branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
+| SAV-1263 | The stimulus SAV keeps Human 4, a mage, at progress 2 with ord+0x5c 1, ord+0x15 0xc and +0x136 0 but stores +0x64 0 and +0x5c 0; game0030 stores Spell 17's key in +0x64 at phase 7. | High / Medium | ● active (amended, branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/), [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md) |
 | SAV-1264 | A Unit at progress 2 whose cast has not passed the exit test faults at phase 0 or at the phase-5 zero when +0x64 restores to 0, as in a LOAD of a scroll wind-up: the game crashes (Medium: read, not seen). | Medium | ● active (branch candidate, amended) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 
 ### SAV-1262
@@ -16730,6 +16730,30 @@ The pair's cast census lists every Unit with ord+9 nonzero or action 3, 0xd or 0
 **Confidence.** High for the stored values: both files decode exactly. Medium that Human 4 is the faulting caster: the caster's address 122088a0 and four other requested addresses are not in the dump's captured ranges, the executor run needs a nonzero +0x3c (f11, f01 at L13241) that the pair output does not list, and the census omits Units at progress 0, where a kind-8 or kind-9 install with a zero ord+0x30 would also give a null Spell.
 
 **Unknown.** Which change of B a program made deliberately; the actor at 122088a0.
+
+**Amended.** EXP-0832. In A two mages hold a nonzero `+0x44`, each equal to its own `ord+0x30`: Human 4 (Spell record 17) and Human 33 (Spell
+record 47). Read with `tools/savfull` (`-fields`, `-flee`, `-chase-hex`, `-session-block`):
+
+| mage | Spell id, place | Player | its Group | `ord+0x60` | `ord+0x28` | `ord+0x3c` |
+|---|---|---|---|---:|---|---|
+| Human 4 | 6, Heal; entry 6 of its own book | index 1, `+0x28` 0 | order 4, no other member | 1 | Human 117 | cell 40,15 |
+| Human 33 | 6, Heal; entry 6 of its own book | index 1, `+0x28` 0 | order 0, no other member | 0 | 0 | cell 40,15 |
+
+- A cast order cannot leave the value: both setters store 0. A refused book order at a cell can (`SAV-1545`). Id 6 is one of the 12
+  that are refused, the Spell is the unit's own and the Player is the one a person commands, so none of the three excludes a refusal.
+- Human 4: `ord+0x60` 1 and the target come from a selector, which never touches `+0x44`; his running cast is an automatic one. A
+  refusal may stand before or after the selector's choice, since both name the same book Spell. A refusal makes a Group of order
+  0, so with order 4 it is older than his present Group (Medium: the writers of the Group order are `AI-CMD-033`'s).
+- Human 33: one refusal is not enough. Of the stores of `ord+0x30` read, those that can put Heal there (`R0011`, `R0018`) store
+  the target in `ord+0x28` beside it, no typed store of 0 to `ord+0x28` was found (three stores of `ord+0x30` in code without a found caller are set aside, `AI-611`), and LOAD keeps that word on a miss (`SAV-1262`). Heal with a cell and
+  no target is the mark of the cell setter `R0012`, which empties `+0x44` and which a book order for Heal does not reach. The program read
+  gives it only by a chain: a refused Heal, a group's scroll order at the cell, a second refused Heal.
+- A does not pass the test for files the original wrote (`tools/savfull`, `fileMark`): Mover `+0x08` is 0 in 13 of 48 actors, the five
+  of the Player among them, and `ord+0x14` in 8. The five Teleport files share the zero in the party (`SAV-1755`), so this is no proof
+  of another program.
+
+So the refusal stays possible for both and is shown for neither. Another program, or a store this census did not find, is the live alternative,
+above all for Human 33. After LOAD the value changes nothing until the next cast order.
 
 ### SAV-1264
 
@@ -19355,40 +19379,72 @@ one image; no RU read is counted as a second witness. Census `evidence/n1/census
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1545 | In the windows read, scroll setter R0011 moves each member's parked Spell actor+0x44 into ord+0x30 and stores +0x44 = 0; the mission-end cull stores +0x5c, +0x64, +0x44 and +0x68 = 0 after the cast cancel. | High / Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| SAV-1545 | ROM1 `actor+0x44` is a hand-over slot: an order fills it, its setter moves the Spell to `ord+0x30` and stores 0. A refused book order at a cell leaves it set, read only by the next cast order (Medium for the whole program). | High / Medium | ✔ promoted (amended) | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/), [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md) |
 | SAV-1546 | Kind-9 install R0013 copies ord+0x3c/+0x3d into actor +0x60/+0x61 beside action 0xe and +0x64 = ord+0x30; caster wrapper R1138 stores them from its arguments; phase 0 passes them to admission R0268. | High | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
 
 ### SAV-1545
 
-Listings `w01-R0011.txt`, `w02-R1136.txt`, `w06-R0826.txt`, `w03-R0014.txt`, `w04-R0208.txt`, `w05-R0427.txt`.
+Census of EXP-0832 over the whole code section of `rom.exe` (EN and RU are one file): 773 instructions reach the bytes
+`+0x44..+0x47` behind any base. 242 are stack frames, 54 calls through a virtual slot, 16 table bytes, 295 accesses of
+other named server objects, 140 of client or library routines, 26 of the actor, 0 unclassified. The 26 are all read.
 
-- `R0011` walks the list in its first argument (`ebx` = 0 from `L13501`). Per member it loads `+0x44`
-  (`L15291`); `cmp edi, ebx` with `je L19553` at `L19554..L19555` selects the arm. Nonzero: the member reset
-  (mover `+1` := `+0`, claim release `R0045` when mover `+0x80` is nonzero, `R0040` returns nonzero and the cell differs, `ord+0x14` := `+0x12c`,
-  `ord+0x60`, mover `+0x7c`, `+0x54`, `ord+0x50` := 0), `+0x50` := 0xd (`L13497`), `ord+0x28` := the second argument
-  (`L19556`), `ord+0x30` := the Spell (`L19557`), `ord+0x14` := Spell byte `+9` (`L05037`), `ord+8` := 0, then
-  `jmp L19558`. Zero: two calls of `R0007`, `+0x50` := 0xc, `ord[0]` := the cell word, `ord+8` := 0. Both arms reach
-  `L19559`, a store of 0 to `+0x44`.
-- Cull `R0826`: `L08259` stores `+0x13c` := 0, `L14705` calls the cancel `R1380` on the same object, then
-  `+0x5c`, `+0x64`, `+0x44`, `+0x68` := 0 (`L16209..L19560`).
-- `R1136` stores `+0x74` := 0 and `+0x44` := 0 (`L19561`, `L19562`) before it deletes the Spellbook `+0x140`.
-- Three census hits are not actor `+0x44`: `L19563` reads byte `+0x44` of the item `[actor+0x68]`, `L04627` is a call
-  through vtable slot `0x44`, `L19564` stores into an object returned by `L08206`; `L19565` likewise follows a
-  `+0x42` word store into a returned object.
+- Stores of a Spell: `L16968` (book) and `L00040` (scroll), both in the reception `R0061`, and the LOAD `L23169`.
+- Stores of 0: the setters `L19559` (unit) and `L20872` (cell), for each member on both arms; a refused scroll
+  `L28152`; five constructors; the destructor `L19562`; the import of a hero `L28153`; the mission end `L28154`; a LOAD
+  without a map `L08877`.
+- Loads: seven in the same reception, the two setters (`L15291`, `L15292`), the SAVE `L28155`. `L28156` passes the address to
+  the key replacement after LOAD. No tick, selector, installer or script routine reads the field.
+- The setter with a Spell stores `+0x50` := 0xd or 0xe, `ord+0x30` := the Spell, `ord+0x14` := Spell byte `+9`, `ord+8` := 0,
+  `ord+0x60` := 0, and the target or the cell. Without a Spell the member stands (0xc).
+- The book store runs for orders 0x1e and 0x1f only, for each listed member with a Spellbook. `Book.Get` gives 0 for a missing
+  spell, and that member stands. A scroll order fills only the last listed member.
+- The way that leaves it set in play: order 0x1f calls `L13144` (`L28157`), and a Spell whose Spell Target is not 2 ends the
+  command (`L28158`) with no setter and no clear. The client sends it from the armed cast cursor (mode 5): a hit object that
+  is no `CUnit`, a building for example, turns a spell that needs a unit into 0x1f (`L28159`, `L28160`). It holds for spells
+  1, 5, 6, 10, 13, 14, 15, 16, 20, 22, 23 and 24.
+- What the refused order does all the same: the common head has already moved the listed members into a new Group (`L18751`,
+  `L18752`, added to the Player's list at `L00533`), whose order is the constructor's 0 (`AI-CMD-033`), and has run the helper
+  `R0014` on each. Their action, their state `+0x50` and their order block get no store after that. So a Stand Ground (Group order 3) or
+  Guard (1) no longer stands behind them, and the next pass treats each by its own state (`AI-1018`, which reads the same
+  exit for a lost target; Medium). What the player sees of it is Unknown.
+- A second exit without a setter: both arms, 0x1e (`L28161`) and 0x1f (`L28162`), leave when `[L00004]`, the running map,
+  is 0, after the store at `L16968`. The head tests the same word at `L28163` before any store, so it would have to become 0
+  inside the command. That is out of play.
 
-**Confidence.** High for the instructions and branches cited. The setter's `+0x44` move into `ord+0x30` and its clear
-to 0 restate `AI-487`, `AI-527` and `MAGIC-TELEPORT-365`; this pass adds the instruction-level branch and the cull and
-`R1136` stores. Medium for the play-writer set: the census types an actor base only by the cohort idiom, and the
-`+0x44` stores in `R0012`, `R0108`, `R0157`, `R0164`, `R0187`, `R1138` and the constructors were not
-read. `MAGIC-421` names a book-cast store `actor+0x44 = Book.Get(id)` at `L16967..L16968`; its instructions were
-not read in this pass, so that this store is the writer of the nonzero `+0x44` in `SAV-1263` is Unknown.
+| caster and moment | `+0x44` | `ord+0x30` | `+0x64` | `+0x68` |
+|---|---|---|---|---|
+| book order, unit or cell, walk to the target | 0 | the Spell | the last book cast's Spell, or 0 | 0 |
+| the same, wind-up, recovery, mana refusal | 0 | the Spell | the Spell | 0 |
+| the same, idle after the cast | 0 | the Spell (Medium) | the Spell | 0 |
+| scroll order, walk | 0 | the scroll's Spell | as before | the scroll |
+| scroll, wind-up / recovery | 0 | its address | the Spell / 0 | the scroll / 0 |
+| computer's unit, automatic heal, escort | not touched (0 unless a refused order left a Spell) | the chosen Spell | the same from the install | 0 |
+| weapon that casts, wind-up / recovery | not touched (the same) | unchanged | the weapon's Spell / 0 | the weapon / 0 |
+| script caster | 0 | 0 | its Spell | 0 |
+| cast replaced by another order; death | unchanged | unchanged | `SAV-1771` | `SAV-1771` |
+| refused book order at a cell | the refused Spell | unchanged | unchanged, or the helper's (`AI-1018`) | the same |
+| refused scroll order at a cell, last listed member | 0 | unchanged | the same | 0 |
+| kept after the mission end | 0 | not read | 0 | 0 |
 
-**Unknown.** That the book-cast store `MAGIC-421` names at `L16967..L16968` is the writer of `SAV-1263`'s nonzero
-`+0x44`, its instructions not having been read in this pass; a reader of `+0x44` other than the setter (no load census
-of the actor base beyond the cohort idiom).
+- SAVE writes the word of the table; reception and setter lie in one call, so no SAVE falls between them. LOAD maps it to the
+  Spell of the file or 0 (`SAV-1262`). What the unit does next follows from the other columns (`SAV-1264`), not from `+0x44`.
+- A value left behind stays through idle, automatic casts, other orders, SAVE and LOAD. The next book order overwrites it. A scroll order given to a
+  group (`MAGIC-886`) does not: a listed member that still holds a Spell casts it at the scroll's target instead of standing.
 
-**Amends.** None. **Extends.** `AI-356`, `AI-357`, `AI-487`, `AI-527`, `AI-617` (the setter its arm calls clears the
-parked Spell), `MAGIC-TELEPORT-365`, `MAGIC-421`, `MAGIC-340`, `SAV-1262`, `SAV-1353`, `MAGIC-378`.
+**Confidence.** High for the 26 accesses, both setters, the refusal and the client branch. Medium for "read only by": the 140 client
+and library accesses are sorted by rule (none of their routines names a server world global), block moves are not typed,
+and no run was made; one mage of file A (`SAV-1263`) holds order words that no single path read here gives together with a set
+`+0x44`. Medium for `ord+0x30` after the cast: no clear was found among its typed stores.
+
+**Unknown.** Whether a Spellbook can delete a Spell that a left `+0x44` names; `ord+0x30` after the mission end; what a refused click does
+in view to a unit under Stand Ground or Guard. Run: set Stand Ground, arm Fire Arrow, click a building, watch the unit, SAVE and read its
+`+0x44` and its Group's order.
+
+**Amended.** EXP-0832. The reading of `R0108`, `R0157`, `R0164`, `R0187` and `R1138` as unread stores of this field is
+withdrawn: the first two read the group's owner, `R0187` stores into the order record, `R0164` and `R1138` have no access.
+
+**Amends.** `AI-1360`. **Extends.** `AI-356`, `AI-357`, `AI-487`, `AI-527`, `AI-617`, `AI-1018`, `AI-1093`, `AI-CMD-033`, `MAGIC-TELEPORT-365`, `MAGIC-421`,
+`MAGIC-340`, `MAGIC-886`, `SAV-1262`, `SAV-1263`, `SAV-1353`, `MAGIC-378`.
 
 ### SAV-1546
 

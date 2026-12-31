@@ -552,6 +552,17 @@ item selector. The complete cell setter keeps coordinate low bytes and parks
 the Spell. The 0x26 sender Unknown is narrowed; unit sender 0x25 and lower
 reception remain unread. — MAGIC-TELEPORT-365, AI-617
 
+The parked Spell `actor+0x44` lives inside one command. The reception stores it,
+the setter moves it to order `+0x30` and stores 0. A scroll order refused at a
+cell deletes the Spell and stores 0. A book order refused at a cell clears
+nothing, so the Spell stays named there: this happens when a spell that needs a
+unit is clicked on an object that is no unit, a building for example. The
+refused order still puts its units into a new Group of order 0, so an earlier
+Stand Ground or Guard of the Group is gone; what the player sees of it is
+Unknown. An automatic cast does not touch the field. The next book order
+overwrites it. A scroll order given to a group makes a member that
+still holds one cast it. — SAV-1545 as amended, AI-617 (High for the code, Medium in play)
+
 An item-cast order takes one unit from the pack before the item's record is tested; a null record
 from the getter `R2173` (a list whose dword `+0xc` is zero) ends the order without starting a cast
 (High) and without returning the unit (Medium: the exit is read through ITEM-250 and ITEM-WHOLE-128). — ITEM-259, AI-617
