@@ -2383,7 +2383,7 @@ EN `allods2.exe`, LOAD `L2.00826`, client part: the .reg record behind the saved
 | R2-ENGINE-6850 | ROM2 EN shop: each opening starts anew: shelves refilled, deal table empty, shelf 0 chosen, first cell 0, no lit button. The hero row opens at the first member's place, not always the shown hero's; the keeper's counter is kept too. | High / Medium | ● active (amended, branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md), [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-6851 | ROM2 EN first Inn: each visit starts lists, chosen person, buttons, candle and cauldron anew. The keeper's running gesture is kept and restarts from its first picture without the starting sound (as seen: Medium). | High / Medium | ● active (branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) |
 | R2-ENGINE-6852 | ROM2 EN town squares: nothing of an episode survives leaving. Each entry clears all running marks, sets every episode to rest and draws new waiting times; a cut episode neither goes on nor sounds again. Only town 1 starts one at once. | High / Medium | ● active (branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) |
-| R2-ENGINE-6853 | ROM2 EN: leaving a mission or a new map clears no armed order or lit button (in play: Medium); opening an Inn or shop does. The face turned by Tab is not reset between missions. Allowed buttons are recounted at a selection. | High / Medium | ● active (amended, branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md) |
+| R2-ENGINE-6853 | ROM2 EN: leaving a mission or a new map clears no armed order or lit button (in play: Medium); opening an Inn or shop does. The face turned by Tab is not reset between missions. Allowed buttons are recounted at a selection. | High / Medium | ● active (amended, branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md), [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md), [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
 | R2-ENGINE-6854 | ROM2 EN strips and panels: constant slots +0x88 and +0x8c answer the cell at a point with -1, none (real strips answer for themselves); +0x80 of the hero panel is 1, taken as the source "worn" of a held thing (Medium). | High / Medium | ● active (branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) |
 | R2-ENGINE-6855 | ROM2 EN: main menu and documents page fill the screen black when they open, so black, not the last picture, surrounds them on a larger screen (Medium: no smaller clip). Closing documents repaints the map view and side panels. | High / Medium | ● active (branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) |
 | R2-ENGINE-6856 | ROM2 EN: Load, Save and sound boxes are new at each opening, so typed text, chosen row and list place are gone (deletion of sound: Medium). Drop Gold and the generator are made once and keep what opening does not set. | High / Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md), [EXP-2403](../experiments/EXP-2403-gaps-2b/EXP-2403.md), [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md) |
@@ -2506,6 +2506,8 @@ Thin makers and ends of the other panels, which give no mark a value but "empty"
 **Evidence.** [EXP-2394](../experiments/EXP-2394-unread-2p/EXP-2394.md) question 4; `evidence/reads.tsv` 401 to 423; `evidence/twins.tsv` (`L2.01854` has no equal RU body).
 
 **Amended.** [EXP-2405](../experiments/EXP-2405-runs-2a/EXP-2405.md) Q39 (Medium). EN a retained Move cursor sends only with a selection. Removing a marked object clears the mode. Without selection the ground click selects.
+
+**Amended.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 1 (High, EN = RU): the word alone is not the whole armed order. A scroll has marks of its own in the book. The small map and, with the book shut, Guard, Stand Ground and Retreat store 0 in the word and leave them (R2-ENGINE-7948).
 
 ### R2-ENGINE-6854
 
@@ -64421,7 +64423,7 @@ So a unit ordered to attack itself is stopped: order 0xc at its own cell, prepar
 | R2-ENGINE-3085 | ROM2 EN script tracing is the Alt+T flag +4 of [[L2.00805]+0x170], not -trace; when on, a firing one-shot trigger posts a chat line with its index and two counts before its actions, then one line per action. | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3086 | ROM2 EN LOAD puts saved book element n into slot n with no ID test; the element's own ID byte picks its spell row (table base + 0x20 x ID, no bound test); the EN refill takes that row, the cast by RU read only (Medium). | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3087 | ROM2 EN REG restore: a saved Selection or Group ID that the client object table does not hold is skipped; nothing keeps it, the read lists are destroyed at the return, and the load goes on. | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3088 | ROM2 EN hotkey cells after LOAD: kind 1 holds a book slot, kind 2 a value copy of an entry of the app +0xe8 panel list; LOAD checks neither; a press recalls kind 2 by value match; with no match the arm calls nothing before L2.14520. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3088 | ROM2 EN hotkey cells after LOAD: kind 1 holds a book slot, kind 2 a value copy of an entry of the app +0xe8 panel list; LOAD checks neither; a press recalls kind 2 by value match; with no match the arm calls nothing before L2.14520. | High / Medium | ● active (amended, branch candidate) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md), [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
 | R2-ENGINE-3089 | ROM2 EN Player kill totals: +0xa48 saved as a u32 XORed with 0x5c073f4d, +0xa4c as a u16 capped at 0x7fff; LOAD restores both (+0xa4c sign-extended); the census finds no store that rebuilds them. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3090 | ROM2 EN SAV LOAD stores the header difficulty into server +0xd8 only when it is 1 to 3 (signed); a 0, negative or larger value is skipped, so the server keeps its constructor value 2 (the unscaled case) when LOAD built a new server. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3091 | ROM2 EN SAVE writes the unit's 0xb8-byte command block as held, untested; the order writers read never leave order 3 on the unit itself (stand-down to 0xc), on an id no lookup finds (record dropped) or on a null target (fault first). | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
@@ -64648,6 +64650,8 @@ So a saved kind-2 cell recalls an entry only if the panel's list holds an entry 
 **Builds on.** R2-ENGINE-768, R2-ENGINE-1353, R2-ENGINE-2061, R2-ENGINE-2566, R2-SESSION-598, R2-SESSION-662.
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q109; `older-claims.tsv`.
+
+**Amended.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 2 closes the Unknown (High, EN = RU). Slot `+0xa0` is the take `L2.01655`; slot `+0x7c` of application `+0xe0` is `L2.01887`, the use of a thing by a double click. So the entries are things of the pack and the key uses one, in a mission with the pack shut too (R2-ENGINE-7949). `L2.14520` refreshes the strip for message 0x401 and otherwise hands the message on.
 
 ### R2-ENGINE-3089
 
@@ -77635,7 +77639,7 @@ R2-ENGINE-3532.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-4315 | ROM2 EN scroll order to a selection: the point sender L2.03979 and target sender L2.04324 send one record per object with the slot's scroll bit, each listing it alone; the server arm reads that unit's bag (index Medium) | High / Medium | ● active | [EXP-2307](../experiments/EXP-2307-rom2-items-e/EXP-2307.md) |
+| R2-ENGINE-4315 | ROM2 EN scroll order to a selection: the point sender L2.03979 and target sender L2.04324 send one record per object with the slot's scroll bit, each listing it alone; the server arm reads that unit's bag (index Medium) | High / Medium | ● active (amended, branch candidate) | [EXP-2307](../experiments/EXP-2307-rom2-items-e/EXP-2307.md), [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
 | R2-ENGINE-4316 | ROM2 EN structure use: order 0xf walks to range 1, 2 or 3 of the least corner plus (0,0), (1,1) or (2,2) by byte +0x60; state 15 uses the first building within 2 of (x-1, y-1) (switch, altar) or of the unit's cell (wells) | High / Medium | ● active (amended) | [EXP-2307](../experiments/EXP-2307-rom2-items-e/EXP-2307.md), [EXP-2407](../experiments/EXP-2407-runs-2c/) |
 | R2-ENGINE-4317 | ROM2 EN item use passes a book through L2.07016 to L2.07040 after teardown (heap release Medium). Double click on a known spell returns the book before that path (Medium). | High / Medium | ● active (amended) | [EXP-2307](../experiments/EXP-2307-rom2-items-e/EXP-2307.md), [EXP-2406](../experiments/EXP-2406-runs-2b/EXP-2406.md) |
 | R2-ENGINE-4318 | ROM2 EN item cast of a bag weapon with castSpell first is accepted; at release L2.03913 gives (word +0x40 >> 8) & 0xf, not 0xe for a weapon, so it is not destroyed, +0x68 is cleared and no read body puts it back | High / Medium | ● active | [EXP-2307](../experiments/EXP-2307-rom2-items-e/EXP-2307.md) |
@@ -77705,6 +77709,8 @@ R2-ENGINE-2952, R2-ENGINE-2977, R2-ENGINE-3116, R2-ENGINE-3605, R2-ENGINE-3815.
 
 **Evidence.** [EXP-2307](../experiments/EXP-2307-rom2-items-e/EXP-2307.md) Q2; committed listings above;
 `older-claims.tsv`; `evidence/derived/counts.tsv`.
+
+**Amended.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 1 (High, EN = RU). The first record takes the armed place, and nothing asks what lies there (R2-ENGINE-7950); each later carrier is sent his own scroll. With a scroll armed from the pack and several chosen, the slot s handed to the slot path is the number of the scroll's spell, while the bit counts places in the book. They agree for 1, 2, 3, 4 and 11 only; for the other spells the walk asks for another spell's carriers (R2-ENGINE-7947).
 
 ### R2-ENGINE-4316
 
@@ -97158,7 +97164,7 @@ EN `allods2.exe`: sack maker `L2.11877`, class draw `L2.07627`, item draw `L2.07
 | R2-ENGINE-5837 | ROM2 EN shop spell book is the mission's: icons, covers, popup; a left press picks. A double click on ten cells sends 0x1e for a book spell and 0x25, spending a scroll, for a carried one (shop effect Medium). RU sender not read. | High / Medium | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
 | R2-ENGINE-5838 | ROM2 EN: message 0x44c after an inn talk deletes the dialogue, clears the busy bit, repaints and does not call the page's enter: seats and options stay until the next entry (Medium: repaint callees not listed). RU routine not read. | High / Medium | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
 | R2-ENGINE-5839 | ROM2 (EN = RU) the map's quest panel draws graphics/interface/subobj.256, the file of the objectives window: frame 0 an empty box (open), 1 a check (finished), 2 a cross (failed) (Medium: depiction), at (x - 6, y - 2) of the line. | High / Medium | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
-| R2-ENGINE-5840 | ROM2 F10 in a mission is a quick key like F4..F12: it picks the bound spell and aims, or passes a bound item to the backpack strip; Ctrl binds a spell, Shift an item (Medium). Alt changes nothing (EN, RU). Windows' own action needs a run. | High / Medium | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
+| R2-ENGINE-5840 | ROM2 F10 in a mission is a quick key like F4..F12: it picks the bound spell and aims, or passes a bound item to the backpack strip; Ctrl binds a spell, Shift an item (Medium). Alt changes nothing (EN, RU). Windows' own action needs a run. | High / Medium | ● active (amended, branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md), [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
 | R2-ENGINE-5841 | ROM2 (EN = RU) the seen-films mask is registry value "Using VxD", one for all heroes: read at start-up, written before each film and at exit; no new game or LOAD changes it. The key is opened read-only: on NT the write fails (Medium). | High / Medium | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
 | R2-ENGINE-5842 | ROM2 (EN = RU) one-decimal text rounds a half away from zero: n + 0.25 prints n.3 and n + 0.75 prints n.8. The client's own number routine, emulated for all 65536 words divided by 16, gives this in 8192 of 8192 cases. | High | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
 | R2-ENGINE-5843 | ROM2 (EN = RU) two of 49 catalogue points are no node of PathMap.bmp: town 1 (215,234) and mission 10 (302,158). Both are nodes of UmoirPath.bmp, used only for leaving town 1; no travel on the great map uses them (Medium). | High / Medium | ● active (branch candidate) | [EXP-2359](../experiments/EXP-2359-rom2-client-8/EXP-2359.md) |
@@ -97791,6 +97797,8 @@ EN `allods2.exe`; the RU twins of `L2.01073` and `L2.04345` differ in offsets on
 **Confidence.** High for the Alt route and the view arm in both roots; EN only for the dropped ordinary press. Medium for the default handler and for the strip.
 
 **Unknown.** Whether the game stops in the window's menu mode after F10. Run: EN original, mission 10, bind a spell to F10, press F10 twice, watch whether the units go on moving.
+
+**Amended.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 2 read the strip's handler `L2.08769` (High, EN = RU). Shift and the key copies the thing under the pointer into the key's cell and empties the cells that held the same. The key alone uses the first equal thing of the pack (R2-ENGINE-7949).
 
 **Amends.** R2-ENGINE-5378.
 
@@ -98648,6 +98656,10 @@ P is the price, w column 0 of the effect's row, c1 and c2 its columns 1 and 2.
 | R2-ENGINE-5942 | ROM2 EN run: the dword L2.11694, which picks the arm of the 15-character name compare, is 0 in the start menu and in a mission after LOAD. | High | ● active (branch candidate) | [EXP-2363](../experiments/EXP-2363-rom2-runs-2/EXP-2363.md) |
 | R2-ENGINE-7937 | ROM2 (EN = RU): an attack spell at a unit not at war is cast as at an enemy. Companion, ally and caster keep their relation and do not strike back. A neutral it reaches turns to war (not by Wall of Earth) and can attack (Medium: his route). | High / Medium | ● active (branch candidate) | [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
 | R2-ENGINE-7938 | ROM2 (EN = RU): Shield and Summon ordered at another unit are never cast: their range is 0, the least distance is 1. The mage walks up, no mana goes (what he does beside him: Medium). At himself both are cast; other helps reach anyone. | High / Medium | ● active (branch candidate) | [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) |
+| R2-ENGINE-7947 | ROM2 (EN = RU): a scroll armed from the pack survives a spell's hot key, a pick, Cast, C, the book or pack opened or shut, and number keys. A map click that casts reads it, never the book's spell; some clicks cast nothing and drop it. | High | ● active (branch candidate) | [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
+| R2-ENGINE-7948 | ROM2 (EN = RU): with the book shut, Guard, Stand Ground, Retreat or a small map click ends an armed scroll's order, not its mark. Cast, C, opening the book or the key of a spell the chosen one knows or carries aims the scroll again. | High | ● active (branch candidate) | [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
+| R2-ENGINE-7949 | ROM2 (EN = RU): a key F4 to F12 can hold a thing of the pack (Shift and the key). The key uses it like a double click, pack shut too: it arms a scroll, drinks a potion, puts a weapon on. Only scrolls are aimed. | High / Medium | ● active (branch candidate) | [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
+| R2-ENGINE-7950 | ROM2 (EN = RU): an armed scroll is a place in the pack. If it has gone, the click takes one of what lies there from the person chosen now: a scroll is cast, other things are lost without a cast, past the last one the server does nothing. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) |
 
 ### R2-ENGINE-5930
 
@@ -99026,6 +99038,119 @@ Addresses EN.
 **Builds on.** R2-ENGINE-926, R2-ENGINE-1578, R2-ENGINE-2235, R2-ENGINE-4415, R2-ENGINE-5349, R2-ENGINE-5941.
 
 **Evidence.** [EXP-2428](../experiments/EXP-2428-spell-after-order/EXP-2428.md) question 2; `outcomes.tsv`.
+
+### R2-ENGINE-7947
+
+Addresses EN. Fields: order word, view `+0x9b4` (5 cast); spell and place of the armed scroll, book `+0x64` and `+0x68` (-1 none); lit spell, book `+0x60`.
+
+- **Set** by one call (`L2.26938` of `L2.21374`), the use of a scroll; then the setter `L2.04359` with 10 stores order word 5. A second scroll overwrites both marks, so of two scrolls the last used counts; the first stays in the pack.
+- **Cleared** by `L2.06496`, six calls, and by the senders after a scroll record (`L2.04324`, `L2.03979`, `L2.02151`). Nothing else in the book's code or through the program's pointer to it stores the two words, but for the making and `L2.24108`, which no call reaches (R2-ENGINE-6560).
+- **Which is cast.** `L2.06613` gives the scroll's spell when it is set, else the lit one. A record of the book goes out only with no scroll marked (`L2.04327`, `L2.04328`, `L2.04330`).
+
+| Act, scroll armed | Scroll |
+|---|---|
+| spell's hot key, with Ctrl too; pick by press or by moving with the button down; removal of the pick | stays; the lit spell changes |
+| Cast button; C (book shut: the book opens); book or pack opened or shut; keys P and L | stays |
+| number key, Alt and number, E | stays; it is cast from the pack of the one chosen now (R2-ENGINE-7950) |
+| a thing moved in the pack | stays as a place (R2-ENGINE-7950) |
+| click on another own unit | is cast at him or at his cell; he is not chosen |
+| click on a cell not wholly seen (hover flag 0x400) | the pointer is Move (`L2.26803`): a move order goes out (`L2.04951`) and no record of the scroll. Order and marks are dropped (`L2.06620`), the scroll stays in the pack, an open book stays open |
+| click on bare ground, the spell needs a unit (R2-ENGINE-7424) | nothing goes out (`L2.26939`); order and marks are dropped, the scroll stays in the pack, an open book shuts |
+| box over an own unit, any box with Shift; right click on map, order panel or hero panel; a chosen unit dies or is taken away | dropped with the order |
+| box over no own unit, without Shift | stays |
+| Attack, Move, Defend, Swarm, Guard, Stand Ground, Retreat with the book open | dropped (`L2.26940`), the book shuts |
+| Attack, Move, Defend, Swarm with the book shut | the order changes, the mark stays until the next map click or right click; Cast or C before that arms it again |
+| Guard, Stand Ground, Retreat with the book shut; small map | R2-ENGINE-7948 |
+| press beside the buttons of the order panel, book open | dropped and the book shuts, order word 5 stays: the next click casts the lit spell; with nothing lit it casts nothing and ends the order (`L2.06613` below 0) |
+| double click on one of its ten cells in the book (R2-ENGINE-5837) | when one of the chosen carries a scroll of that spell, a record with the armed place goes and the scroll is dropped; else nothing |
+
+- **Several chosen at the click.** The sender asks for carriers by a bit for a place in the book (`L2.04308`, `L2.26941`), but is given the scroll's spell number. Both agree for spells 1, 2, 3, 4 and 11 (Fire Arrow, Fire Ball, Wall of Fire, Protection from Fire, Prismatic Spray). For these the first chosen carrier in the walk is sent the armed place, whatever lies there in his own pack; he need not be the one it was armed from. Each later carrier is sent his own scroll of the spell. For the other spells nothing goes, unless one carries a scroll of the spell whose place has that number; the first such is sent the armed place.
+
+**Confidence.** High: each act's routine was read to its end, the writers were counted by call, stored address and displacement, and the bodies are equal in RU but for field offsets; `L2.02151` has four more instructions in RU. Excluded: a hot key or a pick that takes the scroll's place.
+
+**Unknown.** None by reading.
+
+**Builds on.** R2-ENGINE-1191, R2-ENGINE-4315, R2-ENGINE-5672, R2-ENGINE-5837, R2-ENGINE-5941, R2-ENGINE-6560, R2-ENGINE-6853, R2-ENGINE-7424.
+
+**Evidence.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 1; `windows.tsv`, `compare.tsv`.
+
+### R2-ENGINE-7948
+
+Addresses EN; fields as in R2-ENGINE-7947.
+
+- **Guard, Stand Ground, Retreat** (`L2.04359` with 3, 7, 8). The setter clears the scroll's marks only when the book is on the page (`L2.26942`). It sends the order and stores order word 0, without `L2.06496`.
+- **Small map** (`L2.21298`). In order mode 5 no sender runs. The tail stores 0 (`L2.06633`), sends 0x40b and does not call `L2.06496`. This holds with the book open too.
+- **Attack, Move, Defend or Swarm** with the book shut keep the mark as well. It lives on when that order is given on the small map; a click on the map or a right click clears it (`L2.26943`, `L2.26944`).
+
+With order word 0 and the mark set:
+
+| Next act | Result |
+|---|---|
+| order by a plain click, book shut | as always; the mark stays (`L2.06620`) |
+| right click | everyone is deselected and the mark stays (`L2.26945`): with order word 0 `L2.26946` skips the clearing `L2.26944` |
+| number key, Alt and number, E | the mark stays: the next Cast takes the place from the pack of the one chosen now (R2-ENGINE-7950) |
+| Cast or C | order word 5, when the order mask `L2.06497` has bit 0x10: someone chosen has a spell in the book or a scroll whose spell has a place in it, and no foreign unit is chosen. Else nothing |
+| key of a spell, book shut | order word 5 when the chosen person knows the spell (`L2.04359` with 9, same mask) or carries a scroll of it (with 10: no mask, `L2.04308` was asked before). The click casts the marked scroll, not the spell of the key. For any other spell nothing (`L2.26947` to `L2.06651`) |
+| opening the book | the spell pointer stands over every unit (`L2.26948`, `L2.26949`) and the click casts the scroll, at a friend too. Not so over a cell not wholly seen, with Alt, Ctrl or Shift held, for one person over a structure he can enter (flag 0x800), or when `L2.06497` would refuse Cast |
+| choice by click or box, another scroll used | the mark goes or is replaced |
+
+**Confidence.** High: both tails and the pointer's arm read whole, all six calls of `L2.06496` known, EN and RU equal but for field offsets. Not run.
+
+**Unknown.** None by reading.
+
+**Builds on.** R2-ENGINE-1191, R2-ENGINE-6853, R2-ENGINE-7947.
+
+**Evidence.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 1, "A scroll without an order".
+
+### R2-ENGINE-7949
+
+Addresses EN.
+
+- **Giving.** Shift and a key F4 to F12 with the pointer on a thing in the open pack: `L2.08769` copies its kind and properties into the key's cell (application `+0x4dc`, RU `+0x4f4`) and empties the cells that held the same. The thing stays in the pack.
+- **Use.** The key alone (`L2.26950`) sends 0x417 to the pack strip. The first equal thing in the pack is found (`L2.11439`), one is taken in the hand (slot `+0xa0`, `L2.01655`) and given to the hero panel's slot `+0x7c`, `L2.01887`. The double click in the pack ends in the same call (`L2.07528`).
+- **So** a scroll goes back and is armed by the same two marks (R2-ENGINE-7947), a potion is drunk, a book is handled as in R2-ENGINE-5672, a weapon, staff or armour is put on.
+- **The pack may be shut.** The strip's list is set at each choice of units (`L2.26951`), for exactly one chosen person; no test asks for the strip on the page.
+- **Nothing equal in the pack**, none or several chosen: the key does nothing, and an armed scroll stays.
+- **Nothing else is aimed.** The arming `L2.21374` has one call, behind bit 0x10 of the thing's flag byte; only the 58 scrolls have it. A staff with a spell is worn and casts by its attack.
+
+**Confidence.** High for the key's way, the one call and the marks. Medium that the double click in the pack is what the system sends there (R2-ENGINE-5672). EN and RU bodies equal but for field offsets; RU `L2.01889` has one more test for network games (R2-ENGINE-5672).
+
+**Unknown.** None by reading.
+
+**Amends.** R2-ENGINE-3088: the targets of the two slots. R2-ENGINE-5840: the Shift arm of the pack strip is read.
+
+**Builds on.** R2-ENGINE-768, R2-ENGINE-3088, R2-ENGINE-5672, R2-ENGINE-5840, R2-ENGINE-7947.
+
+**Evidence.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 2.
+
+### R2-ENGINE-7950
+
+Addresses EN. The pointer and the choice between unit and cell go by the marked spell; nothing asks whether the scroll is still there.
+
+- **Client.** With one person chosen the sender writes his number and the marked place, then takes one off that place of his list (`L2.26952` to `L2.26953`, the cell form alike). No test of the kind and none of the length.
+- **Server** (`L2.10808`). `L2.01646` takes one from the same place of that person's pack. The client's list has the same order, with the gold row last (R2-ENGINE-2671).
+
+| At the place now | Result |
+|---|---|
+| another scroll | its own spell is cast at the target |
+| a thing whose first property is a cast spell (R2-ENGINE-3047) | that spell is cast; the thing leaves the pack and is not put back (a weapon is not destroyed: R2-ENGINE-4318) |
+| any other thing | one of it is gone, no cast; the arm ends at `L2.13887` without putting it back |
+| the gold row, or no row | the server finds nothing and ends; no cast, and its money is not touched |
+
+- **When.** The scroll's stack was emptied or moved, or a thing before it left (the things behind move up by one), or a thing was put in before it by a drag (the things from there move back by one: R2-ENGINE-2338, R2-ENGINE-5670). What is taken by a pick-up order comes behind and shifts nothing. Or another person was chosen by a number key: the place is then counted in his pack. With several chosen, "the person chosen now" is the first carrier walked (R2-ENGINE-7947).
+- **The nearest case.** With the scroll armed a potion is drunk by its key F4 to F12 or a double click. It was the last of its stack and lay before the scroll. The client takes its row out (`L2.01656`, `L2.11059`) and sends 0x22 with the place (`L2.01886`); the server unlinks the same place (`L2.22259`, `L2.01646`). Both lists move up by one, the mark does not: the next click uses up what stood behind the scroll. Armour put on an empty slot does the same; a piece that replaces another does not, since the old one comes back to its place.
+- **The gold row.** It is the last row of the client's list, never the server's. The client takes one off the row's own count, or takes the row out when the count is 1 (`L2.26952` to `L2.26953`). The strip prints the player's money (`L2.26954`), not that count, so the number shown does not change; a row taken out comes back with the next list.
+- **Who has it.** Only a unit with bit 0x20 of `+0x1b8` (`L2.12474`). In the campaign that is the unit whose number `+0x1dc` is 0x15, the hero (R2-ENGINE-1232); in other modes the player's own unit with bit 0x1 of it (`L2.05015` to `L2.04872`). A companion has none, so in his pack the place after the last thing is past the list.
+- **His running order.** The arm ends at `L2.13885` or `L2.13887` without an order setter, so his own order and target stay and a walk or a fight goes on. But the head has put him into a new Group, so a programme of the old one, such as a guard, is lost to him (R2-ENGINE-7566, R2-ENGINE-5044, R2-ENGINE-2313). The head also puts back a scroll he already holds for a cast (`L2.01842`); it comes to the end of the pack before the arm looks at the place.
+- The order and the mark go as after a cast. No other scroll of the spell is looked for.
+
+**Confidence.** High for the sender, the arm and the take; EN and RU equal but for field and stack offsets. Medium which installed weapons have a cast spell first, that number 0x15 is the hero, and the running order in play. Not run.
+
+**Unknown.** What the client does when the place lies past its list: in a companion's pack whose last thing has gone, or in a shorter pack of another person. The record is sent first, then the row is read with no test of the length (`L2.07524`). A list that came empty has no block (`L2.12473` stores 0), so that read is at address 4 times the place and must fault; whether the program ends there is not read. Otherwise it reads a word left behind the last row. Run: EN original, the hero under number 1, a companion with an empty pack under 2; arm the last scroll of the hero, press 2, click on a creature; see whether the program goes on.
+
+**Builds on.** R2-ENGINE-1232, R2-ENGINE-2313, R2-ENGINE-2314, R2-ENGINE-2338, R2-ENGINE-2671, R2-ENGINE-2952, R2-ENGINE-3047, R2-ENGINE-4315, R2-ENGINE-4318, R2-ENGINE-5044, R2-ENGINE-5670, R2-ENGINE-7566, R2-ENGINE-7947.
+
+**Evidence.** [EXP-2429](../experiments/EXP-2429-armed-scroll/EXP-2429.md) question 3.
 
 ## ROM2 EN route words
 

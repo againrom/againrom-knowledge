@@ -2400,7 +2400,7 @@ In EN the REG restore looks each saved `Objects/Selection` ID up in the client o
 
 ## Hotkey cells after LOAD (additions)
 
-In EN the nine hotkey cells of the save hold a book slot (kind 1) or a value copy of a list entry (kind 2), and LOAD restores them with no check (R2-SESSION-662). The kind-2 key message goes to the panel at app `+0xe8`, whose 0x417 routine recalls the first list entry equal to the cell in word, count and payload; when no entry is equal the recall arm does nothing; `L2.14520` is unread (R2-ENGINE-768, R2-ENGINE-3088).
+In EN the nine hotkey cells of the save hold a book slot (kind 1) or a value copy of a list entry (kind 2), and LOAD restores them with no check (R2-SESSION-662). The kind-2 key message goes to the panel at app `+0xe8`, whose 0x417 routine recalls the first list entry equal to the cell in word, count and payload; when no entry is equal the recall arm does nothing (R2-ENGINE-768, R2-ENGINE-3088). The entries are things of the pack, and the recalled one is used as by a double click: a scroll is armed, a potion drunk, a weapon put on (R2-ENGINE-3088, High).
 
 ## Player kill totals (additions)
 
