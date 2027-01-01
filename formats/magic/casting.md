@@ -563,6 +563,11 @@ Unknown. An automatic cast does not touch the field. The next book order
 overwrites it. A scroll order given to a group makes a member that
 still holds one cast it. — SAV-1545 as amended, AI-617 (High for the code, Medium in play)
 
+A nonzero key can also come from LOAD. Five ROM1 saves repeat the same
+five keys. Four belong to mages of another Player whom the local order
+cannot select. An earlier LOAD explains those four keys (Medium).
+The earlier writer is Unknown. (`SAV-1545` as amended)
+
 An item-cast order takes one unit from the pack before the item's record is tested; a null record
 from the getter `R2173` (a list whose dword `+0xc` is zero) ends the order without starting a cast
 (High) and without returning the unit (Medium: the exit is read through ITEM-250 and ITEM-WHOLE-128). — ITEM-259, AI-617

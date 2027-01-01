@@ -2100,7 +2100,7 @@ and runtime visible values also remain open.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-ACTORBIND-544 | Loaded Unit, exact Humanoid and Human have different definition laws; every saved Human type word 33..65535 selects row 5. | High / Unknown | ✔ promoted (amended) | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
-| SAV-ACTORDISPLAY-545 | The saved display backing dword `+148` and the effective byte `+14c` can diverge during load. | High / Unknown | ✔ promoted (amended) | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/), [EXP-0318](../experiments/EXP-0318-human-unit-residuals/) |
+| SAV-ACTORDISPLAY-545 | The saved display backing dword `+148` and the effective byte `+14c` can diverge during load. | High / Unknown | ✔ promoted (amended) | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/), [EXP-0318](../experiments/EXP-0318-human-unit-residuals/), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | SAV-ACTORCTOR-546 | Archive construction is not actor reconstruction from definitions after restore. | High / Unknown | ✔ promoted | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/) |
 | SAV-ACTORINPUT-547 | The selected load and hook slice retains saved mover and visual inputs, not a fresh definition projection. | High / Unknown | ✔ promoted (amended, superseded) | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/) |
 | SAV-ACTORLIMIT-548 | A complete local binding law proves neither first-consumer safety nor exact-class acceptance. | High / Unknown | ✔ promoted | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/) |
@@ -2148,6 +2148,8 @@ and actual presentation.
 
 **Amended.** The substring confirmation in the Confidence paragraph was added to
 the injected-return vectors; EXP-0318 is cited beside EXP-0287.
+
+**Amended.** ROM1 EN and RU. `SAV-2238` and `PARTY-106` trace the effective byte to the state message and a new drawable’s type field, independently of class bit 4. Collection initialization, intervening changes and presentation in play remain Unknown.
 
 ### SAV-ACTORCTOR-546
 
@@ -14254,7 +14256,7 @@ a cast record's actionspell, which would separate the two spawners.
 |---|---|---|---|---|
 | SAV-1135 | In EN `rom.exe` 942e9b72, the tavern spawn `R1142`, run by server command 0x38 from the hire vector, creates a fresh siege Unit (types 1, 2) as a party actor; a direct-call sweep finds one caller. | High / Medium | ● active | [EXP-0429](../experiments/EXP-0429-siege-entry/) |
 | SAV-1136 | In EN `rom.exe` 942e9b72, `R1142` never reads existing party actors, so it never reuses a Unit; the only removal of prior hires read is command 0x37's `R1555`, which removes party actors whose type byte `+0x14c` is nonzero. | High / Medium | ● active | [EXP-0429](../experiments/EXP-0429-siege-entry/) |
-| SAV-1137 | In EN `rom.exe` 942e9b72, a siege Unit's type is stored (dword `+0x148`) but its load arm zeroes it, so a loaded Unit is exempt from `R1555` and a fresh Unit is created beside it; a loaded NPC-named Human keeps its type and is replaced. | High / Medium | ● active | [EXP-0429](../experiments/EXP-0429-siege-entry/) |
+| SAV-1137 | ROM1 EN and RU LOAD clears a siege Unit's hire byte and keeps an NPC hire's. Two RU town saves hold the same two zero-type siege ids. One also holds two typed engines (High for the values, Medium for their history). | High / Medium | ● active (amended, partially retracted) | [EXP-0429](../experiments/EXP-0429-siege-entry/), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | SAV-1138 | In EN `rom.exe` 942e9b72, opcode 0x38 has one literal store (in `R1653`, called from inn handler `R0786`) and 0x37 one (in town roster refresh `R0645`); no city-load routine read calls either. | Medium / Unknown | ● active | [EXP-0429](../experiments/EXP-0429-siege-entry/) |
 | SAV-1139 | In EN `rom.exe` 942e9b72, a saved party siege Unit carries no per-actor link to a hire record in two compared saves: its type dword, one-actor Player group and class are the party-side fields, beside the campaign hire flag and pool arrays. | Medium | ● active | [EXP-0429](../experiments/EXP-0429-siege-entry/) |
 | SAV-1140 | In five saves (EN `rom.exe` 942e9b72), a kit city save with one siege Unit, entered into mission 120, saved two Units and the same money; the original city resaves with the same party hold one Unit with type dword 2. | Medium | ● active | [EXP-0429](../experiments/EXP-0429-siege-entry/) |
@@ -14318,8 +14320,8 @@ the senders are `SAV-1138`.
 ### SAV-1137
 
 - `Unit::Serialize` (`R0210`) stores dword `+0x148` from the type byte
-  `+0x14c` (`L09225`). Its load arm reads the dword into `+0x14c`
-  (`L09226`) and then calls virtual slot `+0x30`.
+  `+0x14c` (`L09225`). LOAD reads into `+0x148` at `L28196..L28197`, copies its low byte to
+  `+0x14c` at `L09226` and calls virtual slot `+0x30`.
 - The Unit vtable `L00001` slot `+0x30` is `R0182`, which returns 0. The
   load arm then sets `+0x3c` from the Units table and writes 0 to `+0x14c`
   (`L09227`).
@@ -14340,14 +14342,14 @@ the senders are `SAV-1138`.
   skipped). The population is not shown to hold a loaded siege Unit and the five
   case saves are outside it, so it does not test the load arm.
 
-**Confidence.** Reading is EN `rom.exe` 942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03; the RU image was not compared.
+**Confidence.** The EN and RU programs have SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`.
 High for the code reading. Medium for the explanation of the
 two Units in `game0000.sav`: it fits every field read, but the order of
-commands 0x37 and 0x38 was not traced. By the same load arm an original-written
-Unit would load with type 0; that reload has not been read.
+commands 0x37 and 0x38 was not traced.
 
-**Unknown.** A Unit saved with type 2 and then resaved by the original (no such
-pair was found); why the three original saves hold a Human "Ballista".
+**Unknown.** A controlled trace of one siege id from hire through SAVE, LOAD and immediate SAVE. The three older files with a Human in place of a Unit still lack a creation trace.
+
+**Amended.** ROM1 EN and RU. `SAV-2238` corrects the LOAD destination. The dword survives until the next SAVE. The RU town files `saves/2026-10-18/game0044.sav` and `game0045.sav` both have flags 1 and 2 set and run ids `0x24` and `0x23` at type zero. The latter also has `0x15` at 1 and `0x16` at 2. Three mission 150 saves each have 15 such zero-type Units and 30 typed Humans with both flags set. EXP-0835 assigns the last writes to the original. High for the fields, Medium for the town sequence.
 
 ### SAV-1138
 
@@ -19388,7 +19390,7 @@ one image; no RU read is counted as a second witness. Census `evidence/n1/census
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1545 | ROM1 `actor+0x44` is a hand-over slot: an order fills it, its setter moves the Spell to `ord+0x30` and stores 0. A refused book order at a cell leaves it set, read only by the next cast order (Medium for the whole program). | High / Medium | ✔ promoted (amended) | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/), [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md) |
+| SAV-1545 | ROM1 `actor+0x44` is a hand-over slot: an order fills it, its setter moves the Spell to `ord+0x30` and stores 0. A refused book order at a cell leaves it set, read only by the next cast order (Medium for the whole program). | High / Medium | ✔ promoted (amended) | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/), [EXP-0832](../experiments/EXP-0832-cast-field/EXP-0832.md), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | SAV-1546 | Kind-9 install R0013 copies ord+0x3c/+0x3d into actor +0x60/+0x61 beside action 0xe and +0x64 = ord+0x30; caster wrapper R1138 stores them from its arguments; phase 0 passes them to admission R0268. | High | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
 
 ### SAV-1545
@@ -19451,6 +19453,8 @@ in view to a unit under Stand Ground or Guard. Run: set Stand Ground, arm Fire A
 
 **Amended.** EXP-0832. The reading of `R0108`, `R0157`, `R0164`, `R0187` and `R1138` as unread stores of this field is
 withdrawn: the first two read the group's owner, `R0187` stores into the order record, `R0164` and `R1138` have no access.
+
+**Amended.** ROM1 EN and RU. In 242 first-game saves classified as original by EXP-0835, 25 of 14,975 actor records have a nonzero `+0x44`. The same five ids and keys recur in `saves/2026-10-14/exp-teleport-series/game0023.sav` and `game0025.sav` through `game0028.sav` (`SAV-2238`). Slot 1 owns the hero. Slot 2 owns four mages, three in death stage 3. High for the fields. The member lookup searches only the issuing Player's list (`L18767`, `L28198`, `L18776`, `AI-1019`). With those owners, a slot 1 order cannot put a Spell in the four mages. The only other nonzero source found is LOAD. Medium for inheritance from a prior file. Its writer is Unknown without the input and a trace of that LOAD.
 
 **Amends.** `AI-1360`. **Extends.** `AI-356`, `AI-357`, `AI-487`, `AI-527`, `AI-617`, `AI-1018`, `AI-1093`, `AI-CMD-033`, `MAGIC-TELEPORT-365`, `MAGIC-421`,
 `MAGIC-340`, `MAGIC-886`, `SAV-1262`, `SAV-1263`, `SAV-1353`, `MAGIC-378`.
@@ -21269,7 +21273,7 @@ Windows `evidence/nav/r1-rom1/q11-arm.txt`, `q11-disp-3bc.txt`, `evidence/nav/r2
 | SAV-1843 | Of the personal start fields named in `SAV-1096`, the tail of ROM1's group-order-1 arm reads only the post `ord+0x00`: with a zero post it orders the idle member to cell 0,0. That this walk is what led to the witch's fight is Medium. | High / Medium | ● active (amended) | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 | SAV-1844 | ROM1's World effect list gets new objects only from cast release `R0003` and a SpellTransport's tick (direct calls); LOAD refills it. A PointEffect target key with no saved object is null; its tick reads address 0 (not run: Medium). | High / Medium | ● active | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md) |
 | SAV-1845 | ROM1's client has one projectile store, `view+0x9d4` (another offset: Medium), which SAVE writes and LOAD refills; five live producers fill it. Beyond `1e2eb21f…`, three original saves named by `SAV-1141` hold a nonempty one. | High / Medium | ● active | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md) |
-| SAV-1846 | After hire, cancel, rehire, mission entry and SAVE a ROM1 file holds hire flag 1 for the type, one squad with that type byte at `+0x14c` and empty names (no such run logged: Medium). EN and RU differ in the word `+0x0e` of type 10. | Medium | ● active | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md) |
+| SAV-1846 | ROM1 EN and RU hire, cancel, rehire, mission entry and SAVE predict flag 1 and one squad with the type saved through `+0x148` and empty names (Medium, no such run logged). | Medium | ● active (amended) | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | SAV-1847 | A ROM1 actor's mask Token `+0x18` is 0 or an OR of participants' slot bits `1 << (slot & 15)`: 0 or 2 in the single-player files read. LOAD restores the saved word. The all-ones OR in `R0562` cannot run (later writers: Medium). | High / Medium | ● active | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md) |
 | SAV-1848 | Token `+0x18` marks which participants already got the whole object: ROM1 sets a bit at the first full send, without a sight test, clears it on join, owner change and one resend; only senders read it (16-bit operand census: Medium). | High / Medium | ● active | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md) |
 
@@ -21381,6 +21385,8 @@ Windows `evidence/nav/r2-rom1/q7-hire.txt`, `q7-dismiss.txt`, `q7-refund.txt`, `
 number of actors with nonzero `+0x14c` and the length of their names.
 
 **Extends.** `SAV-614`, `SAV-1136`, `SAV-1474`, `SAV-1833`, `PARTY-060`, `MERC-HIRE-003`.
+
+**Amended.** ROM1 EN and RU. The effective byte is a memory offset. Its file field is the dword staged at `+0x148` (`SAV-2238`). The hire sequence remains Medium.
 
 ### SAV-1847
 
@@ -22317,7 +22323,7 @@ body runs no order pass that was found.
 | SAV-1951 | ROM1: a mission SAVE neither runs nor writes the waiting command records. They run in the continued game at its next drain; after a LOAD of that file they are gone (Medium for the block copies). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | SAV-1952 | ROM1: a town SAVE reads the last mission's map view. The object at campaign `+0xd0` is built once per process, and no mission-end or town routine read resets its cell; shop and inn entry close the book (Medium for other closers). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | SAV-1953 | ROM1 saves: 24 Units row 26 records with live pointers hold the hire constructor's weapon row, item word, insert index and `+0x4c`; only `+0x50` differs, 0xc in 21 and 3 in 3. That they were hired and by the original is Medium. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
-| SAV-1954 | ROM1: hiring a Unit writes Token `+0x04`, `+0x14`, stage, facing, order. Token `+0x08`, Position `+6/7`, `+0x6c`, `+0xbc`, `+0x12a`, Weapon Token `+0x0e` are not written and are read as allocator residue (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SAV-1954 | ROM1: hiring a Unit writes Token `+0x04`, `+0x14`, stage, facing, order. Token `+0x08`, Position `+6/7`, `+0x6c`, `+0xbc`, `+0x12a`, Weapon Token `+0x0e` are not written and are read as allocator residue (Medium). | High / Medium | ✔ promoted (amended, partially retracted) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | SAV-1955 | ROM1: at a mission entry and after a LOAD the walk that sends message 0x96 runs after the map's or file's Players are in the list, so the client gets one for every Player except the one that enters (path into the loop: Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 
 ### SAV-1951
@@ -22404,7 +22410,7 @@ Windows `evidence/nav/r8-rom1/q3-*.txt`, `q4-*.txt`, `r9-rom1/q4-*.txt`; two-ste
 | Weapon Token `+0x04`, `+0x08` | 0 (`R1624`, `L09175`) | none found |
 | Weapon Token `+0x0e`, Weapon `+0x47` | not written | none found |
 
-- Actor `+0x14c` gets the hire type plus 1; it is not serialized.
+- Actor `+0x14c` gets the zero-based loop index plus one. SAVE widens it into `+0x148`.
 - After a LOAD the binder fills one id-to-actor map from the world list (`L09075`), the dead list (`L09077`) and each Player's list (`L09079`). The last
   entry with an id wins. A hired Unit's residue can therefore take the place of an authored id. No file with such a case was looked for.
 
@@ -22418,6 +22424,8 @@ block copies and longer chains are outside.
 
 **Amended.** By `SAV-1963`: three saves of mission 150 (original authorship Medium) hold such a case. Two units of the human Player and a map unit share the number 128; the map unit wins
 after a LOAD, and no script names it.
+
+**Amended.** ROM1 EN and RU. `SAV-2238` withdraws the type arithmetic and omission clause. The indexed type is saved through the backing dword. The residue findings stand.
 
 ### SAV-1955
 
@@ -23667,3 +23675,23 @@ ROM1. The holder is the Player whose list holds the Group. The owner is Group +0
 **Unknown.** Whether play reaches the return of a hero who was given away. What the original does in play with a file whose two values differ. Run: LOAD one with the owner of a Group set to a later Player, order a move, and read Group +0x44 before and after.
 
 **Extends.** `SAV-GRPOWNER-561`, `SAV-GRPLOAD-560`.
+
+## Hire types and parked keys in original saves
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2238 | ROM1 EN and RU SAVE writes the hire type as a dword. LOAD keeps it for a hired NPC Human and clears it for a siege engine, so the next SAVE writes zero for the engine. Summoned and map units keep zero (High for the code). | High / Medium | ✔ promoted | [EXP-0836](../experiments/EXP-0836-hire-bit/) |
+
+### SAV-2238
+
+- ROM1 EN and RU. `L28199..L09214` stores the hire index plus one. SAVE copies byte `+0x14c` to dword `+0x148` and submits it (`L09225..L28200`). LOAD reads the dword at `L28196..L28197`, copies the low byte at `L09226` and tests slot `+0x30` at `L08754`. The Unit result is zero (`L28201`), so `L09227` clears the byte. The Human result is one (`L28202`). Zero stays zero, and a nonzero byte survives with a nonnull template containing `NPC` (`L28203..L09229`). The next SAVE stages the byte again.
+- The 242 first-game saves follow the authorship classes of EXP-0835. The last writer was the original. Earlier writers can differ. The 228 direct files in `census.tsv` hold 206 typed Humans and two typed Units. In the other 14 files all second runs matching nine numeric fields give zero for each of 1,282 actors.
+- In `saves/2026-10-18/game0044.sav` and `game0045.sav` (RU town), slot 1 has Unit run ids `0x24` and `0x23`, class words 26 and 27, both type zero. The latter file also has `0x15` and `0x16` with types 1 and 2 respectively. Both siege flags are set in each file. The saved zeros are observed. A LOAD followed by a fresh hire fits these records (Medium for the lineage).
+- In `saves/2026-10-02/projectiles-original-en/game0022.sav` through `game0024.sav` (mission 150), each file has both flags set. Slot 1 has eight Units of word 26 and seven of word 27, all type zero. Its 30 typed Humans carry types 3..10 and 12..14 (`witnesses.tsv`).
+- The 25 nonzero `+0x44` keys among 14,975 actors repeat one state in `saves/2026-10-14/exp-teleport-series/game0023.sav` and `game0025.sav` through `game0028.sav`. One hero belongs to slot 1 and four mages to slot 2. Three mages are dead. Slot 1 orders cannot select the four. The traced stores imply an earlier LOAD for their keys (Medium, `SAV-1545`). The earlier writer is Unknown.
+
+**Confidence.** High for the code, direct values and key counts. Medium for the 1,282 matches and total typed count because unrelated data can match. The commands between the town files were not recorded.
+
+**Unknown.** A trace of the same siege engine through both SAVEs. Record its run id and type at hire, SAVE, LOAD and immediate SAVE before another inn visit. Identify the earlier writer of the mage keys from the input to the Teleport run.
+
+**Amends.** `SAV-1954`, `SAV-1137`, `SAV-1846`, `SAV-ACTORDISPLAY-545`, `SAV-1545`.

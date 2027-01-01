@@ -32598,7 +32598,7 @@ the view rectangle. It forms the box (x-1, y-1, x+1, y+1) from the globals
 3. The name of the object's runtime class record (vtable slot 0) is
    compared with "CUnit" (flag 1), "CAirUnit" (flag 2) and "CStructure"
    (EN `L2.02999`, `L2.03000`, `L2.03001`; RU `L2.03002`, `L2.03003`,
-   `L2.03004`). For "CStructure" it takes record [`L2.03005`]([obj+0x24])
+   `L2.03004`). For "CStructure" it takes record `[L2.03005]([obj+0x24])`
    through `L2.03006`, which calls `L2.03007`: +0x8c nonzero adds flag
    0x800; otherwise +0x64 nonzero skips the object and the walk continues.
    Both kept paths add 0x20. `L2.02955`(word +4 of [obj+0x14]) on

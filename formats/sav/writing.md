@@ -217,7 +217,15 @@ and stored new addresses (MOVE-436).
 
 A mission SAVE neither runs nor writes the command records that wait for the next sub-tick. The file holds the world and the server purse before them. A LOAD drops the records of the running session. (SAV-1951, High / Medium)
 
-The hire writes no Token `+0x08`, Position `+6/7`, actor `+0x6c`, `+0xbc` or `+0x12a` of a Unit, and no Token `+0x0e` of its Weapon. That the bytes in a file are allocator residue is Medium. After LOAD the binder reads Token `+0x08` as an id. (SAV-1954, High / Medium)
+The hire writes no Token `+0x08`, Position `+6/7`, actor `+0x6c`, `+0xbc` or `+0x12a` of a Unit, and no Token `+0x0e` of its Weapon. That the bytes in a file are allocator residue is Medium. After LOAD the binder reads Token `+0x08` as an id. (SAV-1954 as amended, High / Medium)
+
+ROM1 EN and RU hire assigns the one-based type at `+0x14c`. SAVE stages it
+as a dword at `+0x148` (High). Of 14,975 actors in 242 original saves,
+208 have a nonzero type (Medium for the total, including 1,282 indirect
+readings). The 25 nonzero `+0x44` keys repeat the same hero and four
+mages in five files. Three mages are dead. High for these fields, Medium
+for an earlier LOAD as the source for the four mages of another Player.
+(`SAV-1954` as amended, `SAV-2238`, `SAV-1545` as amended)
 
 Of 34 saves, only three EN saves of mission 150 (one battle; original authorship Medium, `SAV-1141`) give one nonzero number to several actors: 128, held by two siege units of the human
 Player and by a map unit; none of the 31 with recorded authorship does. The map unit wins after a LOAD, and no script of the map names 128. (SAV-1963, High / Medium)

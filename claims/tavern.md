@@ -235,7 +235,7 @@ was looked for on this class.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MERC-DEATH-006 | At every mission end a hired type's pool becomes its live tally, an idle type regains one head up to `MercenaryCount`, and every hire flag is cleared. | High | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
+| MERC-DEATH-006 | At every mission end a hired type's pool becomes its live tally, an idle type regains one head up to `MercenaryCount`, and every hire flag is cleared. | High | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | MERC-POOL-011 | The shelf filter and the inn's price preview read one location, the working-pool `CWordArray` at campaign-record `+0x5c`; the server's own `n` is a different storage. | High / Unknown | ● active (amended) | [EXP-0395](../experiments/EXP-0395-mercenary-pool-persistence/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | MERC-POOL-012 | Nothing inside the tavern writes the pool; its four element writers and three storage routines are reached only from record construction, new-campaign reset, mission end, LOAD and record destruction. | High / Medium | ● active | [EXP-0395](../experiments/EXP-0395-mercenary-pool-persistence/) |
 
@@ -246,7 +246,7 @@ was looked for on this class.
 - At the end of every mission `R0701` calls `R0809` (`L07290`),
   whose first act is `record->R1374()` (`L10145`; `callto:R1374` = 1
   hit).
-- `R1374` collects the local player's live units through `R1373`
+- `R1374` collects eligible local units through `R1373`
   (owner `[unit+0x14] == doc+0x9b4`, corpse stage `byte[unit+0x15a] == 0`) and
   tallies them per type into a 15-element scratch array (`L10146`…`L10147`).
 - It then merges per type (`L10148`…`L10149`):
@@ -277,6 +277,8 @@ The campaign reader `R0434` writes the same elements directly at
 `L08025` and resizes the array at `L08024`, so "both writers" is not the
 whole writer population of the storage ([`retracted.md`](retracted.md)). The
 merge, its arms, its cap and the flag clearing are unaffected.
+
+**Amended.** ROM1 EN and RU. The live tally means the second list of `R1373` filtered by type. A stage-zero siege hire on the fresh class path contributes zero even before LOAD (`PARTY-106`).
 
 ### MERC-POOL-011
 

@@ -213,6 +213,13 @@ before the next cast order (Medium for the whole program). The file with state 1
 equal to order `+30` and each the Heal (id 6) of the unit's own book. Such a refusal can leave that Spell. One mage has a cell and no target
 in the order, which a single refusal does not give, so whether refusals or another writer made it is Unknown. — SAV-1545 as amended, SAV-1263
 
+In 242 original ROM1 saves, all 25 nonzero `+0x44` keys among 14,975
+actor records repeat one state in five files. The hero belongs to slot 1.
+Four mages belong to slot 2, three in death stage 3. Slot 1 orders cannot
+select those four. Their keys likely came through LOAD. The earlier writer
+is Unknown. High for the fields, Medium for that history.
+(`SAV-1545` as amended, `SAV-2238`)
+
 ## Skills and experience
 
 | Source | Wire position | Meaning |
@@ -269,6 +276,17 @@ The dword remains unchanged until later SAVE widens the effective byte into
 it. A sender uses the byte to select a separate collection at `L02112`.
 Other character modes and full runtime remain outside this local result.
 — SAV-ACTORDISPLAY-545
+
+In ROM1 EN and RU this byte is the tavern type. A first SAVE of a hired
+siege Unit stores 1 or 2. LOAD clears the effective byte while the backing
+dword still holds the old number. The next SAVE writes zero. An NPC hire
+retains its type. A zero from a summon or map placement stays zero, even
+with an NPC template. The client computes bit 4 from class separately.
+Two RU town saves hold the same two siege ids with type zero and both
+hire flags set. One also holds two more engines with types 1 and 2.
+High for the code and saved fields. Medium for the town sequence and
+the uninterrupted paths in play.
+(`SAV-1137` as amended, `SAV-2238`, `PARTY-106`)
 
 Archive creation invokes constructors first. Human's creator uses
 `R0656("Man_Unarmed",0,0)`; constructor definition/equipment/type setup is

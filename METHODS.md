@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
+Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
 
 ## Ledger ai
 
@@ -2863,7 +2863,7 @@ Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
 | PARTY-CULL-004 | static analysis | ● active |
 | PARTY-CARRY-005 | static analysis | ● active (amended) |
 | PARTY-LOSS-006 | static analysis | ● active |
-| PARTY-MERC-007 | mixed | ● active (amended) |
+| PARTY-MERC-007 | mixed | ● active (amended, partially retracted) |
 | PARTY-SESSION-008 | static analysis | ● active (partially retracted) |
 | PARTY-GROUP-009 | static analysis | ● active (amended) |
 | PARTY-ORIGIN-010 | static analysis | ● active (partially retracted) |
@@ -2883,7 +2883,7 @@ Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
 | PARTY-JOINCORPUS-029 | mixed | ● active (amended, partially retracted) |
 | PARTY-M20-030 | mixed | ● active |
 | PARTY-M20-031 | static analysis | ● active |
-| PARTY-M20-032 | mixed | ● active |
+| PARTY-M20-032 | mixed | ● active (amended) |
 | PARTY-M100-033 | static analysis | ● active |
 | PARTY-M100-034 | static analysis | ● active (amended) |
 | PARTY-037 | static analysis | ● active (amended) |
@@ -2902,6 +2902,7 @@ Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
 | PARTY-103 | static analysis | ● active (amended, branch candidate) |
 | PARTY-100 | static analysis | ● active (amended) |
 | PARTY-104 | static analysis | ● active (branch candidate) |
+| PARTY-106 | static analysis | ✔ promoted |
 
 ## Ledger reg
 
@@ -7196,7 +7197,7 @@ Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
 | SAV-1134 | mixed | ● active |
 | SAV-1135 | static analysis | ● active |
 | SAV-1136 | static analysis | ● active |
-| SAV-1137 | static analysis | ● active |
+| SAV-1137 | static analysis | ● active (amended, partially retracted) |
 | SAV-1138 | static analysis | ● active |
 | SAV-1139 | mixed | ● active |
 | SAV-1140 | static analysis | ● active |
@@ -7436,7 +7437,7 @@ Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
 | SAV-1843 | static analysis | ● active (amended) |
 | SAV-1844 | static analysis | ● active |
 | SAV-1845 | static analysis | ● active |
-| SAV-1846 | static analysis | ● active |
+| SAV-1846 | static analysis | ● active (amended) |
 | SAV-1847 | static analysis | ● active |
 | SAV-1848 | static analysis | ● active |
 | SAV-1771 | static analysis | ● active (amended) |
@@ -7473,7 +7474,7 @@ Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
 | SAV-1951 | static analysis | ✔ promoted |
 | SAV-1952 | static analysis | ✔ promoted |
 | SAV-1953 | static analysis | ✔ promoted |
-| SAV-1954 | static analysis | ✔ promoted (amended) |
+| SAV-1954 | static analysis | ✔ promoted (amended, partially retracted) |
 | SAV-1955 | static analysis | ✔ promoted |
 | SAV-1939 | static analysis | ✔ promoted |
 | SAV-1940 | mixed | ✔ promoted |
@@ -7520,6 +7521,7 @@ Claims labelled: 9214. Observation: 99. Static analysis: 8234. Mixed: 881.
 | SAV-2226 | static analysis | ✔ promoted |
 | SAV-2233 | mixed | ✔ promoted |
 | SAV-2234 | static analysis | ✔ promoted |
+| SAV-2238 | static analysis | ✔ promoted |
 
 ## Ledger session
 

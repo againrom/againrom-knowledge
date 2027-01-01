@@ -165,17 +165,47 @@ every type unconditionally.
 
 ## Death and recovery
 
-At the end of every mission, per type, in this order and before anything else is cleaned up:
+In ROM1 EN and RU the client counts its own stage-zero units before the cull.
+A unit with bit 0 of `+0x18c` takes the first list. Of the rest, only those
+with bit 4 enter the list used for the tally. Bit 1 splits this list for
+other counts. Each matching `+0x15b` in 1..15 adds one to that type’s word.
+A zero byte adds nothing, even on a placed Human with a hire template.
+(`PARTY-FLAG-003` as amended, `PARTY-M20-032`, `PARTY-106`)
+
+On fresh drawables, classes below 26 get bit 4. A surviving NPC hire
+contributes one. Catapult and Ballista have classes 26 and 27 and contribute
+zero even before LOAD. The type arrives separately under mask `0x40000000`
+when nonzero on the full owner update. An omitted byte leaves the initial
+zero or an existing value. These branch results are High. Their application
+through a win is Medium because delivery and intervening writes were not
+observed. (`PARTY-106`)
+
+Only the class rule sets bit 4 on a fresh mission drawable. A separate
+speaker can get the bit and a copy can inherit it. No other direct flag
+store examined introduces it (High for the 45 stores, Medium for excluding
+other writes). (`PARTY-106`)
 
 ```
-if hired[t]:  pool[t] = (number of that type still alive)     # losses are permanent
-else:         pool[t] = min(pool[t] + 1, MercenaryCount[t])   # one man back per mission
-then:         hired[t] = 0 for all t
+for t in 1..15:
+    if hired[t]:
+        pool[t] = tally[t]
+    else if pool[t] < cap[t]:
+        pool[t] += 1
+clear all 15 hire flags
 ```
 
-Then every mercenary is removed from the world; only heroes survive the cull. So a squad that
-is wiped takes as many further missions to rebuild as it lost men, and only while it is left
-at home — taking it out again freezes it at its current strength.
+The hired actors leave the party. A squad wiped out at full strength takes
+as many missions to recover as it lost men. It gains one man per mission
+only while left at home. Hiring it again stops recovery for that mission.
+(`MERC-DEATH-006`, `PARTY-MERC-007` as amended)
+
+After a win with a hired Catapult or Ballista, even a surviving engine
+leaves its pool at zero. Its type disappears from the shelf. The next
+mission end without it restores one engine. The type can appear again
+where the roster and unlock allow it (Medium in play). All 242 original
+campaign records have both siege pools at their caps. None shows a flag
+cleared after a known siege hire, so the files do not test this outcome.
+(`PARTY-106`, `MERC-POOL-011`)
 
 ## Pool storage and persistence
 

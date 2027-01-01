@@ -276,9 +276,18 @@ happened: named producers are hire, dismiss, reset and mission-end zeroing.
 
 Cancel stores 0 and a second hire stores 1 again; the actors are made only on
 leaving the inn, and entering it again removes the earlier squad. So hire, cancel,
-hire, mission entry and SAVE give flag 1, one squad with the type at
-`actor+0x14c`, and empty actor names (Medium: composed, no such file read). The type byte is the same in
+hire, mission entry and SAVE predict flag 1 and one squad with empty
+actor names (Medium, no such sequence observed). The type at `actor+0x14c`
+is saved through `+0x148` (`SAV-2238`). The type byte is the same in
 EN and RU; the row word `+0x0e` of type 10 is 3 in EN and 4 in RU. — SAV-1846, SAV-1474
+
+In all 242 original ROM1 campaign records the two siege pools and caps
+are one. Five records have both flags set and 237 have both clear.
+None shows the flags clearing after an identified siege hire. Two RU
+town saves with the flags set have the same two siege ids with type
+zero. One also holds two more engines with types 1 and 2. High for
+these values, Medium for the town sequence. The pool after a win with
+siege remains untested. (`SAV-2238`, `PARTY-106`)
 
 The hire flags are the record's only per-type mercenary flags; no tail scalar
 is one, and tail `+128` is a counter. 17 of 76 documents hold a set

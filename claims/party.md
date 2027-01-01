@@ -33,7 +33,7 @@ Two vocabularies meet here and are kept apart.
 |---|---|---|---|---|
 | PARTY-OWN-001 | Ownership is one pointer, `actor+0x14`, to a `Player`; the `Player` carries two identities, its slot `+0x04` and the map's type-5 id word `+0x08`. | High | ● active | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
 | PARTY-ROSTER-002 | There is no party object and no member list: the roster is `Player` → group collection → group → the group's own actor list, and membership is containment. | High / Medium / Unknown | ● active (amended, superseded) | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
-| PARTY-FLAG-003 | On the client, side membership is the dword flag word `CUnit+0x18c`: the end-of-mission cull keeps bit 0, the tavern tally reads bit 4 (mercenary), and bit 1 splits that bucket. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
+| PARTY-FLAG-003 | ROM1 EN and RU client cull tests `CUnit+0x18c` bit 0, the tavern tally takes the bit-4 list and bit 1 splits that list. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0077](../experiments/EXP-0077-party-and-save/), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | PARTY-CULL-004 | At the end of every mission the client document is cut down to one player and its own surviving player characters; everything else is destroyed. | High | ● active | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
 
 ### PARTY-OWN-001
@@ -103,7 +103,7 @@ construction are untouched.
 
 ### PARTY-FLAG-003
 
-- `R1373` partitions the local player's live units into two buckets in
+- `R1373` collects two subsets of the local player's live units in
   one pass:
   - bucket A takes those with the bit-0 test (`L07280`) and corpse stage
     `byte+0x15a == 0`;
@@ -113,7 +113,7 @@ construction are untouched.
 - The tavern's pool tally `R1374` reads bucket B: it takes the array at
   `L07283` and the count at `L07284`, the `+0x18` / `+0x1c` fields of the
   collector at `L07285`, and subscripts it by the mercenary type
-  `byte+0x15b` (`L07286`). So bit 4 is "mercenary" and bit 0 is not. The
+  `byte+0x15b` (`L07286`). The
   end-of-mission cull keeps bit 0 (`PARTY-CULL-004`).
 - `MERC-DEATH-006`'s parenthetical gloss "`+0x18c & 1` (hero)" is right about
   the shipped effect and wrong about the field: the bit means player character.
@@ -136,8 +136,7 @@ static offsets the tally reads, not by which bucket looks apt. Medium that bit 0
 means "player character" in general: one writer sets it, and this install ships
 one campaign, so a second kind of bit-0 unit would not have been seen.
 
-**Unknown.** The remaining bits, and whether the server actor carries a
-counterpart field at all: none was looked for.
+**Unknown.** The other uses of the remaining bits.
 
 **Amended.** `PARTY-ENDCULL-026` reads the server's end-of-mission cull. There
 is no counterpart flag word: the server's membership predicate at a mission
@@ -145,6 +144,8 @@ boundary is a range test on the actor's typeID `word+0x0e`.
 Two clauses are withdrawn (`retracted.md`, `TERR-194`): bit 5 has a third setter in the
 dispatcher, and the eleven `R0743` and `R0591` sites are masked-bit ORs and
 constant stores, not wholesale copies.
+
+**Amended.** ROM1 EN and RU. `PARTY-106` withdraws the hire meaning of bit 4. A class below 26 sets it even with type zero. The server sends the separate type byte when present.
 
 ### PARTY-CULL-004
 
@@ -179,7 +180,7 @@ kill list as the failed-test arm at `L07298`.
 |---|---|---|---|---|
 | PARTY-CARRY-005 | What crosses a map change is one compressed `CArchive` graph with one root actor plus sixteen bytes of `Player` scalars, the same bytes in the network packet and the `.chr` file. | High | ● active (amended) | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
 | PARTY-LOSS-006 | The carry importer re-homes the actor: a carried character arrives at full pools, off the map, with no position, order or route, and named after the account. | High / Medium / Unknown | ● active | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
-| PARTY-MERC-007 | Mercenaries do not cross a map change as objects; what crosses is a count per type in the tavern's mission record, so one party needs two persistences. | High | ● active (amended) | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
+| PARTY-MERC-007 | Mercenaries do not cross a map change as objects; what crosses is a count per type in the tavern's mission record, so one party needs two persistences. | High | ● active (amended, partially retracted) | [EXP-0077](../experiments/EXP-0077-party-and-save/), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 | PARTY-SESSION-008 | Apart from zeroing stores, `R0119` is the only writer of the player-list and actor-registry globals; the world global has three writers, and the campaign's mission-to-mission edge does not rebuild the server. | High / Medium / Unknown | ● active (partially retracted) | [EXP-0077](../experiments/EXP-0077-party-and-save/), [EXP-0100](../experiments/EXP-0100-party-origin/), [EXP-0165](../experiments/EXP-0165-join-persistence/), [EXP-0312](../experiments/EXP-0312-tail-and-registers/), [EXP-0341](../experiments/EXP-0341-human-load-first-use/) |
 | PARTY-GROUP-009 | A client's group is the one whose `Player` the client is assigned, named by slot and nothing else; hiring a mercenary changes no ownership field. | High / Medium | ● active (amended) | [EXP-0077](../experiments/EXP-0077-party-and-save/) |
 
@@ -277,7 +278,7 @@ per-map and are never carried.
   (`PARTY-ROSTER-002`), and the `Player` is not serialized into the blob; only
   four of its dwords are.
 - On the client the same units are dropped by `PARTY-CULL-004`, because they
-  carry `+0x18c` bit 4 and not bit 0 (`PARTY-FLAG-003`).
+  lack `+0x18c` bit 0 (`PARTY-FLAG-003`).
 - What is carried instead is the count per type, in the mission record the
   tavern keeps: `MERC-DEATH-006`'s merge, and the tavern's own rebuild of the
   whole roster on the next town visit (`MERC-CMD-007`, command `0x37`).
@@ -290,6 +291,8 @@ payload is one `WriteObject` and sixteen bytes, so there is no third channel.
 
 **Amended.** `MERC-POOL-011` refines the width: it names that array's storage
 and the width of its elements.
+
+**Amended.** ROM1 EN and RU. `PARTY-106` withdraws the attribution of bit 4 to every hire. Classes 26 and 27 lack both bits at creation. The cull and the fifteen counters stand.
 
 ### PARTY-SESSION-008
 
@@ -886,7 +889,7 @@ mission-40 saves and the `AddHero` census stand.
 |---|---|---|---|---|
 | PARTY-M20-030 | Mission 20 transfers exactly four live actors to player 1 when `T08` fires: group 16 units 136–139. | High / Medium | ● active | [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
 | PARTY-M20-031 | A transferred Human survives a mission boundary by constructor mode and resulting typeID, not by being a Human. | High | ● active | [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
-| PARTY-M20-032 | Mission 20's transferred actors have no town, tavern, later-mission or post-boundary save identity. | High / Medium | ● active | [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
+| PARTY-M20-032 | Mission 20's transferred actors have no town, tavern, later-mission or post-boundary save identity. | High / Medium | ● active (amended) | [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/), [EXP-0836](../experiments/EXP-0836-hire-bit/) |
 
 ### PARTY-M20-030
 
@@ -948,9 +951,11 @@ the competing creation-arm rule.
 
 **Confidence.** High for the static cull, campaign creation and shelf/template
 paths. Medium for the paired-save boundary; for the zero-type stock dependency,
-because no image-wide writer sweep is committed; for later-session absence; and
+because some potential writers remain untyped; for later-session absence; and
 for the predicted fresh type-14 runtime identity, which was not viewed in the
 tavern UI.
+
+**Amended.** ROM1 EN and RU. `PARTY-106` supplies the displacement sweep and the independent type test. The zero-type prediction remains Medium because wider accesses and copies have unresolved bases.
 
 ## Mission 100's servant and the kept-actor reset
 
@@ -1527,3 +1532,25 @@ Readings `evidence/runs/readings.md`, "The hidden hero". EN, the scene of `MENU-
 **Writes.** Bit 0x80 of the hero's drawable word, once. It alone made the state possible.
 
 **Amends.** `PARTY-103`. **Extends.** `PARTY-100`, `UNIT-1013`, `UNIT-712`.
+
+## Hire type and the survivor count
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-106 | ROM1 EN and RU count survivors by the client's class bit (class below 26) and hire type 1 to 15. Catapult and Ballista lack the bit and add zero with or without LOAD. Summoned and map units lack the type (Medium in play). | High / Medium | ✔ promoted | [EXP-0836](../experiments/EXP-0836-hire-bit/) |
+
+### PARTY-106
+
+- In ROM1 EN and RU the hire command joins both bodies at `L09214`, writing the one-based type at actor `+0x14c`. Inn stock also has a type (`L08091`, `L08092`). For a full single-player owner update, `L28186` skips zero and `L10131` submits a nonzero type. The client starts at zero (`L10348`) and takes the byte at `L10132` under mask `0x40000000`. Omission leaves an existing drawable alone.
+- Class arrives separately under `0x4000` (`L04215`, `L04219`, `L02143`). The call at `L03117` sets flag `0x10` below 26 (`L11021`). Classes 26 and 27 branch past the store (`L28187`, `L28188`). All 52 Human type-level inputs per edition fall below 26. The two siege inputs are 26 and 27 (`model.tsv`).
+- Of 45 direct drawable stores at `+0x18c`, `L11021` sets bit 4 by class and `L28189` sets it on a separate speaker. `L28190` copies another drawable's flags. The remaining 42 stores use constants or masks that can preserve or clear the bit but cannot introduce it (`writers.tsv`). High for these operands. Medium for excluding other writes through aliases or bulk copies.
+- At mission end `L10145` calls the tally before the client cull. In `R1373` local ownership, stage zero and bit 0 clear precede insertion into the bit-4 list (`L07274..L28191`). Only matches against 1..15 increment a word (`L07286..L10147`). A set flag replaces the pool with this count (`L10162`). A clear flag permits a one-head increase only below the cap (`L28192..L10163`). The flags then clear (`L10150`).
+- The shared zero at `L28193` survives the examined summon and placement paths. Even a placed Human in that list with the same template as a hire adds zero. A successful summoned hero in the hero band takes the first list. The separate server cull reads the class word (`L28194..L17249`).
+
+- With a siege hire the tally gives zero even for a survivor. The empty pool removes that type from the shelf (`L07507`, `MERC-POOL-011`). The next mission end without that type restores one, subject to the usual shelf conditions. Medium in play. In all 242 original campaign records, pools 1 and 2 equal their caps of one. Both flags are set in five records and clear in 237. No record shows a flag cleared after an identified siege hire. This population neither confirms nor contradicts the loss after a win.
+
+**Confidence.** High for these branch outcomes on the stated inputs. Medium from creation or LOAD through victory. The sweep in `access.tsv` leaves wider operands and bulk copies untyped. The state message must reach a fresh drawable with no intervening change.
+
+**Unknown.** Actual delivery, survival and the pool seen after a win. Compare uninterrupted and reloaded missions with live hires and untyped controls. Record the two lists and pool at `L28195..L10150`.
+
+**Amends.** `PARTY-FLAG-003`, `PARTY-MERC-007`, `PARTY-M20-032`, `MERC-DEATH-006`.

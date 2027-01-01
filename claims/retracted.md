@@ -1,5 +1,14 @@
 # Overturn history
 
+## EXP-0836. Hire type, class list and archive width
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `PARTY-FLAG-003` (bit 4 only) | Verbatim: "So bit 4 is "mercenary" and bit 0 is not." | High / Medium / Unknown | [EXP-0836](../experiments/EXP-0836-hire-bit/), `PARTY-106` | ROM1 EN and RU derive bit 4 from class. A placed Human can have the bit and type zero. | **REFUTED** — partially retracted |
+| `PARTY-MERC-007` (bit 4 only) | Verbatim: "carry `+0x18c` bit 4 and not bit 0" | High | [EXP-0836](../experiments/EXP-0836-hire-bit/), `PARTY-106` | ROM1 EN and RU siege hires lack both bits on fresh creation. | **REFUTED** — partially retracted |
+| `SAV-1954` (hire type only) | Verbatim: "Actor `+0x14c` gets the hire type plus 1; it is not serialized." | High / Medium | [EXP-0836](../experiments/EXP-0836-hire-bit/), `SAV-2238` | ROM1 EN and RU add one to the loop index and save the resulting type through `+0x148`. | **REFUTED** — partially retracted |
+| `SAV-1137` (LOAD destination only) | Verbatim: "Its load arm reads the dword into `+0x14c`" | High / Medium | [EXP-0836](../experiments/EXP-0836-hire-bit/), `SAV-2238` | ROM1 EN and RU read the dword at `+0x148` and copy its low byte to `+0x14c`. The Unit clear affects the byte. | **REFUTED** — partially retracted |
+
 ## EXP-0833. The draws that fill a shop
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
