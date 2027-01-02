@@ -282,6 +282,8 @@ The table is DAT-CELLTEXT-033. Letter case counts except in `Spell Target`, `Del
 
 ## Readings of routines without a claim, part t (first game)
 
+- First game: known spells -1 in a Humans row means all 28 spells, if the row gives maximum mana above 0: the word is used as a bit mask, and no skill, level, difficulty or map is read. At mana 0 or below no book is made (MAGIC-1163, High).
+- First game: nine Humans rows hold -1 with mana 70, none of them on an installed map (MAGIC-1164, High). The inn can offer one, NPC05_3, at main mission 120: a mage with all 28 spells and skills of 0 (MAGIC-1164, Medium).
 - First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers by code do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium). The makers of armour, shields and weapons by name refuse an unknown name before they read a number (ITEM-546).
 
 Six title wrappers supply separate text and list addresses to the same splitter (DAT-101).

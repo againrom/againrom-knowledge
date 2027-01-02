@@ -6508,3 +6508,36 @@ Readings `evidence/runs/readings.md`, "The staff".
 **Unknown.** A weapon the unit's class may not use, a non-spell scroll, a class-admitted scroll with bit 1 clear, ROM2. Run: both games, double-click each of these in the pack; watch `+8` at `L28065` or `L28067` and the outbound `+9`.
 
 **Extends.** `ITEM-394`, `ITEM-365`, `ITEM-570`: of the run that claim asks for, the spell weapon was done once in ROM1.
+
+## A change of weapon in a blow (EXP-0837)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-574 | ROM1: while the unit is drawn in a blow, shot or cast his client takes no weapon from the pack, lifts no weapon or shield off and puts none on. The wish is dropped. One lifted off before and let go over the figure comes off. No server test. | High / Medium | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+
+### ITEM-574
+
+The test reads the drawing state `+0x74` of the selected unit: 3 a blow, 7 a shot, 8 a cast. It stands at three places, and a census finds no fourth (`statecensus.txt`).
+
+| Act | Routine | When refused |
+|---|---|---|
+| take a weapon out of the pack, by a drag or a double click | `R1264` (`L28205`) | nothing is taken, nothing is sent |
+| lift off the figure, by a drag or a double click | `R0339` (`L11912`), places 0 and 1 | the same |
+| let go over the figure, a thing already in the hand | `R0240` (`L28206`), places 0 and 1 | it goes to the pack by `R0242` |
+
+- Place 0 is the weapon, place 1 the shield. Armour and jewels are free at any time.
+- Shield. The first test asks for a class nibble of the item word below 2, and the place on the figure is that nibble less 1 (`L28207..L28208`): it holds for a weapon only. A shield can be taken into the hand in a blow; the figure then refuses it and it goes back to the pack.
+- The double click in the pack (`L09947`) runs the first row and, if it got the thing, the third.
+- No stored wish. The refusing branches write no field; the player must do it again.
+- The third row still sends message 0x22, from the thing's old place to the pack (`L00211`). A weapon lifted off the figure before the blow and let go over it during the blow therefore comes off the body at once.
+- Letting a held thing go over the pack or the ground (`L17201`) has no such test.
+- How long. The message of a blow, a shot and a cast loads the counter `+0xa0` with the length of the drawn run of his class (record `+0x68`) and the action 3, 7 or 8 (`L02509`, `L02511`, `L05324`). The draw step copies the action to `+0x74` while the
+  counter is above 0 and writes 0 after it (`L02484`, `L02480`). So the time is the run on the screen (12 to 25 for the classes of `ANIM-775`), not the server's countdown. In the rest of the recovery the change is taken.
+- Server arm `L24826..L03270`: no test of action, phase or countdown. What it gets it does in the same step; the running blow then ends with the new weapon (`ANIM-775`, `ANIM-789`).
+- Keys. The key routine `R0819` calls neither of the three. F5 to F8 choose spells (`AI-1282`).
+
+**Confidence.** High for the three tests, the branches, the counter and the server arm, each read whole; drops refused in play are in `ANIM-775` and `ANIM-789`. Medium that no key changes a weapon: the key routine was read through the function registry and its senders of 0x22, not every window's own keys.
+
+**Unknown.** A class whose server wind-up is longer than its drawn run, where a change before the release would be taken. Run: compare `+0xa0` with the actor's `+0x6c` at each message of a blow.
+
+**Extends.** `ANIM-775`, `ANIM-789`, `ITEM-WEAR-057`. **Builds on.** `ANIM-STATE-002`, `AI-1282`, `MENU-460`.

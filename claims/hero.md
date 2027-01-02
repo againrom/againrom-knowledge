@@ -3148,3 +3148,55 @@ Windows of question 3 in `windows.tsv`, stores, reads and calls in `census.tsv`,
 **Unknown.** Nothing the question asks.
 
 **Amends.** `HERO-216`, `HERO-268`, `MISSION-351`. **Extends.** `ITEM-EFFARM-146`, `ITEM-EFFSHIP-149`, `SHOP-163`, `HERO-209`, `AI-1452`.
+
+## A worn addition to a weapon skill (EXP-0837)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-459 | ROM1: what a worn thing adds to a fighter's weapon skill stands once in the skill he fights with, at most 100 in all, after putting on, taking off, a gain, a mission start and a LOAD. A man made from a row with such gear: HERO-460. | High / Medium | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+| HERO-460 | ROM1: a person made from a Humans row whose own things add to a weapon skill has the addition twice, and keeps one copy when the thing is off. One shipped row: M71_HorseLancers, pike 45 and a ring of 15, comes to 75 (in play: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+
+### HERO-459
+
+Three words per skill, i = 1 to 5 (blade, axe, bludgeon, pike, shooting): live `actor+0xa8+2i`, base `+0x116+2i`, modifier `+0xe8+2i`.
+
+| Event | Stores | Times |
+|---|---|---|
+| put on | the effect's arm adds to the modifier (`R0565`, +1), then a derive (`L04870..L06977`) | 1 |
+| take off | the same arm with -1 (`R1004`), then a derive | 0 |
+| derive `R0280` | live = base (`L22708..L22709`), live = min(100, live + modifier) (`L03933..L22877`), then 0 to 100 (`L03934..L22878`) | 1 |
+| experience without a level, `R0810` | live = base (`L22879..L22880`), then the tail adds the modifier, at most 100 (`L22881..L04471`) | 1 |
+| experience with a level | live + 1, base = live, a derive, and a jump past the tail (`L04468..L17657`) | 1 |
+| school, loss at a death | base only (`R0838`, `R0825`), then a derive | 1 |
+| mission start | the person kept in memory (`PARTY-PERSIST-014`, Medium), or read from the packed graph as at a LOAD and derived (`R1378`, the call at `L17245`; `PARTY-CARRY-005`). Neither way puts a thing on. Then the start order derives every unit of the player (`L08635..L14420`, `UNIT-1005`) | 1 |
+| LOAD | the three blocks come back as raw bytes (`R0210`), the worn things by reference (`R0954`); nothing is put on and nothing is derived | as saved |
+
+- The arms 27 to 31 of `R0843` add only for a fighter (`R0859`).
+- Readers in a fight. The derive takes the live word of the worn weapon's skill, index `+0xb6`, and adds 3 times it to the to-hit word `+0xa6` and a fifth of it to the damage byte `+0xb4` (`L08263..L04179`). The blow reads those two. Experience without a level does not renew them.
+- Census of the three words (`census.tsv`). Two routines load a modifier and store a live word: the derive and the gain of experience. Each begins from the base. The other stores: the two row loaders, the class skills of creatures `R0184`, the hero maker, the maker of a temporary caster `R0914`, the school, the loss at a death, and the placement.
+- The placement `R0151` writes a nonzero skill byte of the map over the live word after its derive (`L12755`), with no addition. The next derive drops it (`UNIT-321`).
+- Saves. All 242 files the original wrote were read; they hold 4,376 records of persons. 7 have a modifier that is not 0. In 2 files a companion holds axe 13 with base 9 and modifier 4: once. In the other 5 the live word is 100, which once and twice both give. No file disagrees (`saved1.tsv`).
+
+**Confidence.** High for the stores and their order in the named routines. A second sum over a live word that already holds the modifier would refute it; the census shows none. Medium that no other routine stores the live word: a pointer formed elsewhere and a block copy are outside the census. Medium for the way a person takes to the next mission; each way read gives once.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `HERO-SKILLUP-073`, `ITEM-EFFARM-146`, `ITEM-EFFKEY-147`. **Builds on.** `PARTY-PERSIST-014`, `PARTY-CARRY-005`, `UNIT-1005`, `UNIT-321`.
+
+### HERO-460
+
+- Order in the constructor `R0656`:
+  1. the row's skill goes to the live and the base word (`L03160`);
+  2. the row's things are put on (`L24787..L24788`); each effect ends in a derive, so live = 45 + 15 = 60;
+  3. `R0899`, called at `L04443`, stores base = live = 60 (`L28204..L22876`) and counts the experience from it;
+  4. a derive (`L04444`): live = 60 + 15 = 75.
+- With the ring off, live is 60: one copy stays in the base.
+- A made hero does not get it. His maker zeroes the five words, sets one and calls `R0899` after that (`R0837`).
+- Things that a map gives to a placed person go on after the constructor, so they count once (`UNIT-764`).
+- Rows, EN = RU (`rows.tsv`): 78 Humans rows have a thing with an effect, and one has an effect on a skill: `M71_HorseLancers` (row 191, id 500) with a ring of pike 15. The id stands on no campaign map. The EN network map `beast.alm` has 2; no RU map has one.
+
+**Confidence.** High for the order of the stores and for the rows. Medium for 75 in play: it is the sum by this order, no such man was read in a run or a save.
+
+**Unknown.** Run: EN, `beast.alm`, read `+0xb0`, `+0x11e` and `+0xf0` of a unit made from id 500.
+
+**Amends.** `UNIT-352`: the base words are those of the row only when the row's own things add to no skill. **Extends.** `UNIT-764`.

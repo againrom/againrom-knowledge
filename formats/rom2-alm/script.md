@@ -1271,7 +1271,8 @@ R2-ENGINE-4135). For spell id 18 the attach's slot `+0x40` passes the ids 6, 0xf
 In the bodies read and walked by direct calls from the cast routine, the arm, the suffix and the application, a cast
 from a staff calls no award routine: the only award call on the path is the cast award (Human slot `+0x70`) in the
 apply head, which runs only when caster `+0x68` is 0, and a staff cast sets `+0x68` by the actor arm (R2-ENGINE-1138,
-Medium for EN; R2-ENGINE-4500, amending R2-ENGINE-2257; Medium, indirect calls not followed). A book cast (`+0x68` = 0)
+Medium for EN; R2-ENGINE-4500, amending R2-ENGINE-2257; Medium, indirect calls not followed there;
+executed with them in both programs the chain reaches no award, R2-ENGINE-7953). A book cast (`+0x68` = 0)
 calls that award when the first gate holds, for a caster with `+0x4c` bit 2 (R2-ENGINE-2256, read in RU; the EN slot
 body was not read in R2-ENGINE-4500): trunc(40 x 0.5 + 0.5) = 20 offered to the Sphere 4 skill before the Mind scale,
 the off-main cut and the cap.
@@ -1358,6 +1359,7 @@ RU Valley2 trigger 0 requests one Stone Curse on 556 and increments register 74.
 - EN (Medium) For a resolved corpse check 27 returns 1 at the matching centre. Check 7 gives distance and check 6 gives 255 for state 16. (R2-ENGINE-5903)
 - EN (Medium) Action 27 can move a still bound corpse or removed unit without restoring HP or clearing removal. On success state 0 and order 12 precede possible Guard 11 for nonzero owner +0x2c. This holds for a save before further ticks; that the unit is written to the save, and keeps state 0 through L2.00263, is not shown. (R2-ENGINE-4297, R2-ENGINE-4490, R2-ENGINE-4491)
 - EN (High) Normal campaign LOAD restores the saved win count before the result check. The live-script shortcut is bypassed. (R2-ENGINE-2130)
+- Second game, mission 74: the talk with the shaman begins by itself for each hero within 4 cells of him once he is the last of his side. Talks begun in one script tick all raise register 70. The EN map wins at 1 or more, the RU map at exactly 1, so after two or three talks in one tick the RU mission has neither win nor failure by its script. A talk begun makes later ones impossible in both (R2-ENGINE-7951, Medium for play).
 
 ## Static cases and limits
 

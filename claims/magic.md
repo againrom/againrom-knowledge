@@ -9333,3 +9333,49 @@ Table `evidence/runs/q2-orders.tsv`; readings `evidence/runs/readings.md`, "The 
 **Unknown.** A click on a man who lies dead and is still drawn, as a hero is. Run: EN, a hero killed, Heal clicked on his lying body; read the order and the mana.
 
 **Amends.** `MAGIC-1147`. **Extends.** `MAGIC-682`, `MAGIC-465`.
+
+## Known spells of -1 (EXP-0837)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1163 | ROM1: a person made from a Humans row with known spells -1 and maximum mana above 0 gets a book with all 28 spells. The word is used as a bit mask; no skill, level, difficulty or map is read. At mana 0 or below he gets no book. | High | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+| MAGIC-1164 | ROM1, EN = RU: nine Humans rows hold known spells -1 with mana 70. No installed map places one. One can be met by this reading: the inn offers NPC05_3 at level 3, with all 28 spells and skills of 0 (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+
+### MAGIC-1163
+
+- Constructor `R0656`. It tests the signed word of maximum mana `+0x9c` (`L04499..L04442`). At 0 or below it makes no book and does not read the word of known spells.
+- Above 0 it makes the book and reads parameter 25, `knownSpells`, as a dword (`L28209..L28210`). For each id from 1 to 28 it tests bit `1 << id` and, when the bit is set, makes a Spell of that id and puts it in the book (`L28211..L28212`).
+- No instruction compares the word with -1. In -1 every bit is set, so every test passes. A row with the word 0 and mana above 0 gives an empty book.
+- An empty cell is -1 too (`DAT-CELLTEXT-033`), so a mage row left empty gives the full book.
+- Between the mana test and the last spell the routine reads the mana word, the parameter and the loop count, and nothing else of the actor, the map or the campaign.
+
+**Confidence.** High. The stretch was read whole. A compare with -1, a choice by skill, level, difficulty or map, and "no value, no book" are each ruled out by it. `MAGIC-902` names the other routes that fill a slot; none of them takes a spell out.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TAVERN-035`, which states the mask for the inn's rows. **Builds on.** `DAT-CELLTEXT-033`, `MAGIC-902`.
+
+### MAGIC-1164
+
+Table `rows.tsv`. Of the 215 rows, 210 hold values.
+
+| Known spells | Maximum mana | Rows |
+|---|---|---|
+| -1 | 0 or below | 151: no book |
+| -1 | 70 | 9 |
+| 0 | 50 | 1, `ManMage_Unarmed` (23): an empty book |
+| 0 | 0 or below | 1 |
+| a mask | above 0 | 48 |
+
+The nine, by row number: `PC_Fergard_2` (32), `PC_Reniesta_2` (33), `PC_Fergard_4` (40), `PC_Reniesta_4` (41), `NPC03_1` (47), `NPC04_1` (48), `NPC05_1` (49), `NPC05_2` (62), `NPC05_3` (75).
+
+- Maps. None of the 38 EN and 34 RU maps has a unit record with the id of one of the nine. The Units table of this game has no such column.
+- The inn builds its men of types 3 to 15 from rows `NPC%02d_%d` at the level of the main mission (`TAVERN-035`, `MERC-LEVEL-005`), and level 3 belongs to missions 100 to 120. In the offer table of EXP-0062 type 5 can be hired at main mission 120, after side mission 121. That man is `NPC05_3`: Body 14, Reaction 20, Mind 39, Spirit 45, and the five skill cells -1, which leave 0.
+- `NPC03_1`, `NPC04_1`, `NPC05_1` and `NPC05_2` are built into the inn's stock at levels 1 and 2 and are not offered there.
+- The four `PC_` rows: the program holds the names `PC_Fergard` and `PC_Reniesta` without a number, and the register of persons names none of their ids (`REG-NPC-058`).
+
+**Confidence.** High for the rows, the counts and the maps. Medium for who can be met: the offers are those of EXP-0062, and groups that a script makes were not searched.
+
+**Unknown.** Run: EN, main mission 120 after side mission 121, hire type 5 and open his book.
+
+**Builds on.** `MAGIC-1163`, `TAVERN-035`, `MERC-LEVEL-005`, `REG-NPC-058`.

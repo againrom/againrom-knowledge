@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
+Claims labelled: 9227. Observation: 99. Static analysis: 8246. Mixed: 882.
 
 ## Ledger ai
 
@@ -1575,6 +1575,8 @@ Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
 | HERO-397 | static analysis | ● active |
 | HERO-398 | static analysis | ● active |
 | HERO-453 | static analysis | ✔ promoted (branch candidate) |
+| HERO-459 | static analysis | ✔ promoted (branch candidate) |
+| HERO-460 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger inv
 
@@ -1791,6 +1793,7 @@ Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
 | ITEM-567 | static analysis | ● active |
 | ITEM-570 | static analysis | ✔ promoted (branch candidate, amended) |
 | ITEM-572 | static analysis | ● active (branch candidate) |
+| ITEM-574 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger magic
 
@@ -2184,6 +2187,8 @@ Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
 | MAGIC-1147 | static analysis | ● active (branch candidate, amended) |
 | MAGIC-1150 | static analysis | ✔ promoted (amended, branch candidate) |
 | MAGIC-1154 | static analysis | ● active (branch candidate) |
+| MAGIC-1163 | static analysis | ✔ promoted (branch candidate) |
+| MAGIC-1164 | mixed | ✔ promoted (branch candidate) |
 
 ## Ledger menu
 
@@ -3251,6 +3256,9 @@ Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
 
 | ID | Method | Status |
 |---|---|---|
+| R2-ENGINE-7951 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7952 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7953 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-7674 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-7675 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-7676 | static analysis | ● active (branch candidate) |
@@ -5856,7 +5864,7 @@ Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
 | R2-ENGINE-4572 | static analysis | ● active |
 | R2-ENGINE-4573 | static analysis | ● active |
 | R2-ENGINE-4670 | static analysis | ● active (amended) |
-| R2-ENGINE-4671 | static analysis | ● active |
+| R2-ENGINE-4671 | static analysis | ● active (amended) |
 | R2-ENGINE-4672 | static analysis | ● active |
 | R2-ENGINE-4673 | static analysis | ● active |
 | R2-ENGINE-4674 | static analysis | ● active |
@@ -6434,6 +6442,9 @@ Claims labelled: 9216. Observation: 99. Static analysis: 8236. Mixed: 881.
 | R2-ENGINE-7901 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-7902 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-7903 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7961 | static analysis | ✔ promoted (branch candidate) |
+| R2-ENGINE-7962 | static analysis | ✔ promoted (branch candidate) |
+| R2-ENGINE-7963 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-7904 | static analysis | ● active (branch candidate) |
 
 ## Ledger rom2-session

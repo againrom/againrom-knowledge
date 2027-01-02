@@ -22,6 +22,92 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## Mission 74 with two heroes at the shaman, and the experience for a curse (EXP-2430)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7951 | ROM2 mission 74: each hero within 4 cells of the shaman, the last of his side, starts a talk. Talks begun in one script tick all count. The RU map wins only at count 1, EN at 1 or more: after two at once RU can no longer be won. | High / Medium | ● active (branch candidate) | [EXP-2430](../experiments/EXP-2430-shaman-curses/EXP-2430.md) |
+| R2-ENGINE-7952 | ROM2 (EN = RU): a mage casting Stone Curse, Curse, Slow, Wall of Earth or Darkness from the book is paid at the cast, into the school's skill and the total, whoever the target is and even if the effect does not take. | High / Medium | ● active (branch candidate) | [EXP-2430](../experiments/EXP-2430-shaman-curses/EXP-2430.md) |
+| R2-ENGINE-7953 | ROM2 (EN = RU): a cast of Stone Curse, Curse, Slow, Wall of Earth or Darkness from a scroll or a staff pays the caster no experience. The three curses are laid, and pay none up to the end of their effect either. | High / Medium | ● active (branch candidate) | [EXP-2430](../experiments/EXP-2430-shaman-curses/EXP-2430.md) |
+
+### R2-ENGINE-7951
+
+Map `74.alm` of `scenario.res`, EN and RU. The records are equal but for three numbers: two of trigger 5, and dword 0x88 of the type-0 record (the map level, Medium), 3 in EN and 1 in RU. The script does not read the level.
+
+| Trigger | When | What |
+|---|---|---|
+| 1 | a hero within 15 cells of (112,38) | three groups of orcs go to the shaman's cell |
+| 2, 3, 4 | the hero, the knight, Dina within 4 cells of the shaman (unit 102), side 2 has exactly one unit, register 70 is 0 | event 4, 5, 6; register 70 + 1; the objective is done |
+| 5 | EN: register 70 above 0. RU: register 70 equal to 1 | the win |
+| 6 | the shaman is dead and register 70 is 0 | the failure |
+
+Each fires once. No other action touches register 70 or gives a win.
+
+The script tick `L2.03284` computes every check (`L2.03283`), then runs the triggers in stored order (`L2.00517`). The value of register 70 that they compare is a check's copy, made before the first of them. So triggers 2, 3 and 4 do not stop each other in one tick, and do in the next.
+
+| Case | Register 70 | EN map | RU map |
+|---|---|---|---|
+| one talk; others come a script tick later or more | 1 | win in the next script tick | the same |
+| two or three in one script tick, or beside him when the last guard dies | 2 or 3 | win in the next script tick | no win and no failure by the script, whatever follows |
+
+The tick was executed on both maps in both programs: the result goes with the map, not with the program. The second event waits until the first is closed (R2-ENGINE-3531); the script does not wait. A save keeps registers and latches (R2-ENGINE-6126), so it stays stuck.
+
+**Confidence.** High for the script, the order and the result of the executed tick. Medium for play: no mission was played, and the compiled script was laid out by hand after R2-ENGINE-044, R2-ENGINE-1680 and R2-ENGINE-1727.
+
+**Unknown.** The mission in play. Run: RU original, mission 74, kill all orcs but the shaman with two heroes within 4 cells of him. Expected: two talks, the objective done, no victory; in EN a victory. Also whether the mission can be entered without a companion: his check would read register 0 (R2-ENGINE-1728) and his talk begin by itself. Run: EN original, the town before the mission with one companion left out.
+
+**Builds on.** R2-ENGINE-1451, R2-ENGINE-1728, R2-ENGINE-3531, R2-ENGINE-6126.
+
+**Evidence.** [EXP-2430](../experiments/EXP-2430-shaman-curses/EXP-2430.md) question 1, `map74.tsv`, `talk.tsv`, `shaman.py`.
+
+### R2-ENGINE-7952
+
+Addresses EN. The apply `L2.01692` calls the caster's slot `+0x70` (`L2.05329`) at `L2.18927`, before its first test of a target (`L2.16429`). The gates ask only for a mage (`+0x4c` bit 2) and no thing at `+0x68`. The offer is trunc(mana cost x 0.5 + 0.5). The award `L2.08676` gets no victim, so it asks for no repeated kind, owner or ally; it scales by Mind, cuts to an eighth off the main skill (not in school 5) and caps.
+
+Executed, Mind 30:
+
+| Spell | School | Offer | Gain, main skill | Gain, another main skill |
+|---|---|---|---|---|
+| Stone Curse | 4 | 20 | 25 | 4 |
+| Wall of Earth | 4 | 8 | 10 | 2 |
+| Curse, Slow | 5 | 5 | 6 | 6 |
+| Darkness | 3 | 3 | 3 | 1 |
+
+The gain goes into the school's skill and, the same number, into the total `+0x130`; into no other skill. For the three curses it is the same for an enemy, one already cursed, one of full resistance (Stone Curse is then not laid, the other two are), an own unit, an ally, the caster himself and a building. For them nothing more is paid while the effect runs or at its end. A caster who is no mage gets nothing.
+
+For Wall of Earth and Darkness only the cast and the apply were executed; no area was laid. By reading, a hit of Wall of Earth does nothing to a unit, and one of Darkness attaches its effect and makes enmity (R2-ENGINE-985, R2-ENGINE-6645).
+
+**A later death.** The three curses leave the caster and the spell's number (18, 28, 29) on the victim. The kill route hands that number to the killer's slot `+0x68` (R2-ENGINE-1158), which for a mage takes the school from the spell's row, whatever the spell (`L2.05327`, R2-ENGINE-4023). So if nobody has hit him since, trunc(V x 0.5) is offered: to school 4 by mark 18 (R2-ENGINE-4501), to school 5 by marks 28 and 29. Medium: composed, not executed.
+
+**Confidence.** High for the gates, the sums and the receivers at the cast: read, equal in RU, executed in both programs. Medium for the later death, and for play: no mission was played.
+
+**Unknown.** Whether an area of Darkness pays while it lies. Run: EN original, a mage casts Darkness from the book over a creature; read the experience of school 3 after the cast and again when the cloud is gone. Expected: no change between the two. And the later death: lay Curse on a creature, let it die of something that leaves no mark; expected: trunc(V x 0.5) offered to school 5.
+
+**Builds on.** R2-ENGINE-486, R2-ENGINE-487, R2-ENGINE-985, R2-ENGINE-1158, R2-ENGINE-2256, R2-ENGINE-4023, R2-ENGINE-4501, R2-ENGINE-6645, R2-ENGINE-7937.
+
+**Evidence.** [EXP-2430](../experiments/EXP-2430-shaman-curses/EXP-2430.md) question 2, `casts.tsv`, `casts.py`.
+
+### R2-ENGINE-7953
+
+The thing cast from stands at the caster's `+0x68`, which closes the gate at `L2.18931` before the cast award. No mana is paid either.
+
+| Source | Who stores it, EN | RU |
+|---|---|---|
+| scroll | arm `L2.10808`, store `L2.13890` (R2-ENGINE-2952) | arm `L2.10807`, read (R2-ENGINE-2259) |
+| staff | `L2.26955`..`L2.05331` and `L2.26956`..`L2.16088`, read here | `L2.02871`, read (R2-ENGINE-1138, R2-ENGINE-4500) |
+
+For the three curses the chain was executed from the cast to the end of the effect, with the virtual calls followed: cast `L2.03854`, release `L2.05342`, apply `L2.01692`, step `L2.03442`, laying on the target, timer `L2.00483`. For Wall of Earth and Darkness only the cast and the apply were executed; no area was laid. In every row of scroll and staff no award routine was entered and no experience word written. The curses were laid all the same: on an enemy, one already cursed, an own unit, an ally and the caster himself. The victim still notes the caster and the spell.
+
+The effect is not the same as from the book in one point: Stone Curse lasts half as long (36 steps against 72 in the run; the factor of R2-ENGINE-025 and R2-ENGINE-1000). Curse and Slow last 335 either way.
+
+**Confidence.** High for the executed chain, EN and RU alike. Medium for play: the emulation set the thing at `+0x68` itself, and the routines that store it were read, not run; no mission was played.
+
+**Unknown.** The staff in play. Run: EN original, a mage with a staff of Stone Curse curses a creature; compare the Earth experience before and after, then cast from the book. Expected: unchanged, then raised. An area cast from an item while it lies: the run of R2-ENGINE-7952 with a scroll of Darkness.
+
+**Amends.** R2-ENGINE-2257, R2-ENGINE-4500, R2-ENGINE-4671: the indirect calls they leave open reach no award in the executed chain.
+
+**Evidence.** [EXP-2430](../experiments/EXP-2430-shaman-curses/EXP-2430.md) question 2, `casts.tsv`, `casts.py`.
+
 ## The second game in play: what the launches of EXP-2419 showed (EXP-2419)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -14733,6 +14819,8 @@ and none compares a class or type id.
 **Amended.** R2-ENGINE-4500 walks the seven callees named here as unread, with their callees, in RU and EN, and extends
 the path to the application (the PointEffect step attaches the Effect); no award routine is reached by a direct call, and
 the census hit `L2.06429` is the RU Effect slot `+0x40`'s id-6 arm. The whole-path grade stays Medium (indirect calls).
+
+**Amended.** R2-ENGINE-7953 executes the chain of a staff cast in both programs with its virtual calls followed: no award routine is entered. A run in play is still open.
 
 ### R2-ENGINE-2258
 
@@ -54806,7 +54894,7 @@ Medium (archive opener unread, no original run). Medium for case-insensitive res
 | R2-ENGINE-1626 | RU ROM2 input 0x13 (key P) sets order 0x1a, input 0x21 order 2 with a cell; with no accepted cell 0x1a gives order 0xc; an arrived order 2 takes state 2, where the unit's step takes the sack (EN), then the stop chain. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2194](../experiments/EXP-2194-rom2-orders-auto/RESULTS.md), [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md) |
 | R2-ENGINE-1627 | RU ROM2 orders 0xc and 0x17 end only when another write replaces order +0x50 in the bodies read; a player mage on 0x17 may cast support spells in a 256-instruction window (five edges open); no RU input cell is a hold, EN unread. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2194](../experiments/EXP-2194-rom2-orders-auto/RESULTS.md) |
 | R2-ENGINE-1628 | RU bodies read, no original run: ROM2 player mage with a found target casts its selected spell (command +0x78) only when the book holds it and mana >= cost; otherwise it strikes or turns at weapon range +0x12c (Medium in play). | High / Medium | ✔ promoted (branch candidate) | [EXP-2194](../experiments/EXP-2194-rom2-orders-auto/RESULTS.md) |
-| R2-ENGINE-1629 | RU ROM2 idle-mage switch L2.01527: ids 1, 5, 10, 11, 16, 26 cast at the target, 24 Heal and 18/28 use own arms, ids 4, 8, 9, 12..15, 17, 19..21, 23, 29 cast nothing; the id-to-arm map comes from byte tables not preserved. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2194](../experiments/EXP-2194-rom2-orders-auto/RESULTS.md) |
+| R2-ENGINE-1629 | RU ROM2 idle-mage switch L2.01527: ids 1, 5, 10, 11, 16, 26 cast at the target, 18/28 use own arms, 24 Heal casts at a hurt friend or clears the order and always returns 1; ids 4, 8, 9, 12..15, 17, 19..21, 23, 29 cast nothing. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2194](../experiments/EXP-2194-rom2-orders-auto/RESULTS.md) |
 | R2-ENGINE-1630 | RU bodies read, no original run: ROM2 look-around: facing differs from heading, turn; else with the hit flag clear a draw below 205 of 0..32767 picks heading facing + 33 + 0..189 or 0..190 and turns; divisor and call rate Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2194](../experiments/EXP-2194-rom2-orders-auto/RESULTS.md) |
 
 ### R2-ENGINE-1620
@@ -55043,6 +55131,14 @@ R2-ENGINE-483, not from a field name); EN not read.
 
 **Amended.** R2-ENGINE-2028 commits the id-to-arm map as a derived table (28 rows); every id this claim lists agrees with it.
 
+**Amended.** [EXP-0837](../experiments/EXP-0837-mage-skill-swap/EXP-0837.md) reads the Heal arm to its end, in RU and in EN (the router `L2.04143`, arm `L2.26957..L2.26958`).
+
+- It returns 1 in both outcomes. A hurt one found: command +0x60 = 1, the cast, 1 (EN `L2.26959`). Nobody hurt: prepared +8 = 0, 1 (RU `L2.26960..L2.26961`, EN `L2.26962..L2.26958`).
+- The double is 1.0 (RU `L2.01516`, EN `L2.15182`). Health / maximum is a division of whole numbers, so every hurt one counts 0 and the first of them in the list is taken.
+- What follows. The attack order of a player's mage (`R2-ENGINE-902`, EN `L2.16077..L2.26963`) ends when the router returns anything but 0, and the planner stores no order itself (`R2-ENGINE-1120`). So a player's mage with Heal selected, the spell in his book and mana for it, who is ordered to attack, does not attack. He heals a hurt friend, and with nobody hurt he has no prepared order. With no spell selected, or without the mana, the router returns 0 before its switch (`R2-ENGINE-1628`) and he attacks.
+
+High for the two arms, the value and the return, equal in both programs. Medium in play: nothing was run.
+
 `L2.01527` reduces the spell id to id - 1, returns 0 above 27, and jumps through a byte index table and a 16-cell
 table; the derived map is in `evidence/derived/spell-arms.tsv`. Arm `L2.08133` sets command +0x60 = 1 and calls
 `L2.01524`(unit, target, spell): ids 1 (Fire Arrow), 5 (Ice Missile), 10, 11, 16 (Diamond Dust) and 26. Arm
@@ -55055,9 +55151,9 @@ to one of them. Ids 4, 8, 9, 12 to 15, 17, 19 to 21, 23 and 29 end in `L2.08144`
 
 **Confidence.** High for the entry of `L2.01527` and the three arms read; the id-to-arm map is derived from two byte
 tables read and not preserved in the repository (Medium). Medium for the id of each arm (the tables index id - 1;
-names from R2-ASSET) and for the Heal threshold (the double is unread). The seven other arms are unread.
+names from R2-ASSET) and for nothing else in the three arms (the threshold: see the amendment). The seven other arms are unread.
 
-**Unknown.** The seven unread arms and the threshold value.
+**Unknown.** The seven unread arms.
 
 **Amends.** R2-ENGINE-1127: the entry of `L2.01527` is read to its switch; seven arms stay unread.
 
@@ -81582,6 +81678,8 @@ R2-ENGINE-3565, R2-ENGINE-3725, R2-ENGINE-4102, R2-ENGINE-4135, R2-ASSET-107.
 **Amended.** R2-ENGINE-4671 reads the EN store at `L2.18932` and its callee `L2.15396` (byte `+0x4c` AND 2): the cast
 award runs only with bit 2 set and `+0x68` = 0, as in RU.
 
+**Amended.** R2-ENGINE-7953 executes the chain of a staff cast in both programs with its virtual calls followed: no award routine is entered. A run in play is still open.
+
 ### R2-ENGINE-4501
 
 EN and RU `allods2.exe`, step EN `L2.03442` (EXP-2275 `01-en/code-L2.03442.txt`) and RU `L2.08110`
@@ -83531,7 +83629,7 @@ order.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-4670 | ROM2 EN key A handler L2.04369 reads [L2.02137 + 4i] when [L2.02150 + 4i] is nonzero, i unbounded; no row 29 comes from the table (High); that no client route sends Slow is Medium (L2.02136, L2.02150 unread) | High / Medium | ● active (amended) | [EXP-2325](../experiments/EXP-2325-rom2-magic-1/EXP-2325.md) |
-| R2-ENGINE-4671 | ROM2 EN apply head: [ebp-0x10] = 1 when L2.15396 (byte +0x4c & 2) is 0; cast award slot +0x70 runs only with bit 2 set and +0x68 = 0, so a staff Stone Curse pays no award at the cast (item at +0x68, Medium) | High / Medium | ● active | [EXP-2325](../experiments/EXP-2325-rom2-magic-1/EXP-2325.md) |
+| R2-ENGINE-4671 | ROM2 EN apply head: [ebp-0x10] = 1 when L2.15396 (byte +0x4c & 2) is 0; cast award slot +0x70 runs only with bit 2 set and +0x68 = 0, so a staff Stone Curse pays no award at the cast (item at +0x68, Medium) | High / Medium | ● active (amended) | [EXP-2325](../experiments/EXP-2325-rom2-magic-1/EXP-2325.md) |
 | R2-ENGINE-4672 | ROM2 EN slot +0x58: Unit table L2.04102 gives L2.04134 (stores +0xa0 only), Human table L2.00217 and L2.06392 give L2.00318; +0xc4 moves by the recompute only (Medium: no +0xc4 writer census, EN recompute by mask) | High / Medium | ● active | [EXP-2325](../experiments/EXP-2325-rom2-magic-1/EXP-2325.md) |
 | R2-ENGINE-4673 | ROM2 EN +0x1a0 census (linear decode, base+displacement): 44 operands, 10 in L2.17226..L2.11306; unit-range readers death L2.01806, Human award L2.08676 (exits on a marked victim), serializer L2.01090 | High / Medium | ● active | [EXP-2325](../experiments/EXP-2325-rom2-magic-1/EXP-2325.md) |
 | R2-ENGINE-4674 | ROM2 EN stores covering byte 0x9a: 16 word stores at +0x9a (R2-ENGINE-2255's set) and 48 dword rows at +0x98, no byte store at +0x9a; a non-mage's book cast pays no mana against cost word +0xc (Medium) | High / Medium | ● active | [EXP-2325](../experiments/EXP-2325-rom2-magic-1/EXP-2325.md) |
@@ -83609,6 +83707,8 @@ word before and after), then let the cursed creature die by another hand and com
 **Builds on.** R2-ENGINE-1138, R2-ENGINE-1144, R2-ENGINE-2256, R2-ENGINE-3819, R2-ENGINE-4500, R2-ENGINE-4501.
 
 **Evidence.** [EXP-2325](../experiments/EXP-2325-rom2-magic-1/EXP-2325.md) Q8; pass 01.
+
+**Amended.** R2-ENGINE-7953 executes the chain of a staff cast in both programs with its virtual calls followed: no award routine is entered. A run in play is still open.
 
 ### R2-ENGINE-4672
 
@@ -100537,6 +100637,74 @@ L2.25194 places the gold box at (100,H-200)..(396,H-32) for screen height H. L2.
 **Confidence.** High for the component values, table arguments and constructor corners. No rendered colour measurement.
 
 **Evidence.** [EXP-2426](../experiments/EXP-2426-second-game-pages/EXP-2426.md), windows.tsv and the question under this topic.
+
+## Known spells of -1, worn skills and a change of weapon in a blow
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-7961 | Second game (EN; RU equal): known spells -1 gives a person with mana all 29 spells and a creature none. Five Humans rows hold it with mana, NPC03_1 to NPC05_3; no installed map places one. Of the Units only Urd has it with mana. | High / Medium | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+| R2-ENGINE-7962 | Second game (EN; RU equal): a worn addition to a weapon skill stands once in the live skill after putting on, taking off, a gain, the inn's reward, a change of map and a LOAD. It is added after the limit of 100, so the skill can pass 100. | High / Medium | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+| R2-ENGINE-7963 | ROM2 (EN, RU): while the unit is drawn in a blow, shot or cast no weapon is taken from the pack (mouse, F4 to F12), no weapon or shield lifted off or put on. The wish is dropped. One lifted off before and let go over the figure comes off. | High / Medium | ✔ promoted (branch candidate) | [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
+
+### R2-ENGINE-7961
+
+EN addresses, RU in brackets. Under the address mask the read stretches are equal: 71 of 71 and 17 of 17 instructions.
+
+- Person: `R2.0088` [`R2.0089`]. Maximum mana above 0 makes the book; the word of parameter 25 is a bit mask for the ids 1 to 29 (`L2.12998..L2.26964`). There is no compare with -1, so -1 is all 29.
+- Creature: `R2.0086` [`R2.0087`]. The word is compared with 0 and with -1, and each of them skips the making of the book (`L2.26965..L2.26966`): the creature mask of `R2-ENGINE-5717`. The mage bit of both makers is `R2-ENGINE-5101`.
+- Rows, EN and RU, in `world.res` and in the RU server archive: `NPC03_1` (32), `NPC04_1` (33), `NPC05_1` (34), `NPC05_2` (47), `NPC05_3` (60), mana 70 each. The 59 EN and 83 RU maps place none of them.
+- The men for hire of this game come from other rows (`R2-ASSET-125`).
+- The one Units row with -1 and mana is Urd (129), placed once on map 110 (`R2-ENGINE-5795`). He has no book.
+
+**Confidence.** High for the two routines, the rows and the maps. Medium that none of the five is met: groups that a script makes were not searched.
+
+**Unknown.** Nothing else the question asks.
+
+**Builds on.** `R2-ENGINE-5717`, `R2-ENGINE-5101`, `R2-ENGINE-5795`, `R2-ASSET-125`. First game: `MAGIC-1163`.
+
+### R2-ENGINE-7962
+
+EN addresses, RU in brackets. Under the address mask every read stretch is equal, the inn's but for 3 numbers.
+
+- Derive `L2.00318` [`L2.00052`]: live = base (`L2.26967..L2.26968`), held to 0 to 100 (`L2.26969..L2.26970`), then live = min(live, 100) + modifier (`L2.26971..L2.20124`). No limit follows. To-hit takes 3 times the live word of the weapon's skill, damage a fifth, as in the first game.
+- Experience `L2.08676` [`L2.00055`]: with a level a derive and a jump past the tail (`L2.26972..L2.26973`), without one the tail adds the modifier once.
+- Inn `L2.01850` [`L2.02366`], the reward of experience (code -2, `L2.08947..L2.26974`). For each skill below the experience of level 100 it adds a share to the experience `+0x23c`. Where the new level is above the base it stores the base (`L2.26975`), then live = min(base, 100) + modifier (`L2.26976..L2.26977`): once. No derive follows in the arm.
+- Change of map and character file: `L2.01818` [`L2.01819`] sets the base (`L2.26978..L2.26979`) before the worn things go on.
+- LOAD: the unit reader `L2.01090` [`L2.01161`] reads the three blocks as raw bytes and derives nothing (`R2-ENGINE-946`).
+- Template `R2.0088` [`R2.0089`] has the order of `HERO-460`: the things, then base = live (`L2.14541`), then a derive. So a row with such a thing would have it twice. No Humans or Units row of either root has one, the RU server archive included.
+- Census of the three words (`census.tsv`). Three routines load a modifier and store a live word: the derive, the gain of experience and the inn. Each begins from the base. The other stores of a live word are the makers, the school `L2.13961` and the loss at a return `L2.08826`, which go by the base or the experience, and the client's character page `L2.01814`.
+- Saves. All 104 files the original wrote were read; they hold 774 records of persons. 18 have a modifier that is not 0, and in all 18 the live words are base + modifier, once. In 2 of them the blade skill is 104: base 100, modifier 4. No file disagrees (`saved2.tsv`). 6 files were read to the end of the lists of persons only.
+
+**Confidence.** High for the routines, the missing limit and the 18 records. Medium for the doubled template, which no shipped row reaches, and for the list of writers: a pointer formed elsewhere and a block copy are outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Builds on.** `R2-ENGINE-946`, `HERO-459`, `HERO-460`.
+
+### R2-ENGINE-7963
+
+EN addresses, RU in brackets. The drawing state is `+0x78`; 3 a blow, 7 a shot, 8 a cast.
+
+| Act | Routine | When refused |
+|---|---|---|
+| take a weapon out of the pack: drag, double click, keys F4 to F12 | `L2.01655` [`L2.21211`] | it returns 0; nothing is sent |
+| lift off the figure, places 0 and 1 | `L2.07556` [`L2.21373`] | the same |
+| let go over the figure, places 0 and 1 | `L2.01887` [`L2.01889`] | the thing goes to the pack; message 0x22 from its old place |
+
+- A key F4 to F12 takes the first thing of the pack equal to the key's cell by `L2.01655` and hands it to `L2.01887` (`L2.26980..L2.26981`, [`L2.26982`]). With 0 from the first it ends. There is no second try. The first test holds for a weapon only, as in the first game (`L2.26983..L2.26984`): a shield is taken, refused by the figure and put back in the pack.
+- Armour, helmets, rings and the rest are free, by the mouse and by the key.
+- The third row is the one way a weapon still comes off: lifted before the blow and let go over the figure during it, it goes to the pack, and message 0x22 takes it off the body.
+- Letting a held thing go over the pack (`L2.01883`) or the ground (`L2.01879`, message 0x22 at `L2.01878`) has no such test. So the same holds there. The census of the state finds the three places of the table only (`statecensus.txt`).
+- How long. The messages load the counter `+0xa8` with the drawn run of the class and the action 3, 7 or 8 (`L2.26985`, `L2.26986`, `L2.13610`, `L2.26987`); the draw step copies it to `+0x78` (`L2.04878`) and writes 0 when the run is over (`L2.04881`).
+- Server arm `L2.01769..L2.26988` [`L2.01770`], weapon on `L2.05653` [`L2.01314`], weapon off `L2.05322` [`L2.05656`]: no test of action, phase or countdown. At the release the unit step reads the weapon worn then: for a mage its spell, for the rest the strike (`L2.13731..L2.13732`), which takes
+  the reach `+0x12c` and the damage block `+0xa6` of that moment.
+- RU adds tests to the lift and the wearing that hold only in a game joined through the connect window (`R2-ENGINE-5671`, `R2-ENGINE-5672`). The three tests of the state are the same.
+
+**Confidence.** High for the three tests, the key's path, the counter and the server arm, read in EN and compared with RU. Medium for the refusal as seen in play: no run of this game was made.
+
+**Unknown.** Run: EN, a fighter with a second weapon on F5, press F5 at each tick of a blow; log `+0x78` and message 0x22.
+
+**Extends.** `R2-ENGINE-5671`, `R2-ENGINE-5672`. **Builds on.** `R2-ENGINE-481`, `ITEM-574`.
 
 ## Structure animation cells
 

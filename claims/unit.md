@@ -2064,7 +2064,7 @@ double-click rectangle; note which item is used. Double click a worn piece with 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-351 | ROM1 placed Human is derived again (`vt+0x50`) by load change `R0451`, weapon attach and removal, revive `R0672`, training `R0838`, effect tail `L06977`, walks over its Player's units; class 0x21..0x3f also by skill gain. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md), [EXP-0819](../experiments/EXP-0819-last-readings/EXP-0819.md) |
-| UNIT-352 | ROM1 spawner stores each nonzero skill byte 1..5, with no test of the others, only in `+0xa8+2i`; the next Human derive, or for class 0x21..0x3f an experience call `R0810`, copies the base words `+0x116+2i` over all five. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| UNIT-352 | ROM1 spawner stores each nonzero skill byte 1..5, with no test of the others, only in `+0xa8+2i`; the next Human derive, or for class 0x21..0x3f an experience call `R0810`, copies the base words `+0x116+2i` over all five. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0837](../experiments/EXP-0837-mage-skill-swap/) |
 
 ### UNIT-351
 
@@ -2147,6 +2147,8 @@ placed Human is derived before it is observed: no run or save was read.
 **Amended.** `UNIT-787`: two original-authored files of mission 41 hold the spawner's store before any derive, 70 and 50 in all five live words over base words 20, 20, 0, 0, 0.
 
 EXP-0809. A creature keeps the authored byte: `UNIT-787`. A person loses it at his first derive, whatever other bytes the record holds.
+
+**Amended.** `HERO-460`: the constructor does not always leave the row's skills in the base words. When the row's own things add to a skill, it stores the base again from the live word after they are on, so the base holds the addition too. One shipped row has such a thing, and it stands on no campaign map.
 
 ## Actor construction facts for three divergence questions (EXP-0719)
 

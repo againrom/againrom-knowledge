@@ -1696,7 +1696,8 @@ R2-ENGINE-4135). For spell id 18 the attach's slot `+0x40` passes the ids 6, 0xf
 In the bodies read and walked by direct calls from the cast routine, the arm, the suffix and the application, a cast
 from a staff calls no award routine: the only award call on the path is the cast award (Human slot `+0x70`) in the
 apply head, which runs only when caster `+0x68` is 0, and a staff cast sets `+0x68` by the actor arm (R2-ENGINE-1138,
-Medium for EN; R2-ENGINE-4500, amending R2-ENGINE-2257; Medium, indirect calls not followed). A book cast (`+0x68` = 0)
+Medium for EN; R2-ENGINE-4500, amending R2-ENGINE-2257; Medium, indirect calls not followed there;
+executed with them in both programs the chain reaches no award, R2-ENGINE-7953). A book cast (`+0x68` = 0)
 calls that award when the first gate holds, for a caster with `+0x4c` bit 2 (R2-ENGINE-2256, read in RU; the EN slot
 body was not read in R2-ENGINE-4500): trunc(40 x 0.5 + 0.5) = 20 offered to the Sphere 4 skill before the Mind scale,
 the off-main cut and the cap.

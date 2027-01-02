@@ -380,3 +380,8 @@ Of two copies of a new book one remains, one second apart or in quick succession
 The Shield, Weapon and Armour descriptors take the fighter bit 0x2 and the mage bit 0x4 from bits 0 and 1 of parameter 15. (SHOP-344, High)
 
 The figure's drop routine opens the page of the quest documents and refuses them in the same call, since an item that opens it has neither bit. It never puts them into an equipment slot; other routes to the slot were not censused. They return to the pack at their own index. (SHOP-346, High / Medium)
+
+## A change of weapon in a blow
+
+- First game: while the selected unit is drawn in a blow, a shot or a cast, his client takes no weapon out of the pack and no weapon or shield on or off the figure. The wish is dropped. A weapon or shield already in the hand goes to the pack, and so off the body if it was lifted off the figure before the blow. Armour is free. The server tests nothing and acts at once (ITEM-574, High; no key that swaps weapons: Medium).
+- Second game: the same refusal holds while the unit is drawn in a blow, a shot or a cast, by the mouse and by the keys F4 to F12; a key pressed then does nothing and is not kept. A weapon or shield lifted off before and let go over the figure then does come off. A drop on the pack or the ground is not tested. The server tests nothing (R2-ENGINE-7963, High; not seen in play: Medium).

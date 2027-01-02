@@ -330,6 +330,8 @@ EN run the number of a unit whose body was gone (death by a write) still named a
 
 ## Numbers and placement of made actors (first game)
 
+- First game: a person made from a Humans row whose own things add to a weapon skill has the addition twice, and one copy stays in the base when the thing is off (HERO-460, High; UNIT-352 as amended). One shipped row has such a thing; it stands on no campaign map, only on one EN network map (HERO-460, High; the number in play: Medium).
+- First game: known spells -1 in a Humans row means all 28 spells, if the row gives maximum mana above 0: the word is used as a bit mask, and no skill, level, difficulty or map is read. At mana 0 or below no book is made (MAGIC-1163, High).
 - The map spawner stores the unit number `+0x08`; no store by another maker is known (Medium). The heap block is not cleared, so a hero, a hired man and a
   summoned creature then hold leftover memory there (Medium). It was 0 in 33 saved records of made heroes. LOAD restores the saved number (UNIT-697, High / Medium).
   No trigger of a shipped campaign map names the number of a person carried to it (UNIT-735, High / Medium).

@@ -568,6 +568,7 @@ changes no gold. — TAVERN-150 (High / Medium)
 
 ## Readings of routines without a claim, part t (first game)
 
+- First game: nine Humans rows hold -1 with mana 70, none of them on an installed map (MAGIC-1164, High). The inn can offer one, NPC05_3, at main mission 120: a mage with all 28 spells and skills of 0 (MAGIC-1164, Medium).
 - First game, hire list: the 15 units shown are made for the visit and stand in no list of the world. The hire or the building's end deletes them; a repeated list request before that leaves them in memory. Their 15 thing numbers come back only with the next game or a LOAD (TAVERN-241, High).
 
 The figure panel installs its own table before preparing its two picture buffers (TAVERN-196).
